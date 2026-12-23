@@ -1,0 +1,220 @@
+# Winter events of the 1938 plot. Scope: GER, no arguments.
+# DHGE_s38_default_<N>_effect is what a request that lapsed gets: the same as the first option the window would offer.
+# DHGE_s38_a_<N> keeps the answer: 1 = option a of the design book, 2 = b, 3 = c.
+
+# ---- dice and sums that a window needs before it is shown. Each may be called again without changing its result.
+
+# .50: Schacht's page was shown to the cabinet only (.29b). One chance in two that a paper abroad has it by now.
+DHGE_s38_page_roll_effect = {
+	if = {
+		limit = {
+			check_variable = { DHGE_s38_a_29 = 2 }
+			NOT = { has_country_flag = DHGE_s38_page_rolled }
+		}
+		set_country_flag = DHGE_s38_page_rolled
+		random_list = {
+			50 = { set_country_flag = DHGE_s38_page_leaked }
+			50 = { }
+		}
+	}
+}
+
+# .54: what London objects to. Credit below 55, a border at 50 or more, people still outside after the expulsion;
+# a shop given back makes up for one of them. DHGE_s38_london: 0 renews all, 1 renews half, 2 and more refuses.
+DHGE_s38_london_effect = {
+	set_variable = { DHGE_s38_london = 0 }
+	if = {
+		limit = { NOT = { check_variable = { DHGE_s38_credit > 54 } } }
+		add_to_variable = { DHGE_s38_london = 1 }
+	}
+	if = {
+		limit = { NOT = { check_variable = { DHGE_s38_border < 50 } } }
+		add_to_variable = { DHGE_s38_london = 1 }
+	}
+	if = {
+		limit = { DHGE_s38_expelled = yes }
+		add_to_variable = { DHGE_s38_london = 1 }
+	}
+	if = {
+		limit = {
+			DHGE_s38_shop_returned_trigger = yes
+			check_variable = { DHGE_s38_london > 0 }
+		}
+		subtract_from_variable = { DHGE_s38_london = 1 }
+	}
+	# Below 30 no foreign loan is possible at all, as the spirit "no credit abroad" says.
+	if = {
+		limit = { check_variable = { DHGE_s38_credit < 30 } }
+		set_variable = { DHGE_s38_london = 3 }
+	}
+}
+
+# ---- requests that lapsed
+
+DHGE_s38_default_42_effect = {
+	if = {
+		limit = { DHGE_s38_expulsion_trigger = yes }
+		set_variable = { DHGE_s38_a_42 = 2 }
+	}
+	else = {
+		set_variable = { DHGE_s38_a_42 = 3 }
+	}
+	DHGE_s38_refresh_effect = yes
+}
+
+DHGE_s38_default_44_effect = {
+	set_variable = { DHGE_s38_a_44 = 1 }
+	set_country_flag = DHGE_s38_confessed
+	add_to_variable = { DHGE_s38_credit = -5 }
+	add_to_variable = { DHGE_s38_obey = -8 }
+	DHGE_s38_refresh_effect = yes
+}
+
+DHGE_s38_default_46_effect = {
+	if = {
+		limit = { has_country_flag = DHGE_s38_route_republic }
+		set_variable = { DHGE_s38_a_46 = 1 }
+	}
+	else_if = {
+		limit = { has_country_flag = DHGE_s38_route_military }
+		set_variable = { DHGE_s38_a_46 = 2 }
+	}
+	else_if = {
+		limit = { NOT = { DHGE_s38_republic_barred = yes } }
+		set_variable = { DHGE_s38_a_46 = 1 }
+		set_country_flag = DHGE_s38_route_hint
+		DHGE_s38_route_shorter_effect = yes
+	}
+	else = {
+		set_variable = { DHGE_s38_a_46 = 2 }
+		set_country_flag = DHGE_s38_route_hint
+		DHGE_s38_route_shorter_effect = yes
+	}
+	DHGE_s38_refresh_effect = yes
+}
+
+DHGE_s38_default_47_effect = {
+	set_variable = { DHGE_s38_a_47 = 2 }
+	add_to_variable = { DHGE_s38_credit = -8 }
+	DHGE_s38_refresh_effect = yes
+}
+
+DHGE_s38_default_49_effect = {
+	set_variable = { DHGE_s38_a_49 = 1 }
+	set_temp_variable = { DHGE_s38_debt_change = -5 }
+	set_temp_variable = { DHGE_s38_debt_reason = 3 }
+	DHGE_s38_debt_effect = yes
+	add_stability = -0.04
+	add_timed_idea = { idea = DHGE_s38_production_cut days = 90 }
+	DHGE_s38_refresh_effect = yes
+}
+
+DHGE_s38_default_50_effect = {
+	DHGE_s38_page_roll_effect = yes
+	set_variable = { DHGE_s38_a_50 = 1 }
+	if = {
+		limit = { has_country_flag = DHGE_s38_page_leaked }
+		add_to_variable = { DHGE_s38_credit = -8 }
+	}
+	DHGE_s38_refresh_effect = yes
+}
+
+DHGE_s38_default_51_effect = {
+	if = {
+		limit = { DHGE_s38_trial_closed_trigger = yes }
+		set_variable = { DHGE_s38_a_51 = 3 }
+		add_to_variable = { DHGE_s38_seat_gs = -3 }
+		add_to_variable = { DHGE_s38_seat_wk3 = -3 }
+		add_to_variable = { DHGE_s38_seat_ost = -3 }
+		add_to_variable = { DHGE_s38_seat_civ = -3 }
+	}
+	else_if = {
+		limit = { DHGE_s38_witnesses_fixed_trigger = yes }
+		set_variable = { DHGE_s38_a_51 = 2 }
+	}
+	else = {
+		set_variable = { DHGE_s38_a_51 = 1 }
+		add_to_variable = { DHGE_s38_seat_gs = 10 }
+		add_to_variable = { DHGE_s38_credit = -8 }
+	}
+	DHGE_s38_refresh_effect = yes
+}
+
+# Option a of .92: the authors of the attack plan are printed. Focus 11 has already paid for the officers' part.
+DHGE_s38_publish_authors_effect = {
+	set_variable = { DHGE_s38_a_92 = 1 }
+	if = {
+		limit = { NOT = { has_completed_focus = DHGE_GER_s38_officers_testify } }
+		add_to_variable = { DHGE_s38_seat_gs = -15 }
+		add_to_variable = { DHGE_s38_obey = -5 }
+		if = {
+			limit = { has_completed_focus = DHGE_GER_s38_certificate NOT = { has_country_flag = DHGE_s38_outcome_escaped } }
+			set_temp_variable = { DHGE_s38_credit_change = 4 }
+			DHGE_s38_credit_up_effect = yes
+		}
+		else = {
+			set_temp_variable = { DHGE_s38_credit_change = 8 }
+			DHGE_s38_credit_up_effect = yes
+		}
+	}
+	if = {
+		limit = { has_completed_focus = DHGE_GER_s38_fritsch_file }
+		set_temp_variable = { DHGE_s38_credit_change = 3 }
+		DHGE_s38_credit_up_effect = yes
+	}
+}
+
+DHGE_s38_default_92_effect = {
+	DHGE_s38_publish_authors_effect = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+# An oath that has been sworn stays, also when the second swearing gets no answer.
+DHGE_s38_default_53_effect = {
+	if = {
+		limit = { check_variable = { DHGE_s38_a_53 < 1 } }
+		set_variable = { DHGE_s38_a_53 = 1 }
+		set_variable = { DHGE_s38_oath = 1 }
+		set_temp_variable = { DHGE_s38_credit_change = 3 }
+		DHGE_s38_credit_up_effect = yes
+		add_to_variable = { DHGE_s38_obey = -8 }
+	}
+	DHGE_s38_refresh_effect = yes
+}
+
+DHGE_s38_default_54_effect = {
+	DHGE_s38_london_effect = yes
+	if = {
+		limit = { check_variable = { DHGE_s38_london < 1 } }
+		set_variable = { DHGE_s38_a_54 = 1 }
+		set_temp_variable = { DHGE_s38_debt_change = -8 }
+		set_temp_variable = { DHGE_s38_debt_reason = 2 }
+		DHGE_s38_debt_effect = yes
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_london = 1 } }
+		set_variable = { DHGE_s38_a_54 = 2 }
+		set_temp_variable = { DHGE_s38_debt_change = -4 }
+		set_temp_variable = { DHGE_s38_debt_reason = 30 }
+		DHGE_s38_debt_effect = yes
+	}
+	else = {
+		set_variable = { DHGE_s38_a_54 = 3 }
+	}
+	DHGE_s38_refresh_effect = yes
+}
+
+DHGE_s38_default_55_effect = {
+	set_variable = { DHGE_s38_a_55 = 1 }
+	DHGE_s38_refresh_effect = yes
+}
+
+DHGE_s38_default_82_effect = {
+	set_variable = { DHGE_s38_a_82 = 2 }
+	DHGE_s38_refresh_effect = yes
+}
+
+DHGE_s38_default_83_effect = {
+	set_variable = { DHGE_s38_a_83 = 3 }
+	DHGE_s38_refresh_effect = yes
+}

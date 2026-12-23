@@ -1,0 +1,655 @@
+# Endings of the September plot: what is still missing, the judgement of day 90 and day 150, the caretaker months, who is
+# head of state, and the change into one of the two old German trees. Scope of every effect: GER, no arguments.
+
+# ---- Thresholds
+
+# The one place that writes DHGE_s38_need_*. The page of the endings, the missions and the judgement only read them.
+# DHGE_s38_republic_shut is the same answer as a flag, because a focus hides on flags (DHGE_GER_s38_election_law).
+DHGE_s38_needs_effect = {
+	set_variable = { DHGE_s38_need_obey_mil = 60 }
+	set_variable = { DHGE_s38_need_gs = 50 }
+	set_variable = { DHGE_s38_need_credit = 60 }
+	set_variable = { DHGE_s38_need_civ = 55 }
+	set_variable = { DHGE_s38_need_obey_rep = 40 }
+	# Focus 27: the state has said its name in advance.
+	if = {
+		limit = { has_country_flag = DHGE_s38_name_pledged has_country_flag = DHGE_s38_route_military }
+		add_to_variable = { DHGE_s38_need_obey_mil = -5 }
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_name_pledged has_country_flag = DHGE_s38_route_republic }
+		add_to_variable = { DHGE_s38_need_obey_rep = -5 }
+	}
+	# Mission M12: the parties have agreed on a list.
+	if = {
+		limit = { has_country_flag = DHGE_s38_m12_won }
+		add_to_variable = { DHGE_s38_need_gs = -10 }
+		add_to_variable = { DHGE_s38_need_civ = -10 }
+	}
+	if = {
+		limit = { DHGE_s38_end_rep_shut_trigger = yes }
+		if = {
+			limit = { NOT = { has_country_flag = DHGE_s38_republic_shut } }
+			set_country_flag = DHGE_s38_republic_shut
+			mark_focus_tree_layout_dirty = yes
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = DHGE_s38_republic_shut }
+		clr_country_flag = DHGE_s38_republic_shut
+		mark_focus_tree_layout_dirty = yes
+	}
+}
+
+# Before the page of day 90 or day 150 is read, and again when it is settled without an answer.
+DHGE_s38_judge_effect = {
+	DHGE_s38_settle_m12_effect = yes
+	DHGE_s38_needs_effect = yes
+	if = {
+		limit = { DHGE_s38_beck_goes_trigger = yes }
+		set_country_flag = DHGE_s38_beck_left
+		set_variable = { DHGE_s38_beck_left_day = DHGE_s38_day }
+		DHGE_s38_head_military_effect = yes
+	}
+}
+
+# ---- Heads of state
+
+DHGE_s38_head_beck_effect = {
+	if = {
+		limit = {
+			has_character = GER_Ludwig_Beck
+			NOT = { GER_Ludwig_Beck = { is_country_leader = yes } }
+		}
+		if = {
+			limit = { has_idea = GER_Ludwig_Beck_CoArmy }
+			deactivate_advisor = GER_Ludwig_Beck_CoArmy
+		}
+		if = {
+			limit = { GER_Ludwig_Beck = { can_be_country_leader = yes } }
+			promote_character = { character = GER_Ludwig_Beck ideology = military_dictatorship }
+		}
+		else = {
+			add_country_leader_role = {
+				character = GER_Ludwig_Beck
+				promote_leader = yes
+				country_leader = {
+					ideology = military_dictatorship
+					traits = { POSITION_Militarbefehlshaber SUBIDEOLOGY_Military_Dictatorship L_Old_General }
+				}
+			}
+		}
+		# A focus of the old tree asks for this flag before it gives him the same role again.
+		set_country_flag = DHGE_mil_beck_leader_added
+		DHGE_s38_head_refresh_effect = yes
+	}
+}
+
+# Beck while he sits, otherwise Witzleben, who has had his role since the coup.
+DHGE_s38_head_military_effect = {
+	if = {
+		limit = { DHGE_s38_beck_sits_trigger = yes }
+		DHGE_s38_head_beck_effect = yes
+	}
+	else_if = {
+		limit = {
+			has_character = GER_Erwin_von_Witzleben
+			NOT = { GER_Erwin_von_Witzleben = { is_country_leader = yes } }
+		}
+		if = {
+			limit = { GER_Erwin_von_Witzleben = { can_be_country_leader = yes } }
+			promote_character = { character = GER_Erwin_von_Witzleben ideology = military_dictatorship }
+		}
+		else = {
+			add_country_leader_role = {
+				character = GER_Erwin_von_Witzleben
+				promote_leader = yes
+				country_leader = {
+					ideology = military_dictatorship
+					traits = { POSITION_Militarbefehlshaber SUBIDEOLOGY_Military_Dictatorship }
+				}
+			}
+		}
+		DHGE_s38_head_refresh_effect = yes
+	}
+}
+
+# Provisional chancellor until there is an election. The government has to be democratic already.
+DHGE_s38_head_republic_effect = {
+	if = {
+		limit = {
+			has_character = GER_Carl_Friedrich_Goerdeler
+			NOT = { GER_Carl_Friedrich_Goerdeler = { is_country_leader = yes } }
+		}
+		if = {
+			limit = { has_idea = GER_Carl_Friedrich_Goerdeler_Deputy }
+			deactivate_advisor = GER_Carl_Friedrich_Goerdeler_Deputy
+		}
+		if = {
+			limit = { has_idea = GER_Carl_Friedrich_Goerdeler_AM }
+			deactivate_advisor = GER_Carl_Friedrich_Goerdeler_AM
+		}
+		if = {
+			limit = { GER_Carl_Friedrich_Goerdeler = { can_be_country_leader = yes } }
+			promote_character = { character = GER_Carl_Friedrich_Goerdeler ideology = national_conservatism }
+		}
+		else = {
+			set_portraits = {
+				character = GER_Carl_Friedrich_Goerdeler
+				civilian = { large = "GFX_P_GER_Carl_Friedrich_Goerdeler_0" }
+			}
+			add_country_leader_role = {
+				character = GER_Carl_Friedrich_Goerdeler
+				promote_leader = yes
+				country_leader = {
+					ideology = national_conservatism
+					traits = { POSITION_Reichskanzler SUBIDEOLOGY_National_Conservatism }
+				}
+			}
+		}
+		DHGE_s38_head_refresh_effect = yes
+	}
+}
+
+# on_ruling_party_change does this when the party changes; here only the person may have.
+DHGE_s38_head_refresh_effect = {
+	DHGE_v650_refresh_character_tokens_effect = yes
+	DHGE_refresh_coalition_strip_effect = yes
+	add_to_variable = { DHGE_v690_ui_theme_dirty = 1 }
+	add_to_variable = { DHGE_hog_dirty = 1 }
+}
+
+# ---- The answers to .56. The option closes its window afterwards; the bill (.156) comes last.
+
+DHGE_s38_choose_military_effect = {
+	set_variable = { DHGE_s38_a_56 = 1 }
+	set_variable = { DHGE_s38_end_steps = 0 }
+	DHGE_s38_handover_military_effect = yes
+}
+DHGE_s38_choose_republic_effect = {
+	set_variable = { DHGE_s38_a_56 = 2 }
+	set_variable = { DHGE_s38_end_steps = 0 }
+	DHGE_s38_handover_republic_effect = yes
+}
+
+# Day 90. A pledged name that does not come true costs five more.
+DHGE_s38_choose_caretaker_effect = {
+	set_variable = { DHGE_s38_a_56 = 3 }
+	set_country_flag = DHGE_s38_caretaker
+	set_temp_variable = { DHGE_s38_seat_loss = -10 }
+	if = {
+		limit = {
+			has_country_flag = DHGE_s38_name_pledged
+			NOT = { DHGE_s38_can_military_trigger = yes }
+			NOT = { DHGE_s38_can_republic_trigger = yes }
+		}
+		set_temp_variable = { DHGE_s38_seat_loss = -15 }
+	}
+	add_to_variable = { DHGE_s38_seat_gs = DHGE_s38_seat_loss }
+	add_to_variable = { DHGE_s38_seat_wk3 = DHGE_s38_seat_loss }
+	add_to_variable = { DHGE_s38_seat_ost = DHGE_s38_seat_loss }
+	add_to_variable = { DHGE_s38_seat_civ = DHGE_s38_seat_loss }
+	# Room for 15 more foreign credit, once. The credit itself does not move.
+	add_to_variable = { DHGE_s38_credit_gain = -15 }
+	clamp_variable = { var = DHGE_s38_credit_gain min = 0 max = 40 }
+	if = {
+		limit = { NOT = { has_idea = DHGE_s38_caretaker_spirit } }
+		add_ideas = DHGE_s38_caretaker_spirit
+	}
+	if = {
+		limit = { NOT = { has_active_mission = DHGE_s38_m_enough_ministers } }
+		activate_mission = DHGE_s38_m_enough_ministers
+	}
+	DHGE_s38_needs_effect = yes
+	DHGE_s38_refresh_effect = yes
+	DHGE_s38_seat_check_effect = yes
+	log = "DHGE_S38_TABLE caretaker gs=[?DHGE_s38_seat_gs] wk3=[?DHGE_s38_seat_wk3] ost=[?DHGE_s38_seat_ost] civ=[?DHGE_s38_seat_civ] date=[GetDateText]"
+}
+
+# Day 150 without a result. One step lower, two when no list of ministers came together either.
+DHGE_s38_weak_steps_effect = {
+	set_variable = { DHGE_s38_end_steps = 1 }
+	if = {
+		limit = { has_country_flag = DHGE_s38_m12_lost }
+		set_variable = { DHGE_s38_end_steps = 2 }
+	}
+}
+DHGE_s38_choose_weak_military_effect = {
+	set_variable = { DHGE_s38_a_56 = 4 }
+	DHGE_s38_weak_steps_effect = yes
+	DHGE_s38_handover_military_effect = yes
+}
+DHGE_s38_choose_weak_republic_effect = {
+	set_variable = { DHGE_s38_a_56 = 5 }
+	DHGE_s38_weak_steps_effect = yes
+	DHGE_s38_handover_republic_effect = yes
+}
+DHGE_s38_choose_reichenau_effect = {
+	set_variable = { DHGE_s38_a_56 = 6 }
+	set_country_flag = DHGE_s38_end_reichenau
+	set_country_flag = DHGE_s38_want_190
+}
+
+# Day 90 and day 150 settled without an answer: what the first option of the page would have been.
+DHGE_s38_default_56_effect = {
+	DHGE_s38_judge_effect = yes
+	if = {
+		limit = { DHGE_s38_ending_open_trigger = yes }
+		if = {
+			limit = { DHGE_s38_can_military_trigger = yes }
+			DHGE_s38_choose_military_effect = yes
+		}
+		else_if = {
+			limit = { DHGE_s38_can_republic_trigger = yes }
+			DHGE_s38_choose_republic_effect = yes
+		}
+		else_if = {
+			limit = { NOT = { has_country_flag = DHGE_s38_caretaker } }
+			DHGE_s38_choose_caretaker_effect = yes
+		}
+		else_if = {
+			limit = { DHGE_s38_last_reichenau_trigger = yes }
+			DHGE_s38_choose_reichenau_effect = yes
+		}
+		else_if = {
+			limit = { DHGE_s38_last_republic_trigger = yes }
+			DHGE_s38_choose_weak_republic_effect = yes
+		}
+		else = {
+			DHGE_s38_choose_weak_military_effect = yes
+		}
+		DHGE_s38_open_bill_effect = yes
+	}
+}
+
+# The routes outside this version (.190): the army takes over from the lowest start.
+DHGE_s38_choose_no_route_effect = {
+	set_variable = { DHGE_s38_a_190 = 1 }
+	set_variable = { DHGE_s38_end_steps = 3 }
+	DHGE_s38_handover_military_effect = yes
+}
+DHGE_s38_default_190_effect = {
+	if = {
+		limit = { DHGE_s38_ending_open_trigger = yes }
+		DHGE_s38_choose_no_route_effect = yes
+	}
+}
+
+# The table is closed by now, so the last page opens itself. Nothing happens unless the plot has ended.
+DHGE_s38_open_bill_effect = {
+	if = {
+		limit = { DHGE_s38_ok_156_trigger = yes }
+		set_country_flag = DHGE_s38_had_156
+		clr_country_flag = DHGE_s38_want_156
+		set_variable = { DHGE_s38_open = 1156 }
+		log = "DHGE_S38_TABLE open 156 day=[?DHGE_s38_day] date=[GetDateText]"
+		country_event = { id = DHGE_s38_ger.156 }
+	}
+}
+DHGE_s38_default_156_effect = { set_variable = { DHGE_s38_a_156 = 1 } }
+
+# ---- Mission M12, day 90 to 149
+
+DHGE_s38_settle_m12_effect = {
+	if = {
+		limit = {
+			has_country_flag = DHGE_s38_caretaker
+			check_variable = { DHGE_s38_day > 148 }
+			NOT = { has_country_flag = DHGE_s38_m12_won }
+			NOT = { has_country_flag = DHGE_s38_m12_lost }
+		}
+		if = {
+			limit = { DHGE_s38_three_seats_trigger = yes }
+			set_country_flag = DHGE_s38_m12_won
+			log = "DHGE_S38_TABLE M12 won date=[GetDateText]"
+		}
+		else = {
+			set_country_flag = DHGE_s38_m12_lost
+			log = "DHGE_S38_TABLE M12 lost date=[GetDateText]"
+		}
+		if = {
+			limit = { has_active_mission = DHGE_s38_m_enough_ministers }
+			remove_mission = DHGE_s38_m_enough_ministers
+		}
+	}
+}
+
+# ---- Two decisions of the caretaker months. The decision has taken the agenda point.
+
+# Swear again: event .53 opens a second time and changes only the text of the oath.
+DHGE_s38_d_oath_effect = {
+	set_country_flag = DHGE_s38_oath_again
+	add_to_variable = { DHGE_s38_obey = -5 }
+	add_to_variable = { DHGE_s38_seat_wk3 = -5 }
+	set_country_flag = DHGE_s38_want_53
+	DHGE_s38_refresh_effect = yes
+	DHGE_s38_table_advance_effect = yes
+}
+
+# Another way: focus 19b or 19c is undone, and with it the pledge of focus 27.
+DHGE_s38_d_switch_effect = {
+	set_country_flag = DHGE_s38_switched
+	add_to_variable = { DHGE_s38_seat_civ = -10 }
+	add_to_variable = { DHGE_s38_credit = -5 }
+	if = {
+		limit = { has_completed_focus = DHGE_GER_s38_election_law }
+		uncomplete_national_focus = { focus = DHGE_GER_s38_election_law uncomplete_children = yes refund_political_power = no }
+	}
+	if = {
+		limit = { has_completed_focus = DHGE_GER_s38_martial_again }
+		uncomplete_national_focus = { focus = DHGE_GER_s38_martial_again uncomplete_children = yes refund_political_power = no }
+	}
+	if = {
+		limit = { has_completed_focus = DHGE_GER_s38_state_name }
+		uncomplete_national_focus = { focus = DHGE_GER_s38_state_name uncomplete_children = yes refund_political_power = no }
+	}
+	clr_country_flag = DHGE_s38_route_republic
+	clr_country_flag = DHGE_s38_route_military
+	clr_country_flag = DHGE_s38_name_pledged
+	mark_focus_tree_layout_dirty = yes
+	DHGE_s38_needs_effect = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+# ---- What a window of the caretaker months gives without an answer
+
+# The general staff's man, or the civilians' where Halder has left.
+DHGE_s38_default_96_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_s38_gs_left } }
+		set_variable = { DHGE_s38_a_96 = 1 }
+		add_to_variable = { DHGE_s38_seat_gs = 15 }
+		add_to_variable = { DHGE_s38_seat_civ = -10 }
+	}
+	else = {
+		DHGE_s38_civil_minister_effect = yes
+	}
+}
+DHGE_s38_civil_minister_effect = {
+	set_variable = { DHGE_s38_a_96 = 2 }
+	add_to_variable = { DHGE_s38_seat_civ = 15 }
+	add_to_variable = { DHGE_s38_seat_wk3 = -10 }
+}
+DHGE_s38_default_97_effect = {
+	set_variable = { DHGE_s38_a_97 = 1 }
+	add_to_variable = { DHGE_s38_obey = 5 }
+	add_to_variable = { DHGE_s38_border = 5 }
+}
+DHGE_s38_default_98_effect = {
+	set_variable = { DHGE_s38_a_98 = 1 }
+	add_to_variable = { DHGE_s38_obey = 3 }
+	add_to_variable = { DHGE_s38_seat_civ = -5 }
+}
+# The army's money, or the election day where Halder has left.
+DHGE_s38_default_99_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_s38_gs_left } }
+		set_variable = { DHGE_s38_a_99 = 1 }
+		add_to_variable = { DHGE_s38_seat_gs = 15 }
+		set_temp_variable = { DHGE_s38_debt_change = 3 }
+		set_temp_variable = { DHGE_s38_debt_reason = 19 }
+		DHGE_s38_debt_effect = yes
+	}
+	else = {
+		DHGE_s38_name_vote_day_effect = yes
+	}
+}
+DHGE_s38_name_vote_day_effect = {
+	set_variable = { DHGE_s38_a_99 = 2 }
+	set_country_flag = DHGE_s38_named_vote_day
+	add_to_variable = { DHGE_s38_seat_civ = 15 }
+	add_to_variable = { DHGE_s38_seat_gs = -5 }
+}
+
+# .98c: nobody watches the back rooms. Stage 3 is the siege, which has a window of its own.
+DHGE_s38_back_rooms_effect = {
+	if = {
+		limit = {
+			check_variable = { DHGE_s38_ss_stage > 0 }
+			check_variable = { DHGE_s38_ss_stage < 3 }
+		}
+		add_to_variable = { DHGE_s38_ss_stage = 1 }
+		if = {
+			limit = { check_variable = { DHGE_s38_ss_stage = 3 } }
+			set_country_flag = DHGE_s38_want_69
+		}
+	}
+}
+
+# ---- Two promises with a date. They fall due with the final form of state, not on entering the caretaker months.
+
+DHGE_s38_broken_transfer_effect = {
+	if = {
+		limit = {
+			has_country_flag = DHGE_s38_promised_transfer
+			NOT = { has_country_flag = DHGE_s38_broke_transfer }
+		}
+		set_country_flag = DHGE_s38_broke_transfer
+		add_to_variable = { DHGE_s38_credit = -15 }
+	}
+}
+DHGE_s38_broken_vote_effect = {
+	if = {
+		limit = {
+			has_country_flag = DHGE_s38_named_vote_day
+			NOT = { has_country_flag = DHGE_s38_broke_vote }
+		}
+		set_country_flag = DHGE_s38_broke_vote
+		add_to_variable = { DHGE_s38_credit = -15 }
+	}
+}
+
+# ---- Handover. DHGE_s38_end_steps says how far below the plot's own numbers the new government starts.
+# The old enter effects of the two trees must not run here: they retire Hitler, move 30 to 40 % of the parties and put
+# Beck or Otto Wels in office. What goes on by itself afterwards (austerity, the vote in the border districts, the closed
+# old debt system) hangs on flags and hidden events and is not touched.
+
+DHGE_s38_handover_military_effect = {
+	if = {
+		limit = { DHGE_s38_ending_open_trigger = yes }
+		DHGE_s38_broken_transfer_effect = yes
+		DHGE_s38_broken_vote_effect = yes
+		DHGE_s38_refresh_effect = yes
+		set_country_flag = DHGE_s38_ending_military
+		DHGE_s38_handover_before_effect = yes
+		set_country_flag = DHGE_mil_coup_active
+		set_country_flag = DHGE_mil_phase2_open
+
+		set_temp_variable = { DHGE_s38_step = DHGE_s38_end_steps }
+		multiply_temp_variable = { DHGE_s38_step = -10 }
+		# The flag keeps DHGE_mil_init_balance_effect from writing 55, 45 and 50 over these.
+		set_country_flag = DHGE_mil_bal_init
+		set_variable = { DHGE_mil_bal_okh = DHGE_s38_obey }
+		add_to_variable = { DHGE_mil_bal_okh = DHGE_s38_step }
+		clamp_variable = { var = DHGE_mil_bal_okh min = 25 max = 100 }
+		set_variable = { DHGE_mil_bal_crown = DHGE_s38_seat_ost }
+		clamp_variable = { var = DHGE_mil_bal_crown min = 25 max = 100 }
+		set_variable = { DHGE_mil_bal_junker = DHGE_s38_seat_gs }
+		add_to_variable = { DHGE_mil_bal_junker = DHGE_s38_step }
+		clamp_variable = { var = DHGE_mil_bal_junker min = 25 max = 100 }
+
+		if = {
+			limit = { check_variable = { DHGE_s38_end_steps < 1 } check_variable = { DHGE_s38_obey > 69 } }
+			set_popularities = { authoritarian = 48 fascist = 36 democratic = 9 socialist = 5 communist = 2 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_end_steps < 1 } }
+			set_popularities = { authoritarian = 45 fascist = 40 democratic = 8 socialist = 5 communist = 2 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_end_steps < 2 } }
+			set_popularities = { authoritarian = 41 fascist = 45 democratic = 7 socialist = 5 communist = 2 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_end_steps < 3 } }
+			set_popularities = { authoritarian = 38 fascist = 49 democratic = 6 socialist = 5 communist = 2 }
+		}
+		else = {
+			set_popularities = { authoritarian = 35 fascist = 53 democratic = 5 socialist = 5 communist = 2 }
+		}
+		DHGE_s38_head_military_effect = yes
+		DHGE_mil_recruit_characters_effect = yes
+		# The super event of the old tree is about 1933.
+		set_global_flag = DHGE_se_fired_ger_2
+
+		load_focus_tree = { tree = DHGE_GER_military_empire keep_completed = yes }
+		# Six years of rearmament are behind us: marked as done, without the reward.
+		unlock_national_focus = DHGE_mil_dismantle_nazi_autarky
+		unlock_national_focus = DHGE_mil_schacht_goerdeler_finance
+		unlock_national_focus = DHGE_mil_ruhr_steel_consortium
+		unlock_national_focus = DHGE_mil_v230_krupp_thyssen_forges
+		unlock_national_focus = DHGE_mil_prussian_state_railways
+		unlock_national_focus = DHGE_mil_silesian_coal_synthetic
+		unlock_national_focus = DHGE_mil_v230_electric_autobahn_spine
+		unlock_national_focus = DHGE_mil_krupp_rheinmetall_arsenal
+		unlock_national_focus = DHGE_mil_purge_ss_and_nazis
+		unlock_national_focus = DHGE_mil_restore_great_general_staff
+		unlock_national_focus = DHGE_mil_rehabilitate_anti_nazi_officers
+		unlock_national_focus = DHGE_mil_v230_kriegsmarine_dock_bill
+		unlock_national_focus = DHGE_mil_berlin_martial_law
+		unlock_national_focus = DHGE_mil_abrogate_versailles_dignity
+		unlock_national_focus = DHGE_mil_dissolve_nsdap
+		unlock_national_focus = DHGE_mil_saar_and_rhineland_shield
+		unlock_national_focus = DHGE_mil_austrian_federation_treaty
+		unlock_national_focus = DHGE_mil_v230_spanish_volunteer_corps
+		mark_focus_tree_layout_dirty = yes
+		DHGE_s38_head_refresh_effect = yes
+		log = "DHGE_S38_HANDOVER military steps=[?DHGE_s38_end_steps] okh=[?DHGE_mil_bal_okh] crown=[?DHGE_mil_bal_crown] junker=[?DHGE_mil_bal_junker] leader=[This.GetLeader] date=[GetDateText]"
+	}
+}
+
+DHGE_s38_handover_republic_effect = {
+	if = {
+		limit = { DHGE_s38_ending_open_trigger = yes }
+		# A date for the vote holds only if the republic comes on its own strength; the presidential cabinet puts it off.
+		if = {
+			limit = { check_variable = { DHGE_s38_end_steps > 0 } }
+			DHGE_s38_broken_vote_effect = yes
+		}
+		DHGE_s38_refresh_effect = yes
+		set_country_flag = DHGE_s38_ending_republic
+		DHGE_s38_handover_before_effect = yes
+		if = {
+			limit = { has_idea = DHGE_s38_martial_law }
+			remove_ideas = DHGE_s38_martial_law
+		}
+		set_country_flag = DHGE_wei_republic_active
+		set_country_flag = DHGE_wei_phase2_open
+
+		set_temp_variable = { DHGE_s38_step = DHGE_s38_end_steps }
+		multiply_temp_variable = { DHGE_s38_step = -10 }
+		# The flag keeps DHGE_wei_init_coalition_effect from writing 62 and 35 over these.
+		set_country_flag = DHGE_wei_coalition_init
+		set_variable = { DHGE_wei_coalition_support = DHGE_s38_credit }
+		add_to_variable = { DHGE_wei_coalition_support = DHGE_s38_seat_civ }
+		multiply_variable = { DHGE_wei_coalition_support = 0.5 }
+		round_variable = DHGE_wei_coalition_support
+		add_to_variable = { DHGE_wei_coalition_support = DHGE_s38_step }
+		clamp_variable = { var = DHGE_wei_coalition_support min = 30 max = 100 }
+		set_variable = { DHGE_wei_extremism = 40 }
+		if = {
+			limit = { check_variable = { DHGE_s38_end_steps = 1 } }
+			set_variable = { DHGE_wei_extremism = 43 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_s38_end_steps > 1 } }
+			set_variable = { DHGE_wei_extremism = 45 }
+		}
+
+		# Ministers and laws are checked the moment the government changes, so the permissions come first.
+		set_country_flag = Allows_Authoritarian_Ministers
+		set_country_flag = Allows_Fascists_Ministers
+		# No election before there is an election event; the old one would come every few months and do nothing.
+		set_politics = { ruling_party = democratic elections_allowed = no }
+		if = {
+			limit = { check_variable = { DHGE_s38_end_steps < 1 } check_variable = { DHGE_s38_credit > 69 } }
+			set_popularities = { democratic = 34 socialist = 18 authoritarian = 18 fascist = 27 communist = 3 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_end_steps < 1 } }
+			set_popularities = { democratic = 30 socialist = 16 authoritarian = 19 fascist = 32 communist = 3 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_end_steps < 2 } }
+			set_popularities = { democratic = 27 socialist = 18 authoritarian = 19 fascist = 33 communist = 3 }
+		}
+		else = {
+			set_popularities = { democratic = 26 socialist = 19 authoritarian = 17 fascist = 35 communist = 3 }
+		}
+		set_party_name = {
+			ideology = democratic
+			long_name = DHGE_s38_party_provisional_long
+			name = DHGE_s38_party_provisional
+		}
+		add_ideas = limited_civil_liberties
+		DHGE_s38_head_republic_effect = yes
+		DHGE_wei_recruit_characters_effect = yes
+		# The super event of the old tree is about 1933.
+		set_global_flag = DHGE_se_fired_ger_3
+
+		load_focus_tree = { tree = DHGE_GER_weimar_republic keep_completed = yes }
+		# What the years since 1933 have already settled: marked as done, without the reward.
+		unlock_national_focus = DHGE_wei_end_great_depression
+		unlock_national_focus = DHGE_wei_republican_army_oath
+		unlock_national_focus = DHGE_wei_defeat_enabling_act
+		unlock_national_focus = DHGE_wei_locarno_revision
+		unlock_national_focus = DHGE_wei_ban_extremist_militias
+		unlock_national_focus = DHGE_wei_saar_plebiscite_return
+		unlock_national_focus = DHGE_wei_austrian_democratic_union
+		mark_focus_tree_layout_dirty = yes
+		DHGE_s38_head_refresh_effect = yes
+		log = "DHGE_S38_HANDOVER republic steps=[?DHGE_s38_end_steps] support=[?DHGE_wei_coalition_support] extremism=[?DHGE_wei_extremism] leader=[This.GetLeader] date=[GetDateText]"
+	}
+}
+
+# The part both ways share. The tree change drops every mark of DHGE_GER_sep38, so what the last page and later chapters
+# want to know is kept as flags.
+DHGE_s38_handover_before_effect = {
+	set_country_flag = DHGE_s38_table_closed
+	set_country_flag = DHGE_route_locked
+	if = { limit = { has_completed_focus = DHGE_GER_s38_open_gate } set_country_flag = DHGE_s38_f_open_gate }
+	if = { limit = { has_completed_focus = DHGE_GER_s38_every_name } set_country_flag = DHGE_s38_f_every_name }
+	if = { limit = { has_completed_focus = DHGE_GER_s38_officers_testify } set_country_flag = DHGE_s38_f_officers_testify }
+	if = { limit = { has_completed_focus = DHGE_GER_s38_workers_in } set_country_flag = DHGE_s38_f_workers_in }
+	if = { limit = { has_completed_focus = DHGE_GER_s38_to_london } set_country_flag = DHGE_s38_f_to_london }
+
+	if = { limit = { has_idea = DHGE_s38_caretaker_spirit } remove_ideas = DHGE_s38_caretaker_spirit }
+	if = { limit = { has_idea = DHGE_s38_three_signatures } remove_ideas = DHGE_s38_three_signatures }
+	# Obedience and foreign credit count no longer, so their spirits go too. DHGE_s38_refresh_effect leaves them alone from now on.
+	if = { limit = { has_idea = DHGE_s38_obey_low } remove_ideas = DHGE_s38_obey_low }
+	if = { limit = { has_idea = DHGE_s38_obey_mid } remove_ideas = DHGE_s38_obey_mid }
+	if = { limit = { has_idea = DHGE_s38_obey_high } remove_ideas = DHGE_s38_obey_high }
+	if = { limit = { has_idea = DHGE_s38_credit_low } remove_ideas = DHGE_s38_credit_low }
+	if = {
+		limit = { has_active_mission = DHGE_s38_m_enough_ministers }
+		remove_mission = DHGE_s38_m_enough_ministers
+	}
+	# Deadlines that only the table could still settle. The austerity months (M11) and a vote that is booked go on.
+	if = { limit = { has_active_mission = DHGE_s38_m_munich } remove_mission = DHGE_s38_m_munich }
+	if = { limit = { has_active_mission = DHGE_s38_m_mutiny } remove_mission = DHGE_s38_m_mutiny }
+	# Won on the last evening: the page has not been shown yet, and no scheduler is left to show it.
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_94 }
+		clr_country_flag = DHGE_s38_want_94
+		country_event = { id = DHGE_s38_ger.94 days = 1 }
+	}
+	DHGE_s38_leave_cze_war_effect = yes
+	if = { limit = { has_active_mission = DHGE_s38_m_partition } remove_mission = DHGE_s38_m_partition }
+
+	# Two hundred rewards of the two trees move this balance; the coup had taken it away with the party.
+	if = {
+		limit = { NOT = { has_power_balance = { id = DHGE_bop_GER } } }
+		set_power_balance = {
+			id = DHGE_bop_GER
+			left_side = DHGE_bop_GER_left
+			right_side = DHGE_bop_GER_right
+			set_default = yes
+		}
+	}
+
+	# The SS as a faction and as a reserve, which the marked focuses would have ended.
+	set_temp_variable = { faction_id = 17 }
+	remove_active_faction = yes
+	set_temp_variable = { reserve_or_militia_id = 10 }
+	remove_possible_reserve_or_militia_effect = yes
+}

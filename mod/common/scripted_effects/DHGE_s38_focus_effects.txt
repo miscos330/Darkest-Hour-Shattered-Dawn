@@ -1,0 +1,396 @@
+# Rewards of the focus tree DHGE_GER_sep38, one effect per focus. Scope: GER, no arguments.
+# The country flags set here also hide the other half of a choice (allow_branch in DHGE_GER_sep38_focus.txt). Whoever
+# changes one of them, or what became of Hitler and Goering, calls mark_focus_tree_layout_dirty = yes afterwards.
+
+# ---- The border
+
+DHGE_s38_focus_stay_put_effect = {
+	set_country_flag = DHGE_s38_stay_put
+	add_to_variable = { DHGE_s38_chips = 1 }
+	country_event = { id = DHGE_s38_ger.971 days = 30 }
+	country_event = { id = DHGE_s38_ger.971 days = 60 }
+	country_event = { id = DHGE_s38_ger.971 days = 90 }
+	country_event = { id = DHGE_s38_ger.971 days = 120 }
+	mark_focus_tree_layout_dirty = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+# From the hidden .971: the divisions stay in the field, until the border is settled one way or the other.
+DHGE_s38_stay_put_month_effect = {
+	if = {
+		limit = {
+			DHGE_s38_coup_done = yes
+			has_country_flag = DHGE_s38_stay_put
+			NOT = { has_global_flag = DHGE_s38_cze_signed }
+			NOT = { has_country_flag = DHGE_s38_sudeten_transferred }
+			NOT = { has_country_flag = DHGE_s38_withdrawal_signed }
+			NOT = { has_country_flag = DHGE_s38_table_closed }
+			NOT = { has_war_with = CZE }
+		}
+		set_temp_variable = { DHGE_s38_debt_change = 1 }
+		set_temp_variable = { DHGE_s38_debt_reason = 10 }
+		DHGE_s38_debt_effect = yes
+		DHGE_s38_refresh_effect = yes
+	}
+}
+
+DHGE_s38_focus_twenty_km_effect = {
+	set_country_flag = DHGE_s38_twenty_km
+	add_to_variable = { DHGE_s38_border = -20 }
+	add_to_variable = { DHGE_s38_seat_gs = -5 }
+	mark_focus_tree_layout_dirty = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+# The choice itself is made in event .122.
+DHGE_s38_focus_september_paper_effect = {
+	set_country_flag = DHGE_s38_want_122
+	DHGE_s38_refresh_effect = yes
+	DHGE_s38_table_advance_effect = yes
+}
+
+DHGE_s38_focus_commission_effect = {
+	add_political_power = -10
+	DHGE_s38_start_partition_effect = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+# The calendar asks for .54 on day 84. A trip that starts on day 77 ends after that hour.
+DHGE_s38_focus_to_london_effect = {
+	if = {
+		limit = { check_variable = { DHGE_s38_day > 83 } }
+		set_country_flag = DHGE_s38_want_54
+		DHGE_s38_table_advance_effect = yes
+	}
+}
+
+# ---- The SS and the police
+
+DHGE_s38_focus_skulls_off_effect = {
+	set_country_flag = DHGE_s38_ss_dissolved
+	set_variable = { DHGE_s38_ss_stage = 0 }
+	add_to_variable = { DHGE_s38_seat_wk3 = 10 }
+	add_manpower = -300
+	DHGE_s38_drop_ss_templates_effect = yes
+	DHGE_s38_disband_death_heads_effect = yes
+	mark_focus_tree_layout_dirty = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+# Whoever still serves under these two templates is sent home, his rifle goes to the depot.
+DHGE_s38_drop_ss_templates_effect = {
+	if = {
+		limit = { has_template = "SS-Infanterie-Regiment (mot.)" }
+		delete_unit_template_and_units = { division_template = "SS-Infanterie-Regiment (mot.)" disband = yes }
+	}
+	if = {
+		limit = { has_template = "SS-Verfügungstruppe" }
+		delete_unit_template_and_units = { division_template = "SS-Verfügungstruppe" disband = yes }
+	}
+}
+
+# The two guard regiments of the camps. No soldier of theirs goes over to the army in either focus.
+DHGE_s38_disband_death_heads_effect = {
+	if = {
+		limit = { has_template = "SS-Totenkopfstandarte" }
+		delete_unit_template_and_units = { division_template = "SS-Totenkopfstandarte" disband = yes }
+	}
+}
+
+# The Leibstandarte and three regiments of the SS-Verfügungstruppe keep their men and vehicles. Their old templates go
+# a day later (.972): deleting them in the same tick could take a regiment along.
+DHGE_s38_focus_new_tunic_effect = {
+	set_country_flag = DHGE_s38_ss_in_army
+	set_variable = { DHGE_s38_ss_stage = 0 }
+	add_to_variable = { DHGE_s38_credit = -10 }
+	add_to_variable = { DHGE_s38_seat_ost = -10 }
+	if = {
+		limit = { NOT = { has_template = "Infanterie-Regiment (mot.) 1938" } }
+		division_template = {
+			name = "Infanterie-Regiment (mot.) 1938"
+			regiments = {
+				motorized = { x = 0 y = 0 }
+				motorized = { x = 0 y = 1 }
+				motorized = { x = 0 y = 2 }
+			}
+			support = {
+				signal_company = { x = 0 y = 0 }
+			}
+		}
+	}
+	every_country_division = {
+		limit = { division_has_majority_template = SS_motorized }
+		change_division_template = { division_template = "Infanterie-Regiment (mot.) 1938" }
+	}
+	country_event = { id = DHGE_s38_ger.972 days = 1 }
+	DHGE_s38_disband_death_heads_effect = yes
+	mark_focus_tree_layout_dirty = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+# The office that draws up the lists is closed. .36 and .41 look at the flag, so does mission M5.
+DHGE_s38_focus_drawer_effect = {
+	set_country_flag = DHGE_s38_drawer_done
+	# .36 may have left 14 days of it; the new 30 days replace them.
+	if = {
+		limit = { has_idea = DHGE_s38_police_disorder }
+		remove_ideas = DHGE_s38_police_disorder
+	}
+	add_timed_idea = { idea = DHGE_s38_police_disorder days = 30 }
+	DHGE_s38_refresh_effect = yes
+}
+
+# ---- The cabinet
+
+DHGE_s38_focus_halder_list_effect = {
+	set_country_flag = DHGE_s38_cabinet_formed
+	set_country_flag = DHGE_s38_cabinet_halder
+	add_to_variable = { DHGE_s38_seat_gs = 5 }
+	add_to_variable = { DHGE_s38_obey = 3 }
+	add_to_variable = { DHGE_s38_seat_civ = -5 }
+	DHGE_s38_neurath_minister_effect = yes
+	mark_focus_tree_layout_dirty = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+DHGE_s38_focus_schacht_desk_effect = {
+	set_country_flag = DHGE_s38_cabinet_formed
+	set_country_flag = DHGE_s38_cabinet_schacht
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_s38_halder_acting } }
+		add_to_variable = { DHGE_s38_seat_civ = 10 }
+	}
+	add_to_variable = { DHGE_s38_seat_gs = -5 }
+	set_temp_variable = { DHGE_s38_debt_change = -4 }
+	set_temp_variable = { DHGE_s38_debt_reason = 4 }
+	DHGE_s38_debt_effect = yes
+	# Only Funk makes room. A minister the player has hired since then stays.
+	if = {
+		limit = { has_idea = GER_Walther_Funk_AM }
+		deactivate_advisor = GER_Walther_Funk_AM
+		activate_advisor = GER_Hjalmar_Schacht_AM
+	}
+	mark_focus_tree_layout_dirty = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+DHGE_s38_focus_twenty_pages_effect = {
+	set_country_flag = DHGE_s38_cabinet_formed
+	set_country_flag = DHGE_s38_cabinet_goerdeler
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_s38_halder_acting } }
+		add_to_variable = { DHGE_s38_seat_civ = 12 }
+	}
+	add_to_variable = { DHGE_s38_seat_gs = -8 }
+	add_political_power = 15
+	mark_focus_tree_layout_dirty = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+DHGE_s38_focus_third_line_effect = {
+	add_to_variable = { DHGE_s38_seat_gs = -5 }
+	set_temp_variable = { DHGE_s38_debt_change = -6 }
+	set_temp_variable = { DHGE_s38_debt_reason = 1 }
+	DHGE_s38_debt_effect = yes
+	add_timed_idea = { idea = DHGE_s38_third_line_stopped days = 180 }
+	DHGE_s38_refresh_effect = yes
+}
+
+# Not carried out any more. The paragraphs are still printed. .82 comes a week later.
+DHGE_s38_focus_suspend_effect = {
+	set_country_flag = DHGE_s38_law_suspended
+	set_temp_variable = { DHGE_s38_credit_change = 3 }
+	DHGE_s38_credit_up_effect = yes
+	add_political_power = -15
+	add_to_variable = { DHGE_s38_obey = -3 }
+	if = {
+		limit = { has_idea = DHGE_s38_racial_laws }
+		remove_ideas = DHGE_s38_racial_laws
+	}
+	add_ideas = DHGE_s38_laws_suspended
+	country_event = { id = DHGE_s38_ger.970 days = 7 }
+	DHGE_s38_refresh_effect = yes
+}
+
+DHGE_s38_focus_repeal_effect = {
+	set_country_flag = DHGE_s38_law_repealed
+	set_temp_variable = { DHGE_s38_credit_change = 6 }
+	DHGE_s38_credit_up_effect = yes
+	add_to_variable = { DHGE_s38_obey = -10 }
+	add_to_variable = { DHGE_s38_seat_gs = -8 }
+	add_to_variable = { DHGE_s38_seat_wk3 = -8 }
+	set_temp_variable = { DHGE_s38_debt_change = 2 }
+	set_temp_variable = { DHGE_s38_debt_reason = 15 }
+	DHGE_s38_debt_effect = yes
+	if = {
+		limit = { has_idea = DHGE_s38_laws_suspended }
+		remove_ideas = DHGE_s38_laws_suspended
+	}
+	add_ideas = DHGE_s38_laws_repealed
+	DHGE_s38_refresh_effect = yes
+}
+
+# DHGE_s38_no_strikes: whoever is about to start a strike asks for it first (.73a). A running one ends here.
+DHGE_s38_focus_workers_in_effect = {
+	set_country_flag = DHGE_s38_no_strikes
+	if = {
+		limit = { has_idea = DHGE_s38_unpaid_wages }
+		remove_ideas = DHGE_s38_unpaid_wages
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_cabinet_schacht }
+		add_to_variable = { DHGE_s38_seat_civ = 2 }
+	}
+	else = {
+		add_to_variable = { DHGE_s38_seat_civ = 5 }
+	}
+	add_to_variable = { DHGE_s38_seat_gs = -3 }
+	DHGE_s38_refresh_effect = yes
+}
+
+# The answer is given in event .121.
+DHGE_s38_focus_vienna_effect = {
+	set_country_flag = DHGE_s38_want_121
+	DHGE_s38_refresh_effect = yes
+	DHGE_s38_table_advance_effect = yes
+}
+
+DHGE_s38_focus_four_year_plan_effect = {
+	set_temp_variable = { DHGE_s38_debt_change = -4 }
+	set_temp_variable = { DHGE_s38_debt_reason = 5 }
+	DHGE_s38_debt_effect = yes
+	add_timed_idea = { idea = DHGE_s38_materials_disorder days = 30 }
+	DHGE_s38_refresh_effect = yes
+}
+
+# ---- The camps and the two roads
+
+DHGE_s38_focus_open_gate_effect = {
+	add_to_variable = { DHGE_s38_seat_civ = 5 }
+	DHGE_s38_refresh_effect = yes
+}
+
+DHGE_s38_focus_every_name_effect = {
+	set_temp_variable = { DHGE_s38_credit_change = 3 }
+	DHGE_s38_credit_up_effect = yes
+	add_stability = -0.03
+	DHGE_s38_refresh_effect = yes
+}
+
+# The caretaker government may change its course once: DHGE_s38_d_switch_effect clears both route flags.
+DHGE_s38_focus_election_law_effect = {
+	set_country_flag = DHGE_s38_route_republic
+	add_to_variable = { DHGE_s38_seat_civ = 10 }
+	add_to_variable = { DHGE_s38_obey = -5 }
+	mark_focus_tree_layout_dirty = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+DHGE_s38_focus_martial_again_effect = {
+	set_country_flag = DHGE_s38_route_military
+	add_to_variable = { DHGE_s38_obey = 6 }
+	add_to_variable = { DHGE_s38_seat_civ = -15 }
+	add_to_variable = { DHGE_s38_credit = -6 }
+	# A lost mission M6 may have brought the same spirit.
+	if = {
+		limit = { has_idea = DHGE_s38_martial_law }
+		remove_ideas = DHGE_s38_martial_law
+	}
+	add_timed_idea = { idea = DHGE_s38_martial_law days = 60 }
+	mark_focus_tree_layout_dirty = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+# Called once by .46 after it has set DHGE_s38_a_46 and DHGE_s38_route_hint: 1 republic, 2 military. The second one
+# lasts three days, so only two of them can go.
+DHGE_s38_route_shorter_effect = {
+	if = {
+		limit = {
+			check_variable = { DHGE_s38_a_46 = 1 }
+			NOT = { has_completed_focus = DHGE_GER_s38_election_law }
+		}
+		reduce_focus_completion_cost = { focus = DHGE_GER_s38_election_law cost = 3 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { DHGE_s38_a_46 = 2 }
+			NOT = { has_completed_focus = DHGE_GER_s38_martial_again }
+		}
+		reduce_focus_completion_cost = { focus = DHGE_GER_s38_martial_again cost = 2 }
+	}
+}
+
+DHGE_s38_focus_state_name_effect = {
+	set_country_flag = DHGE_s38_name_pledged
+	DHGE_s38_needs_effect = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+# ---- What becomes of Hitler
+
+# Without a lawyer (.25b) the open trial is worth half abroad.
+DHGE_s38_focus_open_trial_effect = {
+	set_country_flag = DHGE_s38_trial_open
+	if = {
+		limit = { check_variable = { DHGE_s38_a_25 = 2 } }
+		set_temp_variable = { DHGE_s38_credit_change = 3 }
+		DHGE_s38_credit_up_effect = yes
+	}
+	else = {
+		set_temp_variable = { DHGE_s38_credit_change = 6 }
+		DHGE_s38_credit_up_effect = yes
+	}
+	mark_focus_tree_layout_dirty = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+DHGE_s38_focus_certificate_effect = {
+	set_country_flag = DHGE_s38_certified
+	add_to_variable = { DHGE_s38_obey = 5 }
+	add_to_variable = { DHGE_s38_credit = -5 }
+	mark_focus_tree_layout_dirty = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+DHGE_s38_focus_who_fired_effect = {
+	set_country_flag = DHGE_s38_shots_examined
+	add_to_variable = { DHGE_s38_seat_wk3 = 10 }
+	add_to_variable = { DHGE_s38_seat_ost = -20 }
+	DHGE_s38_refresh_effect = yes
+}
+
+# .51 and .92 look at the focus and do not pay for the officers a second time.
+DHGE_s38_focus_officers_testify_effect = {
+	if = {
+		limit = {
+			has_country_flag = DHGE_s38_trial_open
+			check_variable = { DHGE_s38_a_25 = 2 }
+		}
+		set_temp_variable = { DHGE_s38_credit_change = 4 }
+		DHGE_s38_credit_up_effect = yes
+	}
+	else = {
+		set_temp_variable = { DHGE_s38_credit_change = 8 }
+		DHGE_s38_credit_up_effect = yes
+	}
+	add_to_variable = { DHGE_s38_seat_gs = -20 }
+	DHGE_s38_refresh_effect = yes
+}
+
+# DHGE_s38_fritsch_done: Goering has no deal to offer any more (.89).
+DHGE_s38_focus_fritsch_file_effect = {
+	set_country_flag = DHGE_s38_fritsch_done
+	add_to_variable = { DHGE_s38_obey = 10 }
+	DHGE_s38_refresh_effect = yes
+}
+
+# Mission M8 is won, and .44 has nothing left to expose.
+DHGE_s38_focus_say_it_effect = {
+	set_country_flag = DHGE_s38_confessed
+	set_country_flag = DHGE_s38_m8_won
+	add_to_variable = { DHGE_s38_credit = -5 }
+	add_to_variable = { DHGE_s38_obey = -5 }
+	mark_focus_tree_layout_dirty = yes
+	log = "DHGE_S38_TABLE M8 won credit=[?DHGE_s38_credit] date=[GetDateText]"
+	DHGE_s38_refresh_effect = yes
+}

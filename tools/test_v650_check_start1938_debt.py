@@ -10,6 +10,7 @@ from tools import check_start1938_debt as check
 from tools.dhge_start_gate import Package
 
 EFFECTS = "common/scripted_effects/DHGE_s38_debt_effects.txt"
+LEDGER = "common/scripted_effects/DHGE_s38_ledger_effects.txt"
 PLOT = "NOT = { has_global_flag = DHGE_s38_call_missed }"
 WRITE = "add_to_variable = { DHGE_ger_mefo_debt = -20 }"
 NEVER = "{} = {{ always = no }}"
@@ -122,20 +123,22 @@ class TestDebtCheck(unittest.TestCase):
         return check.World(package, self.world.folded).hits()
 
     def test_the_mod_is_clean(self):
-        self.assertEqual(check.judge(self.hits) + check.call_problems(self.package), [])
+        self.assertEqual(check.judge(self.hits, check.allowed(self.package)) + check.call_problems(self.package), [])
 
     def test_planted_writers(self):
         hits = self.planted({rel: text for rel, (text, _names) in OPEN.items()} | CLOSED)
         found = {hit.name for hit in hits if "zz_" in hit.file}
         self.assertEqual(found, {name for _text, names in OPEN.values() for name in names})
-        problems = check.judge(hits)
+        problems = check.judge(hits, check.WHITELIST)
         for name in found:
             self.assertTrue(any(f" {name} changes" in line for line in problems), name)
         way = next(hit.way for hit in hits if hit.name == "zz_planted.2")
         self.assertEqual(way, ("zz_event", "zz_planted.1", "zz_planted.2"))
         reopened = {hit.what for hit in hits if hit.way == ("zz_returns", check.RETURN)}
         self.assertEqual(reopened, {"DHGE_v470_mefo_resolved", "DHGE_ger_fc_crunch_fired"})
-        self.assertTrue(any(f" {check.RETURN} changes" in line for line in problems))
+        rel = "common/decisions/zz_flags.txt"
+        calls = check.call_problems(self.package.but({rel: OPEN[rel][0].encode()}))
+        self.assertTrue(any("zz_returns calls" in line for line in calls), calls)
 
     def test_one_more_write_in_a_listed_place(self):
         """The monthly hook may write; a second change hidden in the same hook must still be seen."""
@@ -145,16 +148,45 @@ class TestDebtCheck(unittest.TestCase):
         self.assertEqual(text.count(first), 1)
         folded = {name: nodes for name, nodes in self.world.folded.items() if name != rel}
         package = self.package.but({rel: text.replace(first, f"{first} {WRITE}").encode()})
-        problems = check.judge(check.World(package, folded).hits())
+        problems = check.judge(check.World(package, folded).hits(), check.allowed(package))
         self.assertEqual(len(problems), 1, problems)
         self.assertIn("3 times, listed are 2", problems[0])
 
     def test_an_entry_that_is_gone_fails(self):
         gone = [hit for hit in self.hits if hit.name != "DHGE_v470_econ.1"]
-        self.assertEqual(check.judge(gone), ["whitelist: DHGE_v470_econ.1 no longer changes DHGE_mefo_debt"])
+        self.assertEqual(check.judge(gone, check.allowed(self.package)),
+                         ["whitelist: DHGE_v470_econ.1 no longer changes DHGE_mefo_debt"])
+
+    def test_only_the_handover_may_give_germany_an_old_tree(self):
+        """Once the effect exists its entry must be met: one load of the listed tree, reached from somewhere."""
+        name, tree = "DHGE_s38_handover_republic_effect", "DHGE_GER_weimar_republic"
+        rel, start = "common/scripted_effects/DHGE_s38_zz_handover.txt", "common/decisions/zz_handover.txt"
+        entries = check.WHITELIST | {(name, tree): check.HANDOVER[name, tree]}
+        load = f"load_focus_tree = {{ tree = {tree} keep_completed = yes }}"
+        other = "load_focus_tree = GER_fascist"
+        begins = f"DHGE_zz_cat = {{ zz_hands_over = {{ complete_effect = {{ {name} = yes }} }} }}"
+        for body, click, wrong in ((load, begins, None), (f"{load} {load}", begins, "2 times, listed are 1"),
+                                   (f"{load} {other}", begins, f"{name} changes GER_fascist"),
+                                   (load, "", f"{name} no longer changes {tree}")):
+            with self.subTest(body=body, click=click):
+                package = Package({rel: f"{name} = {{ {body} }}".encode(), start: click.encode(), **{
+                    path: self.package.read(path) for path in (EFFECTS, LEDGER)}})
+                self.assertIn((name, tree), check.allowed(package))
+                hits = [h for h in check.World(package).hits() if h.name == name]
+                problems = check.judge(hits, {(name, tree): entries[name, tree]})
+                self.assertEqual(len(problems), int(wrong is not None), problems)
+                self.assertIn(wrong or "", "".join(problems))
+        self.assertNotIn((name, tree), check.allowed(Package({EFFECTS: self.package.read(EFFECTS)})))
 
 
 class TestCalls(unittest.TestCase):
+    """Small packages, so the callers listed for mod/ are taken out."""
+
+    def setUp(self):
+        patch = mock.patch.object(check, "RETURN_CALLERS", {})
+        patch.start()
+        self.addCleanup(patch.stop)
+
     def problems(self, body: str, rel: str = "events/zz.txt") -> list[str]:
         text = f"country_event = {{ id = zz.1 option = {{ {body} }} }}"
         return check.call_problems(Package({rel: text.encode()}))
@@ -168,6 +200,21 @@ class TestCalls(unittest.TestCase):
         self.assertIn("without", self.problems("DHGE_s38_debt_effect = yes")[0])
         self.assertIn("without", self.problems("set_temp_variable = { DHGE_s38_debt_change = -8 } DHGE_s38_debt_effect = yes")[0])
 
+    def test_numbers_of_the_table_need_no_entry_yet(self):
+        ours = "events/DHGE_s38_ger_zz.txt"
+        self.assertEqual(self.problems(call("-3", "62"), ours), [])
+        self.assertEqual(self.problems(call("-3", "62") + " " + call("-3", "62"), ours), [])
+        for body, rel in ((call("-3", "62") + " " + call("-2", "62"), ours), (call("-9", "62"), ours), (call("0", "62"), ours),
+                          (call("-3", "65"), ours), (call("-3", "62"), "events/zz.txt"), (call("-8", "30"), ours)):
+            with self.subTest(body, rel=rel):
+                self.assertIn("does not belong", "".join(self.problems(body, rel)))
+
+    def test_no_number_stands_twice(self):
+        blocks = [n for block in check.TABLE_BLOCKS.values() for n in block]
+        self.assertEqual(sorted(blocks), list(range(22, 65)))
+        self.assertLessEqual(set(check.TABLE_REASONS), set(blocks))
+        self.assertFalse(set(check.REASONS) & set(blocks))
+
     def test_only_the_startup_sets_the_start_value(self):
         self.assertIn("may call", self.problems("DHGE_s38_debt_init_effect = yes")[0])
         self.assertEqual(self.problems("DHGE_s38_debt_init_effect = yes", check.INIT_CALLER), [])
@@ -175,7 +222,7 @@ class TestCalls(unittest.TestCase):
     def test_whoever_opens_the_old_system_is_listed(self):
         body = "if = { limit = { has_war = no } DHGE_s38_debt_return_effect = yes }"
         self.assertEqual(self.problems(body), ["events/zz.txt:zz.1 calls DHGE_s38_debt_return_effect and is not listed"])
-        with mock.patch.dict(check.RETURN_CALLERS, {"events/zz.txt:zz.1": "the coup failed"}):
+        with mock.patch.object(check, "RETURN_CALLERS", {"events/zz.txt:zz.1": "the coup failed"}):
             self.assertEqual(self.problems(body), [])
             self.assertEqual(self.problems("add_stability = 0.1"),
                              ["listed caller events/zz.txt:zz.1 no longer calls DHGE_s38_debt_return_effect"])
@@ -186,7 +233,9 @@ class TestCalls(unittest.TestCase):
         text = (check.MOD / EFFECTS).read_text(encoding="utf-8")
         table = text[text.index("# Reasons"):text.index("DHGE_s38_debt_effect = {")]
         written = {int(n): float(change) for n, change in re.findall(r"(?:#|\t)(\d+) [a-zA-Z][^\t\n]*?\(([+-]\d+)\)", table)}
-        self.assertEqual(written, {n: float(changes[0]) for n, (_what, changes) in check.REASONS.items()})
+        known = {n: float(changes[0]) for n, (_what, changes) in (check.REASONS | check.TABLE_REASONS).items()}
+        self.assertEqual(written, {n: known.get(n) for n in written})
+        self.assertLessEqual(check.REASONS.keys(), written.keys(), "the table there may leave out the numbers from 22 on")
 
 
 if __name__ == "__main__":

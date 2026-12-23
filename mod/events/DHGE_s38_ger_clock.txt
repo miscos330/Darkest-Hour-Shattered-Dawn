@@ -1,0 +1,329 @@
+add_namespace = DHGE_s38_ger
+
+# The clock of the 1938 plot, all hidden, scope GER. Booked once at the start by DHGE_s38_init_effect; .904, .905 and the
+# first .901 are booked by the night events. A tick only raises DHGE_s38_due and lets the queue move; the deadlines
+# (.900 .909 .917 .919) also decide what was left open. Nothing here waits for a window.
+
+# 28 September 11:00. No answer in Rome: the call is missed all the same.
+country_event = {
+	id = DHGE_s38_ger.900
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				NOT = { has_global_flag = DHGE_s38_call_missed }
+				NOT = { has_global_flag = DHGE_s38_call_arrived }
+			}
+			set_global_flag = DHGE_s38_call_missed
+			set_variable = { DHGE_s38_at = 1 }
+			set_variable = { DHGE_s38_open = 0 }
+			DHGE_s38_advance_effect = yes
+			log = "DHGE_S38_CLOCK line decided by the clock date=[GetDateText]"
+		}
+	}
+}
+
+# Right after the last answer at the Chancellery.
+country_event = {
+	id = DHGE_s38_ger.901
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		DHGE_s38_coup_settle_effect = yes
+	}
+}
+
+# 29 September 2:00, the third column
+country_event = {
+	id = DHGE_s38_ger.902
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { NOT = { has_global_flag = DHGE_s38_plot_aborted } }
+	immediate = {
+		set_temp_variable = { DHGE_s38_due_new = 10 }
+		DHGE_s38_raise_due_effect = yes
+	}
+}
+
+# 29 September 4:00, the four o'clock window
+country_event = {
+	id = DHGE_s38_ger.903
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { NOT = { has_global_flag = DHGE_s38_plot_aborted } }
+	immediate = {
+		set_temp_variable = { DHGE_s38_due_new = 11 }
+		DHGE_s38_raise_due_effect = yes
+	}
+}
+
+# Two hours after four o'clock was settled: the morning broadcast
+country_event = {
+	id = DHGE_s38_ger.904
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { NOT = { has_global_flag = DHGE_s38_plot_aborted } }
+	immediate = {
+		set_temp_variable = { DHGE_s38_due_new = 13 }
+		DHGE_s38_raise_due_effect = yes
+	}
+}
+
+# Four hours after four o'clock was settled: the teleprinter room
+country_event = {
+	id = DHGE_s38_ger.905
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { NOT = { has_global_flag = DHGE_s38_plot_aborted } }
+	immediate = {
+		set_temp_variable = { DHGE_s38_due_new = 14 }
+		DHGE_s38_raise_due_effect = yes
+	}
+}
+
+# 29 September 17:00, nine receipts
+country_event = {
+	id = DHGE_s38_ger.906
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { NOT = { has_global_flag = DHGE_s38_plot_aborted } }
+	immediate = {
+		set_temp_variable = { DHGE_s38_due_new = 15 }
+		DHGE_s38_raise_due_effect = yes
+	}
+}
+
+# 29 September 19:00, Goering on the air
+country_event = {
+	id = DHGE_s38_ger.907
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { NOT = { has_global_flag = DHGE_s38_plot_aborted } }
+	immediate = {
+		set_temp_variable = { DHGE_s38_due_new = 16 }
+		DHGE_s38_raise_due_effect = yes
+	}
+}
+
+# 30 September 0:00, half a page
+country_event = {
+	id = DHGE_s38_ger.908
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { NOT = { has_global_flag = DHGE_s38_plot_aborted } }
+	immediate = {
+		set_temp_variable = { DHGE_s38_due_new = 17 }
+		DHGE_s38_raise_due_effect = yes
+	}
+}
+
+# 29 September 12:00. Four o'clock cannot wait any longer.
+country_event = {
+	id = DHGE_s38_ger.909
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { NOT = { has_global_flag = DHGE_s38_plot_aborted } }
+	immediate = {
+		if = {
+			limit = {
+				check_variable = { DHGE_s38_at < 11 }
+				check_variable = { DHGE_s38_open < 11 }
+			}
+			DHGE_s38_night_defaults_effect = yes
+			log = "DHGE_S38_CLOCK night closed by the clock date=[GetDateText]"
+			set_temp_variable = { DHGE_s38_due_new = 11 }
+			DHGE_s38_raise_due_effect = yes
+		}
+	}
+}
+
+# The officer who was sent after the regiment, one day later
+country_event = {
+	id = DHGE_s38_ger.915
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { NOT = { has_global_flag = DHGE_s38_plot_aborted } }
+	immediate = {
+		if = {
+			limit = {
+				has_country_flag = DHGE_s38_regiment_out
+				has_country_flag = DHGE_s38_regiment_officer_away
+			}
+			clr_country_flag = DHGE_s38_regiment_officer_away
+			set_variable = { DHGE_s38_note_at = DHGE_s38_at }
+			random_list = {
+				70 = {
+					set_variable = { DHGE_s38_note = 12 }
+					DHGE_s38_regiment_back_effect = yes
+				}
+				30 = {
+					set_variable = { DHGE_s38_note = 13 }
+					set_country_flag = DHGE_s38_regiment_officer_failed
+					log = "DHGE_S38_BORDER officer failed date=[GetDateText]"
+				}
+			}
+			DHGE_s38_refresh_effect = yes
+		}
+	}
+}
+
+# 30 September 5:00. The cancel order is as good as it is going to be.
+country_event = {
+	id = DHGE_s38_ger.917
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { NOT = { has_global_flag = DHGE_s38_plot_aborted } }
+	immediate = {
+		DHGE_s38_dawn_defaults_effect = yes
+		if = {
+			limit = { has_country_flag = DHGE_s38_outcome_abort }
+			DHGE_s38_abort_effect = yes
+		}
+		else = {
+			if = {
+				limit = { NOT = { has_global_flag = DHGE_s38_coup_succeeded } }
+				DHGE_s38_coup_settle_effect = yes
+			}
+			DHGE_s38_start_m2_effect = yes
+			DHGE_s38_compute_halt_effect = yes
+			DHGE_s38_end_m1_effect = yes
+		}
+	}
+}
+
+# Two hours after the declaration; 00_on_actions.txt has just allowed a democratic victim to join a faction.
+country_event = {
+	id = DHGE_s38_ger.918
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { has_war_with = CZE }
+			CZE = { set_rule = { can_join_factions = no } }
+			log = "DHGE_S38_BORDER war goes on date=[GetDateText]"
+		}
+	}
+}
+
+# 30 September 6:00, the border. An aborted plot has the war too, and its last page at once.
+country_event = {
+	id = DHGE_s38_ger.919
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		DHGE_s38_border_effect = yes
+		if = {
+			limit = { has_global_flag = DHGE_s38_plot_aborted }
+			country_event = { id = DHGE_s38_ger.90 }
+		}
+		else = {
+			set_temp_variable = { DHGE_s38_due_new = 18 }
+			DHGE_s38_raise_due_effect = yes
+		}
+	}
+}
+
+# 30 September 9:00. The first two agenda points.
+country_event = {
+	id = DHGE_s38_ger.920
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { NOT = { has_global_flag = DHGE_s38_plot_aborted } }
+	immediate = {
+		set_variable = { DHGE_s38_agenda = 2 }
+		set_country_flag = DHGE_s38_agenda_open
+		DHGE_s38_regiment_check_effect = yes
+		DHGE_s38_refresh_effect = yes
+		set_temp_variable = { DHGE_s38_due_new = 19 }
+		DHGE_s38_raise_due_effect = yes
+	}
+}
+
+# 1 October 12:00
+country_event = {
+	id = DHGE_s38_ger.921
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { NOT = { has_global_flag = DHGE_s38_plot_aborted } }
+	immediate = {
+		DHGE_s38_regiment_check_effect = yes
+		set_temp_variable = { DHGE_s38_due_new = 20 }
+		DHGE_s38_raise_due_effect = yes
+	}
+}
+
+# 2 October 12:00
+country_event = {
+	id = DHGE_s38_ger.922
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { NOT = { has_global_flag = DHGE_s38_plot_aborted } }
+	immediate = {
+		DHGE_s38_regiment_check_effect = yes
+		set_temp_variable = { DHGE_s38_due_new = 22 }
+		DHGE_s38_raise_due_effect = yes
+	}
+}
+
+# Monday, 3 October 12:00. The agenda is filled up again, not added to.
+country_event = {
+	id = DHGE_s38_ger.923
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { NOT = { has_global_flag = DHGE_s38_plot_aborted } }
+	immediate = {
+		if = {
+			limit = { check_variable = { DHGE_s38_agenda < 2 } }
+			set_variable = { DHGE_s38_agenda = 2 }
+		}
+		DHGE_s38_regiment_check_effect = yes
+		DHGE_s38_refresh_effect = yes
+	}
+}
+
+# 4 October 12:00. An officer sent from now on would come back after the answer is due.
+country_event = {
+	id = DHGE_s38_ger.924
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { NOT = { has_global_flag = DHGE_s38_plot_aborted } }
+	immediate = {
+		set_country_flag = DHGE_s38_regiment_officer_late
+		DHGE_s38_regiment_check_effect = yes
+		set_temp_variable = { DHGE_s38_due_new = 23 }
+		DHGE_s38_raise_due_effect = yes
+		DHGE_s38_refresh_effect = yes
+	}
+}
+
+# 5 October 12:00. Whether the regiment came back is settled here; event .72 tells it.
+country_event = {
+	id = DHGE_s38_ger.925
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { NOT = { has_global_flag = DHGE_s38_plot_aborted } }
+	immediate = {
+		DHGE_s38_regiment_check_effect = yes
+		DHGE_s38_end_m1b_effect = yes
+		set_temp_variable = { DHGE_s38_due_new = 24 }
+		DHGE_s38_raise_due_effect = yes
+		DHGE_s38_refresh_effect = yes
+	}
+}
+
+# 6 October 12:00. The receipts are counted before any window can change them. The count ends in a refresh, which would
+# take the idle queue for a calm stretch and fire the super event right on top of .24, so the hour is written first.
+country_event = {
+	id = DHGE_s38_ger.926
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { NOT = { has_global_flag = DHGE_s38_plot_aborted } }
+	immediate = {
+		set_variable = { DHGE_s38_due = 25 }
+		DHGE_s38_count_receipts_effect = yes
+		DHGE_s38_end_m2_effect = yes
+		set_temp_variable = { DHGE_s38_due_new = 25 }
+		DHGE_s38_raise_due_effect = yes
+	}
+}

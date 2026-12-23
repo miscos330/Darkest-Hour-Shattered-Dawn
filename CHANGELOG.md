@@ -1,5 +1,131 @@
 # Changelog / 更新日志
 
+## [v6.5.0] - 2026-12-23 (Public Release)
+
+### 中文
+
+破碎黎明 v6.5.0：新增第四个开局，1938 年 9 月 28 日「九月密谋」。玩家选德国时，有从政变前夜到第 90 天或第 150 天的专属剧情，结局是军政府或共和国；其他国家也可以选，但没有这段剧情。26 棵国策树的持续性国策框不再压住国策，1946、1950 年开局的非军事区和「核心圈派系」的权力平衡方向也已改正。
+
+#### 新开局：1938 年 9 月 28 日「九月密谋」
+- **起点**：英国大使珀斯没有在上午去见墨索里尼，他决定午饭后再去，慕尼黑会议没有开成。德军主力已开往边境，柏林的几名将领早就计划，进攻令一下就抓捕希特勒。
+- **版图**：除西班牙外，欧洲是 1938 年 9 月的样子：奥地利和萨尔属于德国，捷克斯洛伐克完整，但泽是自由市，梅梅尔属于立陶宛。德国、捷克斯洛伐克和波兰的部队按 1938 年布置。
+- **国家**：15 个国家有介绍卡片，其余国家也可以选。
+- 1938 年 9 月以前的旧事件、任务和决议不会重演。
+
+#### 德国：头八天（玩家控制德国时）
+- **政变以前**：要不要布劳希奇的签字、动员令发出还是压住、对士兵的第一句话怎么说、四处要地先占哪几处，都由你决定。有些做法会走漏风声，有些会让风声小下去；泄密过了 59，盖世太保就先到，密谋失败，德国照原定时刻进攻捷克斯洛伐克。
+- **9 月 29 日凌晨四点**：希特勒可能被捕、被打死或逃脱，三种结果后面的事件不同。
+- **总参谋部电传室**：窗口里列出九个司令部服从、观望还是拒绝。你有六个长途电话，还可以派军官、作保证去争取他们。
+- **9 月 30 日清晨**：取消令送到前线，边境可能停住，可能有一个团越界，也可能与捷克斯洛伐克开战；开战后布拉格在 10 月 7 日、14 日和 21 日答复停火。
+- **10 月 6 日**：清点回执，目标是至少六部服从、最多两部拒绝。
+
+#### 德国：会议桌（10 月 7 日起）
+- **四席**：总参谋部、第三军区（维茨莱本）、奥斯特的人和文官各有信任值，也各有不能碰的底线。窗口同时显示服从、外国信用、边境紧张和债务。
+- **议程点**：每周一恢复到 2 点，用来追捕戈林、隔离党卫队营房、查封大区党部、会见外国记者等；每 28 天可以花 60 政治点数多开一次会。没有被隔离的党卫队每周一进一级；服从或外国信用太低时，戈林也会前进。
+- **期限**：10 月 12 日以前组成内阁；10 月底处理驱逐波兰籍犹太人的命令；此后还有 11 月 9 日、12 月 17 日的军队宣誓和年底的账单。
+- **「离结局还差什么」**：第 60 天起，这一页列出两种结局的条件和还差的数字。
+- **31 个国策**：三份内阁名单，种族法的停止执行和废除，维也纳的问题，公开审判或鉴定书，弗里奇旧案，沙赫特去伦敦借款等。
+
+#### 德国：苏台德
+国策「九月二十一日那张纸」决定向布拉格要什么：
+- **按 9 月 21 日的信划界**：分区委员会开三次会。布拉格签字后，可以立即移交、缓三十天移交，或三十五天后投票。
+- **先停下来，两边撤兵**：先开一次会，布拉格不签，十天后再开一次；谈成了也不移交土地。
+- **坚持哥德斯堡的条件**：谈判冻结。以后可以收回条件、重开谈判，但共和国的路在这一局里永久关闭。
+- 到 11 月 7 日（第 40 天）还没有选，也按哥德斯堡的条件处理；如果打过仗，从停火那天起算四十天。
+
+#### 德国：结局
+- **军政府**：完成「戒严再延长」，服从和总参谋部信任达到要求，军队向国家元首或总司令宣誓。元首由贝克或维茨莱本担任，之后换用军政府国策树。
+- **共和国**：完成「选举法」，外国信用、文官信任和服从达到要求，军队向宪法宣誓。格德勒任临时总理，之后换用共和国国策树。提过哥德斯堡的条件、被赶过边境的人没有接回来，或年底的账没有付清，这条路都会关闭；年底的账以后可以补上。
+- **看守政府**：12 月 27 日（第 90 天）两边都不够条件时，看守政府留到 2 月 25 日（第 150 天）再判一次；仍然不够，就比较总参谋部、第三军区和文官的信任：文官最高，成立共和国；否则成立军政府；总参谋部最高而服从不到 50，由赖歇瑙接管。
+- 最后有一页「九十天的账」或「一百五十天的账」列出你的选择和结果，之后可以在新的国策树上继续玩。
+
+#### 1938 年开局的范围
+- 只有玩家控制的德国有这段剧情。电脑控制德国时，密谋不会发生。
+- 内战、赖歇瑙或戈林夺权、希特勒始终没有抓到、停火谈不成，这几条路只有一页收尾：由军队接管，换用军政府国策树，起点最低。
+- 德国、英国、法国、意大利、苏联、美国、波兰和捷克斯洛伐克用自己的国策树，1938 年 9 月以前的国策已标为完成。其余国家暂用一棵 18 个国策的过渡国策树。
+- 西班牙和欧洲以外的版图仍是 1933 年的样子，中日战争没有开始。德国、捷克斯洛伐克和波兰以外，各国部队也还按 1933 年布置。
+
+#### 界面
+- 26 棵国策树的持续性国策框挪到了空位，不再压住国策。其中有中国、中共、满洲国、法国、西班牙、捷克斯洛伐克、匈牙利、罗马尼亚、南斯拉夫、丹麦、挪威和瑞典的国策树，也有战后大国、两德和波兰的国策树。
+- 剧本选择界面可以同时显示四个开局。
+
+#### 1946 与 1950 年开局
+- 莱茵兰和上海不再是非军事区。
+- 莱蒂西亚归哥伦比亚，1938 年开局也是这样。
+
+#### 平衡与修复
+- **核心圈派系**：德国、中国、意大利和美国的派系占上风时，有时会把权力平衡推向反方向；现在各派都推向自己的一边。德国有 21 个国策把影响力加给了对面的派系，也已改正。
+- 改正波兰一个骑兵旅名称的错字；维茨莱本的中文译名全部统一。
+- 中文界面里有些年份带「?」，例如主菜单的「一九五?」，已改正。
+- 事件「波茨坦宪制之争」的配图换成了政府大楼，原图是墨索里尼和希特勒。
+
+#### 注意事项
+- 1939 年以后的游戏仍然偏慢，本版没有解决这个问题，我们会继续优化。开局规则里的「中后期性能优化模式」可以减轻后期负担。
+- 在 1933 年的局里用规则「直接开始：1946年历史冷战」进入冷战时，受引擎限制，顶栏日期仍按 1933 年显示。想要真实的 1946 年日历，请直接选 1946「雅尔塔冷战」剧本。
+- **旧存档不兼容：v6.5.0 改动了国策、决议、事件和界面，v6.4.0 及更早版本的存档不再支持，请开新局。读取旧存档时会弹出提示。**
+
+### English
+
+Darkest Hour: Shattered Dawn v6.5.0: a fourth start, 28 September 1938, "The September Conspiracy". If you play Germany, you get a story that runs from the eve of the coup to day 90 or day 150 and ends in a military government or the republic. Every other country can be played too, but without this story. The continuous-focus box no longer covers focuses in 26 focus trees, and the demilitarized zones of the 1946 and 1950 starts and the balance-of-power direction of the Inner Council are corrected.
+
+#### New start: 28 September 1938, "The September Conspiracy"
+- **Where it begins**: the British ambassador, Lord Perth, does not go to Mussolini in the morning. He decides to go after lunch, and the Munich conference never meets. The German army has moved to the border, and a few generals in Berlin have long planned to arrest Hitler once he orders the attack.
+- **The map**: apart from Spain, Europe is as it was in September 1938. Austria and the Saar are German, Czechoslovakia is whole, Danzig is a free city and Memel is Lithuanian. The German, Czechoslovak and Polish armies are set up for 1938.
+- **Countries**: 15 countries have an introduction card, and all others can be picked as well.
+- Old events, missions and decisions from before September 1938 do not play again.
+
+#### Germany: the first eight days (when you play Germany)
+- **Before the coup**: you decide whether to get Brauchitsch's signature, whether the mobilization order goes out or is held back, what the soldiers are told first, and which of four key places to take. Some choices let word get out, others quiet things down. Once the leak passes 59, the Gestapo comes first, the plot fails and Germany attacks Czechoslovakia at the appointed hour.
+- **Four in the morning, 29 September**: Hitler may be captured, shot or escape, and the events that follow differ.
+- **The Teleprinter Room**: a window lists which of nine commands obey, wait or refuse. You have six long-distance calls, and you can also send officers and make promises to win them over.
+- **Dawn, 30 September**: the cancel order reaches the front. The border may hold, one regiment may cross, or there is war with Czechoslovakia. If it comes to war, Prague answers on a ceasefire on 7, 14 and 21 October.
+- **6 October**: the receipts are counted. The goal is at least six commands that obey and at most two that refuse.
+
+#### Germany: the conference table (from 7 October)
+- **Four seats**: the General Staff, the Third Military District (Witzleben), Oster's people and the civilians each have a trust value and a red line. The window also shows obedience, foreign credit, border tension and debt.
+- **Agenda points**: every Monday there are 2 again. Use them to hunt for Göring, isolate the SS barracks, close a regional party office, meet the foreign press and more. Once every 28 days, 60 political power buys one more meeting. Every Monday the SS moves up a stage unless it is isolated, and Göring moves up too when obedience or foreign credit is too low.
+- **Deadlines**: a cabinet by 12 October; at the end of October the order to deport Polish Jews; then 9 November, the army's oath on 17 December and the year-end bill.
+- **"What is still missing"**: from day 60 this page lists the conditions of both endings and the numbers you still need.
+- **31 focuses**: three cabinet lists, the racial laws no longer enforced and then repealed, the Vienna question, an open trial or a medical certificate, the Fritsch file, Schacht's trip to London for a loan, and others.
+
+#### Germany: the Sudeten areas
+The focus "The Paper of 21 September" decides what Berlin asks of Prague.
+- **Draw the line after the letter of 21 September**: the boundary commission meets three times. Once Prague signs, the land changes hands at once, after thirty days, or after a vote thirty-five days later.
+- **Stop and withdraw troops on both sides**: one meeting, and a second ten days later if Prague refuses; no land is handed over even if it succeeds.
+- **Insist on the Godesberg terms**: talks freeze. You can take the terms back later and reopen the talks, but the road to the republic stays closed for the rest of the game.
+- No choice by 7 November (day 40) counts as the Godesberg terms; after a war the forty days start with the ceasefire.
+
+#### Germany: the endings
+- **Military government**: finish "Martial Law Goes On", reach the required obedience and General Staff trust, and have the army swear to the head of state or the commander-in-chief. Beck or Witzleben becomes head of state, and the military focus tree takes over.
+- **The republic**: finish "The Election Law", reach the required foreign credit, civilian trust and obedience, and have the army swear to the constitution. Goerdeler becomes provisional chancellor, and the republican focus tree takes over. This road closes if you asked for the Godesberg terms, if people driven across the border were not brought back, or if the year-end bill was not paid. The bill can still be made good later.
+- **Caretaker government**: if neither side meets its conditions on 27 December (day 90), a caretaker government stays until 25 February (day 150) and it is judged again. If that is still not enough, the trust of the General Staff, the Third Military District and the civilians is compared: the republic if the civilians lead, otherwise a military government. If the General Staff leads with obedience below 50, Reichenau takes over.
+- A last page, "Ninety Days on Account" or "A Hundred and Fifty Days on Account", lists your choices and their results. You then play on with the new focus tree.
+
+#### Limits of the 1938 start
+- The story exists only when you play Germany. If the computer plays Germany, there is no plot.
+- Civil war, a takeover by Reichenau or Göring, Hitler never caught and a failed ceasefire end in one page: the army takes over with the military focus tree and the lowest start.
+- Germany, Britain, France, Italy, the Soviet Union, the United States, Poland and Czechoslovakia use their own trees, with the focuses from before the September 1938 start marked as done. For now all other countries share an interim tree of 18 focuses.
+- Spain and the map outside Europe are still as in 1933, and Japan and China are not at war. Outside Germany, Czechoslovakia and Poland, armies are also still set up as in 1933.
+
+#### Interface
+- In 26 focus trees the continuous-focus box moved to an empty place and no longer covers focuses. Among them are the trees of China, the Chinese Communists, Manchukuo, France, Spain, Czechoslovakia, Hungary, Romania, Yugoslavia, Denmark, Norway and Sweden, and the postwar trees of the major powers, both German states and Poland.
+- The scenario screen can show all four starts at once.
+
+#### The 1946 and 1950 starts
+- The Rhineland and Shanghai are no longer demilitarized zones.
+- Leticia belongs to Colombia, in the 1938 start as well.
+
+#### Balance and fixes
+- **Inner Council**: when a bloc dominated in Germany, China, Italy or the United States, it sometimes pushed the balance of power the wrong way. Each bloc now pulls toward its own side. 21 German focuses gave influence to the opposite bloc; they now credit the right one.
+- A misspelt Polish cavalry brigade name is corrected, and Witzleben's name is spelt the same way throughout the Chinese text.
+- Some years in the Chinese text showed a "?", for example on the main menu. This is corrected.
+- The event "The Potsdam Constitutional Debate" now shows a government building; the old picture showed Mussolini and Hitler.
+
+#### Notes
+- The game is still slow from 1939 onwards. This version does not solve that, and we are continuing to work on it. The "Late-Game Performance Mode" game rule eases the late game.
+- If you jump to the Cold War from a 1933 game with the "Start Directly: Historical Cold War of 1946" rule, the top bar keeps showing the 1933 date because of an engine limit. For a real 1946 calendar, pick the 1946 "Yalta Cold War" start instead.
+- **Old saves are not compatible: v6.5.0 changes focuses, decisions, events and the interface, so saves from v6.4.0 or earlier are not supported. Please start a new game. Loading an old save shows a notice.**
+
 ## [v6.4.0] - 2026-12-22 (Public Release)
 
 ### 中文

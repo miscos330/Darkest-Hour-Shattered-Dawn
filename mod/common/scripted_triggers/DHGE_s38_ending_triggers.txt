@@ -1,0 +1,162 @@
+# Endings of the September plot. Scope of every trigger: GER.
+# The numbers behind "enough" are the variables DHGE_s38_need_*, written by DHGE_s38_needs_effect.
+
+# ---- What each ending asks for, one line of the page each
+
+DHGE_s38_end_mil_focus_trigger = { has_country_flag = DHGE_s38_route_military }
+DHGE_s38_end_mil_obey_trigger = {
+	NOT = { check_variable = { DHGE_s38_obey < DHGE_s38_need_obey_mil } }
+}
+DHGE_s38_end_mil_gs_trigger = {
+	NOT = { has_country_flag = DHGE_s38_gs_left }
+	NOT = { check_variable = { DHGE_s38_seat_gs < DHGE_s38_need_gs } }
+}
+# The head of state or the commander-in-chief.
+DHGE_s38_end_mil_oath_trigger = { check_variable = { DHGE_s38_oath > 1 } }
+
+DHGE_s38_end_rep_focus_trigger = { has_country_flag = DHGE_s38_route_republic }
+DHGE_s38_end_rep_credit_trigger = {
+	NOT = { check_variable = { DHGE_s38_credit < DHGE_s38_need_credit } }
+}
+DHGE_s38_end_rep_civ_trigger = {
+	NOT = { has_country_flag = DHGE_s38_civ_left }
+	NOT = { check_variable = { DHGE_s38_seat_civ < DHGE_s38_need_civ } }
+}
+DHGE_s38_end_rep_obey_trigger = {
+	NOT = { check_variable = { DHGE_s38_obey < DHGE_s38_need_obey_rep } }
+}
+DHGE_s38_end_rep_oath_trigger = { check_variable = { DHGE_s38_oath = 1 } }
+
+# The year-end bill was not paid and the austerity months have not made up for it.
+DHGE_s38_bill_unpaid_trigger = {
+	has_country_flag = DHGE_s38_m7_lost
+	NOT = { has_country_flag = DHGE_s38_m11_won }
+}
+
+DHGE_s38_end_rep_shut_trigger = {
+	OR = {
+		DHGE_s38_republic_barred = yes
+		DHGE_s38_expelled = yes
+		DHGE_s38_bill_unpaid_trigger = yes
+	}
+}
+
+DHGE_s38_can_military_trigger = {
+	DHGE_s38_end_mil_focus_trigger = yes
+	DHGE_s38_end_mil_obey_trigger = yes
+	DHGE_s38_end_mil_gs_trigger = yes
+	DHGE_s38_end_mil_oath_trigger = yes
+}
+
+DHGE_s38_can_republic_trigger = {
+	DHGE_s38_end_rep_focus_trigger = yes
+	DHGE_s38_end_rep_credit_trigger = yes
+	DHGE_s38_end_rep_civ_trigger = yes
+	DHGE_s38_end_rep_obey_trigger = yes
+	DHGE_s38_end_rep_oath_trigger = yes
+	NOT = { DHGE_s38_end_rep_shut_trigger = yes }
+}
+
+# ---- 25 February without a result: the highest seat. A tie goes to the general staff, then the Third Military
+# District, then the civilians. Oster's people have no form of state of their own, so the second highest seat counts where they lead.
+
+DHGE_s38_seat_gs_first_trigger = {
+	NOT = { has_country_flag = DHGE_s38_gs_left }
+	NOT = { check_variable = { DHGE_s38_seat_gs < DHGE_s38_seat_wk3 } }
+	NOT = { check_variable = { DHGE_s38_seat_gs < DHGE_s38_seat_civ } }
+}
+DHGE_s38_seat_civ_first_trigger = {
+	NOT = { DHGE_s38_seat_gs_first_trigger = yes }
+	check_variable = { DHGE_s38_seat_civ > DHGE_s38_seat_wk3 }
+}
+
+DHGE_s38_last_day_trigger = {
+	has_country_flag = DHGE_s38_caretaker
+	NOT = { DHGE_s38_can_military_trigger = yes }
+	NOT = { DHGE_s38_can_republic_trigger = yes }
+}
+DHGE_s38_last_reichenau_trigger = {
+	DHGE_s38_last_day_trigger = yes
+	DHGE_s38_seat_gs_first_trigger = yes
+	check_variable = { DHGE_s38_obey < 50 }
+}
+DHGE_s38_last_republic_trigger = {
+	DHGE_s38_last_day_trigger = yes
+	DHGE_s38_seat_civ_first_trigger = yes
+}
+DHGE_s38_last_military_trigger = {
+	DHGE_s38_last_day_trigger = yes
+	NOT = { DHGE_s38_last_reichenau_trigger = yes }
+	NOT = { DHGE_s38_last_republic_trigger = yes }
+}
+
+# ---- Mission M12
+
+DHGE_s38_three_seats_trigger = {
+	count_triggers = {
+		amount = 3
+		AND = { check_variable = { DHGE_s38_seat_gs > 39 } NOT = { has_country_flag = DHGE_s38_gs_left } }
+		AND = { check_variable = { DHGE_s38_seat_wk3 > 39 } NOT = { has_country_flag = DHGE_s38_wk3_left } }
+		AND = { check_variable = { DHGE_s38_seat_ost > 39 } NOT = { has_country_flag = DHGE_s38_ost_left } }
+		AND = { check_variable = { DHGE_s38_seat_civ > 39 } NOT = { has_country_flag = DHGE_s38_civ_left } }
+	}
+}
+
+# ---- Beck
+
+# He asked for a date on which the army hands over, and nobody has named one.
+DHGE_s38_beck_goes_trigger = {
+	check_variable = { DHGE_s38_a_28 = 1 }
+	NOT = { has_country_flag = DHGE_s38_beck_left }
+	NOT = { has_country_flag = DHGE_s38_promised_transfer }
+	NOT = { has_country_flag = DHGE_s38_route_republic }
+}
+DHGE_s38_beck_sits_trigger = {
+	check_variable = { DHGE_s38_a_28 = 1 }
+	NOT = { has_country_flag = DHGE_s38_beck_left }
+}
+
+# ---- May the window open?
+
+DHGE_s38_ending_open_trigger = {
+	NOT = { has_country_flag = DHGE_s38_ending_military }
+	NOT = { has_country_flag = DHGE_s38_ending_republic }
+}
+DHGE_s38_ok_56_trigger = {
+	DHGE_s38_ending_open_trigger = yes
+	OR = {
+		NOT = { has_country_flag = DHGE_s38_caretaker }
+		check_variable = { DHGE_s38_day > 149 }
+	}
+}
+DHGE_s38_ok_190_trigger = {
+	DHGE_s38_ending_open_trigger = yes
+	OR = {
+		has_country_flag = DHGE_s38_end_civil_war
+		has_country_flag = DHGE_s38_end_reichenau
+		has_country_flag = DHGE_s38_end_goring
+		has_country_flag = DHGE_s38_end_hitler_free
+		has_country_flag = DHGE_s38_end_war
+	}
+}
+# The final page is opened by the answer to .56 itself, because the scheduler stops with the table.
+DHGE_s38_ok_156_trigger = {
+	NOT = { has_country_flag = DHGE_s38_had_156 }
+	NOT = { DHGE_s38_ending_open_trigger = yes }
+}
+DHGE_s38_ok_96_trigger = {
+	has_country_flag = DHGE_s38_caretaker
+	check_variable = { DHGE_s38_a_96 < 1 }
+}
+DHGE_s38_ok_97_trigger = {
+	has_country_flag = DHGE_s38_caretaker
+	check_variable = { DHGE_s38_a_97 < 1 }
+}
+DHGE_s38_ok_98_trigger = {
+	has_country_flag = DHGE_s38_caretaker
+	check_variable = { DHGE_s38_a_98 < 1 }
+}
+DHGE_s38_ok_99_trigger = {
+	has_country_flag = DHGE_s38_caretaker
+	check_variable = { DHGE_s38_a_99 < 1 }
+}

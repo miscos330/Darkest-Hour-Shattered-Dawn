@@ -1,0 +1,72 @@
+# Missions M9 Munich, M10 mutiny and M11 austerity of the 1938 plot. They only show what runs: the daily call of the table
+# (DHGE_s38_crisis_effects.txt) starts, settles and removes them. M11 can outlive the table by months: it has a category
+# of its own, ends by itself when the debt is low enough, and has the hidden event .935 for its last day.
+# "days_mission_timeout = N" runs N days and 23 hours in the game, so a timeout never comes before the settlement.
+DHGE_s38_table_cat = {
+	DHGE_s38_m_munich = {
+		icon = generic_arrest
+		allowed = { original_tag = GER }
+		activation = { always = no }
+		available = {
+			custom_trigger_tooltip = { tooltip = DHGE_s38_m_munich_tt always = no }
+		}
+		highlight_states = { highlight_state_targets = { state = 52 } }
+		on_map_mode = map_and_decisions_view
+		is_good = no
+		days_mission_timeout = 20
+	}
+
+	DHGE_s38_m_mutiny = {
+		icon = generic_prepare_civil_war
+		allowed = { original_tag = GER }
+		activation = { always = no }
+		available = {
+			custom_trigger_tooltip = { tooltip = DHGE_s38_m_mutiny_tt always = no }
+		}
+		is_good = no
+		days_mission_timeout = 30
+	}
+}
+
+DHGE_s38_austerity_cat = {
+	DHGE_s38_m_austerity = {
+		icon = GENERIC_Deflation_Measures
+		allowed = { original_tag = GER }
+		activation = { always = no }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_m_austerity_tt
+				check_variable = { DHGE_ger_mefo_debt < 60 }
+			}
+		}
+		is_good = no
+		days_mission_timeout = 120
+		complete_effect = {
+			hidden_effect = {
+				set_country_flag = DHGE_s38_m11_row_done
+				DHGE_s38_austerity_check_effect = yes
+			}
+		}
+	}
+
+	# The table has the same decision while it stands (DHGE_s38_d_tighten), paid in obedience.
+	DHGE_s38_d_tighten_after = {
+		icon = generic_fundraising
+		allowed = { original_tag = GER }
+		visible = {
+			has_country_flag = DHGE_s38_table_closed
+			DHGE_s38_can_tighten_trigger = yes
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_tight_rest_tt
+				NOT = { has_country_flag = DHGE_s38_tight_rest }
+			}
+		}
+		ai_will_do = { factor = 0 }
+		complete_effect = {
+			custom_effect_tooltip = DHGE_s38_d_tighten_after_tt
+			hidden_effect = { DHGE_s38_d_tighten_effect = yes }
+		}
+	}
+}

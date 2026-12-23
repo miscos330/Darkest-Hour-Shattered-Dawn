@@ -1,10 +1,10 @@
 # Darkest Hour: Shattered Dawn
 
-> A standalone total conversion for Hearts of Iron IV 1.20.*, from 1933 all the way to 1980. Act I is the Second World War. The war ends; the world doesn't — Act II is the Cold War after Yalta, and Act III carries it to the endings of 1980. You can also start straight from the 1946 "Yalta Cold War" scenario or the alternate-history 1950 "Shattered Order" scenario. One subscription, English and Simplified Chinese built in, playable without NSB/BBA.
+> A standalone total conversion for Hearts of Iron IV 1.20.*, from 1933 all the way to 1980. Act I is the Second World War. The war ends; the world doesn't — Act II is the Cold War after Yalta, and Act III carries it to the endings of 1980. You can also start straight from the 1938 "September Conspiracy" scenario, the 1946 "Yalta Cold War" scenario or the alternate-history 1950 "Shattered Order" scenario. One subscription, English and Simplified Chinese built in, playable without NSB/BBA.
 
-[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [v6.4.0 Release Notes](./docs/release/GITHUB_RELEASE_v6.4.0.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
+[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [v6.5.0 Release Notes](./docs/release/GITHUB_RELEASE_v6.5.0.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
 
-Current version: **v6.4.0**
+Current version: **v6.5.0**
 
 ---
 
@@ -12,7 +12,7 @@ Current version: **v6.4.0**
 
 | | |
 | :--- | :--- |
-| Start dates | **3**: 1933, the 1 January 1946 "Yalta Cold War", and the 1 January 1950 "Shattered Order" |
+| Start dates | **4**: 1933, the 28 September 1938 "September Conspiracy", the 1 January 1946 "Yalta Cold War", and the 1 January 1950 "Shattered Order" |
 | Countries | **436**, every one with a focus tree |
 | Technologies | **804**, running all the way to 1978 |
 | Super events | **144**, with sound, viewable again in the gallery |
@@ -26,6 +26,7 @@ Current version: **v6.4.0**
 - **Act I, 1933–1945**: rewritten focus trees for the great powers. Germany can follow history or take the Brown Revolution, a Wehrmacht junta, a Hohenzollern restoration, a Weimar revival, Red Germany or Schleicher holding power in 1933. 33 routes of Germany, the Soviet Union, both Chinas, Japan and Italy each have a mid-route crisis, an ending choice and a foreign aim. A global puppet and release system covers every country and hands over garrisons, equipment and manpower on release; formable nations and historical unification decisions, plus a run of historical border clashes from Halaha Temple to the Ili revolt.
 - **Act II, 1945–1968**: let it grow out of your war, or start on day 2 in one of four postwar worlds — Yalta 1946, tripolar, transatlantic bipolar or a multipolar alternate history. Or pick the 1946 "Yalta Cold War" on the scenario screen, with 16 selectable countries. The German zones, the Chinese Civil War, the Korean 38th parallel and decolonisation all have fallbacks; the five permanent members propose, vote and veto in the Security Council; Berlin, Korea, Suez, Cuba and other Cold War crises; nuclear deterrence and World War III rules are yours to choose.
 - **Act III, 1969–1980**: 36 events, from the Zhenbao Island clash, ping-pong diplomacy, the two oil shocks and the fall of Saigon to the Iranian Revolution, the Soviet–Afghan war and SALT II; in 1980 the game is scored by world line, with 20 endings.
+- **The 1938 start "The September Conspiracy"**: the Munich conference never meets, and a few generals in Berlin prepare to arrest Hitler. If you play Germany, you get 31 focuses of your own and a story of up to 150 days that ends in a military government or the republic. Every other country can be played without this story.
 - **The alternate 1950 start "Shattered Order"**: five years after an Axis victory, the Greater Germanic Reich, Imperial Japan and the US-led Trans-Oceanic Free Alliance face off in a three-way nuclear Cold War; 16 selectable countries, 5 dedicated focus trees, and a game rule that can split North America three ways.
 
 ## The war in China
@@ -54,10 +55,11 @@ In Custom Game Settings, pick a **Master Campaign Preset** first — Historical 
 - For the war in China: play the Republic of China.
 - For the Cold War only: pick the 1946 "Yalta Cold War" start on the scenario screen.
 - For an alternate Cold War after an Axis victory: pick the 1950 "Shattered Order" start.
+- To overthrow Hitler: play Germany in the 1938 "September Conspiracy" start.
 
 ## Notes
 
-- **Old saves are not compatible: v6.4.0 changes focuses, decisions, equipment and the interface, so saves from v6.3.0 or earlier are not supported. Please start a new game.**
+- **Old saves are not compatible: v6.5.0 changes focuses, decisions, events and the interface, so saves from v6.4.0 or earlier are not supported. Please start a new game.**
 - The game is still slow from 1939 onwards. This version does not solve that, and we are continuing to work on it. The late game also slows down as the number of divisions grows; the "Late-Game Performance Mode" game rule helps. Some windows cannot be used in observer mode.
 - If you jump to the Cold War from a 1933 game with the "Start Directly: Historical Cold War of 1946" rule, the top bar keeps showing the 1933 date because of an engine limit. For a real 1946 calendar, pick the 1946 "Yalta Cold War" start instead.
 - This is a complete standalone total conversion; do not load it with other large map or total-conversion mods or the old base mod.
@@ -67,6 +69,16 @@ In Custom Game Settings, pick a **Master Campaign Preset** first — Historical 
 ## Version history
 
 Full details for every version are in [CHANGELOG.md](./CHANGELOG.md).
+
+### v6.5.0
+
+A fourth start, 28 September 1938: "The September Conspiracy".
+
+- **The 1938 start**: when you play Germany, you spend the first eight days preparing to arrest Hitler, winning over nine commands and trying to stop the army at the border. Then a provisional government has to hold together at the conference table until day 90 or day 150 brings a military government or the republic. Germany has 31 focuses of its own and three ways to negotiate over the Sudeten areas.
+- **Limits**: every other country can be played, but without this story; civil war and a few other routes end in one page and the army takes over; Spain and the map outside Europe are still as in 1933.
+- **Interface**: the continuous-focus box no longer covers focuses in 26 focus trees.
+- **The 1946 and 1950 starts**: the Rhineland and Shanghai are no longer demilitarized zones, and Leticia belongs to Colombia.
+- **Balance**: the Inner Council of Germany, China, Italy and the United States now moves the balance of power the right way.
 
 ### v6.4.0
 

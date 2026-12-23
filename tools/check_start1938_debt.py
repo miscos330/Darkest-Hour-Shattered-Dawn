@@ -8,14 +8,16 @@ hooks, decisions, missions, focuses, windows and self-firing events that stay op
 effect they name, and every closed decision, mission and focus they start or complete by effect. A script that is reached
 and writes DHGE_ger_mefo_debt or DHGE_mefo_debt, gives Germany one of the old trees, sets a flag the check takes for
 absent or clears one it takes for set must be listed in WHITELIST with a reason. An entry that is no longer reached, or
-writes more or less often than listed, fails too. New content has to use DHGE_s38_debt_effect with one of the REASONS.
+writes more or less often than listed, fails too. New content has to use DHGE_s38_debt_effect with one of the REASONS
+or TABLE_REASONS; a number of TABLE_BLOCKS that is not listed yet passes for the files of the 1938 start as long as it
+stands for one change of at most 8 points, and is named in the output.
 Whoever opens the old debt system again with DHGE_s38_debt_return_effect must be listed in RETURN_CALLERS.
 
     python -X utf8 tools/check_start1938_debt.py          # exit 0 clean, 1 a writer is open, 2 the check could not run
     python -X utf8 tools/check_start1938_debt.py --list   # also show the way to every writer that was found
 
-Not covered: scripts of the base package that mod/ does not replace, names a script puts together at run time, and what
-the old debt system does after a listed caller has opened it again.
+Not covered: scripts of the base package that mod/ does not replace, names a script puts together at run time, what
+the old debt system does after a listed caller has opened it again, and the tree that takes over after the handover.
 """
 from __future__ import annotations
 
@@ -48,6 +50,9 @@ CHANGE, REASON = "DHGE_s38_debt_change", "DHGE_s38_debt_reason"
 
 FLAGS = {
     "DHGE_scn_1938": True, "DHGE_s38_call_missed": True, "DHGE_s38_call_arrived": False,
+    # DHGE_s38_coup_succeeded is left out on purpose: it is absent for the first twenty hours and set after that, so
+    # what depends on it counts as "may be met". After an abort the old debt system is meant to be open.
+    "DHGE_s38_plot_aborted": False,
     "DHGE_act2_active": False, "DHGE_act2_jumpstart": False, "DHGE_act2_yalta_active": False,
     "DHGE_act2_gcw_active": False, "DHGE_act2_ger_2a_loaded": False, "DHGE_v630_1950_bookmark_active": False,
 }
@@ -60,11 +65,25 @@ WHITELIST: dict[tuple[str, str], tuple[int, str]] = {
     ("DHGE_v610_ensure_1933_minor_trees_effect", "GER_fascist"): (
         1, "day one: the tree of the history line, before the first night decides"),
     ("DHGE_v470_econ.1", "DHGE_mefo_debt"): (1, "multiplies the 0"),
+    ("DHGE_s38_abort_effect", "DHGE_s38_plot_aborted"): (1, "the Gestapo came first; the puzzle is over"),
+    (RETURN, "DHGE_v470_mefo_resolved"): (1, "only listed callers open the old system, see RETURN_CALLERS"),
+    (RETURN, "DHGE_ger_fc_crunch_fired"): (1, "only listed callers open the old system, see RETURN_CALLERS"),
+    ("DHGE_bop_GER_dec_audit_cabinet", "DHGE_ger_mefo_debt"): (
+        2, "its panel opens with the next tree, and after a coup it leaves the debt alone"),
     ("DHGE_OBG_fan_berlin_crash_panic", "DHGE_ger_mefo_debt"): (2, "a tree that only the 1950 start gives to Burgundy"),
 }
 
+# The handover ends the puzzle: from there on Germany has one of the old trees. Asked for once the effect exists.
+HANDOVER: dict[tuple[str, str], tuple[int, str]] = {
+    ("DHGE_s38_handover_military_effect", "DHGE_GER_military_empire"): (1, "day 90 or 150: the army takes over"),
+    ("DHGE_s38_handover_republic_effect", "DHGE_GER_weimar_republic"): (1, "day 90 or 150: the republic takes over"),
+}
+
 # Object that calls DHGE_s38_debt_return_effect, as "file:name" -> why it may.
-RETURN_CALLERS: dict[str, str] = {}
+RETURN_CALLERS: dict[str, str] = {
+    "common/scripted_effects/DHGE_s38_state_effects.txt:DHGE_s38_abort_effect":
+        "the plot was called off: Hitler, the old tree and the old debt system stay",
+}
 
 # Number for DHGE_s38_debt_reason -> (what it stands for, changes the design book allows).
 REASONS: dict[int, tuple[str, tuple[int, ...]]] = {
@@ -90,6 +109,18 @@ REASONS: dict[int, tuple[str, tuple[int, ...]]] = {
     20: ("event .88b, refugees come first", (1,)),
     21: ("war with Czechoslovakia, every month", (2,)),
 }
+
+# Days 9 to 150, the table: numbers the book does not have.
+TABLE_REASONS: dict[int, tuple[str, tuple[int, ...]]] = {
+    30: ("event .54, London after a refusal extends half the credit", (-4,)),
+    31: ("event .83b, looted owners are compensated", (1,)),
+}
+TABLE_BLOCKS = {  # who writes the content -> the numbers for reasons of his own
+    "table": range(22, 25), "autumn": range(25, 30), "winter": range(30, 35), "crisis": range(35, 40),
+    "Sudeten": range(40, 45), "focuses": range(45, 55), "decisions": range(55, 60), "handover": range(60, 65),
+}
+TABLE_FILE = re.compile(r"(common/\w+|events)/DHGE_(GER_)?s(38|ep38)_\w+\.txt")
+TABLE_LIMIT = 8  # the biggest single change the book gives, London's credit
 
 EVENT = re.compile(r"(country|news|state|unit_leader|operative_leader)_event")
 GATES = ("allowed", "visible", "available", "activation", "allow_branch", "trigger", "available_if_capitulated")
@@ -355,23 +386,32 @@ def preset_flags(package: Package) -> dict[str, bool]:
     return out
 
 
-def judge(hits: Iterable[Hit]) -> list[str]:
+def allowed(package: Package) -> dict[tuple[str, str], tuple[int, str]]:
+    return WHITELIST | {key: entry for key, entry in HANDOVER.items() if key[0] in package.defs.effects}
+
+
+def judge(hits: Iterable[Hit], entries: dict[tuple[str, str], tuple[int, str]]) -> list[str]:
     problems, seen = [], set()
     for hit in hits:
         if hit.name == WRITER:
             continue
         seen.add((hit.name, hit.what))
-        listed = WHITELIST.get((hit.name, hit.what))
+        listed = entries.get((hit.name, hit.what))
         if listed is None:
             problems.append(f"{hit.file}: {hit.name} changes {hit.what}; reached by {' > '.join(hit.way)}")
         elif listed[0] != hit.times:
             problems.append(f"{hit.file}: {hit.name} changes {hit.what} {hit.times} times, listed are {listed[0]}")
-    return problems + [f"whitelist: {name} no longer changes {what}" for name, what in WHITELIST if (name, what) not in seen]
+    return problems + [f"whitelist: {name} no longer changes {what}" for name, what in entries if (name, what) not in seen]
 
 
-def call_problems(package: Package) -> list[str]:
-    """Every call of the debt interface names a listed reason and the change that belongs to it."""
+def call_problems(package: Package, unlisted: dict[int, float] | None = None) -> list[str]:
+    """Every call of the debt interface names a listed reason and the change that belongs to it.
+
+    unlisted collects the numbers of TABLE_BLOCKS that are used without an entry, each with its one change.
+    """
     problems = []
+    unlisted = {} if unlisted is None else unlisted
+    listed = REASONS | TABLE_REASONS
 
     def blocks(nodes):
         yield nodes
@@ -392,7 +432,11 @@ def call_problems(package: Package) -> list[str]:
                 except (KeyError, TypeError, ValueError):
                     problems.append(f"{rel}: a call without {CHANGE} and {REASON} right before it")
                     continue
-                if change not in REASONS.get(reason, ("", ()))[1]:
+                if (reason not in listed and any(reason in block for block in TABLE_BLOCKS.values())
+                        and TABLE_FILE.fullmatch(rel) and 0 < abs(change) <= TABLE_LIMIT
+                        and unlisted.setdefault(reason, change) == change):
+                    continue
+                if change not in listed.get(reason, ("", ()))[1]:
                     problems.append(f"{rel}: change {pair[CHANGE]} does not belong to reason {reason}")
     for rel in package.holding(INIT.encode(), "common", "events", "history"):
         if rel != INIT_CALLER and any(node.key == INIT and not is_block(node) for nodes in blocks(package.nodes(rel)) for node in nodes):
@@ -413,13 +457,16 @@ def main(argv: list[str] | None = None) -> int:
         package = Package.of(MOD)
         world = World(package)
         hits = world.hits()
-        problems = judge(hits) + call_problems(package)
+        unlisted: dict[int, float] = {}
+        problems = judge(hits, allowed(package)) + call_problems(package, unlisted)
     except (CannotRun, OSError) as problem:
         print(f"[check_start1938_debt] cannot run: {problem}", file=sys.stderr)
         return 2
     if args.list:
         for hit in hits:
             print(f"{hit.what} x{hit.times}: {' > '.join(hit.way)}  ({hit.file})")
+    for reason, change in sorted(unlisted.items()):
+        print(f"reason {reason} ({change:+g}) is not in TABLE_REASONS yet")
     for problem in problems:
         print(problem, file=sys.stderr)
     print(f"[check_start1938_debt] {'FAIL' if problems else 'PASS'}: {len(world.roots)} starting points, "

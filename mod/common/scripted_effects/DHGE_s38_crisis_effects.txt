@@ -1,0 +1,1264 @@
+# Conditional events of the 1938 plot (.58 .64 .65 .68 .69 .70 .73 .81 .89 .93 .94 .95) and the missions M9 Munich,
+# M10 mutiny, M11 austerity. Scope of every effect: GER, the player of the plot.
+#	DHGE_s38_conditions_effect	once a day from the table clock, after DHGE_s38_day was set
+#	DHGE_s38_d_<name>_effect	what a decision or a command button does; the caller has paid the agenda point
+#	DHGE_s38_default_<N>_effect	the whole result of the first option; the option and a lapsed request both call it
+# Answers that take days are numbers of a day (DHGE_s38_<what>_due), looked at by the daily call. The table clock refreshes
+# the numbers after it.
+
+# ---- Dice. Set the temp variable right before the call; the answer is DHGE_s38_hit (temp), 1 or 0:
+#	set_temp_variable = { DHGE_s38_throw = 35 }
+#	DHGE_s38_crisis_throw_effect = yes
+DHGE_s38_crisis_throw_effect = {
+	clamp_temp_variable = { var = DHGE_s38_throw min = 5 max = 95 }
+	set_variable = { DHGE_s38_dice_hit = DHGE_s38_throw }
+	set_variable = { DHGE_s38_dice_miss = 100 }
+	subtract_from_variable = { DHGE_s38_dice_miss = DHGE_s38_throw }
+	set_temp_variable = { DHGE_s38_hit = 0 }
+	random_list = {
+		seed = random
+		DHGE_s38_dice_hit = { set_temp_variable = { DHGE_s38_hit = 1 } }
+		DHGE_s38_dice_miss = { set_temp_variable = { DHGE_s38_hit = 0 } }
+	}
+	log = "DHGE_S38_TABLE dice chance=[?DHGE_s38_throw] hit=[?DHGE_s38_hit] date=[GetDateText]"
+}
+
+# ---- The daily call
+
+DHGE_s38_conditions_effect = {
+	if = {
+		limit = {
+			original_tag = GER
+			is_ai = no
+			DHGE_s38_plot_line = yes
+			DHGE_s38_coup_done = yes
+		}
+		if = {
+			limit = { NOT = { DHGE_s38_crisis_over_trigger = yes } }
+			DHGE_s38_crisis_split_effect = yes
+			DHGE_s38_munich_day_effect = yes
+			DHGE_s38_mutiny_watch_effect = yes
+			DHGE_s38_hunt_day_effect = yes
+		}
+		if = {
+			limit = { NOT = { DHGE_s38_crisis_over_trigger = yes } }
+			DHGE_s38_crisis_requests_effect = yes
+		}
+		DHGE_s38_austerity_check_effect = yes
+	}
+}
+
+# Three refusals, or Hitler free and fewer than six commands behind Berlin: the army splits, and this version does not
+# show that war.
+DHGE_s38_crisis_split_effect = {
+	if = {
+		limit = {
+			OR = {
+				has_country_flag = DHGE_s38_m2_split
+				AND = {
+					has_country_flag = DHGE_s38_outcome_escaped
+					has_country_flag = DHGE_s38_m2_waiting
+					NOT = { has_country_flag = DHGE_s38_rescued }
+				}
+			}
+		}
+		set_country_flag = DHGE_s38_end_civil_war
+		set_country_flag = DHGE_s38_want_190
+		log = "DHGE_S38_TABLE split obey=[?DHGE_s38_n_obey] refuse=[?DHGE_s38_n_refuse] date=[GetDateText]"
+	}
+}
+
+DHGE_s38_crisis_requests_effect = {
+	# A new demand from Goering is only news once he has come down from stage 3 and climbed it again.
+	if = {
+		limit = { check_variable = { DHGE_s38_gor_stage < 3 } }
+		clr_country_flag = DHGE_s38_gor_answered
+	}
+	if = {
+		limit = { DHGE_s38_ok_65_trigger = yes }
+		set_country_flag = DHGE_s38_want_65
+	}
+	if = {
+		limit = { DHGE_s38_ok_89_trigger = yes }
+		set_country_flag = DHGE_s38_want_89
+	}
+	if = {
+		limit = { DHGE_s38_ok_69_trigger = yes }
+		set_country_flag = DHGE_s38_want_69
+	}
+	if = {
+		limit = { DHGE_s38_ok_70_trigger = yes }
+		set_country_flag = DHGE_s38_want_70
+	}
+	if = {
+		limit = { DHGE_s38_ok_64_trigger = yes }
+		set_country_flag = DHGE_s38_want_64
+	}
+	if = {
+		limit = {
+			DHGE_s38_ok_68_trigger = yes
+			NOT = { has_country_flag = DHGE_s38_bleed_rest }
+			NOT = { has_country_flag = DHGE_s38_want_68 }
+			check_variable = { DHGE_s38_day > 8 }
+		}
+		set_country_flag = { flag = DHGE_s38_bleed_rest days = 14 value = 1 }
+		add_to_variable = { DHGE_s38_bleed_n = 1 }
+		set_country_flag = DHGE_s38_want_68
+	}
+}
+
+# ---- M9 Munich
+
+# Hitler is at large: 21 days to catch him, two tries.
+DHGE_s38_start_m9_effect = {
+	set_country_flag = DHGE_s38_m9_on
+	clr_country_flag = DHGE_s38_m9_won
+	set_variable = { DHGE_s38_m9_tries = 0 }
+	set_variable = { DHGE_s38_m9_due = 0 }
+	set_variable = { DHGE_s38_m9_result = 0 }
+	set_variable = { DHGE_s38_m9_next = DHGE_s38_day }
+	set_variable = { DHGE_s38_m9_end = DHGE_s38_day }
+	# The first one belongs to day 8 and is seen a day later, when the table opens.
+	if = {
+		limit = { check_variable = { DHGE_s38_day < 10 } }
+		set_variable = { DHGE_s38_m9_end = 8 }
+	}
+	add_to_variable = { DHGE_s38_m9_end = 21 }
+	DHGE_s38_munich_chance_effect = yes
+	if = {
+		limit = { NOT = { has_active_mission = DHGE_s38_m_munich } }
+		activate_mission = DHGE_s38_m_munich
+	}
+	log = "DHGE_S38_TABLE M9 start end=[?DHGE_s38_m9_end] date=[GetDateText]"
+}
+
+# DHGE_s38_m9_chance, shown by the mission and the decision.
+DHGE_s38_munich_chance_effect = {
+	set_variable = { DHGE_s38_m9_chance = 50 }
+	if = {
+		limit = { check_variable = { DHGE_s38_r5 = 2 } }
+		add_to_variable = { DHGE_s38_m9_chance = 25 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_r5 = 3 } }
+		add_to_variable = { DHGE_s38_m9_chance = -25 }
+	}
+	if = {
+		limit = { check_variable = { DHGE_s38_ss_stage = 0 } }
+		add_to_variable = { DHGE_s38_m9_chance = 10 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_ss_stage > 2 } }
+		add_to_variable = { DHGE_s38_m9_chance = -15 }
+	}
+	# "The SS has risen against the Fuehrer": the officers there ask why he has to be arrested.
+	if = {
+		limit = {
+			has_country_flag = DHGE_s38_word_ss
+			NOT = { has_country_flag = DHGE_s38_confessed }
+		}
+		add_to_variable = { DHGE_s38_m9_chance = -10 }
+	}
+	if = {
+		limit = { check_variable = { DHGE_s38_m9_tries > 0 } }
+		add_to_variable = { DHGE_s38_m9_chance = -10 }
+	}
+	clamp_variable = { var = DHGE_s38_m9_chance min = 10 max = 85 }
+}
+
+# Decision munich_go.
+DHGE_s38_d_munich_effect = {
+	if = {
+		limit = { DHGE_s38_can_munich_trigger = yes }
+		set_variable = { DHGE_s38_m9_due = DHGE_s38_day }
+		add_to_variable = { DHGE_s38_m9_due = 5 }
+		set_variable = { DHGE_s38_m9_left = 5 }
+		DHGE_s38_munich_chance_effect = yes
+		log = "DHGE_S38_TABLE M9 sent due=[?DHGE_s38_m9_due] chance=[?DHGE_s38_m9_chance] date=[GetDateText]"
+	}
+	DHGE_s38_refresh_effect = yes
+}
+
+DHGE_s38_munich_day_effect = {
+	if = {
+		limit = {
+			has_country_flag = DHGE_s38_outcome_escaped
+			has_country_flag = DHGE_s38_m2_success
+			NOT = { has_country_flag = DHGE_s38_m9_on }
+			check_variable = { DHGE_s38_m9_result = 0 }
+		}
+		DHGE_s38_start_m9_effect = yes
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_m9_on }
+		DHGE_s38_munich_chance_effect = yes
+		if = {
+			limit = { check_variable = { DHGE_s38_m9_due > 0 } }
+			set_variable = { DHGE_s38_m9_left = DHGE_s38_m9_due }
+			subtract_from_variable = { DHGE_s38_m9_left = DHGE_s38_day }
+			if = {
+				limit = { check_variable = { DHGE_s38_m9_left < 1 } }
+				DHGE_s38_munich_result_effect = yes
+			}
+		}
+		# Nobody is on the way when the time is over.
+		else_if = {
+			limit = {
+				NOT = { check_variable = { DHGE_s38_day < DHGE_s38_m9_end } }
+				check_variable = { DHGE_s38_m9_result = 0 }
+			}
+			set_variable = { DHGE_s38_m9_result = 4 }
+			DHGE_s38_munich_lost_effect = yes
+		}
+	}
+}
+
+# DHGE_s38_m9_result: 1 he is caught, 2 missed and one try left, 3 missed for good, 4 nobody went in time.
+DHGE_s38_munich_result_effect = {
+	set_variable = { DHGE_s38_m9_due = 0 }
+	set_variable = { DHGE_s38_m9_left = 0 }
+	set_temp_variable = { DHGE_s38_throw = DHGE_s38_m9_chance }
+	DHGE_s38_crisis_throw_effect = yes
+	add_to_variable = { DHGE_s38_m9_tries = 1 }
+	if = {
+		limit = { check_variable = { DHGE_s38_hit = 1 } }
+		set_variable = { DHGE_s38_m9_result = 1 }
+		clr_country_flag = DHGE_s38_m9_on
+		set_country_flag = DHGE_s38_m9_won
+		clr_country_flag = DHGE_s38_outcome_escaped
+		set_country_flag = DHGE_s38_outcome_alive
+		set_country_flag = DHGE_s38_munich_caught
+		add_to_variable = { DHGE_s38_rescue = 1 }
+		if = {
+			limit = { has_active_mission = DHGE_s38_m_munich }
+			remove_mission = DHGE_s38_m_munich
+		}
+		# The focuses about his trial open again.
+		mark_focus_tree_layout_dirty = yes
+		set_country_flag = DHGE_s38_want_58
+	}
+	else = {
+		random_country_division = {
+			limit = { unit_organization > 0.4 }
+			set_unit_organization = 0.3
+		}
+		set_variable = { DHGE_s38_m9_next = DHGE_s38_day }
+		add_to_variable = { DHGE_s38_m9_next = 7 }
+		if = {
+			limit = {
+				check_variable = { DHGE_s38_m9_tries < 2 }
+				check_variable = { DHGE_s38_m9_next < DHGE_s38_m9_end }
+			}
+			set_variable = { DHGE_s38_m9_result = 2 }
+			DHGE_s38_munich_chance_effect = yes
+			set_country_flag = DHGE_s38_want_58
+		}
+		else = {
+			set_variable = { DHGE_s38_m9_result = 3 }
+			DHGE_s38_munich_lost_effect = yes
+		}
+	}
+	log = "DHGE_S38_TABLE M9 result=[?DHGE_s38_m9_result] tries=[?DHGE_s38_m9_tries] date=[GetDateText]"
+}
+
+DHGE_s38_munich_lost_effect = {
+	clr_country_flag = DHGE_s38_m9_on
+	set_country_flag = DHGE_s38_m9_lost
+	if = {
+		limit = { has_active_mission = DHGE_s38_m_munich }
+		remove_mission = DHGE_s38_m_munich
+	}
+	set_country_flag = DHGE_s38_want_58
+	log = "DHGE_S38_TABLE M9 lost result=[?DHGE_s38_m9_result] date=[GetDateText]"
+}
+
+# ---- M10 mutiny. A command in mutiny has receipt 3 and the flag DHGE_s38_mutiny_<n>. Whoever changes a receipt or sets
+# a flag may call this at once; otherwise the daily call sees it.
+DHGE_s38_mutiny_watch_effect = {
+	if = {
+		limit = {
+			has_country_flag = DHGE_s38_m2_waiting
+			NOT = { has_country_flag = DHGE_s38_m10_first }
+		}
+		set_country_flag = DHGE_s38_m10_first
+		if = { limit = { check_variable = { DHGE_s38_r2 = 3 } } set_country_flag = DHGE_s38_mutiny_2 }
+		if = { limit = { check_variable = { DHGE_s38_r3 = 3 } } set_country_flag = DHGE_s38_mutiny_3 }
+		if = { limit = { check_variable = { DHGE_s38_r4 = 3 } } set_country_flag = DHGE_s38_mutiny_4 }
+		if = { limit = { check_variable = { DHGE_s38_r5 = 3 } } set_country_flag = DHGE_s38_mutiny_5 }
+		if = { limit = { check_variable = { DHGE_s38_r6 = 3 } } set_country_flag = DHGE_s38_mutiny_6 }
+		if = { limit = { check_variable = { DHGE_s38_r7 = 3 } } set_country_flag = DHGE_s38_mutiny_7 }
+		if = { limit = { check_variable = { DHGE_s38_r8 = 3 } } set_country_flag = DHGE_s38_mutiny_8 }
+		if = { limit = { check_variable = { DHGE_s38_r9 = 3 } } set_country_flag = DHGE_s38_mutiny_9 }
+	}
+	set_variable = { DHGE_s38_m10_days = DHGE_s38_m10_end }
+	subtract_from_variable = { DHGE_s38_m10_days = DHGE_s38_day }
+	clamp_variable = { var = DHGE_s38_m10_days min = 0 max = 30 }
+	DHGE_s38_replace_day_effect = yes
+	set_temp_variable = { DHGE_s38_cmd = 2 }
+	DHGE_s38_cut_day_effect = yes
+	set_temp_variable = { DHGE_s38_cmd = 3 }
+	DHGE_s38_cut_day_effect = yes
+	set_temp_variable = { DHGE_s38_cmd = 4 }
+	DHGE_s38_cut_day_effect = yes
+	set_temp_variable = { DHGE_s38_cmd = 5 }
+	DHGE_s38_cut_day_effect = yes
+	set_temp_variable = { DHGE_s38_cmd = 6 }
+	DHGE_s38_cut_day_effect = yes
+	set_temp_variable = { DHGE_s38_cmd = 7 }
+	DHGE_s38_cut_day_effect = yes
+	set_temp_variable = { DHGE_s38_cmd = 8 }
+	DHGE_s38_cut_day_effect = yes
+	set_temp_variable = { DHGE_s38_cmd = 9 }
+	DHGE_s38_cut_day_effect = yes
+	DHGE_s38_mutiny_count_effect = yes
+	# Somebody new among them: the thirty days start again.
+	if = {
+		limit = { check_variable = { DHGE_s38_newcomers > 0 } }
+		DHGE_s38_start_m10_effect = yes
+	}
+	else_if = {
+		limit = {
+			has_country_flag = DHGE_s38_m10_on
+			check_variable = { DHGE_s38_m10_count = 0 }
+		}
+		DHGE_s38_mutiny_won_effect = yes
+	}
+	else_if = {
+		limit = {
+			has_country_flag = DHGE_s38_m10_on
+			NOT = { check_variable = { DHGE_s38_day < DHGE_s38_m10_end } }
+		}
+		DHGE_s38_mutiny_lost_effect = yes
+	}
+}
+
+# Whoever obeys again is no mutineer; DHGE_s38_set_receipt_effect may have taken the flag away already. DHGE_s38_newcomers (temp) comes out: how many were not counted before.
+DHGE_s38_mutiny_count_effect = {
+	set_variable = { DHGE_s38_m10_count = 0 }
+	set_temp_variable = { DHGE_s38_newcomers = 0 }
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_2 }
+		if = {
+			limit = { check_variable = { DHGE_s38_r2 = 3 } }
+			add_to_variable = { DHGE_s38_m10_count = 1 }
+			if = {
+				limit = { NOT = { has_country_flag = DHGE_s38_mutiny_seen_2 } }
+				set_country_flag = DHGE_s38_mutiny_seen_2
+				add_to_temp_variable = { DHGE_s38_newcomers = 1 }
+			}
+		}
+		else = {
+			clr_country_flag = DHGE_s38_mutiny_2
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_seen_2 NOT = { has_country_flag = DHGE_s38_mutiny_2 } }
+		clr_country_flag = DHGE_s38_mutiny_seen_2
+		set_variable = { DHGE_s38_cut_due_2 = 0 }
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_3 }
+		if = {
+			limit = { check_variable = { DHGE_s38_r3 = 3 } }
+			add_to_variable = { DHGE_s38_m10_count = 1 }
+			if = {
+				limit = { NOT = { has_country_flag = DHGE_s38_mutiny_seen_3 } }
+				set_country_flag = DHGE_s38_mutiny_seen_3
+				add_to_temp_variable = { DHGE_s38_newcomers = 1 }
+			}
+		}
+		else = {
+			clr_country_flag = DHGE_s38_mutiny_3
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_seen_3 NOT = { has_country_flag = DHGE_s38_mutiny_3 } }
+		clr_country_flag = DHGE_s38_mutiny_seen_3
+		set_variable = { DHGE_s38_cut_due_3 = 0 }
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_4 }
+		if = {
+			limit = { check_variable = { DHGE_s38_r4 = 3 } }
+			add_to_variable = { DHGE_s38_m10_count = 1 }
+			if = {
+				limit = { NOT = { has_country_flag = DHGE_s38_mutiny_seen_4 } }
+				set_country_flag = DHGE_s38_mutiny_seen_4
+				add_to_temp_variable = { DHGE_s38_newcomers = 1 }
+			}
+		}
+		else = {
+			clr_country_flag = DHGE_s38_mutiny_4
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_seen_4 NOT = { has_country_flag = DHGE_s38_mutiny_4 } }
+		clr_country_flag = DHGE_s38_mutiny_seen_4
+		set_variable = { DHGE_s38_cut_due_4 = 0 }
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_5 }
+		if = {
+			limit = { check_variable = { DHGE_s38_r5 = 3 } }
+			add_to_variable = { DHGE_s38_m10_count = 1 }
+			if = {
+				limit = { NOT = { has_country_flag = DHGE_s38_mutiny_seen_5 } }
+				set_country_flag = DHGE_s38_mutiny_seen_5
+				add_to_temp_variable = { DHGE_s38_newcomers = 1 }
+			}
+		}
+		else = {
+			clr_country_flag = DHGE_s38_mutiny_5
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_seen_5 NOT = { has_country_flag = DHGE_s38_mutiny_5 } }
+		clr_country_flag = DHGE_s38_mutiny_seen_5
+		set_variable = { DHGE_s38_cut_due_5 = 0 }
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_6 }
+		if = {
+			limit = { check_variable = { DHGE_s38_r6 = 3 } }
+			add_to_variable = { DHGE_s38_m10_count = 1 }
+			if = {
+				limit = { NOT = { has_country_flag = DHGE_s38_mutiny_seen_6 } }
+				set_country_flag = DHGE_s38_mutiny_seen_6
+				add_to_temp_variable = { DHGE_s38_newcomers = 1 }
+			}
+		}
+		else = {
+			clr_country_flag = DHGE_s38_mutiny_6
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_seen_6 NOT = { has_country_flag = DHGE_s38_mutiny_6 } }
+		clr_country_flag = DHGE_s38_mutiny_seen_6
+		set_variable = { DHGE_s38_cut_due_6 = 0 }
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_7 }
+		if = {
+			limit = { check_variable = { DHGE_s38_r7 = 3 } }
+			add_to_variable = { DHGE_s38_m10_count = 1 }
+			if = {
+				limit = { NOT = { has_country_flag = DHGE_s38_mutiny_seen_7 } }
+				set_country_flag = DHGE_s38_mutiny_seen_7
+				add_to_temp_variable = { DHGE_s38_newcomers = 1 }
+			}
+		}
+		else = {
+			clr_country_flag = DHGE_s38_mutiny_7
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_seen_7 NOT = { has_country_flag = DHGE_s38_mutiny_7 } }
+		clr_country_flag = DHGE_s38_mutiny_seen_7
+		set_variable = { DHGE_s38_cut_due_7 = 0 }
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_8 }
+		if = {
+			limit = { check_variable = { DHGE_s38_r8 = 3 } }
+			add_to_variable = { DHGE_s38_m10_count = 1 }
+			if = {
+				limit = { NOT = { has_country_flag = DHGE_s38_mutiny_seen_8 } }
+				set_country_flag = DHGE_s38_mutiny_seen_8
+				add_to_temp_variable = { DHGE_s38_newcomers = 1 }
+			}
+		}
+		else = {
+			clr_country_flag = DHGE_s38_mutiny_8
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_seen_8 NOT = { has_country_flag = DHGE_s38_mutiny_8 } }
+		clr_country_flag = DHGE_s38_mutiny_seen_8
+		set_variable = { DHGE_s38_cut_due_8 = 0 }
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_9 }
+		if = {
+			limit = { check_variable = { DHGE_s38_r9 = 3 } }
+			add_to_variable = { DHGE_s38_m10_count = 1 }
+			if = {
+				limit = { NOT = { has_country_flag = DHGE_s38_mutiny_seen_9 } }
+				set_country_flag = DHGE_s38_mutiny_seen_9
+				add_to_temp_variable = { DHGE_s38_newcomers = 1 }
+			}
+		}
+		else = {
+			clr_country_flag = DHGE_s38_mutiny_9
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_seen_9 NOT = { has_country_flag = DHGE_s38_mutiny_9 } }
+		clr_country_flag = DHGE_s38_mutiny_seen_9
+		set_variable = { DHGE_s38_cut_due_9 = 0 }
+	}
+}
+
+DHGE_s38_start_m10_effect = {
+	set_country_flag = DHGE_s38_m10_on
+	clr_country_flag = DHGE_s38_m10_won
+	set_variable = { DHGE_s38_m10_result = 0 }
+	set_variable = { DHGE_s38_m10_end = DHGE_s38_day }
+	add_to_variable = { DHGE_s38_m10_end = 30 }
+	set_variable = { DHGE_s38_m10_days = 30 }
+	if = {
+		limit = { has_active_mission = DHGE_s38_m_mutiny }
+		remove_mission = DHGE_s38_m_mutiny
+	}
+	activate_mission = DHGE_s38_m_mutiny
+	log = "DHGE_S38_TABLE M10 start commands=[?DHGE_s38_m10_count] end=[?DHGE_s38_m10_end] date=[GetDateText]"
+}
+
+DHGE_s38_mutiny_won_effect = {
+	clr_country_flag = DHGE_s38_m10_on
+	set_country_flag = DHGE_s38_m10_won
+	set_variable = { DHGE_s38_m10_result = 1 }
+	if = {
+		limit = { has_active_mission = DHGE_s38_m_mutiny }
+		remove_mission = DHGE_s38_m_mutiny
+	}
+	set_country_flag = DHGE_s38_want_81
+	log = "DHGE_S38_TABLE M10 won date=[GetDateText]"
+}
+
+# DHGE_s38_stand_<n> keeps who is left for .81: the mutiny flags end with the mission.
+DHGE_s38_mutiny_lost_effect = {
+	clr_country_flag = DHGE_s38_m10_on
+	set_country_flag = DHGE_s38_m10_lost
+	set_variable = { DHGE_s38_m10_result = 2 }
+	set_variable = { DHGE_s38_replace_cmd = 0 }
+	set_variable = { DHGE_s38_replace_due = 0 }
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_2 }
+		clr_country_flag = DHGE_s38_mutiny_2
+		clr_country_flag = DHGE_s38_mutiny_seen_2
+		set_variable = { DHGE_s38_cut_due_2 = 0 }
+		set_country_flag = DHGE_s38_stand_2
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_3 }
+		clr_country_flag = DHGE_s38_mutiny_3
+		clr_country_flag = DHGE_s38_mutiny_seen_3
+		set_variable = { DHGE_s38_cut_due_3 = 0 }
+		set_country_flag = DHGE_s38_stand_3
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_4 }
+		clr_country_flag = DHGE_s38_mutiny_4
+		clr_country_flag = DHGE_s38_mutiny_seen_4
+		set_variable = { DHGE_s38_cut_due_4 = 0 }
+		set_country_flag = DHGE_s38_stand_4
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_5 }
+		clr_country_flag = DHGE_s38_mutiny_5
+		clr_country_flag = DHGE_s38_mutiny_seen_5
+		set_variable = { DHGE_s38_cut_due_5 = 0 }
+		set_country_flag = DHGE_s38_stand_5
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_6 }
+		clr_country_flag = DHGE_s38_mutiny_6
+		clr_country_flag = DHGE_s38_mutiny_seen_6
+		set_variable = { DHGE_s38_cut_due_6 = 0 }
+		set_country_flag = DHGE_s38_stand_6
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_7 }
+		clr_country_flag = DHGE_s38_mutiny_7
+		clr_country_flag = DHGE_s38_mutiny_seen_7
+		set_variable = { DHGE_s38_cut_due_7 = 0 }
+		set_country_flag = DHGE_s38_stand_7
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_8 }
+		clr_country_flag = DHGE_s38_mutiny_8
+		clr_country_flag = DHGE_s38_mutiny_seen_8
+		set_variable = { DHGE_s38_cut_due_8 = 0 }
+		set_country_flag = DHGE_s38_stand_8
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_mutiny_9 }
+		clr_country_flag = DHGE_s38_mutiny_9
+		clr_country_flag = DHGE_s38_mutiny_seen_9
+		set_variable = { DHGE_s38_cut_due_9 = 0 }
+		set_country_flag = DHGE_s38_stand_9
+	}
+	if = {
+		limit = { has_active_mission = DHGE_s38_m_mutiny }
+		remove_mission = DHGE_s38_m_mutiny
+	}
+	set_country_flag = DHGE_s38_want_81
+	log = "DHGE_S38_TABLE M10 lost commands=[?DHGE_s38_m10_count] date=[GetDateText]"
+}
+
+# Command button "replace him", for DHGE_s38_sel. Once per game.
+DHGE_s38_d_replace_effect = {
+	if = {
+		limit = { DHGE_s38_can_replace_trigger = yes }
+		set_country_flag = DHGE_s38_replaced
+		add_to_variable = { DHGE_s38_seat_gs = -5 }
+		set_variable = { DHGE_s38_replace_cmd = DHGE_s38_sel }
+		set_variable = { DHGE_s38_replace_due = DHGE_s38_day }
+		add_to_variable = { DHGE_s38_replace_due = 10 }
+		set_variable = { DHGE_s38_replace_left = 10 }
+		log = "DHGE_S38_TABLE M10 replace [?DHGE_s38_sel] due=[?DHGE_s38_replace_due] date=[GetDateText]"
+	}
+	DHGE_s38_board_update_effect = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+DHGE_s38_replace_day_effect = {
+	if = {
+		limit = { check_variable = { DHGE_s38_replace_due > 0 } }
+		set_variable = { DHGE_s38_replace_left = DHGE_s38_replace_due }
+		subtract_from_variable = { DHGE_s38_replace_left = DHGE_s38_day }
+		if = {
+			limit = { check_variable = { DHGE_s38_replace_left < 1 } }
+			set_temp_variable = { DHGE_s38_cmd = DHGE_s38_replace_cmd }
+			set_variable = { DHGE_s38_replace_due = 0 }
+			set_variable = { DHGE_s38_replace_cmd = 0 }
+			set_temp_variable = { DHGE_s38_bonus = 0 }
+			DHGE_s38_look_effect = yes
+			# He may have been won over by a promise in the meantime.
+			if = {
+				limit = { check_variable = { DHGE_s38_state = 3 } }
+				set_variable = { DHGE_s38_mut_note_cmd = DHGE_s38_cmd }
+				set_temp_variable = { DHGE_s38_throw = 70 }
+				DHGE_s38_crisis_throw_effect = yes
+				if = {
+					limit = { check_variable = { DHGE_s38_hit = 1 } }
+					set_variable = { DHGE_s38_mut_note = 1 }
+					set_temp_variable = { DHGE_s38_which = DHGE_s38_cmd }
+					set_temp_variable = { DHGE_s38_new = 2 }
+					DHGE_s38_set_receipt_effect = yes
+				}
+				else = {
+					set_variable = { DHGE_s38_mut_note = 2 }
+					add_to_variable = { DHGE_s38_obey = -5 }
+					if = { limit = { check_variable = { DHGE_s38_cmd = 2 } } set_country_flag = DHGE_s38_no_promise_2 }
+					if = { limit = { check_variable = { DHGE_s38_cmd = 3 } } set_country_flag = DHGE_s38_no_promise_3 }
+					if = { limit = { check_variable = { DHGE_s38_cmd = 4 } } set_country_flag = DHGE_s38_no_promise_4 }
+					if = { limit = { check_variable = { DHGE_s38_cmd = 5 } } set_country_flag = DHGE_s38_no_promise_5 }
+					if = { limit = { check_variable = { DHGE_s38_cmd = 6 } } set_country_flag = DHGE_s38_no_promise_6 }
+					if = { limit = { check_variable = { DHGE_s38_cmd = 7 } } set_country_flag = DHGE_s38_no_promise_7 }
+					if = { limit = { check_variable = { DHGE_s38_cmd = 8 } } set_country_flag = DHGE_s38_no_promise_8 }
+					if = { limit = { check_variable = { DHGE_s38_cmd = 9 } } set_country_flag = DHGE_s38_no_promise_9 }
+				}
+			}
+		}
+	}
+}
+
+# Command button "cut his supplies", for DHGE_s38_sel. Twice for each command.
+DHGE_s38_d_cut_effect = {
+	if = {
+		limit = { DHGE_s38_can_cut_trigger = yes }
+		add_to_variable = { DHGE_s38_border = 5 }
+		set_temp_variable = { DHGE_s38_until = DHGE_s38_day }
+		add_to_temp_variable = { DHGE_s38_until = 10 }
+		if = {
+			limit = { check_variable = { DHGE_s38_sel = 2 } }
+			add_to_variable = { DHGE_s38_cut_2 = 1 }
+			set_variable = { DHGE_s38_cut_due_2 = DHGE_s38_until }
+			set_variable = { DHGE_s38_cut_left_2 = 10 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_s38_sel = 3 } }
+			add_to_variable = { DHGE_s38_cut_3 = 1 }
+			set_variable = { DHGE_s38_cut_due_3 = DHGE_s38_until }
+			set_variable = { DHGE_s38_cut_left_3 = 10 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_s38_sel = 4 } }
+			add_to_variable = { DHGE_s38_cut_4 = 1 }
+			set_variable = { DHGE_s38_cut_due_4 = DHGE_s38_until }
+			set_variable = { DHGE_s38_cut_left_4 = 10 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_s38_sel = 5 } }
+			add_to_variable = { DHGE_s38_cut_5 = 1 }
+			set_variable = { DHGE_s38_cut_due_5 = DHGE_s38_until }
+			set_variable = { DHGE_s38_cut_left_5 = 10 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_s38_sel = 6 } }
+			add_to_variable = { DHGE_s38_cut_6 = 1 }
+			set_variable = { DHGE_s38_cut_due_6 = DHGE_s38_until }
+			set_variable = { DHGE_s38_cut_left_6 = 10 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_s38_sel = 7 } }
+			add_to_variable = { DHGE_s38_cut_7 = 1 }
+			set_variable = { DHGE_s38_cut_due_7 = DHGE_s38_until }
+			set_variable = { DHGE_s38_cut_left_7 = 10 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_s38_sel = 8 } }
+			add_to_variable = { DHGE_s38_cut_8 = 1 }
+			set_variable = { DHGE_s38_cut_due_8 = DHGE_s38_until }
+			set_variable = { DHGE_s38_cut_left_8 = 10 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_s38_sel = 9 } }
+			add_to_variable = { DHGE_s38_cut_9 = 1 }
+			set_variable = { DHGE_s38_cut_due_9 = DHGE_s38_until }
+			set_variable = { DHGE_s38_cut_left_9 = 10 }
+		}
+		log = "DHGE_S38_TABLE M10 cut [?DHGE_s38_sel] due=[?DHGE_s38_until] date=[GetDateText]"
+	}
+	DHGE_s38_board_update_effect = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+# For the command in DHGE_s38_cmd (temp): is the answer due today?
+DHGE_s38_cut_day_effect = {
+	set_temp_variable = { DHGE_s38_answer = 0 }
+	if = {
+		limit = {
+			check_variable = { DHGE_s38_cmd = 2 }
+			check_variable = { DHGE_s38_cut_due_2 > 0 }
+		}
+		set_variable = { DHGE_s38_cut_left_2 = DHGE_s38_cut_due_2 }
+		subtract_from_variable = { DHGE_s38_cut_left_2 = DHGE_s38_day }
+		if = {
+			limit = { check_variable = { DHGE_s38_cut_left_2 < 1 } }
+			set_variable = { DHGE_s38_cut_due_2 = 0 }
+			set_temp_variable = { DHGE_s38_answer = 1 }
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { DHGE_s38_cmd = 3 }
+			check_variable = { DHGE_s38_cut_due_3 > 0 }
+		}
+		set_variable = { DHGE_s38_cut_left_3 = DHGE_s38_cut_due_3 }
+		subtract_from_variable = { DHGE_s38_cut_left_3 = DHGE_s38_day }
+		if = {
+			limit = { check_variable = { DHGE_s38_cut_left_3 < 1 } }
+			set_variable = { DHGE_s38_cut_due_3 = 0 }
+			set_temp_variable = { DHGE_s38_answer = 1 }
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { DHGE_s38_cmd = 4 }
+			check_variable = { DHGE_s38_cut_due_4 > 0 }
+		}
+		set_variable = { DHGE_s38_cut_left_4 = DHGE_s38_cut_due_4 }
+		subtract_from_variable = { DHGE_s38_cut_left_4 = DHGE_s38_day }
+		if = {
+			limit = { check_variable = { DHGE_s38_cut_left_4 < 1 } }
+			set_variable = { DHGE_s38_cut_due_4 = 0 }
+			set_temp_variable = { DHGE_s38_answer = 1 }
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { DHGE_s38_cmd = 5 }
+			check_variable = { DHGE_s38_cut_due_5 > 0 }
+		}
+		set_variable = { DHGE_s38_cut_left_5 = DHGE_s38_cut_due_5 }
+		subtract_from_variable = { DHGE_s38_cut_left_5 = DHGE_s38_day }
+		if = {
+			limit = { check_variable = { DHGE_s38_cut_left_5 < 1 } }
+			set_variable = { DHGE_s38_cut_due_5 = 0 }
+			set_temp_variable = { DHGE_s38_answer = 1 }
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { DHGE_s38_cmd = 6 }
+			check_variable = { DHGE_s38_cut_due_6 > 0 }
+		}
+		set_variable = { DHGE_s38_cut_left_6 = DHGE_s38_cut_due_6 }
+		subtract_from_variable = { DHGE_s38_cut_left_6 = DHGE_s38_day }
+		if = {
+			limit = { check_variable = { DHGE_s38_cut_left_6 < 1 } }
+			set_variable = { DHGE_s38_cut_due_6 = 0 }
+			set_temp_variable = { DHGE_s38_answer = 1 }
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { DHGE_s38_cmd = 7 }
+			check_variable = { DHGE_s38_cut_due_7 > 0 }
+		}
+		set_variable = { DHGE_s38_cut_left_7 = DHGE_s38_cut_due_7 }
+		subtract_from_variable = { DHGE_s38_cut_left_7 = DHGE_s38_day }
+		if = {
+			limit = { check_variable = { DHGE_s38_cut_left_7 < 1 } }
+			set_variable = { DHGE_s38_cut_due_7 = 0 }
+			set_temp_variable = { DHGE_s38_answer = 1 }
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { DHGE_s38_cmd = 8 }
+			check_variable = { DHGE_s38_cut_due_8 > 0 }
+		}
+		set_variable = { DHGE_s38_cut_left_8 = DHGE_s38_cut_due_8 }
+		subtract_from_variable = { DHGE_s38_cut_left_8 = DHGE_s38_day }
+		if = {
+			limit = { check_variable = { DHGE_s38_cut_left_8 < 1 } }
+			set_variable = { DHGE_s38_cut_due_8 = 0 }
+			set_temp_variable = { DHGE_s38_answer = 1 }
+		}
+	}
+	if = {
+		limit = {
+			check_variable = { DHGE_s38_cmd = 9 }
+			check_variable = { DHGE_s38_cut_due_9 > 0 }
+		}
+		set_variable = { DHGE_s38_cut_left_9 = DHGE_s38_cut_due_9 }
+		subtract_from_variable = { DHGE_s38_cut_left_9 = DHGE_s38_day }
+		if = {
+			limit = { check_variable = { DHGE_s38_cut_left_9 < 1 } }
+			set_variable = { DHGE_s38_cut_due_9 = 0 }
+			set_temp_variable = { DHGE_s38_answer = 1 }
+		}
+	}
+	if = {
+		limit = { check_variable = { DHGE_s38_answer = 1 } }
+		set_temp_variable = { DHGE_s38_bonus = 15 }
+		DHGE_s38_look_effect = yes
+		if = {
+			limit = { check_variable = { DHGE_s38_state = 3 } }
+			set_variable = { DHGE_s38_mut_note_cmd = DHGE_s38_cmd }
+			set_temp_variable = { DHGE_s38_throw = DHGE_s38_chance }
+			DHGE_s38_crisis_throw_effect = yes
+			if = {
+				limit = { check_variable = { DHGE_s38_hit = 1 } }
+				set_variable = { DHGE_s38_mut_note = 3 }
+				set_temp_variable = { DHGE_s38_which = DHGE_s38_cmd }
+				set_temp_variable = { DHGE_s38_new = 2 }
+				DHGE_s38_set_receipt_effect = yes
+			}
+			else = {
+				set_variable = { DHGE_s38_mut_note = 4 }
+			}
+		}
+	}
+}
+
+# The factories of the commands that never came back stand still until day 90.
+DHGE_s38_factories_stop_effect = {
+	if = {
+		limit = { has_country_flag = DHGE_s38_stand_2 }
+		every_owned_state = {
+			limit = { OR = { state = 42 state = 51 state = 57 state = 809 state = 1160 state = 806 state = 807 state = 808 state = 961 state = 962 state = 50 state = 1498 state = 55 } }
+			add_dynamic_modifier = { modifier = DHGE_s38_factories_stand }
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_stand_3 }
+		every_owned_state = {
+			limit = { OR = { state = 66 state = 67 state = 1120 state = 1225 } }
+			add_dynamic_modifier = { modifier = DHGE_s38_factories_stand }
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_stand_4 }
+		every_owned_state = {
+			limit = { OR = { state = 53 state = 54 state = 65 state = 60 } }
+			add_dynamic_modifier = { modifier = DHGE_s38_factories_stand }
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_stand_5 }
+		every_owned_state = {
+			limit = { OR = { state = 52 state = 1471 state = 1586 } }
+			add_dynamic_modifier = { modifier = DHGE_s38_factories_stand }
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_stand_6 }
+		every_owned_state = {
+			limit = { OR = { state = 4 state = 152 state = 153 state = 774 state = 973 state = 974 state = 977 state = 1197 state = 1201 state = 1416 state = 1651 state = 1732 } }
+			add_dynamic_modifier = { modifier = DHGE_s38_factories_stand }
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_stand_7 }
+		every_owned_state = {
+			limit = { OR = { state = 5 state = 768 state = 62 state = 63 } }
+			add_dynamic_modifier = { modifier = DHGE_s38_factories_stand }
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_stand_8 }
+		every_owned_state = {
+			limit = { OR = { state = 812 state = 1044 state = 61 } }
+			add_dynamic_modifier = { modifier = DHGE_s38_factories_stand }
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_stand_9 }
+		every_owned_state = {
+			limit = { OR = { state = 58 state = 1183 state = 1182 state = 1579 state = 1505 state = 1523 state = 56 state = 59 } }
+			add_dynamic_modifier = { modifier = DHGE_s38_factories_stand }
+		}
+	}
+}
+
+# ---- Goering
+
+# Decision hunt_goring: seven days, 25 percent, 15 more for each earlier hunt.
+DHGE_s38_d_hunt_effect = {
+	if = {
+		limit = { DHGE_s38_can_hunt_trigger = yes }
+		set_variable = { DHGE_s38_hunt_due = DHGE_s38_day }
+		add_to_variable = { DHGE_s38_hunt_due = 7 }
+		set_variable = { DHGE_s38_hunt_left = 7 }
+		DHGE_s38_hunt_chance_effect = yes
+		set_variable = { DHGE_s38_hunt_note = 0 }
+		log = "DHGE_S38_TABLE hunt due=[?DHGE_s38_hunt_due] chance=[?DHGE_s38_hunt_chance] date=[GetDateText]"
+	}
+	DHGE_s38_refresh_effect = yes
+}
+
+# DHGE_s38_hunt_chance, shown by the decision.
+DHGE_s38_hunt_chance_effect = {
+	set_variable = { DHGE_s38_hunt_chance = DHGE_s38_hunts }
+	multiply_variable = { DHGE_s38_hunt_chance = 15 }
+	add_to_variable = { DHGE_s38_hunt_chance = 25 }
+	clamp_variable = { var = DHGE_s38_hunt_chance min = 25 max = 85 }
+}
+
+# DHGE_s38_hunt_note: 1 the last hunt caught him, 2 it did not.
+DHGE_s38_hunt_day_effect = {
+	DHGE_s38_hunt_chance_effect = yes
+	if = {
+		limit = { check_variable = { DHGE_s38_hunt_due > 0 } }
+		set_variable = { DHGE_s38_hunt_left = DHGE_s38_hunt_due }
+		subtract_from_variable = { DHGE_s38_hunt_left = DHGE_s38_day }
+		if = {
+			limit = { check_variable = { DHGE_s38_hunt_left < 1 } }
+			set_variable = { DHGE_s38_hunt_due = 0 }
+			if = {
+				limit = { check_variable = { DHGE_s38_gor_stage > 0 } }
+				set_temp_variable = { DHGE_s38_throw = DHGE_s38_hunt_chance }
+				DHGE_s38_crisis_throw_effect = yes
+				add_to_variable = { DHGE_s38_hunts = 1 }
+				if = {
+					limit = { check_variable = { DHGE_s38_hit = 1 } }
+					set_variable = { DHGE_s38_hunt_note = 1 }
+					DHGE_s38_catch_goring_effect = yes
+				}
+				# He moves closer. The requests for .89 and .65 follow in the same daily call.
+				else = {
+					set_variable = { DHGE_s38_hunt_note = 2 }
+					add_to_variable = { DHGE_s38_gor_stage = 1 }
+					clamp_variable = { var = DHGE_s38_gor_stage min = 0 max = 4 }
+				}
+				DHGE_s38_hunt_chance_effect = yes
+			}
+		}
+	}
+}
+
+# Under arrest, as if his residence had been taken in the first night.
+DHGE_s38_catch_goring_effect = {
+	set_country_flag = DHGE_s38_goring_yes
+	set_variable = { DHGE_s38_gor_stage = 0 }
+	set_variable = { DHGE_s38_hunt_due = 0 }
+	clr_country_flag = DHGE_s38_gor_frozen
+	# His arrest raises the chance the board shows for the air force.
+	DHGE_s38_board_update_effect = yes
+	log = "DHGE_S38_TABLE goering caught date=[GetDateText]"
+}
+
+# ---- M11 austerity: 120 days from the answer to .73, also under the next tree. DHGE_s38_output is the loss of factory
+# output that DHGE_s38_tight_money (dynamic modifier) shows.
+
+DHGE_s38_start_m11_effect = {
+	set_country_flag = DHGE_s38_m11_open
+	if = {
+		limit = { NOT = { has_idea = DHGE_s38_austerity } }
+		add_ideas = DHGE_s38_austerity
+	}
+	if = {
+		limit = { NOT = { has_active_mission = DHGE_s38_m_austerity } }
+		activate_mission = DHGE_s38_m_austerity
+	}
+	country_event = { id = DHGE_s38_ger.935 days = 120 }
+	log = "DHGE_S38_TABLE M11 start debt=[?DHGE_ger_mefo_debt] date=[GetDateText]"
+	# The answer itself can be enough.
+	DHGE_s38_austerity_check_effect = yes
+}
+
+# Set DHGE_s38_output_change (temp) right before the call, -0.03 for three percent less.
+DHGE_s38_output_effect = {
+	add_to_variable = { DHGE_s38_output = DHGE_s38_output_change }
+	set_temp_variable = { DHGE_s38_output_change = 0 }
+	if = {
+		limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_s38_tight_money } } }
+		add_dynamic_modifier = { modifier = DHGE_s38_tight_money }
+	}
+	force_update_dynamic_modifier = yes
+}
+
+# Decision tighten, every 30 days.
+DHGE_s38_d_tighten_effect = {
+	if = {
+		limit = { DHGE_s38_can_tighten_trigger = yes }
+		set_temp_variable = { DHGE_s38_debt_change = -3 }
+		set_temp_variable = { DHGE_s38_debt_reason = 9 }
+		DHGE_s38_debt_effect = yes
+		# Under the next tree there is no obedience any more that could pay for it.
+		if = {
+			limit = { has_country_flag = DHGE_s38_table_closed }
+			add_stability = -0.02
+			set_country_flag = { flag = DHGE_s38_tight_rest days = 30 value = 1 }
+		}
+		else = {
+			add_to_variable = { DHGE_s38_obey = -4 }
+		}
+		set_temp_variable = { DHGE_s38_output_change = -0.03 }
+		DHGE_s38_output_effect = yes
+		log = "DHGE_S38_TABLE M11 tighter debt=[?DHGE_ger_mefo_debt] output=[?DHGE_s38_output] date=[GetDateText]"
+		DHGE_s38_austerity_check_effect = yes
+	}
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_s38_table_closed } }
+		DHGE_s38_refresh_effect = yes
+	}
+}
+
+# Asked every day while the table stands, and by the mission itself under the next tree.
+DHGE_s38_austerity_check_effect = {
+	if = {
+		limit = {
+			has_country_flag = DHGE_s38_m11_open
+			check_variable = { DHGE_ger_mefo_debt < 60 }
+		}
+		clr_country_flag = DHGE_s38_m11_open
+		set_country_flag = DHGE_s38_m11_won
+		DHGE_s38_austerity_end_effect = yes
+		log = "DHGE_S38_TABLE M11 won debt=[?DHGE_ger_mefo_debt] date=[GetDateText]"
+		if = {
+			limit = { has_country_flag = DHGE_s38_table_closed }
+			country_event = { id = DHGE_s38_ger.94 }
+		}
+		else = {
+			set_country_flag = DHGE_s38_want_94
+		}
+	}
+}
+
+# From .935, 120 days after the answer to .73.
+DHGE_s38_austerity_deadline_effect = {
+	DHGE_s38_austerity_check_effect = yes
+	if = {
+		limit = { has_country_flag = DHGE_s38_m11_open }
+		clr_country_flag = DHGE_s38_m11_open
+		set_country_flag = DHGE_s38_m11_lost
+		DHGE_s38_austerity_end_effect = yes
+		log = "DHGE_S38_TABLE M11 lost debt=[?DHGE_ger_mefo_debt] date=[GetDateText]"
+		if = {
+			limit = { has_country_flag = DHGE_s38_table_closed }
+			country_event = { id = DHGE_s38_ger.95 }
+		}
+		else = {
+			set_country_flag = DHGE_s38_want_95
+		}
+	}
+}
+
+DHGE_s38_austerity_end_effect = {
+	if = {
+		limit = {
+			has_active_mission = DHGE_s38_m_austerity
+			NOT = { has_country_flag = DHGE_s38_m11_row_done }
+		}
+		remove_mission = DHGE_s38_m_austerity
+	}
+	if = {
+		limit = { has_dynamic_modifier = { modifier = DHGE_s38_tight_money } }
+		remove_dynamic_modifier = { modifier = DHGE_s38_tight_money }
+	}
+	set_variable = { DHGE_s38_output = 0 }
+	if = {
+		limit = { has_idea = DHGE_s38_austerity }
+		remove_ideas = DHGE_s38_austerity
+	}
+	if = {
+		limit = { has_idea = DHGE_s38_unpaid_wages }
+		remove_ideas = DHGE_s38_unpaid_wages
+	}
+}
+
+# .94 and .95 can come after the table was closed, and then no scheduler waits for their answer.
+DHGE_s38_crisis_close_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_s38_table_closed } }
+		DHGE_s38_table_close_effect = yes
+	}
+}
+
+# ---- First options
+
+# By the result: he is hidden outside the city; the battalion comes back; the last page.
+DHGE_s38_default_58_effect = {
+	if = {
+		limit = { check_variable = { DHGE_s38_m9_result = 1 } }
+		set_variable = { DHGE_s38_a_58 = 1 }
+		DHGE_s38_prisoner_place_effect = yes
+		set_country_flag = DHGE_s38_after_hide
+		add_to_variable = { DHGE_s38_credit = -3 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_m9_result = 2 } }
+		set_variable = { DHGE_s38_a_58 = 4 }
+		add_to_variable = { DHGE_s38_border = 8 }
+	}
+	else = {
+		set_variable = { DHGE_s38_a_58 = 4 }
+		set_country_flag = DHGE_s38_end_hitler_free
+		set_country_flag = DHGE_s38_want_190
+	}
+	set_variable = { DHGE_s38_m9_result = 0 }
+}
+
+# The answer to .11 belonged to an earlier arrest.
+DHGE_s38_prisoner_place_effect = {
+	clr_country_flag = DHGE_s38_after_hide
+	clr_country_flag = DHGE_s38_after_photo
+	clr_country_flag = DHGE_s38_after_doctor
+}
+
+DHGE_s38_default_64_effect = {
+	set_variable = { DHGE_s38_a_64 = 1 }
+	set_country_flag = DHGE_s38_end_reichenau
+	set_country_flag = DHGE_s38_want_190
+}
+
+DHGE_s38_default_65_effect = {
+	if = {
+		limit = { DHGE_s38_berlin_holds_trigger = yes }
+		set_variable = { DHGE_s38_a_65 = 1 }
+	}
+	else = {
+		set_variable = { DHGE_s38_a_65 = 2 }
+	}
+	set_country_flag = DHGE_s38_end_goring
+	set_country_flag = DHGE_s38_want_190
+}
+
+DHGE_s38_default_68_effect = {
+	set_variable = { DHGE_s38_a_68 = 1 }
+	add_to_variable = { DHGE_s38_border = -10 }
+	add_to_variable = { DHGE_s38_seat_gs = -5 }
+}
+
+DHGE_s38_default_69_effect = {
+	set_variable = { DHGE_s38_a_69 = 1 }
+	add_to_variable = { DHGE_s38_seat_wk3 = -10 }
+}
+
+# Nobody gives an order. Each time he was shown or fetched, more people know the place.
+DHGE_s38_default_70_effect = {
+	set_variable = { DHGE_s38_a_70 = 3 }
+	DHGE_s38_rescue_chance_effect = yes
+	set_temp_variable = { DHGE_s38_throw = DHGE_s38_rescue_chance }
+	DHGE_s38_crisis_throw_effect = yes
+	if = {
+		limit = { check_variable = { DHGE_s38_hit = 1 } }
+		clr_country_flag = DHGE_s38_outcome_alive
+		set_country_flag = DHGE_s38_outcome_escaped
+		set_country_flag = DHGE_s38_rescued
+		DHGE_s38_start_m9_effect = yes
+		mark_focus_tree_layout_dirty = yes
+		log = "DHGE_S38_TABLE hitler freed date=[GetDateText]"
+	}
+}
+
+# DHGE_s38_rescue_chance for .70: 20, and 10 for every step of DHGE_s38_rescue.
+DHGE_s38_rescue_chance_effect = {
+	set_variable = { DHGE_s38_rescue_chance = DHGE_s38_rescue }
+	multiply_variable = { DHGE_s38_rescue_chance = 10 }
+	add_to_variable = { DHGE_s38_rescue_chance = 20 }
+	clamp_variable = { var = DHGE_s38_rescue_chance min = 20 max = 50 }
+}
+
+DHGE_s38_default_73_effect = {
+	set_variable = { DHGE_s38_a_73 = 1 }
+	set_temp_variable = { DHGE_s38_debt_change = -3 }
+	set_temp_variable = { DHGE_s38_debt_reason = 7 }
+	DHGE_s38_debt_effect = yes
+	add_to_variable = { DHGE_s38_obey = -8 }
+	# While the works councils sit (a decision of the table) nobody walks out.
+	if = {
+		limit = {
+			NOT = { has_idea = DHGE_s38_unpaid_wages }
+			NOT = { has_idea = DHGE_s38_works_council }
+		}
+		add_ideas = DHGE_s38_unpaid_wages
+	}
+	DHGE_s38_start_m11_effect = yes
+}
+
+DHGE_s38_default_81_effect = {
+	if = {
+		limit = { check_variable = { DHGE_s38_m10_result = 1 } }
+		set_variable = { DHGE_s38_a_81 = 1 }
+	}
+	else = {
+		set_variable = { DHGE_s38_a_81 = 2 }
+		add_to_variable = { DHGE_s38_obey = -10 }
+		if = {
+			limit = { check_variable = { DHGE_s38_day < 90 } }
+			DHGE_s38_factories_stop_effect = yes
+		}
+		clr_country_flag = DHGE_s38_stand_2
+		clr_country_flag = DHGE_s38_stand_3
+		clr_country_flag = DHGE_s38_stand_4
+		clr_country_flag = DHGE_s38_stand_5
+		clr_country_flag = DHGE_s38_stand_6
+		clr_country_flag = DHGE_s38_stand_7
+		clr_country_flag = DHGE_s38_stand_8
+		clr_country_flag = DHGE_s38_stand_9
+	}
+	set_variable = { DHGE_s38_m10_result = 0 }
+}
+
+DHGE_s38_default_89_effect = {
+	set_variable = { DHGE_s38_a_89 = 1 }
+	set_country_flag = DHGE_s38_gor_answered
+	add_to_variable = { DHGE_s38_obey = -5 }
+}
+
+# DHGE_s38_goring_end: 1 abroad with a passport, 2 caught on the last day, 3 over the border by himself, 4 in his house.
+DHGE_s38_default_93_effect = {
+	set_variable = { DHGE_s38_a_93 = 1 }
+	set_variable = { DHGE_s38_goring_end = 1 }
+	set_variable = { DHGE_s38_gor_stage = 0 }
+	set_variable = { DHGE_s38_hunt_due = 0 }
+	add_to_variable = { DHGE_s38_credit = -3 }
+	add_to_variable = { DHGE_s38_seat_gs = 3 }
+}
+
+DHGE_s38_default_94_effect = {
+	set_variable = { DHGE_s38_a_94 = 1 }
+	if = {
+		limit = { has_country_flag = DHGE_s38_table_closed }
+		add_stability = 0.02
+	}
+	else = {
+		add_to_variable = { DHGE_s38_obey = 3 }
+	}
+}
+
+DHGE_s38_default_95_effect = {
+	set_variable = { DHGE_s38_a_95 = 1 }
+	add_stability = -0.05
+	# The spirit holds the closed loans, DHGE_s38_tight_money the lost output.
+	add_timed_idea = { idea = DHGE_s38_loans_closed days = 365 }
+	set_variable = { DHGE_s38_output = -0.1 }
+	add_dynamic_modifier = { modifier = DHGE_s38_tight_money days = 365 }
+	force_update_dynamic_modifier = yes
+}

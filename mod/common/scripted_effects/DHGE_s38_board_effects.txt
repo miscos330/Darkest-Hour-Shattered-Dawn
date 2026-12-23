@@ -1,0 +1,383 @@
+# The nine receipts of the 1938 plot and what the board (DHGE_s38_board_gui.txt) does with them. Scope: GER.
+# Receipts: 0 blank, 1 waiting, 2 obeys, 3 refuses.
+
+# The one way to change a receipt after the count of .116. Set both temp variables right before the call:
+#	set_temp_variable = { DHGE_s38_which = 8 }	2-9
+#	set_temp_variable = { DHGE_s38_new = 1 }
+#	DHGE_s38_set_receipt_effect = yes
+# A receipt that obeys is worth +5 obedience, one that refuses -5; the change is the difference between old and new.
+# The caller runs DHGE_s38_refresh_effect afterwards, as for every other number.
+DHGE_s38_set_receipt_effect = {
+	set_temp_variable = { DHGE_s38_old = DHGE_s38_new }
+	if = {
+		limit = { check_variable = { DHGE_s38_which = 2 } }
+		set_temp_variable = { DHGE_s38_old = DHGE_s38_r2 }
+		set_variable = { DHGE_s38_r2 = DHGE_s38_new }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_which = 3 } }
+		set_temp_variable = { DHGE_s38_old = DHGE_s38_r3 }
+		set_variable = { DHGE_s38_r3 = DHGE_s38_new }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_which = 4 } }
+		set_temp_variable = { DHGE_s38_old = DHGE_s38_r4 }
+		set_variable = { DHGE_s38_r4 = DHGE_s38_new }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_which = 5 } }
+		set_temp_variable = { DHGE_s38_old = DHGE_s38_r5 }
+		set_variable = { DHGE_s38_r5 = DHGE_s38_new }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_which = 6 } }
+		set_temp_variable = { DHGE_s38_old = DHGE_s38_r6 }
+		set_variable = { DHGE_s38_r6 = DHGE_s38_new }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_which = 7 } }
+		set_temp_variable = { DHGE_s38_old = DHGE_s38_r7 }
+		set_variable = { DHGE_s38_r7 = DHGE_s38_new }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_which = 8 } }
+		set_temp_variable = { DHGE_s38_old = DHGE_s38_r8 }
+		set_variable = { DHGE_s38_r8 = DHGE_s38_new }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_which = 9 } }
+		set_temp_variable = { DHGE_s38_old = DHGE_s38_r9 }
+		set_variable = { DHGE_s38_r9 = DHGE_s38_new }
+	}
+	if = {
+		limit = { check_variable = { DHGE_s38_new = 2 } }
+		add_to_variable = { DHGE_s38_obey = 5 }
+		DHGE_s38_mutiny_over_effect = yes
+	}
+	if = {
+		limit = { check_variable = { DHGE_s38_new = 3 } }
+		add_to_variable = { DHGE_s38_obey = -5 }
+	}
+	if = {
+		limit = { check_variable = { DHGE_s38_old = 2 } }
+		add_to_variable = { DHGE_s38_obey = -5 }
+	}
+	if = {
+		limit = { check_variable = { DHGE_s38_old = 3 } }
+		add_to_variable = { DHGE_s38_obey = 5 }
+	}
+	log = "DHGE_S38_BOARD receipt [?DHGE_s38_which] from [?DHGE_s38_old] to [?DHGE_s38_new] obey=[?DHGE_s38_obey] date=[GetDateText]"
+	# The 10th Army calls its regiment back.
+	DHGE_s38_regiment_check_effect = yes
+	DHGE_s38_board_update_effect = yes
+	# A later call that forgets to set them must not repeat this one.
+	set_temp_variable = { DHGE_s38_which = 0 }
+	set_temp_variable = { DHGE_s38_new = 0 }
+}
+
+# Command DHGE_s38_which (temp) obeys: whatever it did before 7 October, it is no longer in mutiny.
+DHGE_s38_mutiny_over_effect = {
+	if = { limit = { check_variable = { DHGE_s38_which = 2 } } clr_country_flag = DHGE_s38_mutiny_2 }
+	else_if = { limit = { check_variable = { DHGE_s38_which = 3 } } clr_country_flag = DHGE_s38_mutiny_3 }
+	else_if = { limit = { check_variable = { DHGE_s38_which = 4 } } clr_country_flag = DHGE_s38_mutiny_4 }
+	else_if = { limit = { check_variable = { DHGE_s38_which = 5 } } clr_country_flag = DHGE_s38_mutiny_5 }
+	else_if = { limit = { check_variable = { DHGE_s38_which = 6 } } clr_country_flag = DHGE_s38_mutiny_6 }
+	else_if = { limit = { check_variable = { DHGE_s38_which = 7 } } clr_country_flag = DHGE_s38_mutiny_7 }
+	else_if = { limit = { check_variable = { DHGE_s38_which = 8 } } clr_country_flag = DHGE_s38_mutiny_8 }
+	else_if = { limit = { check_variable = { DHGE_s38_which = 9 } } clr_country_flag = DHGE_s38_mutiny_9 }
+}
+
+# Looks up command DHGE_s38_cmd (temp, 2-9): its receipt in DHGE_s38_state, its officer in DHGE_s38_sent (0 none,
+# 1 under way, 2 back) and in DHGE_s38_chance the chance that it obeys when asked. The numbers are those of .116 without
+# the tapped lines. DHGE_s38_bonus (temp) comes on top. Each earlier call costs 10: the plan of .16 tells who had one
+# that evening, DHGE_s38_again_<n> counts every later one.
+DHGE_s38_look_effect = {
+	set_temp_variable = { DHGE_s38_state = 0 }
+	set_temp_variable = { DHGE_s38_sent = 0 }
+	set_temp_variable = { DHGE_s38_earlier = 0 }
+	set_temp_variable = { DHGE_s38_chance = 0 }
+	if = { # West, Adam
+		limit = { check_variable = { DHGE_s38_cmd = 2 } }
+		set_temp_variable = { DHGE_s38_state = DHGE_s38_r2 }
+		set_temp_variable = { DHGE_s38_sent = DHGE_s38_sent_2 }
+		set_temp_variable = { DHGE_s38_earlier = DHGE_s38_again_2 }
+		if = { limit = { OR = { has_country_flag = DHGE_s38_plan_wide has_country_flag = DHGE_s38_plan_hard } } add_to_temp_variable = { DHGE_s38_earlier = 1 } }
+		set_temp_variable = { DHGE_s38_chance = 80 }
+	}
+	else_if = { # Silesia, Rundstedt and Bock
+		limit = { check_variable = { DHGE_s38_cmd = 3 } }
+		set_temp_variable = { DHGE_s38_state = DHGE_s38_r3 }
+		set_temp_variable = { DHGE_s38_sent = DHGE_s38_sent_3 }
+		set_temp_variable = { DHGE_s38_earlier = DHGE_s38_again_3 }
+		if = { limit = { OR = { has_country_flag = DHGE_s38_plan_front has_country_flag = DHGE_s38_plan_wide has_country_flag = DHGE_s38_plan_hard } } add_to_temp_variable = { DHGE_s38_earlier = 1 } }
+		set_temp_variable = { DHGE_s38_chance = 50 }
+		if = { limit = { has_country_flag = DHGE_s38_signed_yes } add_to_temp_variable = { DHGE_s38_chance = 10 } }
+	}
+	else_if = { # 10th Army, Reichenau
+		limit = { check_variable = { DHGE_s38_cmd = 4 } }
+		set_temp_variable = { DHGE_s38_state = DHGE_s38_r4 }
+		set_temp_variable = { DHGE_s38_sent = DHGE_s38_sent_4 }
+		set_temp_variable = { DHGE_s38_earlier = DHGE_s38_again_4 }
+		if = { limit = { OR = { has_country_flag = DHGE_s38_plan_front has_country_flag = DHGE_s38_plan_hard } } add_to_temp_variable = { DHGE_s38_earlier = 1 } }
+		set_temp_variable = { DHGE_s38_chance = 10 }
+	}
+	else_if = { # 12th Army, Leeb
+		limit = { check_variable = { DHGE_s38_cmd = 5 } }
+		set_temp_variable = { DHGE_s38_state = DHGE_s38_r5 }
+		set_temp_variable = { DHGE_s38_sent = DHGE_s38_sent_5 }
+		set_temp_variable = { DHGE_s38_earlier = DHGE_s38_again_5 }
+		if = { limit = { OR = { has_country_flag = DHGE_s38_plan_front has_country_flag = DHGE_s38_plan_wide has_country_flag = DHGE_s38_plan_hard } } add_to_temp_variable = { DHGE_s38_earlier = 1 } }
+		set_temp_variable = { DHGE_s38_chance = 45 }
+		if = { limit = { has_country_flag = DHGE_s38_word_truth } add_to_temp_variable = { DHGE_s38_chance = 10 } }
+		if = { limit = { has_country_flag = DHGE_s38_signed_yes } add_to_temp_variable = { DHGE_s38_chance = 10 } }
+	}
+	else_if = { # 14th Army, List
+		limit = { check_variable = { DHGE_s38_cmd = 6 } }
+		set_temp_variable = { DHGE_s38_state = DHGE_s38_r6 }
+		set_temp_variable = { DHGE_s38_sent = DHGE_s38_sent_6 }
+		set_temp_variable = { DHGE_s38_earlier = DHGE_s38_again_6 }
+		if = { limit = { OR = { has_country_flag = DHGE_s38_plan_front has_country_flag = DHGE_s38_plan_wide has_country_flag = DHGE_s38_plan_hard } } add_to_temp_variable = { DHGE_s38_earlier = 1 } }
+		set_temp_variable = { DHGE_s38_chance = 45 }
+		if = { limit = { has_country_flag = DHGE_s38_word_ss } add_to_temp_variable = { DHGE_s38_chance = 5 } }
+		if = { limit = { has_country_flag = DHGE_s38_word_truth } add_to_temp_variable = { DHGE_s38_chance = -5 } }
+	}
+	else_if = { # East Prussia, Kuechler
+		limit = { check_variable = { DHGE_s38_cmd = 7 } }
+		set_temp_variable = { DHGE_s38_state = DHGE_s38_r7 }
+		set_temp_variable = { DHGE_s38_sent = DHGE_s38_sent_7 }
+		set_temp_variable = { DHGE_s38_earlier = DHGE_s38_again_7 }
+		if = { limit = { has_country_flag = DHGE_s38_plan_wide } add_to_temp_variable = { DHGE_s38_earlier = 1 } }
+		set_temp_variable = { DHGE_s38_chance = 55 }
+	}
+	else_if = { # air force, Milch
+		limit = { check_variable = { DHGE_s38_cmd = 8 } }
+		set_temp_variable = { DHGE_s38_state = DHGE_s38_r8 }
+		set_temp_variable = { DHGE_s38_sent = DHGE_s38_sent_8 }
+		set_temp_variable = { DHGE_s38_earlier = DHGE_s38_again_8 }
+		if = { limit = { has_country_flag = DHGE_s38_plan_hard } add_to_temp_variable = { DHGE_s38_earlier = 1 } }
+		set_temp_variable = { DHGE_s38_chance = 30 }
+		if = { limit = { has_country_flag = DHGE_s38_goring_yes } add_to_temp_variable = { DHGE_s38_chance = 30 } }
+	}
+	else_if = { # navy, Raeder
+		limit = { check_variable = { DHGE_s38_cmd = 9 } }
+		set_temp_variable = { DHGE_s38_state = DHGE_s38_r9 }
+		set_temp_variable = { DHGE_s38_sent = DHGE_s38_sent_9 }
+		set_temp_variable = { DHGE_s38_earlier = DHGE_s38_again_9 }
+		if = { limit = { has_country_flag = DHGE_s38_plan_wide } add_to_temp_variable = { DHGE_s38_earlier = 1 } }
+		set_temp_variable = { DHGE_s38_chance = 50 }
+	}
+	add_to_temp_variable = { DHGE_s38_chance = DHGE_s38_call }
+	if = {
+		limit = {
+			check_variable = { DHGE_s38_cmd > 2 }
+			check_variable = { DHGE_s38_cmd < 7 }
+		}
+		add_to_temp_variable = { DHGE_s38_chance = DHGE_s38_front }
+	}
+	# The signature is the army's: it means nothing to Milch and Raeder.
+	if = {
+		limit = {
+			has_country_flag = DHGE_s38_signed_yes
+			check_variable = { DHGE_s38_cmd < 8 }
+		}
+		add_to_temp_variable = { DHGE_s38_chance = 15 }
+	}
+	multiply_temp_variable = { DHGE_s38_earlier = -10 }
+	add_to_temp_variable = { DHGE_s38_chance = DHGE_s38_earlier }
+	add_to_temp_variable = { DHGE_s38_chance = DHGE_s38_bonus }
+	clamp_temp_variable = { var = DHGE_s38_chance min = 5 max = 95 }
+	set_temp_variable = { DHGE_s38_bonus = 0 }
+}
+
+# What the board and the conference table show about the selected command: the chance after an officer with the
+# original order (20), after supplies were cut (15) and of a plain call. Overwrites the temp variables of DHGE_s38_look_effect.
+DHGE_s38_board_update_effect = {
+	if = {
+		limit = { check_variable = { DHGE_s38_sel > 1 } }
+		set_temp_variable = { DHGE_s38_cmd = DHGE_s38_sel }
+		set_temp_variable = { DHGE_s38_bonus = 20 }
+		DHGE_s38_look_effect = yes
+		set_variable = { DHGE_s38_sel_officer = DHGE_s38_chance }
+		set_temp_variable = { DHGE_s38_bonus = 15 }
+		DHGE_s38_look_effect = yes
+		set_variable = { DHGE_s38_sel_cut = DHGE_s38_chance }
+		DHGE_s38_look_effect = yes
+		set_variable = { DHGE_s38_sel_call = DHGE_s38_chance }
+		set_variable = { DHGE_s38_sel_state = DHGE_s38_state }
+		set_variable = { DHGE_s38_sel_sent = DHGE_s38_sent }
+	}
+	add_to_variable = { DHGE_s38_dirty = 1 }
+}
+
+# DHGE_s38_chance (temp) in, a receipt in DHGE_s38_new (temp) out. A miss is two thirds waiting, one third refusing.
+DHGE_s38_roll_effect = {
+	set_variable = { DHGE_s38_dice_obey = DHGE_s38_chance }
+	multiply_variable = { DHGE_s38_dice_obey = 3 }
+	set_variable = { DHGE_s38_dice_refuse = 100 }
+	subtract_from_variable = { DHGE_s38_dice_refuse = DHGE_s38_chance }
+	clamp_variable = { var = DHGE_s38_dice_refuse min = 5 max = 95 }
+	set_variable = { DHGE_s38_dice_wait = DHGE_s38_dice_refuse }
+	multiply_variable = { DHGE_s38_dice_wait = 2 }
+	random_list = {
+		seed = random
+		DHGE_s38_dice_obey = { set_temp_variable = { DHGE_s38_new = 2 } }
+		DHGE_s38_dice_wait = { set_temp_variable = { DHGE_s38_new = 1 } }
+		DHGE_s38_dice_refuse = { set_temp_variable = { DHGE_s38_new = 3 } }
+	}
+	log = "DHGE_S38_BOARD roll [?DHGE_s38_cmd] chance=[?DHGE_s38_chance] result=[?DHGE_s38_new] date=[GetDateText]"
+}
+
+# ---- The five buttons. DHGE_s38_note and DHGE_s38_note_cmd are the last line of the board:
+#	1 waits, 2 obeys, 3 refuses after a call	4 waits, 5 obeys, 6 refuses after an officer	7 officer sent
+#	8 orders, 9 the east, 10 immunity promised	11 he obeyed before the officer arrived
+#	12 the officer brought the regiment back, 13 he came back alone (both from .915)
+# DHGE_s38_note_at is the last closed window at that time: when the next one closes, its outcome takes over the line. A
+# window that is only skipped has no outcome; DHGE_s38_advance_effect takes the note along.
+# From 7 October on the conference table shows its own copy with the day on which it was written.
+DHGE_s38_note_to_table_effect = {
+	if = {
+		limit = { has_country_flag = DHGE_s38_table_open }
+		set_variable = { DHGE_s38_t_note = DHGE_s38_note }
+		set_variable = { DHGE_s38_t_note_cmd = DHGE_s38_note_cmd }
+		set_variable = { DHGE_s38_t_note_day = DHGE_s38_day }
+		DHGE_s38_table_note_newest_effect = yes
+	}
+}
+
+# The results of a mutiny and of the hunt for Goering (DHGE_s38_crisis_effects.txt) go before the note of the table. They
+# are older than what is being written now.
+DHGE_s38_table_note_newest_effect = {
+	set_variable = { DHGE_s38_mut_note = 0 }
+	set_variable = { DHGE_s38_hunt_note = 0 }
+}
+
+DHGE_s38_call_effect = {
+	add_to_variable = { DHGE_s38_calls = -1 }
+	set_variable = { DHGE_s38_call_to = DHGE_s38_sel }
+	country_event = { id = DHGE_s38_ger.940 }
+	DHGE_s38_refresh_effect = yes
+}
+
+# From .940.
+DHGE_s38_call_result_effect = {
+	set_temp_variable = { DHGE_s38_cmd = DHGE_s38_call_to }
+	set_temp_variable = { DHGE_s38_bonus = 0 }
+	DHGE_s38_look_effect = yes
+	DHGE_s38_roll_effect = yes
+	if = { limit = { check_variable = { DHGE_s38_cmd = 2 } } add_to_variable = { DHGE_s38_again_2 = 1 } }
+	else_if = { limit = { check_variable = { DHGE_s38_cmd = 3 } } add_to_variable = { DHGE_s38_again_3 = 1 } }
+	else_if = { limit = { check_variable = { DHGE_s38_cmd = 4 } } add_to_variable = { DHGE_s38_again_4 = 1 } }
+	else_if = { limit = { check_variable = { DHGE_s38_cmd = 5 } } add_to_variable = { DHGE_s38_again_5 = 1 } }
+	else_if = { limit = { check_variable = { DHGE_s38_cmd = 6 } } add_to_variable = { DHGE_s38_again_6 = 1 } }
+	else_if = { limit = { check_variable = { DHGE_s38_cmd = 7 } } add_to_variable = { DHGE_s38_again_7 = 1 } }
+	else_if = { limit = { check_variable = { DHGE_s38_cmd = 8 } } add_to_variable = { DHGE_s38_again_8 = 1 } }
+	else_if = { limit = { check_variable = { DHGE_s38_cmd = 9 } } add_to_variable = { DHGE_s38_again_9 = 1 } }
+	set_variable = { DHGE_s38_note = DHGE_s38_new }
+	set_variable = { DHGE_s38_note_cmd = DHGE_s38_cmd }
+	set_variable = { DHGE_s38_note_at = DHGE_s38_at }
+	set_variable = { DHGE_s38_call_to = 0 }
+	set_temp_variable = { DHGE_s38_which = DHGE_s38_cmd }
+	DHGE_s38_set_receipt_effect = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+# Two officers can be under way at once, so every command has its own event for the answer, .942-.949. From 5 October
+# 12:00 on he would come back after the count; a click on a board that was not redrawn yet must not cost a point.
+# At the conference table nobody counts any more: its button asks DHGE_s38_can_officer_trigger.
+DHGE_s38_officer_effect = {
+	if = {
+		limit = {
+			OR = {
+				check_variable = { DHGE_s38_due < 24 }
+				has_country_flag = DHGE_s38_table_open
+			}
+		}
+		add_to_variable = { DHGE_s38_agenda = -1 }
+		set_variable = { DHGE_s38_note = 7 }
+		set_variable = { DHGE_s38_note_cmd = DHGE_s38_sel }
+		set_variable = { DHGE_s38_note_at = DHGE_s38_at }
+		if = { limit = { check_variable = { DHGE_s38_sel = 2 } } set_variable = { DHGE_s38_sent_2 = 1 } country_event = { id = DHGE_s38_ger.942 hours = 24 } }
+		else_if = { limit = { check_variable = { DHGE_s38_sel = 3 } } set_variable = { DHGE_s38_sent_3 = 1 } country_event = { id = DHGE_s38_ger.943 hours = 24 } }
+		else_if = { limit = { check_variable = { DHGE_s38_sel = 4 } } set_variable = { DHGE_s38_sent_4 = 1 } country_event = { id = DHGE_s38_ger.944 hours = 24 } }
+		else_if = { limit = { check_variable = { DHGE_s38_sel = 5 } } set_variable = { DHGE_s38_sent_5 = 1 } country_event = { id = DHGE_s38_ger.945 hours = 24 } }
+		else_if = { limit = { check_variable = { DHGE_s38_sel = 6 } } set_variable = { DHGE_s38_sent_6 = 1 } country_event = { id = DHGE_s38_ger.946 hours = 24 } }
+		else_if = { limit = { check_variable = { DHGE_s38_sel = 7 } } set_variable = { DHGE_s38_sent_7 = 1 } country_event = { id = DHGE_s38_ger.947 hours = 24 } }
+		else_if = { limit = { check_variable = { DHGE_s38_sel = 8 } } set_variable = { DHGE_s38_sent_8 = 1 } country_event = { id = DHGE_s38_ger.948 hours = 24 } }
+		else_if = { limit = { check_variable = { DHGE_s38_sel = 9 } } set_variable = { DHGE_s38_sent_9 = 1 } country_event = { id = DHGE_s38_ger.949 hours = 24 } }
+		DHGE_s38_note_to_table_effect = yes
+		DHGE_s38_board_update_effect = yes
+		DHGE_s38_refresh_effect = yes
+	}
+}
+
+# From .942-.949 with DHGE_s38_cmd (temp). A refusal stays one unless he is won over.
+DHGE_s38_officer_result_effect = {
+	set_temp_variable = { DHGE_s38_bonus = 20 }
+	DHGE_s38_look_effect = yes
+	if = { limit = { check_variable = { DHGE_s38_cmd = 2 } } set_variable = { DHGE_s38_sent_2 = 2 } }
+	else_if = { limit = { check_variable = { DHGE_s38_cmd = 3 } } set_variable = { DHGE_s38_sent_3 = 2 } }
+	else_if = { limit = { check_variable = { DHGE_s38_cmd = 4 } } set_variable = { DHGE_s38_sent_4 = 2 } }
+	else_if = { limit = { check_variable = { DHGE_s38_cmd = 5 } } set_variable = { DHGE_s38_sent_5 = 2 } }
+	else_if = { limit = { check_variable = { DHGE_s38_cmd = 6 } } set_variable = { DHGE_s38_sent_6 = 2 } }
+	else_if = { limit = { check_variable = { DHGE_s38_cmd = 7 } } set_variable = { DHGE_s38_sent_7 = 2 } }
+	else_if = { limit = { check_variable = { DHGE_s38_cmd = 8 } } set_variable = { DHGE_s38_sent_8 = 2 } }
+	else_if = { limit = { check_variable = { DHGE_s38_cmd = 9 } } set_variable = { DHGE_s38_sent_9 = 2 } }
+	set_variable = { DHGE_s38_note_cmd = DHGE_s38_cmd }
+	set_variable = { DHGE_s38_note_at = DHGE_s38_at }
+	if = {
+		limit = { check_variable = { DHGE_s38_state = 2 } }
+		set_variable = { DHGE_s38_note = 11 }
+		DHGE_s38_board_update_effect = yes
+	}
+	else = {
+		DHGE_s38_roll_effect = yes
+		if = {
+			limit = {
+				check_variable = { DHGE_s38_state = 3 }
+				check_variable = { DHGE_s38_new = 1 }
+			}
+			set_temp_variable = { DHGE_s38_new = 3 }
+		}
+		set_variable = { DHGE_s38_note = DHGE_s38_new }
+		add_to_variable = { DHGE_s38_note = 3 }
+		set_temp_variable = { DHGE_s38_which = DHGE_s38_cmd }
+		DHGE_s38_set_receipt_effect = yes
+	}
+	DHGE_s38_note_to_table_effect = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+# The flags are shared with the options of .17: each promise is made once.
+DHGE_s38_promise_orders_effect = {
+	set_country_flag = DHGE_s38_promise_orders
+	set_temp_variable = { DHGE_s38_debt_change = 2 }
+	set_temp_variable = { DHGE_s38_debt_reason = 14 }
+	DHGE_s38_debt_effect = yes
+	set_variable = { DHGE_s38_note = 8 }
+	DHGE_s38_promise_end_effect = yes
+}
+
+DHGE_s38_promise_east_effect = {
+	set_country_flag = DHGE_s38_promise_east
+	set_variable = { DHGE_s38_note = 9 }
+	DHGE_s38_promise_end_effect = yes
+}
+
+DHGE_s38_promise_immunity_effect = {
+	set_country_flag = DHGE_s38_promise_immunity
+	add_to_variable = { DHGE_s38_seat_ost = -8 }
+	set_variable = { DHGE_s38_note = 10 }
+	DHGE_s38_promise_end_effect = yes
+}
+
+# Common end of the three above.
+DHGE_s38_promise_end_effect = {
+	add_to_variable = { DHGE_s38_agenda = -1 }
+	set_variable = { DHGE_s38_note_cmd = DHGE_s38_sel }
+	set_variable = { DHGE_s38_note_at = DHGE_s38_at }
+	set_temp_variable = { DHGE_s38_which = DHGE_s38_sel }
+	set_temp_variable = { DHGE_s38_new = 2 }
+	DHGE_s38_set_receipt_effect = yes
+	DHGE_s38_note_to_table_effect = yes
+	DHGE_s38_refresh_effect = yes
+}

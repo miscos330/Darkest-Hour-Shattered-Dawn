@@ -1,0 +1,99 @@
+# The conference table of the 1938 plot: when a command button or a decision can be used. Scope: GER.
+# The button, the effect behind it and the reason for a grey button all ask the triggers below.
+# DHGE_s38_can_replace_trigger, _can_cut_trigger, _can_munich_trigger, _can_hunt_trigger, _can_tighten_trigger and
+# _can_promise_mutiny_trigger are in DHGE_s38_crisis_triggers.txt.
+
+# The selected command (DHGE_s38_sel) is in open mutiny.
+DHGE_s38_sel_mutiny_trigger = {
+	OR = {
+		AND = { check_variable = { DHGE_s38_sel = 2 } has_country_flag = DHGE_s38_mutiny_2 }
+		AND = { check_variable = { DHGE_s38_sel = 3 } has_country_flag = DHGE_s38_mutiny_3 }
+		AND = { check_variable = { DHGE_s38_sel = 4 } has_country_flag = DHGE_s38_mutiny_4 }
+		AND = { check_variable = { DHGE_s38_sel = 5 } has_country_flag = DHGE_s38_mutiny_5 }
+		AND = { check_variable = { DHGE_s38_sel = 6 } has_country_flag = DHGE_s38_mutiny_6 }
+		AND = { check_variable = { DHGE_s38_sel = 7 } has_country_flag = DHGE_s38_mutiny_7 }
+		AND = { check_variable = { DHGE_s38_sel = 8 } has_country_flag = DHGE_s38_mutiny_8 }
+		AND = { check_variable = { DHGE_s38_sel = 9 } has_country_flag = DHGE_s38_mutiny_9 }
+	}
+}
+
+# On day 28 the undecided are settled, and nobody goes out to persuade them any more.
+DHGE_s38_persuade_days_trigger = {
+	check_variable = { DHGE_s38_day < 28 }
+}
+
+DHGE_s38_can_officer_trigger = {
+	DHGE_s38_persuade_days_trigger = yes
+	check_variable = { DHGE_s38_sel > 1 }
+	NOT = { check_variable = { DHGE_s38_sel_state = 2 } }
+	NOT = { DHGE_s38_sel_mutiny_trigger = yes }
+	check_variable = { DHGE_s38_sel_sent < 1 }
+	check_variable = { DHGE_s38_agenda > 0 }
+}
+
+# A blank receipt counts as undecided at this table.
+DHGE_s38_can_bargain_trigger = {
+	check_variable = { DHGE_s38_sel > 1 }
+	OR = {
+		AND = {
+			DHGE_s38_persuade_days_trigger = yes
+			check_variable = { DHGE_s38_sel_state < 2 }
+		}
+		DHGE_s38_can_promise_mutiny_trigger = yes
+	}
+}
+
+# Hitler was shot: a command in mutiny asks for more than one evening.
+DHGE_s38_promise_dear_trigger = {
+	DHGE_s38_sel_mutiny_trigger = yes
+	has_country_flag = DHGE_s38_outcome_killed
+}
+
+DHGE_s38_can_pay_promise_trigger = {
+	OR = {
+		check_variable = { DHGE_s38_agenda > 1 }
+		AND = {
+			check_variable = { DHGE_s38_agenda > 0 }
+			NOT = { DHGE_s38_promise_dear_trigger = yes }
+		}
+	}
+}
+
+DHGE_s38_can_orders_trigger = {
+	DHGE_s38_can_bargain_trigger = yes
+	NOT = { has_country_flag = DHGE_s38_promise_orders }
+	DHGE_s38_can_pay_promise_trigger = yes
+}
+
+DHGE_s38_can_east_trigger = {
+	DHGE_s38_can_bargain_trigger = yes
+	NOT = { has_country_flag = DHGE_s38_promise_east }
+	DHGE_s38_can_pay_promise_trigger = yes
+}
+
+DHGE_s38_can_immunity_trigger = {
+	DHGE_s38_can_bargain_trigger = yes
+	NOT = { has_country_flag = DHGE_s38_promise_immunity }
+	DHGE_s38_can_pay_promise_trigger = yes
+}
+
+# Every command outside Berlin has answered yes.
+DHGE_s38_all_obey_trigger = {
+	check_variable = { DHGE_s38_r2 = 2 }
+	check_variable = { DHGE_s38_r3 = 2 }
+	check_variable = { DHGE_s38_r4 = 2 }
+	check_variable = { DHGE_s38_r5 = 2 }
+	check_variable = { DHGE_s38_r6 = 2 }
+	check_variable = { DHGE_s38_r7 = 2 }
+	check_variable = { DHGE_s38_r8 = 2 }
+	check_variable = { DHGE_s38_r9 = 2 }
+}
+
+# Decision close_gau: above 44, and above 49 once people say that he is alive (.26c).
+DHGE_s38_can_close_gau_trigger = {
+	check_variable = { DHGE_s38_obey > 44 }
+	OR = {
+		check_variable = { DHGE_s38_obey > 49 }
+		NOT = { check_variable = { DHGE_s38_a_26 = 3 } }
+	}
+}

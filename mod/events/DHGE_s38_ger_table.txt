@@ -1,0 +1,244 @@
+add_namespace = DHGE_s38_ger
+
+# The clock of the conference table of the 1938 plot (days 9-150) and the four windows of the seats. The scheduler, the
+# calendar and the missions are in DHGE_s38_table_effects.txt.
+
+# Every night at 1:00, first on 7 October (DHGE_s38_init_effect). What an event books in "immediate" comes an hour early,
+# so 25 hours are a day and 12 hours are 12:00. After the table was closed it runs once more to clean up.
+country_event = {
+	id = DHGE_s38_ger.910
+	hidden = yes
+	is_triggered_only = yes
+	trigger = {
+		original_tag = GER
+		is_ai = no
+		DHGE_s38_plot_line = yes
+		DHGE_s38_coup_done = yes
+		NOT = { has_global_flag = DHGE_s38_plot_aborted }
+	}
+	immediate = {
+		if = {
+			limit = { has_country_flag = DHGE_s38_table_closed }
+			DHGE_s38_table_settle_effect = yes
+		}
+		else = {
+			country_event = { id = DHGE_s38_ger.910 hours = 25 }
+			DHGE_s38_table_day_effect = yes
+			if = {
+				limit = {
+					OR = {
+						check_variable = { DHGE_s38_day = 14 }
+						check_variable = { DHGE_s38_day = 28 }
+					}
+				}
+				country_event = { id = DHGE_s38_ger.911 hours = 12 }
+			}
+		}
+	}
+}
+
+# 12 October 12:00, the ten days for a cabinet are over. 26 October 12:00, the undecided commands make up their minds.
+country_event = {
+	id = DHGE_s38_ger.911
+	hidden = yes
+	is_triggered_only = yes
+	trigger = {
+		DHGE_s38_table_running = yes
+		NOT = { DHGE_s38_table_ended_trigger = yes }
+	}
+	immediate = {
+		if = {
+			limit = { check_variable = { DHGE_s38_day < 28 } }
+			DHGE_s38_table_noon_14_effect = yes
+		}
+		else = {
+			DHGE_s38_table_noon_28_effect = yes
+		}
+	}
+}
+
+# The seats. Trust below 20 brings each of them here once; silence lets him go. Keeping him costs a point of the agenda
+# and five points of trust of the strongest other seat.
+
+# The General Staff
+country_event = {
+	id = DHGE_s38_ger.60
+	title = DHGE_s38_ger.60.t
+	desc = DHGE_s38_ger.60.d
+	picture = GFX_report_GER_OKH_Officers_Oppose_Hitler
+	is_triggered_only = yes
+	timeout_days = 2
+	immediate = {
+		hidden_effect = {
+			set_temp_variable = { DHGE_s38_leaver = 1 }
+			DHGE_s38_find_payer_effect = yes
+		}
+	}
+	option = {
+		name = DHGE_s38_ger.60.a
+		trigger = { check_variable = { DHGE_s38_open = 1060 } }
+		custom_effect_tooltip = DHGE_s38_ger.60.a_tt
+		hidden_effect = {
+			DHGE_s38_default_60_effect = yes
+			DHGE_s38_table_close_effect = yes
+		}
+	}
+	option = {
+		name = DHGE_s38_ger.60.b
+		trigger = {
+			check_variable = { DHGE_s38_open = 1060 }
+			check_variable = { DHGE_s38_agenda > 0 }
+		}
+		custom_effect_tooltip = DHGE_s38_ger.60.b_tt
+		hidden_effect = {
+			set_variable = { DHGE_s38_a_60 = 2 }
+			set_variable = { DHGE_s38_seat_gs = 25 }
+			DHGE_s38_pay_for_seat_effect = yes
+			DHGE_s38_table_close_effect = yes
+		}
+	}
+	option = {
+		name = DHGE_s38_week_too_late
+		trigger = { NOT = { check_variable = { DHGE_s38_open = 1060 } } }
+		custom_effect_tooltip = DHGE_s38_week_too_late_tt
+	}
+}
+
+# The Third Military District
+country_event = {
+	id = DHGE_s38_ger.61
+	title = DHGE_s38_ger.61.t
+	desc = DHGE_s38_ger.61.d
+	picture = GFX_report_GER_The_Night_of_the_Long_Knives
+	is_triggered_only = yes
+	timeout_days = 2
+	immediate = {
+		hidden_effect = {
+			set_temp_variable = { DHGE_s38_leaver = 2 }
+			DHGE_s38_find_payer_effect = yes
+		}
+	}
+	option = {
+		name = DHGE_s38_ger.61.a
+		trigger = { check_variable = { DHGE_s38_open = 1061 } }
+		custom_effect_tooltip = DHGE_s38_ger.61.a_tt
+		hidden_effect = {
+			DHGE_s38_default_61_effect = yes
+			DHGE_s38_table_close_effect = yes
+		}
+	}
+	option = {
+		name = DHGE_s38_ger.61.b
+		trigger = {
+			check_variable = { DHGE_s38_open = 1061 }
+			check_variable = { DHGE_s38_agenda > 0 }
+		}
+		custom_effect_tooltip = DHGE_s38_ger.61.b_tt
+		hidden_effect = {
+			set_variable = { DHGE_s38_a_61 = 2 }
+			set_variable = { DHGE_s38_seat_wk3 = 25 }
+			DHGE_s38_pay_for_seat_effect = yes
+			DHGE_s38_table_close_effect = yes
+		}
+	}
+	option = {
+		name = DHGE_s38_week_too_late
+		trigger = { NOT = { check_variable = { DHGE_s38_open = 1061 } } }
+		custom_effect_tooltip = DHGE_s38_week_too_late_tt
+	}
+}
+
+# Oster's people
+country_event = {
+	id = DHGE_s38_ger.62
+	title = DHGE_s38_ger.62.t
+	desc = DHGE_s38_ger.62.d
+	picture = GFX_report_event_generic_stock_traders
+	is_triggered_only = yes
+	timeout_days = 2
+	immediate = {
+		hidden_effect = {
+			set_temp_variable = { DHGE_s38_leaver = 3 }
+			DHGE_s38_find_payer_effect = yes
+		}
+	}
+	option = {
+		name = DHGE_s38_ger.62.a
+		trigger = { check_variable = { DHGE_s38_open = 1062 } }
+		custom_effect_tooltip = DHGE_s38_ger.62.a_tt
+		hidden_effect = {
+			DHGE_s38_default_62_effect = yes
+			DHGE_s38_table_close_effect = yes
+		}
+	}
+	option = {
+		name = DHGE_s38_ger.62.b
+		trigger = {
+			check_variable = { DHGE_s38_open = 1062 }
+			check_variable = { DHGE_s38_agenda > 0 }
+		}
+		custom_effect_tooltip = DHGE_s38_ger.62.b_tt
+		hidden_effect = {
+			set_variable = { DHGE_s38_a_62 = 2 }
+			set_variable = { DHGE_s38_seat_ost = 25 }
+			DHGE_s38_pay_for_seat_effect = yes
+			DHGE_s38_table_close_effect = yes
+		}
+	}
+	option = {
+		name = DHGE_s38_week_too_late
+		trigger = { NOT = { check_variable = { DHGE_s38_open = 1062 } } }
+		custom_effect_tooltip = DHGE_s38_week_too_late_tt
+	}
+}
+
+# The civilians: Schacht signs nothing more.
+country_event = {
+	id = DHGE_s38_ger.63
+	title = DHGE_s38_ger.63.t
+	desc = DHGE_s38_ger.63.d
+	picture = GFX_report_ENG_Sir_Kingsley_Wood_dies
+	is_triggered_only = yes
+	timeout_days = 2
+	immediate = {
+		hidden_effect = {
+			set_temp_variable = { DHGE_s38_leaver = 4 }
+			DHGE_s38_find_payer_effect = yes
+			DHGE_s38_bill_sooner_effect = yes
+		}
+	}
+	option = {
+		name = DHGE_s38_ger.63.a
+		trigger = { check_variable = { DHGE_s38_open = 1063 } }
+		if = {
+			limit = { check_variable = { DHGE_s38_m7_new > 0 } }
+			custom_effect_tooltip = DHGE_s38_ger.63.a_tt
+		}
+		else = {
+			custom_effect_tooltip = DHGE_s38_ger.63.a_paid_tt
+		}
+		hidden_effect = {
+			DHGE_s38_default_63_effect = yes
+			DHGE_s38_table_close_effect = yes
+		}
+	}
+	option = {
+		name = DHGE_s38_ger.63.b
+		trigger = {
+			check_variable = { DHGE_s38_open = 1063 }
+			check_variable = { DHGE_s38_agenda > 0 }
+		}
+		custom_effect_tooltip = DHGE_s38_ger.63.b_tt
+		hidden_effect = {
+			set_variable = { DHGE_s38_a_63 = 2 }
+			set_variable = { DHGE_s38_seat_civ = 25 }
+			DHGE_s38_pay_for_seat_effect = yes
+			DHGE_s38_table_close_effect = yes
+		}
+	}
+	option = {
+		name = DHGE_s38_week_too_late
+		trigger = { NOT = { check_variable = { DHGE_s38_open = 1063 } } }
+		custom_effect_tooltip = DHGE_s38_week_too_late_tt
+	}
+}

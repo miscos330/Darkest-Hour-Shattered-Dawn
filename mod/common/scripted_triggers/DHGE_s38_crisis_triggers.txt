@@ -1,0 +1,292 @@
+# Conditional events of the 1938 plot (.58 .64 .65 .68 .69 .70 .73 .81 .89 .93 .94 .95) and the missions M9, M10, M11.
+# Scope of every trigger here: GER. DHGE_s38_ok_<N>_trigger is asked by the table scheduler before it opens a window;
+# false drops the request.
+
+# The story already goes to a last page or to the next tree: nothing new starts.
+DHGE_s38_crisis_over_trigger = {
+	OR = {
+		has_country_flag = DHGE_s38_table_closed
+		has_country_flag = DHGE_s38_ending_military
+		has_country_flag = DHGE_s38_ending_republic
+		has_country_flag = DHGE_s38_had_190
+		has_country_flag = DHGE_s38_want_190
+		DHGE_s38_crisis_reason_trigger = yes
+	}
+}
+
+# Somebody has already named the reason for .190. The first reason stays.
+DHGE_s38_crisis_reason_trigger = {
+	OR = {
+		has_country_flag = DHGE_s38_end_civil_war
+		has_country_flag = DHGE_s38_end_reichenau
+		has_country_flag = DHGE_s38_end_goring
+		has_country_flag = DHGE_s38_end_hitler_free
+		has_country_flag = DHGE_s38_end_war
+	}
+}
+
+# Obedience below 35, or both resignations accepted (.37b) and obedience below 50. Not before day 22, not while Hitler is
+# at large, and not in the 28 days after a refusal.
+DHGE_s38_reichenau_trigger = {
+	check_variable = { DHGE_s38_day > 21 }
+	NOT = { has_country_flag = DHGE_s38_outcome_escaped }
+	NOT = { has_country_flag = DHGE_s38_reichenau_rest }
+	OR = {
+		check_variable = { DHGE_s38_obey < 35 }
+		AND = {
+			check_variable = { DHGE_s38_a_37 = 2 }
+			check_variable = { DHGE_s38_obey < 50 }
+		}
+	}
+}
+
+# He can be turned away once, and only by the troops in Berlin.
+DHGE_s38_can_refuse_reichenau_trigger = {
+	check_variable = { DHGE_s38_seat_wk3 > 50 }
+	NOT = { has_country_flag = DHGE_s38_reichenau_refused }
+}
+
+# .65: the troops in Berlin and the radio building decide whether the city holds.
+DHGE_s38_berlin_holds_trigger = {
+	check_variable = { DHGE_s38_seat_wk3 > 50 }
+	has_country_flag = DHGE_s38_radio_yes
+}
+
+# .89: he can be talked to once, and not after the Fritsch file is out.
+DHGE_s38_can_talk_goring_trigger = {
+	NOT = { has_country_flag = DHGE_s38_gor_talked }
+	NOT = { has_completed_focus = DHGE_GER_s38_fritsch_file }
+}
+
+# ---- may the window open?
+
+DHGE_s38_ok_58_trigger = {
+	check_variable = { DHGE_s38_m9_result > 0 }
+}
+
+DHGE_s38_ok_64_trigger = {
+	DHGE_s38_reichenau_trigger = yes
+}
+
+DHGE_s38_ok_65_trigger = {
+	check_variable = { DHGE_s38_gor_stage > 3 }
+	check_variable = { DHGE_s38_a_65 < 1 }
+}
+
+DHGE_s38_ok_68_trigger = {
+	check_variable = { DHGE_s38_border > 69 }
+	NOT = { has_war_with = CZE }
+	NOT = { has_global_flag = DHGE_s38_cze_signed }
+}
+
+DHGE_s38_ok_69_trigger = {
+	check_variable = { DHGE_s38_ss_stage = 3 }
+	check_variable = { DHGE_s38_a_69 < 1 }
+	NOT = { has_country_flag = DHGE_s38_had_69 }
+}
+
+# Once. After the verdict of .51 there is nobody left to free on the way to court. The day leaves 21 days for a new M9
+# and five for its last answer before the end page of day 90.
+DHGE_s38_ok_70_trigger = {
+	has_country_flag = DHGE_s38_outcome_alive
+	check_variable = { DHGE_s38_ss_stage > 1 }
+	check_variable = { DHGE_s38_a_70 < 1 }
+	check_variable = { DHGE_s38_a_51 < 1 }
+	check_variable = { DHGE_s38_day < 62 }
+	NOT = { has_country_flag = DHGE_s38_had_70 }
+}
+
+DHGE_s38_ok_73_trigger = {
+	has_country_flag = DHGE_s38_m7_lost
+	check_variable = { DHGE_s38_a_73 < 1 }
+}
+
+DHGE_s38_ok_81_trigger = {
+	check_variable = { DHGE_s38_m10_result > 0 }
+}
+
+DHGE_s38_ok_89_trigger = {
+	check_variable = { DHGE_s38_gor_stage = 3 }
+	NOT = { has_country_flag = DHGE_s38_gor_answered }
+}
+
+DHGE_s38_ok_93_trigger = {
+	check_variable = { DHGE_s38_gor_stage > 0 }
+	check_variable = { DHGE_s38_a_93 < 1 }
+}
+
+DHGE_s38_ok_94_trigger = {
+	has_country_flag = DHGE_s38_m11_won
+	check_variable = { DHGE_s38_a_94 < 1 }
+}
+
+DHGE_s38_ok_95_trigger = {
+	has_country_flag = DHGE_s38_m11_lost
+	check_variable = { DHGE_s38_a_95 < 1 }
+}
+
+# ---- For the decisions and the command buttons: may DHGE_s38_d_<name>_effect run now? The agenda point is not asked here.
+
+# M9: a second try waits seven days, a third one does not exist.
+DHGE_s38_can_munich_trigger = {
+	has_country_flag = DHGE_s38_m9_on
+	check_variable = { DHGE_s38_m9_due < 1 }
+	check_variable = { DHGE_s38_m9_tries < 2 }
+	NOT = { check_variable = { DHGE_s38_day < DHGE_s38_m9_next } }
+	check_variable = { DHGE_s38_day < DHGE_s38_m9_end }
+}
+
+# The answer takes seven days and has to be there before .93 on day 86.
+DHGE_s38_can_hunt_trigger = {
+	check_variable = { DHGE_s38_gor_stage > 0 }
+	check_variable = { DHGE_s38_hunt_due < 1 }
+	check_variable = { DHGE_s38_day < 79 }
+}
+
+# M10, for the command in DHGE_s38_sel: it is in open mutiny and nothing is under way there.
+DHGE_s38_mutiny_free_trigger = {
+	has_country_flag = DHGE_s38_m10_on
+	NOT = { check_variable = { DHGE_s38_replace_cmd = DHGE_s38_sel } }
+	OR = {
+		AND = {
+			check_variable = { DHGE_s38_sel = 2 }
+			check_variable = { DHGE_s38_r2 = 3 }
+			has_country_flag = DHGE_s38_mutiny_2
+			check_variable = { DHGE_s38_cut_due_2 < 1 }
+		}
+		AND = {
+			check_variable = { DHGE_s38_sel = 3 }
+			check_variable = { DHGE_s38_r3 = 3 }
+			has_country_flag = DHGE_s38_mutiny_3
+			check_variable = { DHGE_s38_cut_due_3 < 1 }
+		}
+		AND = {
+			check_variable = { DHGE_s38_sel = 4 }
+			check_variable = { DHGE_s38_r4 = 3 }
+			has_country_flag = DHGE_s38_mutiny_4
+			check_variable = { DHGE_s38_cut_due_4 < 1 }
+		}
+		AND = {
+			check_variable = { DHGE_s38_sel = 5 }
+			check_variable = { DHGE_s38_r5 = 3 }
+			has_country_flag = DHGE_s38_mutiny_5
+			check_variable = { DHGE_s38_cut_due_5 < 1 }
+		}
+		AND = {
+			check_variable = { DHGE_s38_sel = 6 }
+			check_variable = { DHGE_s38_r6 = 3 }
+			has_country_flag = DHGE_s38_mutiny_6
+			check_variable = { DHGE_s38_cut_due_6 < 1 }
+		}
+		AND = {
+			check_variable = { DHGE_s38_sel = 7 }
+			check_variable = { DHGE_s38_r7 = 3 }
+			has_country_flag = DHGE_s38_mutiny_7
+			check_variable = { DHGE_s38_cut_due_7 < 1 }
+		}
+		AND = {
+			check_variable = { DHGE_s38_sel = 8 }
+			check_variable = { DHGE_s38_r8 = 3 }
+			has_country_flag = DHGE_s38_mutiny_8
+			check_variable = { DHGE_s38_cut_due_8 < 1 }
+		}
+		AND = {
+			check_variable = { DHGE_s38_sel = 9 }
+			check_variable = { DHGE_s38_r9 = 3 }
+			has_country_flag = DHGE_s38_mutiny_9
+			check_variable = { DHGE_s38_cut_due_9 < 1 }
+		}
+	}
+}
+
+# A promise ends the mutiny at once. Not where the new commander was turned away.
+DHGE_s38_can_promise_mutiny_trigger = {
+	DHGE_s38_mutiny_free_trigger = yes
+	NOT = {
+		OR = {
+			AND = {
+				check_variable = { DHGE_s38_sel = 2 }
+				has_country_flag = DHGE_s38_no_promise_2
+			}
+			AND = {
+				check_variable = { DHGE_s38_sel = 3 }
+				has_country_flag = DHGE_s38_no_promise_3
+			}
+			AND = {
+				check_variable = { DHGE_s38_sel = 4 }
+				has_country_flag = DHGE_s38_no_promise_4
+			}
+			AND = {
+				check_variable = { DHGE_s38_sel = 5 }
+				has_country_flag = DHGE_s38_no_promise_5
+			}
+			AND = {
+				check_variable = { DHGE_s38_sel = 6 }
+				has_country_flag = DHGE_s38_no_promise_6
+			}
+			AND = {
+				check_variable = { DHGE_s38_sel = 7 }
+				has_country_flag = DHGE_s38_no_promise_7
+			}
+			AND = {
+				check_variable = { DHGE_s38_sel = 8 }
+				has_country_flag = DHGE_s38_no_promise_8
+			}
+			AND = {
+				check_variable = { DHGE_s38_sel = 9 }
+				has_country_flag = DHGE_s38_no_promise_9
+			}
+		}
+	}
+}
+
+# Both answers take ten days, so they have to start ten days before the mission ends.
+DHGE_s38_can_replace_trigger = {
+	DHGE_s38_mutiny_free_trigger = yes
+	NOT = { has_country_flag = DHGE_s38_replaced }
+	check_variable = { DHGE_s38_seat_gs > 39 }
+	check_variable = { DHGE_s38_m10_days > 9 }
+}
+
+DHGE_s38_can_cut_trigger = {
+	DHGE_s38_mutiny_free_trigger = yes
+	check_variable = { DHGE_s38_m10_days > 9 }
+	OR = {
+		AND = {
+			check_variable = { DHGE_s38_sel = 2 }
+			check_variable = { DHGE_s38_cut_2 < 2 }
+		}
+		AND = {
+			check_variable = { DHGE_s38_sel = 3 }
+			check_variable = { DHGE_s38_cut_3 < 2 }
+		}
+		AND = {
+			check_variable = { DHGE_s38_sel = 4 }
+			check_variable = { DHGE_s38_cut_4 < 2 }
+		}
+		AND = {
+			check_variable = { DHGE_s38_sel = 5 }
+			check_variable = { DHGE_s38_cut_5 < 2 }
+		}
+		AND = {
+			check_variable = { DHGE_s38_sel = 6 }
+			check_variable = { DHGE_s38_cut_6 < 2 }
+		}
+		AND = {
+			check_variable = { DHGE_s38_sel = 7 }
+			check_variable = { DHGE_s38_cut_7 < 2 }
+		}
+		AND = {
+			check_variable = { DHGE_s38_sel = 8 }
+			check_variable = { DHGE_s38_cut_8 < 2 }
+		}
+		AND = {
+			check_variable = { DHGE_s38_sel = 9 }
+			check_variable = { DHGE_s38_cut_9 < 2 }
+		}
+	}
+}
+
+DHGE_s38_can_tighten_trigger = {
+	has_country_flag = DHGE_s38_m11_open
+}

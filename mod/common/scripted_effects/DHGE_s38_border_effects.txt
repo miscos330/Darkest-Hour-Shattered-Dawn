@@ -1,0 +1,225 @@
+# The border on 30 September 1938 and the four missions of the plot. Scope of every effect here: GER.
+# The numbers of the border result (tension, obedience) belong to the windows .19 and .72, not to this file.
+
+# Called by the clock ticks with temp variable DHGE_s38_due_new. The number only grows. The board reads it, so it redraws.
+DHGE_s38_raise_due_effect = {
+	if = {
+		limit = { check_variable = { DHGE_s38_due < DHGE_s38_due_new } }
+		set_variable = { DHGE_s38_due = DHGE_s38_due_new }
+	}
+	DHGE_s38_advance_effect = yes
+	add_to_variable = { DHGE_s38_dirty = 1 }
+}
+
+# 6:00 on 30 September, once.
+DHGE_s38_border_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_s38_border_done } }
+		set_country_flag = DHGE_s38_border_done
+		if = {
+			limit = { has_global_flag = DHGE_s38_plot_aborted }
+			DHGE_s38_start_cze_war_effect = yes
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_halt_war }
+			DHGE_s38_start_cze_war_effect = yes
+			DHGE_s38_start_m1c_effect = yes
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_halt_partial }
+			DHGE_s38_regiment_over_effect = yes
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_halt_halt }
+			log = "DHGE_S38_BORDER halt date=[GetDateText]"
+		}
+		else = {
+			log = "DHGE_S38_BORDER ERROR no result date=[GetDateText]"
+		}
+	}
+}
+
+# Guarantees go first: a guarantor may enter the war by itself or lose stability for staying out.
+# DHGE_s38_cze_obligation remembers who gave one, for the cabinet events.
+DHGE_s38_start_cze_war_effect = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = DHGE_s38_cze_war }
+			country_exists = CZE
+			NOT = { has_war_with = CZE }
+		}
+		FRA = {
+			if = {
+				limit = { has_guaranteed = CZE }
+				set_country_flag = DHGE_s38_cze_obligation
+				diplomatic_relation = { country = CZE relation = guarantee active = no }
+			}
+		}
+		ROM = {
+			if = {
+				limit = { has_guaranteed = CZE }
+				set_country_flag = DHGE_s38_cze_obligation
+				diplomatic_relation = { country = CZE relation = guarantee active = no }
+			}
+		}
+		YUG = {
+			if = {
+				limit = { has_guaranteed = CZE }
+				set_country_flag = DHGE_s38_cze_obligation
+				diplomatic_relation = { country = CZE relation = guarantee active = no }
+			}
+		}
+		set_global_flag = DHGE_s38_cze_war
+		declare_war_on = {
+			target = CZE
+			type = take_state_focus
+			generator = { 69 74 1105 1406 }
+		}
+		# After a successful coup Prague must live to answer the three calls for a ceasefire: with every Czech state lost
+		# its surrender progress ends near 0.39. Taken off by the ceasefire, or when the war becomes an ordinary one.
+		if = {
+			limit = { NOT = { has_global_flag = DHGE_s38_plot_aborted } }
+			CZE = { add_ideas = DHGE_s38_cze_holds_out }
+		}
+		# Lands two hours later: a delay booked inside an immediate block comes one hour early.
+		country_event = { id = DHGE_s38_ger.918 hours = 3 }
+		log = "DHGE_S38_BORDER war date=[GetDateText]"
+	}
+}
+
+# Partial stop: one regiment of the 10th Army is over the border in the Sudety state. No war, no province changes hands.
+DHGE_s38_regiment_over_effect = {
+	set_country_flag = DHGE_s38_regiment_out
+	69 = { add_dynamic_modifier = { modifier = DHGE_s38_regiment_over_border days = 7 } }
+	add_timed_idea = { idea = DHGE_s38_regiment_over_border_idea days = 7 }
+	if = {
+		limit = { NOT = { has_active_mission = DHGE_s38_m_call_back } }
+		activate_mission = DHGE_s38_m_call_back
+	}
+	log = "DHGE_S38_BORDER partial date=[GetDateText]"
+}
+
+# The 10th Army obeys (receipt 4): the regiment comes home without anybody being sent.
+DHGE_s38_regiment_check_effect = {
+	if = {
+		limit = {
+			has_country_flag = DHGE_s38_regiment_out
+			check_variable = { DHGE_s38_r4 = 2 }
+		}
+		DHGE_s38_regiment_back_effect = yes
+	}
+}
+
+DHGE_s38_regiment_back_effect = {
+	if = {
+		limit = { has_country_flag = DHGE_s38_regiment_out }
+		set_country_flag = DHGE_s38_regiment_back
+		if = {
+			limit = { 69 = { has_dynamic_modifier = { modifier = DHGE_s38_regiment_over_border } } }
+			69 = { remove_dynamic_modifier = { modifier = DHGE_s38_regiment_over_border } }
+		}
+		if = {
+			limit = { has_idea = DHGE_s38_regiment_over_border_idea }
+			remove_ideas = DHGE_s38_regiment_over_border_idea
+		}
+		DHGE_s38_end_m1b_effect = yes
+		log = "DHGE_S38_BORDER regiment back date=[GetDateText]"
+	}
+}
+
+# ---- Missions: they only show a deadline, the clock events settle them.
+
+DHGE_s38_start_m1_effect = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = DHGE_s38_border_done }
+			NOT = { has_active_mission = DHGE_s38_m_halt_order }
+		}
+		activate_mission = DHGE_s38_m_halt_order
+	}
+}
+
+DHGE_s38_end_m1_effect = {
+	if = {
+		limit = { has_active_mission = DHGE_s38_m_halt_order }
+		remove_mission = DHGE_s38_m_halt_order
+	}
+}
+
+# Closes the matter of the regiment, whether it came back or not.
+DHGE_s38_end_m1b_effect = {
+	clr_country_flag = DHGE_s38_regiment_out
+	clr_country_flag = DHGE_s38_regiment_officer_away
+	if = {
+		limit = { has_active_mission = DHGE_s38_m_call_back }
+		remove_mission = DHGE_s38_m_call_back
+	}
+}
+
+# The deadline of the war, in the category that is on the screen: the teleprinter room, from day 9 on the table.
+DHGE_s38_start_m1c_effect = {
+	if = {
+		limit = {
+			has_war_with = CZE
+			NOT = { has_active_mission = DHGE_s38_m_ceasefire }
+			NOT = { has_active_mission = DHGE_s38_m_ceasefire_table }
+		}
+		if = {
+			limit = { has_country_flag = DHGE_s38_table_open }
+			activate_mission = DHGE_s38_m_ceasefire_table
+		}
+		else = {
+			activate_mission = DHGE_s38_m_ceasefire
+		}
+	}
+}
+
+DHGE_s38_end_m1c_effect = {
+	if = {
+		limit = { has_active_mission = DHGE_s38_m_ceasefire }
+		remove_mission = DHGE_s38_m_ceasefire
+	}
+	if = {
+		limit = { has_active_mission = DHGE_s38_m_ceasefire_table }
+		remove_mission = DHGE_s38_m_ceasefire_table
+	}
+}
+
+# Day 9: the mission moves to the conference table with the 14 days that are left.
+DHGE_s38_move_m1c_effect = {
+	if = {
+		limit = { has_active_mission = DHGE_s38_m_ceasefire }
+		remove_mission = DHGE_s38_m_ceasefire
+		activate_mission = DHGE_s38_m_ceasefire_table
+	}
+}
+
+# Lets Czechoslovakia capitulate like anybody else again.
+DHGE_s38_cze_limit_off_effect = {
+	if = {
+		limit = { country_exists = CZE }
+		CZE = {
+			if = {
+				limit = { has_idea = DHGE_s38_cze_holds_out }
+				remove_ideas = DHGE_s38_cze_holds_out
+			}
+		}
+	}
+}
+
+DHGE_s38_start_m2_effect = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = DHGE_s38_m2_closed }
+			NOT = { has_active_mission = DHGE_s38_m_nine_receipts }
+		}
+		activate_mission = DHGE_s38_m_nine_receipts
+	}
+}
+
+DHGE_s38_end_m2_effect = {
+	if = {
+		limit = { has_active_mission = DHGE_s38_m_nine_receipts }
+		remove_mission = DHGE_s38_m_nine_receipts
+	}
+}

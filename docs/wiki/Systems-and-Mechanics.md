@@ -1,4 +1,4 @@
-# 核心系统：经济、地图模式、路线指南与战略中枢（v6.4.0）
+# 核心系统：经济、地图模式、路线指南与战略中枢（v6.5.0）
 
 ## 1. 经济与阵营
 
@@ -37,7 +37,7 @@
 
 - **战略中枢**：顶栏只保留一个「破碎黎明」按钮，点开就是战略中枢，有国政、财政、附庸、冷战、自动化、资料六个标签页。法律、利益集团、内阁、财政与企业合同、冷战行动和附庸扶植都在这里操作，花费和冷却与原来的决议相同；AI 仍然使用原决议。
 - **附庸页**：按地区筛选、分页列出当前可以扶植的附庸（共收录 1,044 个附庸选项）；页面上还有「显示附庸与盟友指令」开关，打开后决议栏里才会出现对盟友和从属国的指令。
-- **决议栏**：开局时的决议行数减少一半以上，1946、1950 开局不再出现 1930 年代的决议。v6.4.0 起，「安东行动」「铁拳行动」「索取比萨拉比亚」等一批二战和战前决议也只在 1933 年开局出现。大批付费决议返还的政治点数不再多于花费，包括成立国家、国际会议以及阿根廷、智利、埃及、波斯等国的决议。
+- **决议栏**：开局时的决议行数减少一半以上，1946、1950 开局不再出现 1930 年代的决议，1938 开局不再出现 1938 年 9 月以前已经过去的决议。「安东行动」「铁拳行动」「索取比萨拉比亚」等一批二战和战前决议只在 1933 和 1938 年开局出现。大批付费决议返还的政治点数不再多于花费，包括成立国家、国际会议以及阿根廷、智利、埃及、波斯等国的决议。
 - **四段式路线转换**：德国、苏联等共 10 条路线先筹备、积累支持度再转换：支持度 70 以上和平过渡，40–69 只能强行夺权并引发内战，中途放弃要损失稳定度。剩余时间不够时不能再开始新的筹备步骤；中止筹备或失去资格会取消进行中的步骤，不给收益也不退花费。开局规则「路线转换」可以切回旧版的一键入口。
 - **使用提示**：中枢开着时，按钮状态每天自动刷新，政治点数够了最迟第二天就能点；按 Esc 或点右上角的 × 关闭中枢，中枢关着时 Esc 照常打开暂停菜单。
 - **国旗绶带**：政治面板和「破碎黎明」总览上有国旗绶带，德国、苏联、英国、法国的会随政体变化，中国按国共区分。只是装饰，没有数值效果。
@@ -52,7 +52,7 @@
 
 - The top-bar resource strip is hidden by default; click "Show Resource Bar" in the trade view to show it and click again to hide it. The construction view has a single speed breakdown, closed by default.
 - In the 1933 start, Japan's army budget, navy budget and imperial mediation are under "Imperial Japan Balance"; "Domestic military construction" keeps only transport links and bonds.
-- A number of pre-war and Second World War decisions, such as "Fall Anton", "Operation Panzerfaust" and "Demand Bessarabia", now appear only in the 1933 start. Many paid decisions no longer give back more political power than they cost, including country formation, international conferences and decisions of Argentina, Chile, Egypt and Persia.
+- A number of pre-war and Second World War decisions, such as "Fall Anton", "Operation Panzerfaust" and "Demand Bessarabia", now appear only in the 1933 and 1938 starts. Many paid decisions no longer give back more political power than they cost, including country formation, international conferences and decisions of Argentina, Chile, Egypt and Persia.
 - Four-stage path changes: a preparation step can no longer start when too little time is left; stopping the preparation or losing eligibility cancels steps in progress, with no benefit and no refund.
 - The politics view and the "Dashboard" overview carry national ribbons. Those of Germany, the Soviet Union, Britain and France change with the government, and China's differs between Nationalists and Communists. They have no effect on numbers.
 - "National Academies & Research Facilities" is open in every start to the major countries, some countries with a research tradition and any country with more than 20 factories. "Charter Academy Policy" costs 25 political power and chooses between autonomous chairs and defence laboratories; after 360 days you can switch for 60 political power and 3% stability. You can then fund 80-day priority grants.

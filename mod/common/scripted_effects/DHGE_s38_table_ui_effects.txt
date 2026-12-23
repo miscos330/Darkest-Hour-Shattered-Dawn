@@ -1,0 +1,202 @@
+# What the conference table of the 1938 plot does: its six command buttons (DHGE_s38_table_gui.txt) and the decisions of
+# DHGE_s38_table_decisions.txt that belong to no other part of the story. Scope: GER, the player of the plot.
+# A decision or a button pays the agenda point itself. DHGE_s38_d_<name>_effect of another file holds everything else.
+
+# ---- The line "what happened last" on the first page. Set the temp variable right before the call:
+#	set_temp_variable = { DHGE_s38_note_code = 25 }
+#	DHGE_s38_table_note_effect = yes
+# Codes up to 13 are those of the board (DHGE_s38_note_to_table_effect):
+#	14 a successor sent, 15 supplies cut (the results come from DHGE_s38_mut_note)
+#	20 barracks isolated	21-24 a party district closed	25 shop returned	31-35 an official bailed out
+#	40 works council	41 foreign press	42 one more meeting	43 a corps comes back
+DHGE_s38_table_note_effect = {
+	set_variable = { DHGE_s38_t_note = DHGE_s38_note_code }
+	set_variable = { DHGE_s38_t_note_day = DHGE_s38_day }
+	DHGE_s38_table_note_newest_effect = yes
+	set_temp_variable = { DHGE_s38_note_code = 0 }
+}
+
+# ---- The buttons. A window that was not redrawn yet can still take a click, so every effect asks again.
+
+DHGE_s38_table_officer_effect = {
+	if = {
+		limit = { DHGE_s38_can_officer_trigger = yes }
+		DHGE_s38_officer_effect = yes
+	}
+}
+
+DHGE_s38_table_replace_effect = {
+	if = {
+		limit = { DHGE_s38_can_replace_trigger = yes }
+		set_variable = { DHGE_s38_t_note_cmd = DHGE_s38_sel }
+		set_temp_variable = { DHGE_s38_note_code = 14 }
+		DHGE_s38_table_note_effect = yes
+		DHGE_s38_d_replace_effect = yes
+	}
+}
+
+DHGE_s38_table_cut_effect = {
+	if = {
+		limit = { DHGE_s38_can_cut_trigger = yes }
+		set_variable = { DHGE_s38_t_note_cmd = DHGE_s38_sel }
+		set_temp_variable = { DHGE_s38_note_code = 15 }
+		DHGE_s38_table_note_effect = yes
+		DHGE_s38_d_cut_effect = yes
+	}
+}
+
+# The second point of a promise after his death. The first one is taken by DHGE_s38_promise_end_effect.
+DHGE_s38_promise_dear_effect = {
+	if = {
+		limit = { DHGE_s38_promise_dear_trigger = yes }
+		add_to_variable = { DHGE_s38_agenda = -1 }
+	}
+}
+
+DHGE_s38_table_orders_effect = {
+	if = {
+		limit = { DHGE_s38_can_orders_trigger = yes }
+		DHGE_s38_promise_dear_effect = yes
+		DHGE_s38_promise_orders_effect = yes
+	}
+}
+
+DHGE_s38_table_east_effect = {
+	if = {
+		limit = { DHGE_s38_can_east_trigger = yes }
+		DHGE_s38_promise_dear_effect = yes
+		DHGE_s38_promise_east_effect = yes
+	}
+}
+
+DHGE_s38_table_immunity_effect = {
+	if = {
+		limit = { DHGE_s38_can_immunity_trigger = yes }
+		DHGE_s38_promise_dear_effect = yes
+		DHGE_s38_promise_immunity_effect = yes
+	}
+}
+
+# ---- Decisions
+
+# The point of a decision.
+DHGE_s38_table_pay_effect = {
+	add_to_variable = { DHGE_s38_agenda = -1 }
+	clamp_variable = { var = DHGE_s38_agenda min = 0 max = 10 }
+}
+
+DHGE_s38_d_isolate_effect = {
+	set_country_flag = DHGE_s38_barracks_isolated
+	set_temp_variable = { DHGE_s38_note_code = 20 }
+	DHGE_s38_table_note_effect = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+# Four offices in this order: Nuremberg, Dresden, Breslau, Munich. Two of them count for the night of 9 November.
+DHGE_s38_d_close_gau_effect = {
+	add_to_variable = { DHGE_s38_gau_shut = 1 }
+	set_temp_variable = { DHGE_s38_note_code = 20 }
+	add_to_temp_variable = { DHGE_s38_note_code = DHGE_s38_gau_shut }
+	if = {
+		limit = { check_variable = { DHGE_s38_gau_shut = 1 } }
+		54 = { add_dynamic_modifier = { modifier = DHGE_s38_party_unrest days = 14 } }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_gau_shut = 2 } }
+		65 = { add_dynamic_modifier = { modifier = DHGE_s38_party_unrest days = 14 } }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_gau_shut = 3 } }
+		66 = { add_dynamic_modifier = { modifier = DHGE_s38_party_unrest days = 14 } }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_gau_shut = 4 } }
+		52 = { add_dynamic_modifier = { modifier = DHGE_s38_party_unrest days = 14 } }
+	}
+	log = "DHGE_S38_TABLE party district [?DHGE_s38_gau_shut] closed date=[GetDateText]"
+	DHGE_s38_table_note_effect = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+# Three days later the buyer has found a lawyer (.950 asks for .83).
+DHGE_s38_d_shop_effect = {
+	set_country_flag = DHGE_s38_shop_returned
+	set_temp_variable = { DHGE_s38_debt_change = 1 }
+	set_temp_variable = { DHGE_s38_debt_reason = 13 }
+	DHGE_s38_debt_effect = yes
+	country_event = { id = DHGE_s38_ger.950 days = 3 }
+	set_temp_variable = { DHGE_s38_note_code = 25 }
+	DHGE_s38_table_note_effect = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+# Five men of the old offices, always in the same order. DHGE_s38_retained_names (scripted localisation) lists them.
+DHGE_s38_d_retain_effect = {
+	if = {
+		limit = { check_variable = { DHGE_s38_retained < 5 } }
+		add_to_variable = { DHGE_s38_retained = 1 }
+		add_to_variable = { DHGE_s38_seat_ost = -5 }
+		if = {
+			limit = { check_variable = { DHGE_s38_retained = 1 } }
+			add_ideas = DHGE_s38_retained_officials
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_retained = 2 } }
+			swap_ideas = { remove_idea = DHGE_s38_retained_officials add_idea = DHGE_s38_retained_officials_2 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_retained = 3 } }
+			swap_ideas = { remove_idea = DHGE_s38_retained_officials_2 add_idea = DHGE_s38_retained_officials_3 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_retained = 4 } }
+			swap_ideas = { remove_idea = DHGE_s38_retained_officials_3 add_idea = DHGE_s38_retained_officials_4 }
+		}
+		else = {
+			swap_ideas = { remove_idea = DHGE_s38_retained_officials_4 add_idea = DHGE_s38_retained_officials_5 }
+		}
+		set_temp_variable = { DHGE_s38_note_code = 30 }
+		add_to_temp_variable = { DHGE_s38_note_code = DHGE_s38_retained }
+		DHGE_s38_table_note_effect = yes
+		DHGE_s38_seat_check_effect = yes
+	}
+	DHGE_s38_refresh_effect = yes
+}
+
+# Ends the strike over unpaid wages, and none begins while DHGE_s38_works_council sits.
+DHGE_s38_d_council_effect = {
+	add_timed_idea = { idea = DHGE_s38_works_council days = 60 }
+	add_to_variable = { DHGE_s38_seat_civ = 3 }
+	if = {
+		limit = { has_idea = DHGE_s38_unpaid_wages }
+		remove_ideas = DHGE_s38_unpaid_wages
+	}
+	set_temp_variable = { DHGE_s38_note_code = 40 }
+	DHGE_s38_table_note_effect = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+DHGE_s38_d_press_effect = {
+	set_temp_variable = { DHGE_s38_credit_change = 3 }
+	DHGE_s38_credit_up_effect = yes
+	# They ask about the word that is still not true: M8 ends seven days earlier. DHGE_s38_m8_check_effect of the daily
+	# call reads DHGE_s38_lie_short; the bar of the mission only follows it.
+	if = {
+		limit = { DHGE_s38_lied = yes }
+		add_to_variable = { DHGE_s38_lie_short = 7 }
+		if = {
+			limit = { has_active_mission = DHGE_s38_m_lie_expires }
+			add_days_mission_timeout = { mission = DHGE_s38_m_lie_expires days = -7 }
+		}
+	}
+	set_temp_variable = { DHGE_s38_note_code = 41 }
+	DHGE_s38_table_note_effect = yes
+	DHGE_s38_refresh_effect = yes
+}
+
+DHGE_s38_d_extra_effect = {
+	add_to_variable = { DHGE_s38_agenda = 1 }
+	set_temp_variable = { DHGE_s38_note_code = 42 }
+	DHGE_s38_table_note_effect = yes
+	DHGE_s38_refresh_effect = yes
+}

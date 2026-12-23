@@ -1,0 +1,209 @@
+# October 1938 at the conference table: results of the events .28 .29 .30 .32 .33 .34 .35 .36 .37 .41 .59 .85 .121.
+# Scope: GER, the player of the plot.
+#	DHGE_s38_a_<N>	the answer by the letter of the option key: a = 1, b = 2, c = 3
+# DHGE_s38_default_<N>_effect is the whole result of the first option. The option calls it, and the scheduler calls it
+# for a request that lapsed. Clamping is left to the caller (DHGE_s38_table_close_effect or DHGE_s38_refresh_effect).
+
+# ---- Missions M3 and M5, each settled once
+
+# The ten days for a cabinet, 12 October 12:00.
+DHGE_s38_settle_m3_effect = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = DHGE_s38_m3_won }
+			NOT = { has_country_flag = DHGE_s38_m3_lost }
+		}
+		if = {
+			limit = { DHGE_s38_cabinet = yes }
+			set_country_flag = DHGE_s38_m3_won
+			add_to_variable = { DHGE_s38_obey = 5 }
+			log = "DHGE_S38_TABLE M3 won obey=[?DHGE_s38_obey] date=[GetDateText]"
+		}
+		else = {
+			set_country_flag = DHGE_s38_m3_lost
+			set_country_flag = DHGE_s38_halder_acting
+			add_to_variable = { DHGE_s38_seat_civ = -15 }
+			log = "DHGE_S38_TABLE M3 lost civ=[?DHGE_s38_seat_civ] date=[GetDateText]"
+		}
+	}
+}
+
+# The trains of 27 October. Focus 16 counts only when it was finished before the letter came, that is without an answer to .41.
+DHGE_s38_settle_m5_effect = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = DHGE_s38_m5_won }
+			NOT = { has_country_flag = DHGE_s38_m5_lost }
+		}
+		if = {
+			limit = {
+				OR = {
+					AND = {
+						has_country_flag = DHGE_s38_drawer_done
+						check_variable = { DHGE_s38_a_41 = 0 }
+					}
+					check_variable = { DHGE_s38_a_41 = 3 }
+				}
+			}
+			set_country_flag = DHGE_s38_m5_won
+			log = "DHGE_S38_TABLE M5 won date=[GetDateText]"
+		}
+		else = {
+			set_country_flag = DHGE_s38_m5_lost
+			log = "DHGE_S38_TABLE M5 lost answer=[?DHGE_s38_a_41] date=[GetDateText]"
+		}
+	}
+}
+
+# ---- First options
+
+# Beck is head of state.
+DHGE_s38_default_28_effect = {
+	set_variable = { DHGE_s38_a_28 = 1 }
+	set_temp_variable = { DHGE_s38_credit_change = 5 }
+	DHGE_s38_credit_up_effect = yes
+	add_to_variable = { DHGE_s38_seat_gs = 5 }
+	add_to_variable = { DHGE_s38_obey = -5 }
+	add_to_variable = { DHGE_s38_seat_wk3 = -5 }
+	DHGE_s38_head_beck_effect = yes
+}
+
+DHGE_s38_default_29_effect = {
+	set_variable = { DHGE_s38_a_29 = 1 }
+	set_temp_variable = { DHGE_s38_credit_change = 8 }
+	DHGE_s38_credit_up_effect = yes
+	add_stability = -0.04
+}
+
+DHGE_s38_default_30_effect = {
+	set_variable = { DHGE_s38_a_30 = 1 }
+	add_to_variable = { DHGE_s38_obey = -3 }
+}
+
+# Focus 12 has already let the political prisoners out and paid for it.
+DHGE_s38_default_32_effect = {
+	set_variable = { DHGE_s38_a_32 = 1 }
+	if = {
+		limit = { NOT = { has_completed_focus = DHGE_GER_s38_open_gate } }
+		add_to_variable = { DHGE_s38_seat_civ = 5 }
+	}
+}
+
+DHGE_s38_default_33_effect = {
+	DHGE_s38_settle_m3_effect = yes
+	set_variable = { DHGE_s38_a_33 = 1 }
+	if = {
+		limit = { has_country_flag = DHGE_s38_m3_lost }
+		set_variable = { DHGE_s38_a_33 = 2 }
+	}
+}
+
+DHGE_s38_default_34_effect = {
+	set_variable = { DHGE_s38_a_34 = 1 }
+	add_to_variable = { DHGE_s38_border = -10 }
+	add_to_variable = { DHGE_s38_seat_gs = -5 }
+}
+
+DHGE_s38_default_35_effect = {
+	set_variable = { DHGE_s38_a_35 = 1 }
+	if = {
+		limit = { has_country_flag = DHGE_s38_doctors_ignored }
+		add_political_power = -25
+	}
+	else = {
+		add_political_power = -10
+	}
+}
+
+DHGE_s38_default_36_effect = {
+	set_variable = { DHGE_s38_a_36 = 1 }
+	set_temp_variable = { DHGE_s38_credit_change = 3 }
+	DHGE_s38_credit_up_effect = yes
+	add_to_variable = { DHGE_s38_obey = -8 }
+	if = {
+		limit = { NOT = { has_idea = DHGE_s38_police_disorder } }
+		add_timed_idea = { idea = DHGE_s38_police_disorder days = 14 }
+	}
+}
+
+DHGE_s38_default_37_effect = {
+	set_variable = { DHGE_s38_a_37 = 1 }
+	add_to_variable = { DHGE_s38_seat_gs = -10 }
+}
+
+# Nobody signs, and the offices carry it out all the same.
+DHGE_s38_default_41_effect = {
+	set_variable = { DHGE_s38_a_41 = 2 }
+	add_to_variable = { DHGE_s38_credit = -8 }
+	DHGE_s38_settle_m5_effect = yes
+}
+
+# He is alive: the certificate of focus 10b answers the embassies, or nothing does. He is dead: Berlin refuses.
+DHGE_s38_default_59_effect = {
+	if = {
+		limit = {
+			has_country_flag = DHGE_s38_outcome_alive
+			has_completed_focus = DHGE_GER_s38_certificate
+		}
+		set_variable = { DHGE_s38_a_59 = 4 }
+	}
+	else = {
+		set_variable = { DHGE_s38_a_59 = 2 }
+		add_to_variable = { DHGE_s38_credit = -12 }
+	}
+}
+
+DHGE_s38_default_85_effect = {
+	set_variable = { DHGE_s38_a_85 = 2 }
+}
+
+DHGE_s38_default_121_effect = {
+	set_variable = { DHGE_s38_a_121 = 3 }
+	add_to_variable = { DHGE_s38_seat_gs = 3 }
+	add_to_variable = { DHGE_s38_credit = -3 }
+	add_to_variable = { DHGE_s38_seat_civ = -3 }
+}
+
+# ---- Shared by several options
+
+# Self-rule for Vienna.
+DHGE_s38_vienna_self_rule_effect = {
+	set_variable = { DHGE_s38_a_121 = 1 }
+	set_temp_variable = { DHGE_s38_credit_change = 3 }
+	DHGE_s38_credit_up_effect = yes
+	add_to_variable = { DHGE_s38_seat_civ = 5 }
+	add_to_variable = { DHGE_s38_seat_gs = -5 }
+	add_to_variable = { DHGE_s38_seat_wk3 = -3 }
+}
+
+# Vienna under the army.
+DHGE_s38_vienna_army_effect = {
+	set_variable = { DHGE_s38_a_121 = 2 }
+	add_to_variable = { DHGE_s38_obey = 3 }
+	add_to_variable = { DHGE_s38_seat_wk3 = 3 }
+	add_to_variable = { DHGE_s38_seat_civ = -5 }
+	add_to_variable = { DHGE_s38_seat_ost = -3 }
+}
+
+# The emigration office in the Prinz-Eugen-Strasse, shut by .85 or by .121.
+DHGE_s38_shut_vienna_office_effect = {
+	set_country_flag = DHGE_s38_vienna_office_shut
+	set_temp_variable = { DHGE_s38_debt_change = 1 }
+	set_temp_variable = { DHGE_s38_debt_reason = 16 }
+	DHGE_s38_debt_effect = yes
+	add_to_variable = { DHGE_s38_obey = -3 }
+}
+
+# Neurath is back at the Foreign Office. Whoever holds the post after 29 September came from the list of ministers an
+# authoritarian government may appoint.
+DHGE_s38_neurath_minister_effect = {
+	if = { limit = { has_idea = GER_Franz_von_Papen_FM } deactivate_advisor = GER_Franz_von_Papen_FM }
+	if = {
+		limit = { has_idea = GER_Friedrich_Werner_Graf_von_der_Schulenberg_FM }
+		deactivate_advisor = GER_Friedrich_Werner_Graf_von_der_Schulenberg_FM
+	}
+	if = {
+		limit = { NOT = { has_idea = GER_Konstantin_von_Neurath_FM } }
+		activate_advisor = GER_Konstantin_von_Neurath_FM
+	}
+}

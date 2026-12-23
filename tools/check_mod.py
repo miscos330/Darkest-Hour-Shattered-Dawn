@@ -227,6 +227,8 @@ V21_OVERHAUL_TREES = {
     "DHGE_csa_focus.txt",
 }
 V22_ZERO_SHORT_TREES = set(V21_OVERHAUL_TREES)
+# One chapter of the 1938 plot lasts 90 days and a cost is a day, so its focuses run 1-10 days (design book 6.6).
+SHORT_FOCUS_TREES = frozenset({"DHGE_GER_sep38"})
 MAP_MODE_ENGINE_TEMP_VARS = frozenset({"red", "green", "blue", "alpha", "thickness", "highlighted"})
 SGUI_V220_STRICT_FILES = frozenset(
     {
@@ -2803,7 +2805,7 @@ def check_mod(
                                                 f"[focus-prereq-row] common/national_focus/{nf_fp.name} ({fid}): "
                                                 f"prerequisite '{pid}' at y={p_xy[1]} >= focus y={f_xy[1]} (same-row or upward prerequisite)"
                                             )
-                if tiny_fids:
+                if tiny_fids and tid not in SHORT_FOCUS_TREES:
                     errors.append(
                         f"[focus-cost-guard] common/national_focus/{nf_fp.name} ({tid}): {len(tiny_fids)} focus(es) have cost<=6 (DH FOCUS_POINT_DAYS=1): {tiny_fids[:6]}"
                     )
@@ -2817,7 +2819,7 @@ def check_mod(
                         f"[v21-overhaul-guard] common/national_focus/{nf_fp.name} ({tid}): <=14d focus ratio "
                         f"{len(short_fids)}/{len(f_nodes)} ({len(short_fids) * 100.0 / len(f_nodes):.1f}%) exceeds 20% cap on V21_OVERHAUL_TREES"
                     )
-                if len(f_nodes) >= 20 and (len(short_fids) / len(f_nodes)) > 0.30:
+                if len(f_nodes) >= 20 and tid not in SHORT_FOCUS_TREES and (len(short_fids) / len(f_nodes)) > 0.30:
                     errors.append(
                         f"[focus-cost-guard] common/national_focus/{nf_fp.name} ({tid}): <=14d focus ratio "
                         f"{len(short_fids)}/{len(f_nodes)} ({len(short_fids) * 100.0 / len(f_nodes):.1f}%) exceeds 30% cap on standard tree"
@@ -4258,6 +4260,8 @@ def check_mod(
     # 8g-16. [v4.5.0 Sprint 3D] Remaining §9.6 CI guards (14/14 suite)
     errors.extend(check_focus_layout_guard(mod_dir))
     errors.extend(check_art_reference_guard(mod_dir, combined_gfx, [game_dir, dh_dir]))
+    errors.extend(check_v650_option_name_scalar(mod_dir))
+    errors.extend(check_v650_undrawable_glyphs(mod_dir))
     errors.extend(check_v630_event_picture_sprites(mod_dir, game_dir, dh_dir))
     errors.extend(check_v650_focus_titlebar_styles(mod_dir, dh_dir))
     errors.extend(check_continuous_focus_box(mod_dir))
@@ -5197,6 +5201,24 @@ _LEGACY_SHADOW_FOCUS_TREE_IDS = frozenset(
 )
 
 
+# Measured in game 1.20.2 with the probe b5_probe (2026-12-23): in a tree put in place by load_focus_tree, allow_branch on
+# a focus that has a prerequisite does hide the focus and its children. Only the 1938 plot changes trees that way with such
+# focuses, so only these are let through; everywhere else the old finding stands and the pair stays an error.
+_ALLOW_BRANCH_BELOW_ROOT_TREE = "DHGE_GER_sep38"
+_ALLOW_BRANCH_BELOW_ROOT_FILES = frozenset({"DHGE_mil_focus.txt", "DHGE_wei_focus.txt"})
+
+
+def _allow_branch_below_root_measured(file_name: str, tree_id: str | None, focus: Node) -> bool:
+    if tree_id == _ALLOW_BRANCH_BELOW_ROOT_TREE:
+        return True
+    if file_name not in _ALLOW_BRANCH_BELOW_ROOT_FILES or tree_id is None:
+        return False
+    return all(
+        any("DHGE_s38_" in f"{n.key} {n.value}" or n.key == "DHGE_start_1938" for n in walk_nodes(children_of(branch)))
+        for branch in get_nodes(children_of(focus), "allow_branch")
+    )
+
+
 def check_focus_model_b_guard(mod_dir: Path) -> list[str]:
     """[focus-model-b-guard] Reject focuses/shared_focuses that combine both allow_branch and prerequisite."""
     errors: list[str] = []
@@ -5211,9 +5233,12 @@ def check_focus_model_b_guard(mod_dir: Path) -> list[str]:
                 if root_n.key == "focus_tree" and isinstance(root_n.value, list)
                 else ([root_n] if root_n.key in ("focus", "shared_focus") and isinstance(root_n.value, list) else [])
             )
+            tree_id = first_scalar(children_of(root_n), "id") if root_n.key == "focus_tree" else None
             for nd in items:
                 cks = {c.key for c in children_of(nd)}
                 if "allow_branch" in cks and "prerequisite" in cks:
+                    if _allow_branch_below_root_measured(fp.name, tree_id, nd):
+                        continue
                     fid = next((str(c.value) for c in children_of(nd) if c.key == "id"), "?")
                     errors.append(
                         f"[focus-model-b-guard] {rel}:{nd.line}: focus '{fid}' combines allow_branch and prerequisite (use Model-B independent root)"
@@ -6643,6 +6668,36 @@ def _v630_registered_sprites(roots: list[Path]) -> dict[str, str]:
             if nm:
                 sprites[nm.group(1).lower()] = tf.group(1).replace("\\", "/") if tf else ""
     return sprites
+
+
+def check_v650_option_name_scalar(mod_dir: Path) -> list[str]:
+    """[option-name-block] An event option takes one plain name. The engine reads name = { text trigger } inside an
+    option as an effect, reports "Invalid effect 'text'" and drops the rest of the file's events; title and desc may
+    be split that way, options need two options with triggers or a key that points at a defined_text."""
+    errors: list[str] = []
+    for fp in sorted((mod_dir / "events").rglob("*.txt")):
+        rel = rel_posix(fp, mod_dir)
+        for ev in parse_file(fp):
+            if not isinstance(ev.value, list):
+                continue
+            for opt in children_of(ev):
+                if opt.key != "option" or not isinstance(opt.value, list):
+                    continue
+                errors.extend(
+                    f"[option-name-block] {rel}:{c.line}: {first_scalar(children_of(ev), 'id') or ev.key}: option name must be one key"
+                    for c in children_of(opt) if c.key == "name" and isinstance(c.value, list))
+    return errors
+
+
+def check_v650_undrawable_glyphs(mod_dir: Path) -> list[str]:
+    """[undrawable-glyph] The game draws U+3007 (the ideographic zero) as "?" although the font files list it, so
+    Chinese texts write the zero of a year or a type number as U+96F6."""
+    errors: list[str] = []
+    for fp in sorted((mod_dir / "localisation").rglob("*.yml")):
+        for no, line in enumerate(fp.read_text(encoding="utf-8-sig").splitlines(), 1):
+            if "\u3007" in line and not line.lstrip().startswith("#"):
+                errors.append(f"[undrawable-glyph] {rel_posix(fp, mod_dir)}:{no}: U+3007 shows as '?' in the game")
+    return errors
 
 
 def check_v630_event_picture_sprites(mod_dir: Path, game_dir: Path | None, dh_dir: Path | None) -> list[str]:

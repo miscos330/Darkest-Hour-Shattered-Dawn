@@ -1,0 +1,123 @@
+# Missions of the 1938 plot, days 1-8, and the two ways to call the regiment back.
+# "days_mission_timeout = N" runs N days and 23 hours in the game. Every number below ends after the clock event
+# (DHGE_s38_ger_clock.txt) that takes the mission away, so a timeout never decides anything.
+DHGE_s38_board_cat = {
+	# M1, from the settlement at the Chancellery to 30 September 5:00
+	DHGE_s38_m_halt_order = {
+		icon = generic_break_treaty
+		allowed = { original_tag = GER }
+		activation = { always = no }
+		available = {
+			if = {
+				limit = { has_country_flag = DHGE_s38_outcome_escaped }
+				custom_trigger_tooltip = { tooltip = DHGE_s38_m_halt_order_free_tt always = no }
+			}
+			if = {
+				limit = { NOT = { has_country_flag = DHGE_s38_outcome_escaped } }
+				custom_trigger_tooltip = { tooltip = DHGE_s38_m_halt_order_tt always = no }
+			}
+		}
+		is_good = no
+		days_mission_timeout = 1
+	}
+
+	# M1b, partial stop only, to 5 October 12:00
+	DHGE_s38_m_call_back = {
+		icon = generic_military
+		allowed = { original_tag = GER }
+		activation = { always = no }
+		available = {
+			custom_trigger_tooltip = { tooltip = DHGE_s38_m_call_back_tt always = no }
+		}
+		highlight_states = { highlight_state_targets = { state = 69 } }
+		on_map_mode = map_and_decisions_view
+		is_good = no
+		days_mission_timeout = 5
+	}
+
+	# M1c, war on the plot line, to day 23 (21 October)
+	DHGE_s38_m_ceasefire = {
+		icon = generic_operation
+		allowed = { original_tag = GER }
+		activation = { always = no }
+		available = {
+			custom_trigger_tooltip = { tooltip = DHGE_s38_m_ceasefire_tt always = no }
+		}
+		highlight_states = { highlight_state_targets = { state = 69 state = 74 state = 1105 state = 1406 } }
+		on_map_mode = map_and_decisions_view
+		is_good = no
+		days_mission_timeout = 20
+	}
+
+	# M2, from the teleprinter room to 6 October 12:00
+	DHGE_s38_m_nine_receipts = {
+		icon = generic_decision
+		allowed = { original_tag = GER }
+		activation = { always = no }
+		available = {
+			custom_trigger_tooltip = { tooltip = DHGE_s38_m_nine_receipts_tt always = no }
+		}
+		is_good = no
+		days_mission_timeout = 7
+	}
+
+	DHGE_s38_d_officer_regiment = {
+		icon = generic_army_support
+		allowed = { original_tag = GER }
+		visible = {
+			is_ai = no
+			has_country_flag = DHGE_s38_regiment_out
+		}
+		# Stays in the list after use: the grey reason keeps saying that the officer came back alone after the board line has moved on.
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_officer_away_tt
+				NOT = { has_country_flag = DHGE_s38_regiment_officer_away }
+			}
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_officer_failed_tt
+				NOT = { has_country_flag = DHGE_s38_regiment_officer_failed }
+			}
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_officer_late_tt
+				NOT = { has_country_flag = DHGE_s38_regiment_officer_late }
+			}
+		}
+		highlight_states = { highlight_state_targets = { state = 69 } }
+		on_map_mode = map_and_decisions_view
+		custom_cost_trigger = { check_variable = { DHGE_s38_agenda > 0 } }
+		custom_cost_text = DHGE_s38_officer_regiment_cost
+		ai_will_do = { factor = 0 }
+		complete_effect = {
+			custom_effect_tooltip = DHGE_s38_officer_regiment_tt
+			hidden_effect = {
+				add_to_variable = { DHGE_s38_agenda = -1 }
+				set_country_flag = DHGE_s38_regiment_officer_away
+				DHGE_s38_refresh_effect = yes
+				country_event = { id = DHGE_s38_ger.915 hours = 24 }
+			}
+		}
+	}
+
+	DHGE_s38_d_two_calls = {
+		icon = generic_political_address
+		allowed = { original_tag = GER }
+		visible = {
+			is_ai = no
+			has_country_flag = DHGE_s38_regiment_out
+		}
+		highlight_states = { highlight_state_targets = { state = 69 } }
+		on_map_mode = map_and_decisions_view
+		custom_cost_trigger = { check_variable = { DHGE_s38_calls > 1 } }
+		custom_cost_text = DHGE_s38_two_calls_cost
+		ai_will_do = { factor = 0 }
+		complete_effect = {
+			custom_effect_tooltip = DHGE_s38_two_calls_tt
+			hidden_effect = {
+				add_to_variable = { DHGE_s38_calls = -2 }
+				DHGE_s38_regiment_back_effect = yes
+				DHGE_s38_refresh_effect = yes
+			}
+		}
+	}
+}

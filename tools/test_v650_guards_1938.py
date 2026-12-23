@@ -10,10 +10,13 @@ from __future__ import annotations
 
 import re
 import unittest
+from collections import Counter
 from functools import lru_cache
 from pathlib import Path
+from unittest import mock
 
-from tools.dhge_start_gate import Definitions, Fold, braces
+from tools import check_start1938_debt as debt
+from tools.dhge_start_gate import Definitions, Fold, Package, braces, key_of, unquote
 from tools.pdx_parser import Node, parse_text
 
 REPO = Path(__file__).resolve().parent.parent
@@ -35,12 +38,20 @@ DEC = "common/decisions/"
 FOC = "common/national_focus/"
 N38 = "NOT = { DHGE_start_1938 = yes }"
 NHL = "NOT = { DHGE_s38_off_history_line = yes }"
+# The old debt system: shut off the history line, open again when the plot was called off.
+NAB = "NOT = { AND = { DHGE_s38_off_history_line = yes NOT = { DHGE_s38_plot_failed = yes } } }"
+# The same, and open again when the conference table has handed over to the next tree.
+NAT = ("NOT = { AND = { DHGE_s38_off_history_line = yes NOT = { DHGE_s38_plot_failed = yes } "
+       "NOT = { has_country_flag = DHGE_s38_table_closed } } }")
 RAW33 = "has_start_date < 1936.1.2"
 PAST = "limit = { DHGE_start_1938 = yes } custom_trigger_tooltip = { tooltip = DHGE_s38_focus_past_tt always = no }"
 UNSETTLED = "limit = { DHGE_s38_off_history_line = yes } custom_trigger_tooltip = { tooltip = DHGE_s38_focus_unsettled_tt always = no }"
-UNSET = "unset"  # a 1938 game in which neither line has been chosen
+# States of a 1938 game besides True (the plot runs) and False (the history line): no line chosen yet, and AI Germany;
+# after the coup; after the plot was called off.
+UNSET, COUP, ABORT = "unset", "coup", "abort"
 
-# file, object, field that must be impossible in 1938, guard, "start" (every 1938 game) or "plot" (open on the history line)
+# file, object, field that must be impossible in 1938, guard, "start" (every 1938 game), "plot" (open on the
+# history line) or "debt" (open there and after an abort)
 OBJECTS = [
     (FOC + "GER_focus.txt", "DHGE_GER_v35_oster_a_1", "allow_branch", N38, "start"),
     (FOC + "GER_focus.txt", "DHGE_GER_v35_oster_b_1", "allow_branch", N38, "start"),
@@ -52,13 +63,13 @@ OBJECTS = [
     ("events/DHGE_v350_ger_events.txt", "DHGE_v350_ger.2", "trigger", N38, "start"),
     ("events/DHGE_v350_ger_events.txt", "DHGE_v350_ger.3", "trigger", N38, "start"),
     ("events/DHGE_v350_ger_events.txt", "DHGE_v350_ger.4", "trigger", N38, "start"),
-    (DEC + "DHGE_v3_core_decisions.txt", "DHGE_ger_emergency_bond_redemption", "visible", NHL, "plot"),
-    (DEC + "DHGE_v470_economy_decisions.txt", "DHGE_v470_mefo_gold_aus_dec", "visible", NHL, "plot"),
-    (DEC + "DHGE_v470_economy_decisions.txt", "DHGE_v470_mefo_gold_cze_dec", "visible", NHL, "plot"),
-    (DEC + "DHGE_v470_economy_decisions.txt", "DHGE_v470_mefo_gold_pol_dec", "visible", NHL, "plot"),
-    (DEC + "DHGE_v470_economy_decisions.txt", "DHGE_v470_mefo_gold_fra_dec", "visible", NHL, "plot"),
-    (DEC + "categories/DHGE_bop_categories.txt", "DHGE_bop_GER_cat", "visible", NHL, "plot"),
-    (DEC + "categories/DHGE_v3_core_categories.txt", "DHGE_v3_core_ger_fiscal_cat", "visible", NHL, "plot"),
+    (DEC + "DHGE_v3_core_decisions.txt", "DHGE_ger_emergency_bond_redemption", "visible", NAB, "debt"),
+    (DEC + "DHGE_v470_economy_decisions.txt", "DHGE_v470_mefo_gold_aus_dec", "visible", NAB, "debt"),
+    (DEC + "DHGE_v470_economy_decisions.txt", "DHGE_v470_mefo_gold_cze_dec", "visible", NAB, "debt"),
+    (DEC + "DHGE_v470_economy_decisions.txt", "DHGE_v470_mefo_gold_pol_dec", "visible", NAB, "debt"),
+    (DEC + "DHGE_v470_economy_decisions.txt", "DHGE_v470_mefo_gold_fra_dec", "visible", NAB, "debt"),
+    (DEC + "categories/DHGE_bop_categories.txt", "DHGE_bop_GER_cat", "visible", NAT, "debt"),
+    (DEC + "categories/DHGE_v3_core_categories.txt", "DHGE_v3_core_ger_fiscal_cat", "visible", NAB, "debt"),
     ("events/DNZ_events.txt", "DNZ_Politics.22", "trigger", "has_start_date < 1933.5.28", "start"),
     ("events/LIT_events.txt", "LIT_Flavour.0", "trigger", "has_start_date < 1933.6.22", "start"),
     ("events/CHI_events.txt", "CHI_War_Buffs_Increase.0", "trigger", "has_start_date < 1935.1.1", "start"),
@@ -140,6 +151,51 @@ STARTUP = [
     (OA + "DHGE_v250_subideo_on_actions.txt", "market_liberalism", RAW33, 57, 3),
     (OA + "DHGE_v250_subideo_on_actions.txt", "leninism_orthodox", RAW33, 57, 1),
 ]
+# Batch 5, 7 October 1938 to 28 February 1939. All of it follows the plot flags, so an AI Germany keeps the old content.
+WAIT = ("if = { limit = { DHGE_s38_plot_line = yes } "
+        "custom_trigger_tooltip = { tooltip = DHGE_s38_focus_unsettled_tt always = no } }")
+WAIT_COUP = WAIT.replace("DHGE_s38_plot_line", "DHGE_s38_coup_done")
+NPL = "NOT = { DHGE_s38_plot_line = yes }"
+NCO = "NOT = { DHGE_s38_coup_done = yes }"
+NPA = "NOT = { AND = { DHGE_s38_plot_line = yes NOT = { DHGE_s38_plot_failed = yes } } }"
+NTREE = "NOT = { AND = { original_tag = GER DHGE_s38_coup_done = yes has_focus_tree = DHGE_GER_sep38 } }"
+SIGNED = "NOT = { AND = { DHGE_s38_plot_line = yes has_global_flag = DHGE_s38_cze_signed } }"
+# When a guard shuts its object: on the whole plot line, only after the coup, or until the plot is called off
+WHOLE, AFTER, UNTIL_ABORT = (True, COUP, ABORT), (COUP,), (True, COUP)
+SEP38 = {("has_focus_tree", "=", "DHGE_GER_sep38"): True}
+# file, object, field (None: the object is a hook, an effect or an event), what must be gone, country, guard, when, facts
+BATCH5 = [
+    *((FOC + "DHGE_eng_focus.txt", f"DHGE_ENG_{name}", "available", None, "ENG", WAIT, WHOLE, {}) for name in (
+        "munich_peace_in_our_time", "duff_cooper_resignation", "prague_shatters_illusions",
+        "churchill_grand_alliance_warning", "defend_bohemia_ultimatum", "guarantee_of_poland")),
+    (FOC + "DHGE_v360_four_majors_focus.txt", "DHGE_V360_ENG_churchill36_3", "available", None, "ENG", WAIT, WHOLE, {}),
+    *((FOC + "DHGE_fra_focus.txt", f"DHGE_FRA_{name}", "available", None, "FRA", WAIT, WHOLE, {}) for name in (
+        "munich_dilemma_daladier", "saar_offensive_dilemma", "polish_kasprzycki_gamelin_protocol", "phoney_war_drole_de_guerre")),
+    (FOC + "DHGE_sov_red_focus.txt", "DHGE_SOV_replace_litvinov_molotov", "available", None, "SOV", WAIT, WHOLE, {}),
+    (FOC + "DHGE_cze_focus.txt", "DHGE_CZE_v250_hour_of_the_republic", "available", None, "CZE", WAIT, WHOLE, {}),
+    (FOC + "DHGE_baltic_shared_focus.txt", "DHGE_BALTIC_1939_memel_ultimatum_crisis", "available", None, "LIT", WAIT, WHOLE, {}),
+    (FOC + "DHGE_hun_focus.txt", "DHGE_HUN_first_vienna_award", "available", None, "HUN", WAIT, WHOLE, {}),
+    (FOC + "DHGE_hun_focus.txt", "DHGE_HUN_carpatho_ruthenia_drive", "available", None, "HUN", WAIT, WHOLE, {}),
+    (FOC + "DHGE_ita_focus.txt", "DHGE_ITA_pact_of_steel_cavallero", "available", None, "ITA", WAIT_COUP, AFTER, {}),
+    (DEC + "DHGE_v20_crises_decisions.txt", "DHGE_act1_crisis_6_danzig_dec", "visible", None, "POL", NCO, AFTER, {}),
+    (DEC + "DHGE_v270_conferences_decisions.txt", "DHGE_v270_dec_conf_03_pact_steel", "visible", None, "ITA", NCO, AFTER, {}),
+    (DEC + "_Political_Decisions_decisions.txt", "join_anti_comintern_pact", "visible", None, "HUN", NPA, UNTIL_ABORT, {}),
+    (DEC + "_Political_Decisions_decisions.txt", "anti_fascist_raids", "visible", None, "GER", NTREE, AFTER, SEP38),
+    (DEC + "categories/DHGE_v401_axis_puppets_cat.txt", "DHGE_v401_axis_puppets_cat", "visible", None, "GER", NTREE, AFTER, SEP38),
+    (DEC + "GER_decisions.txt", "GER_Confiscate_Mills_in_Vitkovice", "visible", None, "GER", NCO, AFTER, {}),
+    ("common/ai_strategy/FRA.txt", "FRA_Germany_Bad", "enable", None, "FRA", SIGNED, WHOLE, {}),
+    ("events/GER_events.txt", "GER_Flavor.4", "trigger", None, "GER", NCO, AFTER, {}),
+    ("events/_Misc_Flavor_events.txt", "AtrocityEvents.12", "trigger", None, "GER", NCO, AFTER, {}),
+    ("common/scripted_effects/DHGE_crisis_engine.txt", "DHGE_crisis_start_6_danzig_effect", None, "DHGE_crisis_lead_power", "POL", NCO, AFTER, {}),
+    (OA + "DHGE_v270_conf_on_actions.txt", "on_monthly", None, "DHGE_v270_conf.21", "GER", NCO, AFTER, {}),
+    (OA + "DHGE_v660d_talent_on_actions.txt", "on_monthly_CZE", None, "DHGE_v660d_tal.3", "CZE", NCO, AFTER, {}),
+    (OA + "DHGE_v660d_talent_on_actions.txt", "on_capitulation", None, "DHGE_v660d_tal.4", "CZE", NCO, AFTER, {}),
+    (OA + "DHGE_v3_med_on_actions.txt", "on_actions", None, "DHGE_v3_med_ev.185", "POL", NCO, AFTER, {}),
+    *((OA + "DHGE_war_balance_on_actions.txt", hook, None, "set_cosmetic_tag", "AUS", NCO, AFTER, {})
+      for hook in ("on_puppet", "on_release_as_puppet", "on_monthly_AUS")),
+    ("events/DHGE_baltic_events.txt", "DHGE_baltic.23", None, "transfer_state", "LIT", NPL, WHOLE, {}),
+]
+INLAY = "common/focus_inlay_windows/DHGE_majors_inlay.txt"
 CHANGED_ONLY = [
     "events/CZE_events.txt",
     "events/GER_events.txt",
@@ -148,8 +204,15 @@ CHANGED_ONLY = [
     DEC + "categories/DHGE_rt_categories.txt",
     OA + "DHGE_v3_core_on_actions.txt",
     "common/scripted_guis/DHGE_v630_save_notice_gui.txt",
+    "common/achievements/DHGE_v380_achievements.txt",
+    "common/scripted_effects/DHGE_v500_scheduler_effects.txt",
+    DEC + "categories/DHGE_v470_faction_card_cat.txt",
+    INLAY,
+    OA + "DHGE_startup_on_actions.txt",
+    OA + "DHGE_v250_superevents_on_actions.txt",
+    OA + "DHGE_v450_base_mtth_on_actions.txt",
 ]
-FILES = sorted({x[0] for x in OBJECTS} | {x[0] for x in STARTUP} | {x[0] for x in PULSES} | set(CHANGED_ONLY))
+FILES = sorted({x[0] for x in OBJECTS} | {x[0] for x in STARTUP} | {x[0] for x in PULSES} | {x[0] for x in BATCH5} | set(CHANGED_ONLY))
 
 
 @lru_cache(maxsize=None)
@@ -167,8 +230,15 @@ def definitions(root: Path) -> Definitions:
 
 @lru_cache(maxsize=None)
 def folder(root: Path, start, plot, today, given) -> Fold:
-    flags = {} if plot is None else {"DHGE_s38_call_missed": plot is True, "DHGE_s38_call_arrived": plot is False}
-    return Fold(start, definitions(root), flags, today, given)
+    return Fold(start, definitions(root), line_flags(plot), today, given)
+
+
+def line_flags(plot) -> dict[str, bool]:
+    """Up to the handover on day 90 or 150: the conference table is not closed."""
+    return {} if plot is None else {
+        "DHGE_s38_call_missed": plot in (True, COUP, ABORT), "DHGE_s38_call_arrived": plot is False,
+        "DHGE_s38_coup_succeeded": plot == COUP, "DHGE_s38_plot_aborted": plot == ABORT,
+        "DHGE_s38_table_closed": False}
 
 
 def fold(root: Path, rel: str, start, plot=None, today=None, given=()) -> tuple:
@@ -379,16 +449,16 @@ class Test1938(unittest.TestCase):
     ROOT = MOD
 
     def test_objects_are_closed(self):
-        for rel, name, where, _guard, _line in OBJECTS:
-            for plot in (True, UNSET):
+        for rel, name, where, _guard, line in OBJECTS:
+            for plot in (True, UNSET, COUP) + ((ABORT,) if line != "debt" else ()):
                 with self.subTest(name, plot=plot):
                     self.assertTrue(closed(field(find(fold(self.ROOT, rel, S38, plot=plot), name), where)))
 
     def test_plot_line_objects_stay_on_the_history_line(self):
         for rel, name, where, _guard, line in OBJECTS:
-            if line == "plot":
-                with self.subTest(name):
-                    self.assertFalse(closed(field(find(fold(self.ROOT, rel, S38, plot=False), name), where)))
+            for plot in {"start": (), "plot": (False,), "debt": (False, ABORT)}[line]:
+                with self.subTest(name, plot=plot):
+                    self.assertFalse(closed(field(find(fold(self.ROOT, rel, S38, plot=plot), name), where)))
 
     def test_startup_parts_do_not_run(self):
         for rel, text, _guard, _copies, count in STARTUP:
@@ -474,6 +544,311 @@ class Test1938(unittest.TestCase):
         self.assertIn(("NOT", "=", (("has_country_flag", "=", "DHGE_MAN_v3_five_year_done"),)), field(mission, "activation")[2])
 
 
+class Country(Fold):
+    """Folding for one country with some facts known: {(key, operator, value): True or False}."""
+
+    def __init__(self, tag, start=S38, plot=UNSET, facts=None, flags=None):
+        super().__init__(start, definitions(MOD), line_flags(plot) | (flags or {}))
+        self.tag, self.facts, self.sender = tag, facts or {}, None
+
+    def leaf(self, n):
+        key, value = key_of(n), unquote(n.value)
+        if key in ("tag", "original_tag"):
+            return value == self.tag
+        return self.facts.get((key, n.op, value), super().leaf(n))
+
+    def condition(self, n):
+        key = key_of(n)
+        if key == "custom_trigger_tooltip":
+            return self.join([c for c in n.value if c.key != "tooltip"])
+        if key == "has_power_balance" and key in self.facts:
+            return self.facts[key]
+        scope = self.sender if n.key == "FROM" else n.key
+        if re.fullmatch("[A-Z]{3}", scope or "") and scope not in ("AND", "NOT"):
+            outer, self.tag = self.tag, scope
+            try:
+                return super().condition(n)
+            finally:
+                self.tag = outer
+        return super().condition(n)
+
+    def play(self, effect: str) -> None:
+        """Run a scripted effect as far as flags go."""
+        def run(nodes):
+            for key, _op, value in nodes:
+                hit = re.fullmatch(r"(set|clr)_(country|global)_flag", key or "")
+                if hit and isinstance(value, str):
+                    self.flags[value] = hit[1] == "set"
+                    self._constant.clear()
+                elif value == "yes" and key in self.defs.effects:
+                    self.play(key)
+                elif isinstance(value, tuple) and key != "if_chain":
+                    run(value)
+        # One statement at a time, so that a flag counts for the ones after it.
+        for node in self.defs.effects[effect][0]:
+            run(self.effects([node]))
+
+
+def node_of(nodes, name: str):
+    """The parsed block called `name`, or whose id is `name`."""
+    for n in nodes:
+        if isinstance(n.value, list):
+            if n.key == name or any(c.key == "id" and c.value == name for c in n.value):
+                return n
+            hit = node_of(n.value, name) if n.key not in ("completion_reward", "option", "complete_effect", "immediate") else None
+            if hit:
+                return hit
+    return None
+
+
+def met(country: Country, rel: str, name: str, where: str, nodes=None):
+    """Is this condition field of the object met? True, False, or what is still unknown."""
+    part = next((c for c in node_of(nodes or tree(MOD, rel), name).value if c.key == where), None)
+    return part is None or country.join(part.value)
+
+
+def runs(country: Country, rel: str, hook: str) -> list[str]:
+    """Every word of what this hook or scripted effect still does for the country."""
+    return words(next((n for n in country.effects(node_of(tree(MOD, rel), hook).value)), ()))
+
+
+def spaced(text: str) -> str:
+    """A pattern that finds this script text whatever its line breaks."""
+    return r"\s+".join(map(re.escape, text.split()))
+
+
+def without_guard(rel: str, name: str, guard: str) -> tuple[str, int]:
+    """The file with the guard taken out of this one object, and how often it stood there."""
+    text = (MOD / rel).read_bytes().decode("utf-8-sig")
+    node = node_of(tree(MOD, rel), name)
+    body, found = re.subn(spaced(guard), "", text[node.start:node.end])
+    return text[:node.start] + body + text[node.end:], found
+
+
+class TestPlotOutcomes(unittest.TestCase):
+    """Old content around the night of 28 September: what each state of the plot closes and opens."""
+
+    ALL = (UNSET, False, True, COUP, ABORT)
+    CARD = DEC + "categories/DHGE_v470_faction_card_cat.txt"
+    CARD_TICK = ("common/scripted_effects/DHGE_v500_scheduler_effects.txt", "DHGE_v500_slot2_faction_card_effect")
+    STREET = {f"Political.{n}" for n in (10, 11, 13, 14)}
+
+    def test_setup_wizard_leaves_the_first_morning_to_the_plot(self):
+        for rel, opens in ((OA + "DHGE_v250_superevents_on_actions.txt", "DHGE_startup_wizard_open"),
+                           (OA + "DHGE_startup_on_actions.txt", "DHGE_startup.1")):
+            for start in (*OLD_STARTS, S38):
+                for tag in ("GER", "FRA"):
+                    for ai in (False, True):
+                        with self.subTest(rel, start=start, tag=tag, ai=ai):
+                            facts = {("is_ai", "=", "no"): not ai, ("is_ai", "=", "yes"): ai}
+                            left = runs(Country(tag, start, facts=facts), rel, "on_startup")
+                            self.assertEqual(opens in left, not ai and not (tag == "GER" and start == S38))
+                            self.assertEqual("DHGE_se_gallery_idx" in left, not ai, "the hub gallery needs its first page")
+
+    def test_inner_council_goes_with_the_party_state(self):
+        facts = {("exists", "=", "yes"): True, ("dhge_act1_live", "=", "yes"): True}
+        flags = {"DH_Country_Optimised": False, "DHGE_v470_fc_initialized": True}
+        for plot in self.ALL:
+            for tag in ("GER", "ITA"):
+                with self.subTest(plot=plot, tag=tag):
+                    country = Country(tag, plot=plot, facts=facts, flags=flags)
+                    kept = not (tag == "GER" and plot == COUP)
+                    self.assertIs(met(country, self.CARD, "DHGE_v470_faction_council_cat", "visible"), kept)
+                    self.assertEqual("DHGE_v470_fc_monthly_tick_effect" in runs(country, *self.CARD_TICK), kept)
+
+    def test_no_fascist_street_movement_against_the_plotters(self):
+        for plot in self.ALL:
+            for tag in ("GER", "ROM"):
+                with self.subTest(plot=plot, tag=tag):
+                    left = set(runs(Country(tag, plot=plot), OA + "DHGE_v450_base_mtth_on_actions.txt", "on_monthly"))
+                    self.assertEqual(self.STREET & left, set() if tag == "GER" and plot == COUP else self.STREET)
+                    self.assertIn("Political.8", left)
+
+    def test_achievement(self):
+        focus = ("has_completed_focus", "=", "DHGE_GER_v35_oster_a_1")
+        for start in (*OLD_STARTS, S38):
+            for plot in self.ALL:
+                for done in (False, True):
+                    with self.subTest(start=start, plot=plot, focus=done):
+                        country = Country("GER", start, plot, {focus: done})
+                        got = met(country, "common/achievements/DHGE_v380_achievements.txt", "DHGE_nat_21_oster_conspiracy", "happened")
+                        self.assertIs(got, done or (start == S38 and plot == COUP))
+
+    def test_anti_comintern_pact_waits_for_the_outcome(self):
+        flags = {"Anti_Comintern_Pact": True}
+        for plot, open_ in ((UNSET, True), (False, True), (True, False), (COUP, False), (ABORT, True)):
+            with self.subTest(plot):
+                got = met(Country("SPR", plot=plot, flags=flags), DEC + "GER_decisions.txt", "GER_Join_Anti_Komintern_Pact", "visible")
+                self.assertEqual(got is not False, open_)
+
+    def test_the_history_of_1939_is_shut_on_the_plot_line(self):
+        """The ultimatum to Prague, and the two focuses of Prague and Warsaw that carry out Munich without Berlin."""
+        for plot in self.ALL:
+            for tag, rel, name, where in (
+                ("GER", DEC + "GER_decisions.txt", "GER_End_of_Czechoslovakia", "visible"),
+                ("CZE", FOC + "DHGE_cze_focus.txt", "DHGE_CZE_munich_hour_of_reckoning", "available"),
+                ("POL", FOC + "DHGE_pol_focus.txt", "DHGE_POL_a2_zaolzie_munich_choice", "available"),
+            ):
+                with self.subTest(name, plot=plot):
+                    self.assertEqual(met(Country(tag, plot=plot), rel, name, where) is not False, plot in (UNSET, False))
+
+    def test_an_abort_gives_the_old_debt_system_back(self):
+        flags = {"DHGE_v470_mefo_resolved": True, "DHGE_ger_fc_crunch_fired": True}
+        berlin = Country("GER", plot=True, flags=flags)
+        doors = [(rel, name, where) for rel, name, where, _guard, line in OBJECTS if line == "debt"]
+        doors.append((DEC + "DHGE_v470_economy_decisions.txt", "DHGE_v470_mefo_maturity_mission", "activation"))
+
+        def shut():
+            return [name for rel, name, where in doors if met(berlin, rel, name, where) is False]
+
+        self.assertEqual(shut(), [name for _rel, name, _where in doors])
+        berlin.play("DHGE_s38_abort_effect")
+        self.assertEqual(shut(), [])
+
+    def test_guards_change_nothing_while_no_flag_is_set(self):
+        """AI Germany never gets a flag, so its 1938 game must read the scripts as if these guards were not there."""
+        coup = "NOT = { AND = { original_tag = GER DHGE_s38_coup_done = yes } }"
+        wait = ("if = { limit = { DHGE_s38_plot_line = yes } "
+                "custom_trigger_tooltip = { tooltip = DHGE_s38_focus_unsettled_tt always = no } }")
+        for rel, guard, copies, before in (
+            (self.CARD, coup, 1, ""),
+            (self.CARD_TICK[0], coup, 1, ""),
+            (OA + "DHGE_v450_base_mtth_on_actions.txt", coup, 4, ""),
+            (DEC + "GER_decisions.txt", "NOT = { AND = { DHGE_s38_plot_line = yes NOT = { DHGE_s38_plot_failed = yes } } }", 1, ""),
+            (DEC + "GER_decisions.txt", "NOT = { DHGE_s38_plot_line = yes }", 1, ""),
+            (FOC + "DHGE_cze_focus.txt", wait, 2, ""),
+            (FOC + "DHGE_pol_focus.txt", f"available = {{ {wait} }}", 1, ""),
+            (DEC + "DHGE_v470_economy_decisions.txt", NAB, 4, NHL),
+            (DEC + "DHGE_v3_core_decisions.txt", NAB, 1, NHL),
+            (DEC + "categories/DHGE_v3_core_categories.txt", NAB, 1, NHL),
+            (DEC + "categories/DHGE_bop_categories.txt", NAT, 1, NHL),
+        ):
+            with self.subTest(rel, guard=guard):
+                without, found = re.subn(spaced(guard), before, (MOD / rel).read_bytes().decode("utf-8-sig"))
+                self.assertEqual(found, copies)
+                unset = folder(MOD, S38, UNSET, None, ())
+                self.assertEqual(unset.file(rel, tree(MOD, rel)), unset.file(rel, tuple(parse_text(without))))
+
+    def test_regime_icon_follows_the_tree(self):
+        inlay = node_of(tree(MOD, INLAY), "DHGE_ger_cabinet_inlay_window")
+        icons = node_of(inlay.value, "ger_regime_icon").value
+
+        def shown(name):
+            for icon in icons:
+                known = {("has_focus_tree", "=", c.value): c.value == name for c in icon.value if isinstance(icon.value, list)}
+                if icon.value == "yes" or Country("GER", facts=known).join(icon.value) is True:
+                    return icon.key
+
+        self.assertEqual({name: shown(name) for name in ("GER_fascist", "DHGE_GER_military_empire", "DHGE_GER_sep38")},
+                         {"GER_fascist": "GFX_DHGE_bop_GER_chancellery", "DHGE_GER_military_empire": "GFX_idea_DHGE_idea_imperial_03",
+                          "DHGE_GER_sep38": "GFX_idea_DHGE_idea_vanguard_05"})
+        self.assertIn('"GFX_idea_DHGE_idea_vanguard_05"', source("interface/DHGE_ideas_and_bop.gfx"))
+
+
+class TestBatch5(unittest.TestCase):
+    """Old content of October 1938 to February 1939 that a Germany after the coup would still meet."""
+
+    ALL = (UNSET, False, True, COUP, ABORT)
+
+    @staticmethod
+    def shut(row, plot, nodes=None, facts=None, tag=None, signed=True) -> bool:
+        rel, name, where, gone, owner, _guard, _when, known = row
+        country = Country(tag or owner, plot=plot, facts=known if facts is None else facts, flags={"DHGE_s38_cze_signed": signed})
+        country.sender = "GER"
+        if where:
+            return met(country, rel, name, where, nodes) is False
+        return gone not in words(tuple(country.effects(node_of(nodes or tree(MOD, rel), name).value)))
+
+    def test_shut_and_open(self):
+        for row in BATCH5:
+            for plot in self.ALL:
+                with self.subTest(row[1], plot=plot):
+                    self.assertEqual(self.shut(row, plot), plot in row[6])
+
+    def test_without_its_guard_every_object_is_open(self):
+        """So the test above fails as soon as one guard is lost."""
+        for row in BATCH5:
+            text, found = without_guard(row[0], row[1], row[5])
+            nodes = tuple(parse_text(text))
+            with self.subTest(row[1]):
+                self.assertEqual(found, 1)
+                self.assertEqual([plot for plot in self.ALL if self.shut(row, plot, nodes)], [])
+
+    def test_no_flag_means_no_change(self):
+        """AI Germany never gets a flag: with the guards of a file taken out, its 1938 game reads the same."""
+        for rel in sorted({row[0] for row in BATCH5}):
+            text = (MOD / rel).read_bytes().decode("utf-8-sig")
+            for guard in {row[5] for row in BATCH5 if row[0] == rel}:
+                text = re.sub(spaced(guard), "", text)
+            unset = folder(MOD, S38, UNSET, None, ())
+            with self.subTest(rel):
+                self.assertEqual(self.no_empty(unset.file(rel, tree(MOD, rel))), self.no_empty(unset.file(rel, tuple(parse_text(text)))))
+
+    @classmethod
+    def no_empty(cls, node):
+        """An `available` that held nothing but the guard."""
+        return tuple(cls.no_empty(n) for n in node if n != ("available", "=", ())) if isinstance(node, tuple) else node
+
+    def test_the_two_german_panels_come_back_with_the_next_tree(self):
+        for row in (r for r in BATCH5 if r[5] == NTREE):
+            for tag, tree_, shut in (("GER", "DHGE_GER_sep38", True), ("GER", "DHGE_GER_military_empire", False), ("HUN", "DHGE_GER_sep38", False)):
+                with self.subTest(row[1], tag=tag, tree=tree_):
+                    facts = {("has_focus_tree", "=", "DHGE_GER_sep38"): tree_ == "DHGE_GER_sep38"}
+                    self.assertEqual(self.shut(row, COUP, facts=facts, tag=tag), shut)
+
+    def test_france_still_arms_against_land_taken_by_force(self):
+        row = next(r for r in BATCH5 if r[5] == SIGNED)
+        self.assertEqual([self.shut(row, plot, signed=False) for plot in self.ALL], [False] * 5)
+
+    def test_every_road_to_the_danzig_crisis_passes_the_guarded_effect(self):
+        others = [p.name for d in ("events", "common") for p in sorted((MOD / d).rglob("*.txt"))
+                  if re.search(r"set_variable\s*=\s*\{\s*global\.DHGE_crisis_active_id\s*=\s*6\b", p.read_text(encoding="utf-8-sig"))]
+        self.assertEqual(others, ["DHGE_crisis_engine.txt"])
+
+
+class TestBalanceIsGoneAfterTheCoup(unittest.TestCase):
+    def test_nothing_reachable_still_moves_it(self):
+        """Follows everything that can run on the plot line after the coup, with the balance removed.
+
+        The three events left are started only by the balance itself, near its end of the scale; it stands at 0.05 and
+        lives for twenty hours.
+        """
+        plain = debt.Plot.condition
+
+        def condition(self, n):
+            gone = key_of(n) == "has_power_balance" and any(c.value == "DHGE_bop_GER" for c in n.value)
+            return False if gone else plain(self, n)
+
+        def changes(body, _flags):
+            return Counter(key for key, _op, value in debt.walk(body)
+                           if key == "add_power_balance_value" and value and "DHGE_bop_GER" in debt.words(value))
+
+        with (mock.patch.object(debt.Plot, "condition", condition), mock.patch.object(debt, "changes", changes),
+              mock.patch.dict(debt.FLAGS, {"DHGE_s38_coup_succeeded": True, "DHGE_s38_table_closed": False})):
+            hits = debt.World(Package.of(MOD)).hits()
+        self.assertEqual({hit.name for hit in hits}, {"DHGE_v3_core.95", "DHGE_v3_core.96", "DHGE_v3_core.101"})
+        self.assertTrue(all(hit.way[0] == "common/bop/DHGE_bop_majors.txt:DHGE_bop_GER" for hit in hits), hits)
+
+    def test_its_panel_comes_back_with_the_next_tree(self):
+        reward = next(c for c in node_of(tree(MOD, DEC + "DHGE_bop_decisions.txt"), "DHGE_bop_GER_dec_audit_cabinet").value
+                      if c.key == "complete_effect").value
+        for plot, over in ((COUP, False), (COUP, True), (ABORT, False), (False, False)):
+            with self.subTest(plot, handed_over=over):
+                country = Country("GER", plot=plot, flags={"DHGE_s38_table_closed": over})
+                seen = met(country, DEC + "categories/DHGE_bop_categories.txt", "DHGE_bop_GER_cat", "visible")
+                self.assertIs(seen, over or plot != COUP)
+                self.assertEqual("DHGE_ger_mefo_debt" in words(country.effects(reward)), plot != COUP)
+
+    def test_the_focus_other_countries_complete_keeps_its_effect(self):
+        focus = node_of(tree(MOD, FOC + "GER_focus.txt"), "GER_Secure_the_North")
+        reward = next(c for c in focus.value if c.key == "completion_reward").value
+        change = ("add_power_balance_value", "=", (("id", "=", "DHGE_bop_GER"), ("value", "=", "0.04")))
+        for exists in (True, False):
+            left = Country("GER", facts={"has_power_balance": exists}).effects(reward)
+            self.assertEqual(left.count(change), int(exists))
+            self.assertIn("add_timed_idea", [key for key, _op, _value in left])
+
+
 class TestTexts(unittest.TestCase):
     @staticmethod
     def texts(language):
@@ -526,8 +901,29 @@ class TestOldStartsUnchanged(unittest.TestCase):
                         old, new = one_card(old), one_card(new)
                     if "/national_focus/" in rel:  # layout only; test_v650_continuous_focus_box.py checks it
                         old, new = without_box(old), without_box(new)
+                    if rel.startswith("events/"):
+                        old, new = plain_text(old), plain_text(new)
+                    if rel in SAME_IN_OTHER_WORDS:
+                        old, new = (renamed(nodes, SAME_IN_OTHER_WORDS[rel]) for nodes in (old, new))
+                    if rel == INLAY:  # an icon for a tree that only the 1938 plot loads
+                        icon = ("GFX_idea_DHGE_idea_vanguard_05", "=", (("has_focus_tree", "=", "DHGE_GER_sep38"),))
+                        self.assertNotIn(repr(icon), repr(old))
+                        new = without(new, icon)
+                    if rel == "common/ai_strategy/FRA.txt":  # shut in 1946 and 1950 since v6.5; test_v650_old_start_bugs.py checks it
+                        old, new = ([n for n in nodes if n[0] != "FRA_Germany_Took_Rhineland"] for nodes in (old, new))
                     if old != new:
                         self.fail(first_difference(old, new))
+
+    def test_option_names_fall_back_to_the_old_ones(self):
+        """`name = X_opt` is a line of text that calls the scripted text X, whose last entry is the old option name."""
+        loc = (MOD / "common/scripted_localisation/DHGE_s38_ending.txt").read_text(encoding="utf-8")
+        for option, old in (("DHGE_s38_ft_mil12_a_opt", "DHGE_mil.12.a"), ("DHGE_s38_ft_potsdam_a_opt", "DHGE_v290_ger_alt.47.a"),
+                            ("DHGE_s38_ft_potsdam_b_opt", "DHGE_v290_ger_alt.47.b")):
+            for language in ("simp_chinese", "english"):
+                with self.subTest(option, language=language):
+                    called = re.fullmatch(r"\[\w+\.(\w+)\]", TestTexts.texts(language)[option])[1]
+                    block = next(n for n in parse_text(loc) if any(c.key == "name" and c.value == called for c in n.value))
+                    self.assertEqual([(c.key, c.value) for c in block.value[-1].value], [("localization_key", old)])
 
     def test_v640_fails_the_1938_checks(self):
         """The checks above must be able to fail: without the guards the old content is open in 1938."""
@@ -546,6 +942,34 @@ def one_card(node):
     if isinstance(node, tuple):
         return tuple(one_card(part) for part in node)
     return "DHGE_fc" if node in ("DHGE_fc_f1", "DHGE_fc_f2") else node
+
+
+def without(node, part):
+    return tuple(without(inner, part) for inner in node if inner != part) if isinstance(node, tuple) else node
+
+
+# Values that changed on purpose: the save generation of v6.5.0, and option names that now go through a text with the old
+# name as its fallback (test_option_names_fall_back_to_the_old_ones).
+SAME_IN_OTHER_WORDS = {
+    "common/scripted_guis/DHGE_v630_save_notice_gui.txt": {("value", "=", "3"): ("value", "=", "2")},
+    "events/DHGE_mil_events.txt": {("name", "=", "DHGE_s38_ft_mil12_a_opt"): ("name", "=", "DHGE_mil.12.a")},
+}
+
+
+def renamed(node, names):
+    if not isinstance(node, tuple):
+        return node
+    return names.get(node, None) or tuple(renamed(part, names) for part in node)
+
+
+def plain_text(node):
+    """A second text for 1938 turns `desc = X` into `desc = { text = X }` beside one that is never shown: the same in the old starts."""
+    if not isinstance(node, tuple):
+        return node
+    if len(node) == 3 and node[0] in ("desc", "name") and isinstance(node[2], tuple) and len(node[2]) == 1 and node[2][0][:2] == ("text", "="):
+        return (*node[:2], node[2][0][2])
+    return tuple(plain_text(part) for part in node if not (
+        isinstance(part, tuple) and part[:1] in (("desc",), ("name",)) and isinstance(part[-1], tuple) and ("trigger", "=", False) in part[-1]))
 
 
 def without_box(nodes):

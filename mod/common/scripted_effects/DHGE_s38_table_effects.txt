@@ -1,0 +1,2865 @@
+# The conference table of the 1938 plot, days 9-150: one scheduler for its windows, one daily tick, the Monday
+# settlement, the missions M3 M5 M6 M7 M8. Scope of every effect: GER, the player.
+#	DHGE_s38_day		days since 28 September; DHGE_s38_day0 is global.num_days of day 0, DHGE_s38_left what is left
+#	DHGE_s38_open		1000 + the number of the event on the screen, 0 when there is none. Below 100 it is a window
+#				of the first eight days, which go first.
+#	DHGE_s38_want_<N>	country flag: somebody asks for event N. Anybody may set it at any time.
+#	DHGE_s38_since_<N>	the day on which the daily tick first saw the request
+#	DHGE_s38_had_<N>	country flag: the window was opened, or its default was taken
+#	DHGE_s38_shown_today	windows opened since 1:00; two are the limit, except for .190 .56 .156
+# To ask for a window: set_country_flag = DHGE_s38_want_<N>, then DHGE_s38_table_advance_effect = yes if it may come at
+# once. Every option of a window ends with DHGE_s38_table_close_effect = yes.
+
+# ---- The scheduler
+
+# Opens the next window, if one may come. Two more rounds when a request was dropped because its time has passed.
+DHGE_s38_table_advance_effect = {
+	if = {
+		limit = {
+			DHGE_s38_table_running = yes
+			check_variable = { DHGE_s38_at > 24 }
+			check_variable = { DHGE_s38_open = 0 }
+		}
+		DHGE_s38_table_pick_effect = yes
+		if = {
+			limit = { check_variable = { DHGE_s38_again = 1 } check_variable = { DHGE_s38_open = 0 } }
+			DHGE_s38_table_pick_effect = yes
+			if = {
+				limit = { check_variable = { DHGE_s38_again = 1 } check_variable = { DHGE_s38_open = 0 } }
+				DHGE_s38_table_pick_effect = yes
+			}
+		}
+		if = {
+			limit = { check_variable = { DHGE_s38_open > 1000 } }
+			add_to_variable = { DHGE_s38_shown_today = 1 }
+			add_to_variable = { DHGE_s38_dirty = 1 }
+			log = "DHGE_S38_TABLE open window=[?DHGE_s38_open] day=[?DHGE_s38_day] today=[?DHGE_s38_shown_today] date=[GetDateText]"
+		}
+	}
+}
+
+# One look at the requests, the most urgent first. A window whose ok trigger says no is forgotten.
+DHGE_s38_table_pick_effect = {
+	set_temp_variable = { DHGE_s38_again = 0 }
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_190 }
+		clr_country_flag = DHGE_s38_want_190
+		set_variable = { DHGE_s38_since_190 = 0 }
+		if = {
+			limit = { DHGE_s38_ok_190_trigger = yes }
+			set_country_flag = DHGE_s38_had_190
+			set_variable = { DHGE_s38_open = 1190 }
+			country_event = { id = DHGE_s38_ger.190 }
+		}
+		else = {
+			set_temp_variable = { DHGE_s38_again = 1 }
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = DHGE_s38_want_56 }
+		clr_country_flag = DHGE_s38_want_56
+		set_variable = { DHGE_s38_since_56 = 0 }
+		if = {
+			limit = { DHGE_s38_ok_56_trigger = yes }
+			set_country_flag = DHGE_s38_had_56
+			set_variable = { DHGE_s38_open = 1056 }
+			country_event = { id = DHGE_s38_ger.56 }
+		}
+		else = {
+			set_temp_variable = { DHGE_s38_again = 1 }
+		}
+	}
+	else_if = {
+		limit = { has_country_flag = DHGE_s38_want_156 }
+		clr_country_flag = DHGE_s38_want_156
+		set_variable = { DHGE_s38_since_156 = 0 }
+		if = {
+			limit = { DHGE_s38_ok_156_trigger = yes }
+			set_country_flag = DHGE_s38_had_156
+			set_variable = { DHGE_s38_open = 1156 }
+			country_event = { id = DHGE_s38_ger.156 }
+		}
+		else = {
+			set_temp_variable = { DHGE_s38_again = 1 }
+		}
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_shown_today < 2 } }
+		if = {
+			limit = { has_country_flag = DHGE_s38_want_74 }
+			clr_country_flag = DHGE_s38_want_74
+			set_variable = { DHGE_s38_since_74 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_74_trigger = yes }
+				set_country_flag = DHGE_s38_had_74
+				set_variable = { DHGE_s38_open = 1074 }
+				country_event = { id = DHGE_s38_ger.74 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_86 }
+			clr_country_flag = DHGE_s38_want_86
+			set_variable = { DHGE_s38_since_86 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_86_trigger = yes }
+				set_country_flag = DHGE_s38_had_86
+				set_variable = { DHGE_s38_open = 1086 }
+				country_event = { id = DHGE_s38_ger.86 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_88 }
+			clr_country_flag = DHGE_s38_want_88
+			set_variable = { DHGE_s38_since_88 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_88_trigger = yes }
+				set_country_flag = DHGE_s38_had_88
+				set_variable = { DHGE_s38_open = 1088 }
+				country_event = { id = DHGE_s38_ger.88 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_87 }
+			clr_country_flag = DHGE_s38_want_87
+			set_variable = { DHGE_s38_since_87 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_87_trigger = yes }
+				set_country_flag = DHGE_s38_had_87
+				set_variable = { DHGE_s38_open = 1087 }
+				country_event = { id = DHGE_s38_ger.87 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_65 }
+			clr_country_flag = DHGE_s38_want_65
+			set_variable = { DHGE_s38_since_65 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_65_trigger = yes }
+				set_country_flag = DHGE_s38_had_65
+				set_variable = { DHGE_s38_open = 1065 }
+				country_event = { id = DHGE_s38_ger.65 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_64 }
+			clr_country_flag = DHGE_s38_want_64
+			set_variable = { DHGE_s38_since_64 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_64_trigger = yes }
+				set_country_flag = DHGE_s38_had_64
+				set_variable = { DHGE_s38_open = 1064 }
+				country_event = { id = DHGE_s38_ger.64 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_69 }
+			clr_country_flag = DHGE_s38_want_69
+			set_variable = { DHGE_s38_since_69 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_69_trigger = yes }
+				set_country_flag = DHGE_s38_had_69
+				set_variable = { DHGE_s38_open = 1069 }
+				country_event = { id = DHGE_s38_ger.69 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_70 }
+			clr_country_flag = DHGE_s38_want_70
+			set_variable = { DHGE_s38_since_70 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_70_trigger = yes }
+				set_country_flag = DHGE_s38_had_70
+				set_variable = { DHGE_s38_open = 1070 }
+				country_event = { id = DHGE_s38_ger.70 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_89 }
+			clr_country_flag = DHGE_s38_want_89
+			set_variable = { DHGE_s38_since_89 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_89_trigger = yes }
+				set_country_flag = DHGE_s38_had_89
+				set_variable = { DHGE_s38_open = 1089 }
+				country_event = { id = DHGE_s38_ger.89 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_58 }
+			clr_country_flag = DHGE_s38_want_58
+			set_variable = { DHGE_s38_since_58 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_58_trigger = yes }
+				set_country_flag = DHGE_s38_had_58
+				set_variable = { DHGE_s38_open = 1058 }
+				country_event = { id = DHGE_s38_ger.58 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_81 }
+			clr_country_flag = DHGE_s38_want_81
+			set_variable = { DHGE_s38_since_81 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_81_trigger = yes }
+				set_country_flag = DHGE_s38_had_81
+				set_variable = { DHGE_s38_open = 1081 }
+				country_event = { id = DHGE_s38_ger.81 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_73 }
+			clr_country_flag = DHGE_s38_want_73
+			set_variable = { DHGE_s38_since_73 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_73_trigger = yes }
+				set_country_flag = DHGE_s38_had_73
+				set_variable = { DHGE_s38_open = 1073 }
+				country_event = { id = DHGE_s38_ger.73 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_33 }
+			clr_country_flag = DHGE_s38_want_33
+			set_variable = { DHGE_s38_since_33 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_33_trigger = yes }
+				set_country_flag = DHGE_s38_had_33
+				set_variable = { DHGE_s38_open = 1033 }
+				country_event = { id = DHGE_s38_ger.33 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_46 }
+			clr_country_flag = DHGE_s38_want_46
+			set_variable = { DHGE_s38_since_46 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_46_trigger = yes }
+				set_country_flag = DHGE_s38_had_46
+				set_variable = { DHGE_s38_open = 1046 }
+				country_event = { id = DHGE_s38_ger.46 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_53 }
+			clr_country_flag = DHGE_s38_want_53
+			set_variable = { DHGE_s38_since_53 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_53_trigger = yes }
+				set_country_flag = DHGE_s38_had_53
+				set_variable = { DHGE_s38_open = 1053 }
+				country_event = { id = DHGE_s38_ger.53 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_41 }
+			clr_country_flag = DHGE_s38_want_41
+			set_variable = { DHGE_s38_since_41 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_41_trigger = yes }
+				set_country_flag = DHGE_s38_had_41
+				set_variable = { DHGE_s38_open = 1041 }
+				country_event = { id = DHGE_s38_ger.41 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_60 }
+			clr_country_flag = DHGE_s38_want_60
+			set_variable = { DHGE_s38_since_60 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_60_trigger = yes }
+				set_country_flag = DHGE_s38_had_60
+				set_variable = { DHGE_s38_open = 1060 }
+				country_event = { id = DHGE_s38_ger.60 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_61 }
+			clr_country_flag = DHGE_s38_want_61
+			set_variable = { DHGE_s38_since_61 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_61_trigger = yes }
+				set_country_flag = DHGE_s38_had_61
+				set_variable = { DHGE_s38_open = 1061 }
+				country_event = { id = DHGE_s38_ger.61 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_62 }
+			clr_country_flag = DHGE_s38_want_62
+			set_variable = { DHGE_s38_since_62 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_62_trigger = yes }
+				set_country_flag = DHGE_s38_had_62
+				set_variable = { DHGE_s38_open = 1062 }
+				country_event = { id = DHGE_s38_ger.62 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_63 }
+			clr_country_flag = DHGE_s38_want_63
+			set_variable = { DHGE_s38_since_63 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_63_trigger = yes }
+				set_country_flag = DHGE_s38_had_63
+				set_variable = { DHGE_s38_open = 1063 }
+				country_event = { id = DHGE_s38_ger.63 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_28 }
+			clr_country_flag = DHGE_s38_want_28
+			set_variable = { DHGE_s38_since_28 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_28_trigger = yes }
+				set_country_flag = DHGE_s38_had_28
+				set_variable = { DHGE_s38_open = 1028 }
+				country_event = { id = DHGE_s38_ger.28 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_29 }
+			clr_country_flag = DHGE_s38_want_29
+			set_variable = { DHGE_s38_since_29 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_29_trigger = yes }
+				set_country_flag = DHGE_s38_had_29
+				set_variable = { DHGE_s38_open = 1029 }
+				country_event = { id = DHGE_s38_ger.29 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_122 }
+			clr_country_flag = DHGE_s38_want_122
+			set_variable = { DHGE_s38_since_122 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_122_trigger = yes }
+				set_country_flag = DHGE_s38_had_122
+				set_variable = { DHGE_s38_open = 1122 }
+				country_event = { id = DHGE_s38_ger.122 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_121 }
+			clr_country_flag = DHGE_s38_want_121
+			set_variable = { DHGE_s38_since_121 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_121_trigger = yes }
+				set_country_flag = DHGE_s38_had_121
+				set_variable = { DHGE_s38_open = 1121 }
+				country_event = { id = DHGE_s38_ger.121 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_31 }
+			clr_country_flag = DHGE_s38_want_31
+			set_variable = { DHGE_s38_since_31 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_31_trigger = yes }
+				set_country_flag = DHGE_s38_had_31
+				set_variable = { DHGE_s38_open = 1031 }
+				country_event = { id = DHGE_s38_ger.31 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_131 }
+			clr_country_flag = DHGE_s38_want_131
+			set_variable = { DHGE_s38_since_131 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_131_trigger = yes }
+				set_country_flag = DHGE_s38_had_131
+				set_variable = { DHGE_s38_open = 1131 }
+				country_event = { id = DHGE_s38_ger.131 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_38 }
+			clr_country_flag = DHGE_s38_want_38
+			set_variable = { DHGE_s38_since_38 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_38_trigger = yes }
+				set_country_flag = DHGE_s38_had_38
+				set_variable = { DHGE_s38_open = 1038 }
+				country_event = { id = DHGE_s38_ger.38 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_39 }
+			clr_country_flag = DHGE_s38_want_39
+			set_variable = { DHGE_s38_since_39 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_39_trigger = yes }
+				set_country_flag = DHGE_s38_had_39
+				set_variable = { DHGE_s38_open = 1039 }
+				country_event = { id = DHGE_s38_ger.39 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_40 }
+			clr_country_flag = DHGE_s38_want_40
+			set_variable = { DHGE_s38_since_40 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_40_trigger = yes }
+				set_country_flag = DHGE_s38_had_40
+				set_variable = { DHGE_s38_open = 1040 }
+				country_event = { id = DHGE_s38_ger.40 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_59 }
+			clr_country_flag = DHGE_s38_want_59
+			set_variable = { DHGE_s38_since_59 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_59_trigger = yes }
+				set_country_flag = DHGE_s38_had_59
+				set_variable = { DHGE_s38_open = 1059 }
+				country_event = { id = DHGE_s38_ger.59 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_37 }
+			clr_country_flag = DHGE_s38_want_37
+			set_variable = { DHGE_s38_since_37 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_37_trigger = yes }
+				set_country_flag = DHGE_s38_had_37
+				set_variable = { DHGE_s38_open = 1037 }
+				country_event = { id = DHGE_s38_ger.37 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_44 }
+			clr_country_flag = DHGE_s38_want_44
+			set_variable = { DHGE_s38_since_44 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_44_trigger = yes }
+				set_country_flag = DHGE_s38_had_44
+				set_variable = { DHGE_s38_open = 1044 }
+				country_event = { id = DHGE_s38_ger.44 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_47 }
+			clr_country_flag = DHGE_s38_want_47
+			set_variable = { DHGE_s38_since_47 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_47_trigger = yes }
+				set_country_flag = DHGE_s38_had_47
+				set_variable = { DHGE_s38_open = 1047 }
+				country_event = { id = DHGE_s38_ger.47 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_51 }
+			clr_country_flag = DHGE_s38_want_51
+			set_variable = { DHGE_s38_since_51 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_51_trigger = yes }
+				set_country_flag = DHGE_s38_had_51
+				set_variable = { DHGE_s38_open = 1051 }
+				country_event = { id = DHGE_s38_ger.51 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_92 }
+			clr_country_flag = DHGE_s38_want_92
+			set_variable = { DHGE_s38_since_92 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_92_trigger = yes }
+				set_country_flag = DHGE_s38_had_92
+				set_variable = { DHGE_s38_open = 1092 }
+				country_event = { id = DHGE_s38_ger.92 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_54 }
+			clr_country_flag = DHGE_s38_want_54
+			set_variable = { DHGE_s38_since_54 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_54_trigger = yes }
+				set_country_flag = DHGE_s38_had_54
+				set_variable = { DHGE_s38_open = 1054 }
+				country_event = { id = DHGE_s38_ger.54 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_93 }
+			clr_country_flag = DHGE_s38_want_93
+			set_variable = { DHGE_s38_since_93 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_93_trigger = yes }
+				set_country_flag = DHGE_s38_had_93
+				set_variable = { DHGE_s38_open = 1093 }
+				country_event = { id = DHGE_s38_ger.93 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_55 }
+			clr_country_flag = DHGE_s38_want_55
+			set_variable = { DHGE_s38_since_55 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_55_trigger = yes }
+				set_country_flag = DHGE_s38_had_55
+				set_variable = { DHGE_s38_open = 1055 }
+				country_event = { id = DHGE_s38_ger.55 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_30 }
+			clr_country_flag = DHGE_s38_want_30
+			set_variable = { DHGE_s38_since_30 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_30_trigger = yes }
+				set_country_flag = DHGE_s38_had_30
+				set_variable = { DHGE_s38_open = 1030 }
+				country_event = { id = DHGE_s38_ger.30 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_32 }
+			clr_country_flag = DHGE_s38_want_32
+			set_variable = { DHGE_s38_since_32 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_32_trigger = yes }
+				set_country_flag = DHGE_s38_had_32
+				set_variable = { DHGE_s38_open = 1032 }
+				country_event = { id = DHGE_s38_ger.32 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_85 }
+			clr_country_flag = DHGE_s38_want_85
+			set_variable = { DHGE_s38_since_85 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_85_trigger = yes }
+				set_country_flag = DHGE_s38_had_85
+				set_variable = { DHGE_s38_open = 1085 }
+				country_event = { id = DHGE_s38_ger.85 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_34 }
+			clr_country_flag = DHGE_s38_want_34
+			set_variable = { DHGE_s38_since_34 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_34_trigger = yes }
+				set_country_flag = DHGE_s38_had_34
+				set_variable = { DHGE_s38_open = 1034 }
+				country_event = { id = DHGE_s38_ger.34 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_35 }
+			clr_country_flag = DHGE_s38_want_35
+			set_variable = { DHGE_s38_since_35 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_35_trigger = yes }
+				set_country_flag = DHGE_s38_had_35
+				set_variable = { DHGE_s38_open = 1035 }
+				country_event = { id = DHGE_s38_ger.35 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_36 }
+			clr_country_flag = DHGE_s38_want_36
+			set_variable = { DHGE_s38_since_36 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_36_trigger = yes }
+				set_country_flag = DHGE_s38_had_36
+				set_variable = { DHGE_s38_open = 1036 }
+				country_event = { id = DHGE_s38_ger.36 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_42 }
+			clr_country_flag = DHGE_s38_want_42
+			set_variable = { DHGE_s38_since_42 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_42_trigger = yes }
+				set_country_flag = DHGE_s38_had_42
+				set_variable = { DHGE_s38_open = 1042 }
+				country_event = { id = DHGE_s38_ger.42 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_49 }
+			clr_country_flag = DHGE_s38_want_49
+			set_variable = { DHGE_s38_since_49 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_49_trigger = yes }
+				set_country_flag = DHGE_s38_had_49
+				set_variable = { DHGE_s38_open = 1049 }
+				country_event = { id = DHGE_s38_ger.49 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_50 }
+			clr_country_flag = DHGE_s38_want_50
+			set_variable = { DHGE_s38_since_50 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_50_trigger = yes }
+				set_country_flag = DHGE_s38_had_50
+				set_variable = { DHGE_s38_open = 1050 }
+				country_event = { id = DHGE_s38_ger.50 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_82 }
+			clr_country_flag = DHGE_s38_want_82
+			set_variable = { DHGE_s38_since_82 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_82_trigger = yes }
+				set_country_flag = DHGE_s38_had_82
+				set_variable = { DHGE_s38_open = 1082 }
+				country_event = { id = DHGE_s38_ger.82 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_83 }
+			clr_country_flag = DHGE_s38_want_83
+			set_variable = { DHGE_s38_since_83 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_83_trigger = yes }
+				set_country_flag = DHGE_s38_had_83
+				set_variable = { DHGE_s38_open = 1083 }
+				country_event = { id = DHGE_s38_ger.83 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_94 }
+			clr_country_flag = DHGE_s38_want_94
+			set_variable = { DHGE_s38_since_94 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_94_trigger = yes }
+				set_country_flag = DHGE_s38_had_94
+				set_variable = { DHGE_s38_open = 1094 }
+				country_event = { id = DHGE_s38_ger.94 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_95 }
+			clr_country_flag = DHGE_s38_want_95
+			set_variable = { DHGE_s38_since_95 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_95_trigger = yes }
+				set_country_flag = DHGE_s38_had_95
+				set_variable = { DHGE_s38_open = 1095 }
+				country_event = { id = DHGE_s38_ger.95 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_96 }
+			clr_country_flag = DHGE_s38_want_96
+			set_variable = { DHGE_s38_since_96 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_96_trigger = yes }
+				set_country_flag = DHGE_s38_had_96
+				set_variable = { DHGE_s38_open = 1096 }
+				country_event = { id = DHGE_s38_ger.96 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_97 }
+			clr_country_flag = DHGE_s38_want_97
+			set_variable = { DHGE_s38_since_97 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_97_trigger = yes }
+				set_country_flag = DHGE_s38_had_97
+				set_variable = { DHGE_s38_open = 1097 }
+				country_event = { id = DHGE_s38_ger.97 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_98 }
+			clr_country_flag = DHGE_s38_want_98
+			set_variable = { DHGE_s38_since_98 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_98_trigger = yes }
+				set_country_flag = DHGE_s38_had_98
+				set_variable = { DHGE_s38_open = 1098 }
+				country_event = { id = DHGE_s38_ger.98 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_99 }
+			clr_country_flag = DHGE_s38_want_99
+			set_variable = { DHGE_s38_since_99 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_99_trigger = yes }
+				set_country_flag = DHGE_s38_had_99
+				set_variable = { DHGE_s38_open = 1099 }
+				country_event = { id = DHGE_s38_ger.99 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_want_68 }
+			clr_country_flag = DHGE_s38_want_68
+			set_variable = { DHGE_s38_since_68 = 0 }
+			if = {
+				limit = { DHGE_s38_ok_68_trigger = yes }
+				set_country_flag = DHGE_s38_had_68
+				set_variable = { DHGE_s38_open = 1068 }
+				country_event = { id = DHGE_s38_ger.68 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_again = 1 }
+			}
+		}
+	}
+}
+
+# The last line of every option of a table window. Safe to call when no table window is open.
+DHGE_s38_table_close_effect = {
+	if = {
+		limit = { check_variable = { DHGE_s38_open > 1000 } }
+		log = "DHGE_S38_TABLE closed window=[?DHGE_s38_open] day=[?DHGE_s38_day] date=[GetDateText]"
+		set_variable = { DHGE_s38_open = 0 }
+	}
+	DHGE_s38_table_settle_effect = yes
+}
+
+# The numbers first, then the next window. The super event of the coup waits until no window follows. After a new
+# government has taken over, the numbers are history: only what the table itself had put up is taken away.
+DHGE_s38_table_settle_effect = {
+	DHGE_s38_sweep_missions_effect = yes
+	DHGE_s38_stage_spirits_effect = yes
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_s38_table_closed } }
+		DHGE_s38_empty_chairs_effect = yes
+		if = {
+			limit = { check_variable = { DHGE_s38_open = 0 } }
+			# No event has this number. It keeps the super event out of the refresh.
+			set_variable = { DHGE_s38_open = 999 }
+			DHGE_s38_refresh_effect = yes
+			set_variable = { DHGE_s38_open = 0 }
+		}
+		else = {
+			DHGE_s38_refresh_effect = yes
+		}
+		DHGE_s38_table_advance_effect = yes
+		DHGE_s38_super_event_effect = yes
+	}
+}
+
+DHGE_s38_spend_agenda_effect = {
+	if = {
+		limit = { check_variable = { DHGE_s38_agenda > 0 } }
+		add_to_variable = { DHGE_s38_agenda = -1 }
+	}
+	else = {
+		log = "DHGE_S38_TABLE ERROR no agenda point left window=[?DHGE_s38_open] date=[GetDateText]"
+	}
+	add_to_variable = { DHGE_s38_dirty = 1 }
+}
+
+# Requests that wait: forgotten when their time has passed, answered with their default after six days (.30 after
+# three, .32 .55 after two). .33 .46 .53 .86 and the pages at the end stay until they were shown.
+DHGE_s38_table_lapse_effect = {
+	set_temp_variable = { DHGE_s38_lapse_six = DHGE_s38_day }
+	subtract_from_temp_variable = { DHGE_s38_lapse_six = 5 }
+	set_temp_variable = { DHGE_s38_lapse_two = DHGE_s38_day }
+	subtract_from_temp_variable = { DHGE_s38_lapse_two = 1 }
+	set_temp_variable = { DHGE_s38_lapse_three = DHGE_s38_day }
+	subtract_from_temp_variable = { DHGE_s38_lapse_three = 2 }
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_190 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_190_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_190
+			set_variable = { DHGE_s38_since_190 = 0 }
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_56 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_56_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_56
+			set_variable = { DHGE_s38_since_56 = 0 }
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_156 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_156_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_156
+			set_variable = { DHGE_s38_since_156 = 0 }
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_74 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_74_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_74
+			set_variable = { DHGE_s38_since_74 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_74 < 1 } }
+			set_variable = { DHGE_s38_since_74 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_74 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_74
+			set_variable = { DHGE_s38_since_74 = 0 }
+			set_country_flag = DHGE_s38_had_74
+			DHGE_s38_default_74_effect = yes
+			log = "DHGE_S38_TABLE lapsed 74 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_86 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_86_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_86
+			set_variable = { DHGE_s38_since_86 = 0 }
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_88 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_88_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_88
+			set_variable = { DHGE_s38_since_88 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_88 < 1 } }
+			set_variable = { DHGE_s38_since_88 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_88 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_88
+			set_variable = { DHGE_s38_since_88 = 0 }
+			set_country_flag = DHGE_s38_had_88
+			DHGE_s38_default_88_effect = yes
+			log = "DHGE_S38_TABLE lapsed 88 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_87 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_87_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_87
+			set_variable = { DHGE_s38_since_87 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_87 < 1 } }
+			set_variable = { DHGE_s38_since_87 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_87 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_87
+			set_variable = { DHGE_s38_since_87 = 0 }
+			set_country_flag = DHGE_s38_had_87
+			DHGE_s38_default_87_effect = yes
+			log = "DHGE_S38_TABLE lapsed 87 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_65 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_65_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_65
+			set_variable = { DHGE_s38_since_65 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_65 < 1 } }
+			set_variable = { DHGE_s38_since_65 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_65 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_65
+			set_variable = { DHGE_s38_since_65 = 0 }
+			set_country_flag = DHGE_s38_had_65
+			DHGE_s38_default_65_effect = yes
+			log = "DHGE_S38_TABLE lapsed 65 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_64 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_64_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_64
+			set_variable = { DHGE_s38_since_64 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_64 < 1 } }
+			set_variable = { DHGE_s38_since_64 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_64 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_64
+			set_variable = { DHGE_s38_since_64 = 0 }
+			set_country_flag = DHGE_s38_had_64
+			DHGE_s38_default_64_effect = yes
+			log = "DHGE_S38_TABLE lapsed 64 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_69 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_69_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_69
+			set_variable = { DHGE_s38_since_69 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_69 < 1 } }
+			set_variable = { DHGE_s38_since_69 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_69 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_69
+			set_variable = { DHGE_s38_since_69 = 0 }
+			set_country_flag = DHGE_s38_had_69
+			DHGE_s38_default_69_effect = yes
+			log = "DHGE_S38_TABLE lapsed 69 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_70 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_70_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_70
+			set_variable = { DHGE_s38_since_70 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_70 < 1 } }
+			set_variable = { DHGE_s38_since_70 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_70 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_70
+			set_variable = { DHGE_s38_since_70 = 0 }
+			set_country_flag = DHGE_s38_had_70
+			DHGE_s38_default_70_effect = yes
+			log = "DHGE_S38_TABLE lapsed 70 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_89 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_89_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_89
+			set_variable = { DHGE_s38_since_89 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_89 < 1 } }
+			set_variable = { DHGE_s38_since_89 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_89 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_89
+			set_variable = { DHGE_s38_since_89 = 0 }
+			set_country_flag = DHGE_s38_had_89
+			DHGE_s38_default_89_effect = yes
+			log = "DHGE_S38_TABLE lapsed 89 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_58 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_58_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_58
+			set_variable = { DHGE_s38_since_58 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_58 < 1 } }
+			set_variable = { DHGE_s38_since_58 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_58 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_58
+			set_variable = { DHGE_s38_since_58 = 0 }
+			set_country_flag = DHGE_s38_had_58
+			DHGE_s38_default_58_effect = yes
+			log = "DHGE_S38_TABLE lapsed 58 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_81 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_81_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_81
+			set_variable = { DHGE_s38_since_81 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_81 < 1 } }
+			set_variable = { DHGE_s38_since_81 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_81 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_81
+			set_variable = { DHGE_s38_since_81 = 0 }
+			set_country_flag = DHGE_s38_had_81
+			DHGE_s38_default_81_effect = yes
+			log = "DHGE_S38_TABLE lapsed 81 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_73 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_73_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_73
+			set_variable = { DHGE_s38_since_73 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_73 < 1 } }
+			set_variable = { DHGE_s38_since_73 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_73 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_73
+			set_variable = { DHGE_s38_since_73 = 0 }
+			set_country_flag = DHGE_s38_had_73
+			DHGE_s38_default_73_effect = yes
+			log = "DHGE_S38_TABLE lapsed 73 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_33 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_33_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_33
+			set_variable = { DHGE_s38_since_33 = 0 }
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_46 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_46_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_46
+			set_variable = { DHGE_s38_since_46 = 0 }
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_53 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_53_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_53
+			set_variable = { DHGE_s38_since_53 = 0 }
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_41 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_41_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_41
+			set_variable = { DHGE_s38_since_41 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_41 < 1 } }
+			set_variable = { DHGE_s38_since_41 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_41 < DHGE_s38_lapse_two } }
+			clr_country_flag = DHGE_s38_want_41
+			set_variable = { DHGE_s38_since_41 = 0 }
+			set_country_flag = DHGE_s38_had_41
+			DHGE_s38_default_41_effect = yes
+			log = "DHGE_S38_TABLE lapsed 41 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_60 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_60_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_60
+			set_variable = { DHGE_s38_since_60 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_60 < 1 } }
+			set_variable = { DHGE_s38_since_60 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_60 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_60
+			set_variable = { DHGE_s38_since_60 = 0 }
+			set_country_flag = DHGE_s38_had_60
+			DHGE_s38_default_60_effect = yes
+			log = "DHGE_S38_TABLE lapsed 60 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_61 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_61_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_61
+			set_variable = { DHGE_s38_since_61 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_61 < 1 } }
+			set_variable = { DHGE_s38_since_61 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_61 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_61
+			set_variable = { DHGE_s38_since_61 = 0 }
+			set_country_flag = DHGE_s38_had_61
+			DHGE_s38_default_61_effect = yes
+			log = "DHGE_S38_TABLE lapsed 61 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_62 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_62_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_62
+			set_variable = { DHGE_s38_since_62 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_62 < 1 } }
+			set_variable = { DHGE_s38_since_62 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_62 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_62
+			set_variable = { DHGE_s38_since_62 = 0 }
+			set_country_flag = DHGE_s38_had_62
+			DHGE_s38_default_62_effect = yes
+			log = "DHGE_S38_TABLE lapsed 62 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_63 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_63_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_63
+			set_variable = { DHGE_s38_since_63 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_63 < 1 } }
+			set_variable = { DHGE_s38_since_63 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_63 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_63
+			set_variable = { DHGE_s38_since_63 = 0 }
+			set_country_flag = DHGE_s38_had_63
+			DHGE_s38_default_63_effect = yes
+			log = "DHGE_S38_TABLE lapsed 63 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_28 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_28_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_28
+			set_variable = { DHGE_s38_since_28 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_28 < 1 } }
+			set_variable = { DHGE_s38_since_28 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_28 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_28
+			set_variable = { DHGE_s38_since_28 = 0 }
+			set_country_flag = DHGE_s38_had_28
+			DHGE_s38_default_28_effect = yes
+			log = "DHGE_S38_TABLE lapsed 28 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_29 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_29_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_29
+			set_variable = { DHGE_s38_since_29 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_29 < 1 } }
+			set_variable = { DHGE_s38_since_29 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_29 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_29
+			set_variable = { DHGE_s38_since_29 = 0 }
+			set_country_flag = DHGE_s38_had_29
+			DHGE_s38_default_29_effect = yes
+			log = "DHGE_S38_TABLE lapsed 29 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_122 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_122_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_122
+			set_variable = { DHGE_s38_since_122 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_122 < 1 } }
+			set_variable = { DHGE_s38_since_122 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_122 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_122
+			set_variable = { DHGE_s38_since_122 = 0 }
+			set_country_flag = DHGE_s38_had_122
+			DHGE_s38_default_122_effect = yes
+			log = "DHGE_S38_TABLE lapsed 122 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_121 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_121_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_121
+			set_variable = { DHGE_s38_since_121 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_121 < 1 } }
+			set_variable = { DHGE_s38_since_121 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_121 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_121
+			set_variable = { DHGE_s38_since_121 = 0 }
+			set_country_flag = DHGE_s38_had_121
+			DHGE_s38_default_121_effect = yes
+			log = "DHGE_S38_TABLE lapsed 121 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_31 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_31_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_31
+			set_variable = { DHGE_s38_since_31 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_31 < 1 } }
+			set_variable = { DHGE_s38_since_31 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_31 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_31
+			set_variable = { DHGE_s38_since_31 = 0 }
+			set_country_flag = DHGE_s38_had_31
+			DHGE_s38_default_31_effect = yes
+			log = "DHGE_S38_TABLE lapsed 31 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_131 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_131_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_131
+			set_variable = { DHGE_s38_since_131 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_131 < 1 } }
+			set_variable = { DHGE_s38_since_131 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_131 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_131
+			set_variable = { DHGE_s38_since_131 = 0 }
+			set_country_flag = DHGE_s38_had_131
+			DHGE_s38_default_131_effect = yes
+			log = "DHGE_S38_TABLE lapsed 131 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_38 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_38_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_38
+			set_variable = { DHGE_s38_since_38 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_38 < 1 } }
+			set_variable = { DHGE_s38_since_38 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_38 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_38
+			set_variable = { DHGE_s38_since_38 = 0 }
+			set_country_flag = DHGE_s38_had_38
+			DHGE_s38_default_38_effect = yes
+			log = "DHGE_S38_TABLE lapsed 38 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_39 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_39_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_39
+			set_variable = { DHGE_s38_since_39 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_39 < 1 } }
+			set_variable = { DHGE_s38_since_39 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_39 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_39
+			set_variable = { DHGE_s38_since_39 = 0 }
+			set_country_flag = DHGE_s38_had_39
+			DHGE_s38_default_39_effect = yes
+			log = "DHGE_S38_TABLE lapsed 39 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_40 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_40_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_40
+			set_variable = { DHGE_s38_since_40 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_40 < 1 } }
+			set_variable = { DHGE_s38_since_40 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_40 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_40
+			set_variable = { DHGE_s38_since_40 = 0 }
+			set_country_flag = DHGE_s38_had_40
+			DHGE_s38_default_40_effect = yes
+			log = "DHGE_S38_TABLE lapsed 40 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_59 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_59_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_59
+			set_variable = { DHGE_s38_since_59 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_59 < 1 } }
+			set_variable = { DHGE_s38_since_59 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_59 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_59
+			set_variable = { DHGE_s38_since_59 = 0 }
+			set_country_flag = DHGE_s38_had_59
+			DHGE_s38_default_59_effect = yes
+			log = "DHGE_S38_TABLE lapsed 59 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_37 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_37_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_37
+			set_variable = { DHGE_s38_since_37 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_37 < 1 } }
+			set_variable = { DHGE_s38_since_37 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_37 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_37
+			set_variable = { DHGE_s38_since_37 = 0 }
+			set_country_flag = DHGE_s38_had_37
+			DHGE_s38_default_37_effect = yes
+			log = "DHGE_S38_TABLE lapsed 37 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_44 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_44_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_44
+			set_variable = { DHGE_s38_since_44 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_44 < 1 } }
+			set_variable = { DHGE_s38_since_44 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_44 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_44
+			set_variable = { DHGE_s38_since_44 = 0 }
+			set_country_flag = DHGE_s38_had_44
+			DHGE_s38_default_44_effect = yes
+			log = "DHGE_S38_TABLE lapsed 44 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_47 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_47_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_47
+			set_variable = { DHGE_s38_since_47 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_47 < 1 } }
+			set_variable = { DHGE_s38_since_47 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_47 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_47
+			set_variable = { DHGE_s38_since_47 = 0 }
+			set_country_flag = DHGE_s38_had_47
+			DHGE_s38_default_47_effect = yes
+			log = "DHGE_S38_TABLE lapsed 47 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_51 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_51_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_51
+			set_variable = { DHGE_s38_since_51 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_51 < 1 } }
+			set_variable = { DHGE_s38_since_51 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_51 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_51
+			set_variable = { DHGE_s38_since_51 = 0 }
+			set_country_flag = DHGE_s38_had_51
+			DHGE_s38_default_51_effect = yes
+			log = "DHGE_S38_TABLE lapsed 51 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_92 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_92_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_92
+			set_variable = { DHGE_s38_since_92 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_92 < 1 } }
+			set_variable = { DHGE_s38_since_92 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_92 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_92
+			set_variable = { DHGE_s38_since_92 = 0 }
+			set_country_flag = DHGE_s38_had_92
+			DHGE_s38_default_92_effect = yes
+			log = "DHGE_S38_TABLE lapsed 92 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_54 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_54_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_54
+			set_variable = { DHGE_s38_since_54 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_54 < 1 } }
+			set_variable = { DHGE_s38_since_54 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_54 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_54
+			set_variable = { DHGE_s38_since_54 = 0 }
+			set_country_flag = DHGE_s38_had_54
+			DHGE_s38_default_54_effect = yes
+			log = "DHGE_S38_TABLE lapsed 54 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_93 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_93_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_93
+			set_variable = { DHGE_s38_since_93 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_93 < 1 } }
+			set_variable = { DHGE_s38_since_93 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_93 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_93
+			set_variable = { DHGE_s38_since_93 = 0 }
+			set_country_flag = DHGE_s38_had_93
+			DHGE_s38_default_93_effect = yes
+			log = "DHGE_S38_TABLE lapsed 93 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_55 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_55_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_55
+			set_variable = { DHGE_s38_since_55 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_55 < 1 } }
+			set_variable = { DHGE_s38_since_55 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_55 < DHGE_s38_lapse_two } }
+			clr_country_flag = DHGE_s38_want_55
+			set_variable = { DHGE_s38_since_55 = 0 }
+			set_country_flag = DHGE_s38_had_55
+			DHGE_s38_default_55_effect = yes
+			log = "DHGE_S38_TABLE lapsed 55 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_30 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_30_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_30
+			set_variable = { DHGE_s38_since_30 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_30 < 1 } }
+			set_variable = { DHGE_s38_since_30 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_30 < DHGE_s38_lapse_three } }
+			clr_country_flag = DHGE_s38_want_30
+			set_variable = { DHGE_s38_since_30 = 0 }
+			set_country_flag = DHGE_s38_had_30
+			DHGE_s38_default_30_effect = yes
+			log = "DHGE_S38_TABLE lapsed 30 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_32 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_32_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_32
+			set_variable = { DHGE_s38_since_32 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_32 < 1 } }
+			set_variable = { DHGE_s38_since_32 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_32 < DHGE_s38_lapse_two } }
+			clr_country_flag = DHGE_s38_want_32
+			set_variable = { DHGE_s38_since_32 = 0 }
+			set_country_flag = DHGE_s38_had_32
+			DHGE_s38_default_32_effect = yes
+			log = "DHGE_S38_TABLE lapsed 32 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_85 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_85_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_85
+			set_variable = { DHGE_s38_since_85 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_85 < 1 } }
+			set_variable = { DHGE_s38_since_85 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_85 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_85
+			set_variable = { DHGE_s38_since_85 = 0 }
+			set_country_flag = DHGE_s38_had_85
+			DHGE_s38_default_85_effect = yes
+			log = "DHGE_S38_TABLE lapsed 85 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_34 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_34_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_34
+			set_variable = { DHGE_s38_since_34 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_34 < 1 } }
+			set_variable = { DHGE_s38_since_34 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_34 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_34
+			set_variable = { DHGE_s38_since_34 = 0 }
+			set_country_flag = DHGE_s38_had_34
+			DHGE_s38_default_34_effect = yes
+			log = "DHGE_S38_TABLE lapsed 34 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_35 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_35_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_35
+			set_variable = { DHGE_s38_since_35 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_35 < 1 } }
+			set_variable = { DHGE_s38_since_35 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_35 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_35
+			set_variable = { DHGE_s38_since_35 = 0 }
+			set_country_flag = DHGE_s38_had_35
+			DHGE_s38_default_35_effect = yes
+			log = "DHGE_S38_TABLE lapsed 35 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_36 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_36_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_36
+			set_variable = { DHGE_s38_since_36 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_36 < 1 } }
+			set_variable = { DHGE_s38_since_36 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_36 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_36
+			set_variable = { DHGE_s38_since_36 = 0 }
+			set_country_flag = DHGE_s38_had_36
+			DHGE_s38_default_36_effect = yes
+			log = "DHGE_S38_TABLE lapsed 36 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_42 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_42_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_42
+			set_variable = { DHGE_s38_since_42 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_42 < 1 } }
+			set_variable = { DHGE_s38_since_42 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_42 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_42
+			set_variable = { DHGE_s38_since_42 = 0 }
+			set_country_flag = DHGE_s38_had_42
+			DHGE_s38_default_42_effect = yes
+			log = "DHGE_S38_TABLE lapsed 42 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_49 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_49_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_49
+			set_variable = { DHGE_s38_since_49 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_49 < 1 } }
+			set_variable = { DHGE_s38_since_49 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_49 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_49
+			set_variable = { DHGE_s38_since_49 = 0 }
+			set_country_flag = DHGE_s38_had_49
+			DHGE_s38_default_49_effect = yes
+			log = "DHGE_S38_TABLE lapsed 49 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_50 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_50_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_50
+			set_variable = { DHGE_s38_since_50 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_50 < 1 } }
+			set_variable = { DHGE_s38_since_50 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_50 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_50
+			set_variable = { DHGE_s38_since_50 = 0 }
+			set_country_flag = DHGE_s38_had_50
+			DHGE_s38_default_50_effect = yes
+			log = "DHGE_S38_TABLE lapsed 50 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_82 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_82_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_82
+			set_variable = { DHGE_s38_since_82 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_82 < 1 } }
+			set_variable = { DHGE_s38_since_82 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_82 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_82
+			set_variable = { DHGE_s38_since_82 = 0 }
+			set_country_flag = DHGE_s38_had_82
+			DHGE_s38_default_82_effect = yes
+			log = "DHGE_S38_TABLE lapsed 82 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_83 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_83_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_83
+			set_variable = { DHGE_s38_since_83 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_83 < 1 } }
+			set_variable = { DHGE_s38_since_83 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_83 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_83
+			set_variable = { DHGE_s38_since_83 = 0 }
+			set_country_flag = DHGE_s38_had_83
+			DHGE_s38_default_83_effect = yes
+			log = "DHGE_S38_TABLE lapsed 83 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_94 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_94_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_94
+			set_variable = { DHGE_s38_since_94 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_94 < 1 } }
+			set_variable = { DHGE_s38_since_94 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_94 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_94
+			set_variable = { DHGE_s38_since_94 = 0 }
+			set_country_flag = DHGE_s38_had_94
+			DHGE_s38_default_94_effect = yes
+			log = "DHGE_S38_TABLE lapsed 94 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_95 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_95_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_95
+			set_variable = { DHGE_s38_since_95 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_95 < 1 } }
+			set_variable = { DHGE_s38_since_95 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_95 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_95
+			set_variable = { DHGE_s38_since_95 = 0 }
+			set_country_flag = DHGE_s38_had_95
+			DHGE_s38_default_95_effect = yes
+			log = "DHGE_S38_TABLE lapsed 95 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_96 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_96_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_96
+			set_variable = { DHGE_s38_since_96 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_96 < 1 } }
+			set_variable = { DHGE_s38_since_96 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_96 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_96
+			set_variable = { DHGE_s38_since_96 = 0 }
+			set_country_flag = DHGE_s38_had_96
+			DHGE_s38_default_96_effect = yes
+			log = "DHGE_S38_TABLE lapsed 96 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_97 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_97_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_97
+			set_variable = { DHGE_s38_since_97 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_97 < 1 } }
+			set_variable = { DHGE_s38_since_97 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_97 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_97
+			set_variable = { DHGE_s38_since_97 = 0 }
+			set_country_flag = DHGE_s38_had_97
+			DHGE_s38_default_97_effect = yes
+			log = "DHGE_S38_TABLE lapsed 97 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_98 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_98_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_98
+			set_variable = { DHGE_s38_since_98 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_98 < 1 } }
+			set_variable = { DHGE_s38_since_98 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_98 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_98
+			set_variable = { DHGE_s38_since_98 = 0 }
+			set_country_flag = DHGE_s38_had_98
+			DHGE_s38_default_98_effect = yes
+			log = "DHGE_S38_TABLE lapsed 98 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_99 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_99_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_99
+			set_variable = { DHGE_s38_since_99 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_99 < 1 } }
+			set_variable = { DHGE_s38_since_99 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_99 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_99
+			set_variable = { DHGE_s38_since_99 = 0 }
+			set_country_flag = DHGE_s38_had_99
+			DHGE_s38_default_99_effect = yes
+			log = "DHGE_S38_TABLE lapsed 99 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_68 }
+		if = {
+			limit = { NOT = { DHGE_s38_ok_68_trigger = yes } }
+			clr_country_flag = DHGE_s38_want_68
+			set_variable = { DHGE_s38_since_68 = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_68 < 1 } }
+			set_variable = { DHGE_s38_since_68 = DHGE_s38_day }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_since_68 < DHGE_s38_lapse_six } }
+			clr_country_flag = DHGE_s38_want_68
+			set_variable = { DHGE_s38_since_68 = 0 }
+			set_country_flag = DHGE_s38_had_68
+			DHGE_s38_default_68_effect = yes
+			log = "DHGE_S38_TABLE lapsed 68 day=[?DHGE_s38_day] date=[GetDateText]"
+		}
+	}
+}
+
+# ---- Opening, once, 7 October 1:00
+
+DHGE_s38_open_table_effect = {
+	if = {
+		limit = {
+			DHGE_s38_coup_done = yes
+			NOT = { has_country_flag = DHGE_s38_table_open }
+			NOT = { has_country_flag = DHGE_s38_table_closed }
+		}
+		set_country_flag = DHGE_s38_table_open
+		set_variable = { DHGE_s38_day0 = global.num_days }
+		subtract_from_variable = { DHGE_s38_day0 = 9 }
+		set_variable = { DHGE_s38_day = 9 }
+		set_variable = { DHGE_s38_left = 81 }
+		set_variable = { DHGE_s38_shown_today = 0 }
+		set_variable = { DHGE_s38_page = 1 }
+		set_variable = { DHGE_s38_sel = 0 }
+		set_variable = { DHGE_s38_sel_state = 0 }
+		set_variable = { DHGE_s38_sel_sent = 0 }
+		# The exchange has its own staff again: calls that were not made are gone.
+		set_variable = { DHGE_s38_calls = 0 }
+		set_variable = { DHGE_s38_gau_shut = 0 }
+		set_variable = { DHGE_s38_oath = 0 }
+		set_variable = { DHGE_s38_next_monday = 12 }
+		set_variable = { DHGE_s38_next_drift = 19 }
+		set_variable = { DHGE_s38_m7_day = 85 }
+		# Goering was asked to wait (.21b). His week began on 1 October and no Monday settlement fell into it.
+		if = {
+			limit = { has_country_flag = DHGE_s38_gor_frozen }
+			set_country_flag = DHGE_s38_gor_skip
+		}
+		# Draws what Prague thinks and moves the mission of the war over to this category.
+		DHGE_s38_draw_stance_effect = yes
+		if = {
+			limit = { has_war_with = CZE }
+			DHGE_s38_war_month_effect = yes
+		}
+		if = {
+			limit = { NOT = { DHGE_s38_cabinet = yes } }
+			activate_mission = DHGE_s38_m_ten_days
+		}
+		log = "DHGE_S38_TABLE opened obey=[?DHGE_s38_obey] credit=[?DHGE_s38_credit] border=[?DHGE_s38_border] gor=[?DHGE_s38_gor_stage] ss=[?DHGE_s38_ss_stage] date=[GetDateText]"
+	}
+}
+
+# ---- The daily tick, 1:00. The caller, .910, books the next one.
+
+DHGE_s38_table_day_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_s38_table_open } }
+		DHGE_s38_open_table_effect = yes
+	}
+	else = {
+		set_variable = { DHGE_s38_day = global.num_days }
+		subtract_from_variable = { DHGE_s38_day = DHGE_s38_day0 }
+		set_variable = { DHGE_s38_left = 90 }
+		if = {
+			limit = { has_country_flag = DHGE_s38_caretaker }
+			set_variable = { DHGE_s38_left = 150 }
+		}
+		subtract_from_variable = { DHGE_s38_left = DHGE_s38_day }
+		clamp_variable = { var = DHGE_s38_left min = 0 max = 150 }
+		set_variable = { DHGE_s38_shown_today = 0 }
+	}
+	if = {
+		limit = { NOT = { DHGE_s38_table_ended_trigger = yes } }
+		DHGE_s38_sudeten_daily_effect = yes
+		# M9 M10 M11, and the windows that hang on a number. On the first day also what the nine receipts lead to.
+		DHGE_s38_conditions_effect = yes
+	}
+	if = {
+		limit = { NOT = { DHGE_s38_table_ended_trigger = yes } }
+		DHGE_s38_table_calendar_effect = yes
+		if = {
+			limit = { NOT = { check_variable = { DHGE_s38_day < DHGE_s38_next_monday } } }
+			add_to_variable = { DHGE_s38_next_monday = 7 }
+			DHGE_s38_monday_effect = yes
+		}
+		DHGE_s38_m7_check_effect = yes
+		DHGE_s38_m8_check_effect = yes
+		DHGE_s38_seat_check_effect = yes
+		DHGE_s38_table_lapse_effect = yes
+		DHGE_s38_needs_effect = yes
+	}
+	DHGE_s38_table_settle_effect = yes
+}
+
+# Requests that hang on the date only. 14 and 28 have a second part at noon, in .911.
+DHGE_s38_table_calendar_effect = {
+	if = {
+		limit = { check_variable = { DHGE_s38_day = 9 } }
+		set_country_flag = DHGE_s38_want_28
+		set_country_flag = DHGE_s38_want_29
+		set_country_flag = DHGE_s38_want_30
+		if = { limit = { has_war_with = CZE } set_country_flag = DHGE_s38_want_74 }
+	}
+	else_if = {
+		# Prague's answer when the paper of 21 September has been dealt with, its question otherwise.
+		limit = { check_variable = { DHGE_s38_day = 10 } }
+		if = {
+			limit = { check_variable = { DHGE_s38_offer > 0 } }
+			set_country_flag = DHGE_s38_want_131
+		}
+		else = {
+			set_country_flag = DHGE_s38_want_31
+		}
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_day = 11 } }
+		set_country_flag = DHGE_s38_want_32
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_day = 12 } }
+		set_country_flag = DHGE_s38_want_59
+		if = {
+			limit = {
+				NOT = { has_country_flag = DHGE_s38_drawer_done }
+				NOT = { has_active_mission = DHGE_s38_m_midnight_29 }
+			}
+			activate_mission = DHGE_s38_m_midnight_29
+		}
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_day = 13 } }
+		set_country_flag = DHGE_s38_want_85
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_day = 15 } }
+		set_country_flag = DHGE_s38_want_34
+	}
+	else_if = {
+		# While Halder acts as chancellor the two letters come first and the lawyers wait a day.
+		limit = { check_variable = { DHGE_s38_day = 16 } }
+		if = {
+			limit = { has_country_flag = DHGE_s38_halder_acting }
+			set_country_flag = DHGE_s38_want_37
+		}
+		else = {
+			set_country_flag = DHGE_s38_want_35
+		}
+		if = { limit = { has_war_with = CZE } set_country_flag = DHGE_s38_want_74 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_day = 17 } }
+		if = {
+			limit = { NOT = { has_country_flag = DHGE_s38_had_35 } }
+			set_country_flag = DHGE_s38_want_35
+		}
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_day = 19 } }
+		set_country_flag = DHGE_s38_want_36
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_day = 21 } }
+		if = {
+			limit = { NOT = { has_country_flag = DHGE_s38_had_37 } }
+			set_country_flag = DHGE_s38_want_37
+		}
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_day = 23 } }
+		if = { limit = { has_war_with = CZE } set_country_flag = DHGE_s38_want_74 }
+	}
+	else_if = {
+		# M5. With the office closed in time there is nothing to sign and no train; .42 comes on its own day, the 31st.
+		limit = { check_variable = { DHGE_s38_day = 28 } }
+		if = {
+			limit = { has_country_flag = DHGE_s38_drawer_done }
+			DHGE_s38_settle_m5_effect = yes
+		}
+		else = {
+			set_country_flag = DHGE_s38_want_41
+		}
+		if = {
+			limit = { NOT = { has_active_mission = DHGE_s38_m_november_nine } }
+			activate_mission = DHGE_s38_m_november_nine
+		}
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_day = 31 } }
+		if = {
+			limit = { NOT = { has_country_flag = DHGE_s38_had_42 } }
+			set_country_flag = DHGE_s38_want_42
+		}
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_day = 39 } }
+		if = { limit = { has_war_with = CZE } DHGE_s38_war_month_effect = yes }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_day = 42 } }
+		DHGE_s38_settle_m6_effect = yes
+		set_country_flag = DHGE_s38_want_46
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_day = 43 } }
+		set_country_flag = DHGE_s38_want_47
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_day = 45 } }
+		DHGE_s38_start_m7_effect = yes
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_day = 55 } }
+		set_country_flag = DHGE_s38_want_49
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_day = 63 } }
+		set_country_flag = DHGE_s38_want_50
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_day = 80 } }
+		set_country_flag = DHGE_s38_want_53
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_day = 84 } }
+		if = {
+			limit = {
+				has_completed_focus = DHGE_GER_s38_to_london
+				NOT = { has_country_flag = DHGE_s38_had_54 }
+			}
+			set_country_flag = DHGE_s38_want_54
+		}
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_day = 86 } }
+		if = {
+			limit = { check_variable = { DHGE_s38_gor_stage > 0 } }
+			set_country_flag = DHGE_s38_want_93
+		}
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_day = 87 } }
+		set_country_flag = DHGE_s38_want_55
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_day = 90 } }
+		set_country_flag = DHGE_s38_want_56
+	}
+	else_if = {
+		limit = { has_country_flag = DHGE_s38_caretaker check_variable = { DHGE_s38_day = 98 } }
+		set_country_flag = DHGE_s38_want_96
+	}
+	else_if = {
+		limit = { has_country_flag = DHGE_s38_caretaker check_variable = { DHGE_s38_day = 110 } }
+		set_country_flag = DHGE_s38_want_97
+	}
+	else_if = {
+		limit = { has_country_flag = DHGE_s38_caretaker check_variable = { DHGE_s38_day = 124 } }
+		set_country_flag = DHGE_s38_want_98
+	}
+	else_if = {
+		limit = { has_country_flag = DHGE_s38_caretaker check_variable = { DHGE_s38_day = 138 } }
+		set_country_flag = DHGE_s38_want_99
+	}
+	else_if = {
+		limit = { has_country_flag = DHGE_s38_caretaker check_variable = { DHGE_s38_day = 150 } }
+		set_country_flag = DHGE_s38_want_56
+	}
+	# The office was closed before the letter could come: M5 is won that morning. From day 28 on the letter is asked for, and
+	# its answer decides (.41), whatever becomes of the office in the meantime.
+	if = {
+		limit = {
+			has_country_flag = DHGE_s38_drawer_done
+			has_active_mission = DHGE_s38_m_midnight_29
+			check_variable = { DHGE_s38_day < 28 }
+		}
+		DHGE_s38_settle_m5_effect = yes
+	}
+	# The request lapsed because the trial was won or lost while it waited: decide again.
+	if = {
+		limit = {
+			has_country_flag = DHGE_s38_court_called
+			check_variable = { DHGE_s38_day < 90 }
+			NOT = { has_country_flag = DHGE_s38_want_51 }
+			NOT = { has_country_flag = DHGE_s38_want_92 }
+			NOT = { has_country_flag = DHGE_s38_had_51 }
+			NOT = { has_country_flag = DHGE_s38_had_92 }
+			check_variable = { DHGE_s38_a_51 < 1 }
+			check_variable = { DHGE_s38_a_92 < 1 }
+		}
+		clr_country_flag = DHGE_s38_court_called
+	}
+	# Day 67: the open trial if focus 10a is done, the inquiry into the files if nobody works on it. A trial that is still
+	# being prepared is waited for, at the longest until day 77.
+	if = {
+		limit = {
+			check_variable = { DHGE_s38_day > 66 }
+			NOT = { has_country_flag = DHGE_s38_court_called }
+			OR = {
+				check_variable = { DHGE_s38_day > 76 }
+				has_completed_focus = DHGE_GER_s38_open_trial
+				NOT = { has_country_flag = DHGE_s38_outcome_alive }
+				NOT = { focus_progress = { focus = DHGE_GER_s38_open_trial progress > 0 } }
+			}
+		}
+		set_country_flag = DHGE_s38_court_called
+		if = {
+			limit = {
+				has_completed_focus = DHGE_GER_s38_open_trial
+				has_country_flag = DHGE_s38_outcome_alive
+			}
+			set_country_flag = DHGE_s38_want_51
+		}
+		else = {
+			set_country_flag = DHGE_s38_want_92
+		}
+	}
+}
+
+# From .911, 12 October 12:00: the ten days are over (M3).
+DHGE_s38_table_noon_14_effect = {
+	DHGE_s38_settle_m3_effect = yes
+	set_country_flag = DHGE_s38_want_33
+	DHGE_s38_table_settle_effect = yes
+}
+
+# From .911, 26 October 12:00: every command that is blank or still waits makes up its mind. Half of them obey, 65 % once
+# Berlin has more than 49 obedience. The others refuse in the open, which is the start or the renewal of M10.
+DHGE_s38_table_noon_28_effect = {
+	set_variable = { DHGE_s38_dice_obey = 50 }
+	if = {
+		limit = { check_variable = { DHGE_s38_obey > 49 } }
+		set_variable = { DHGE_s38_dice_obey = 65 }
+	}
+	set_variable = { DHGE_s38_dice_refuse = 100 }
+	subtract_from_variable = { DHGE_s38_dice_refuse = DHGE_s38_dice_obey }
+	clamp_variable = { var = DHGE_s38_dice_obey min = 5 max = 95 }
+	clamp_variable = { var = DHGE_s38_dice_refuse min = 5 max = 95 }
+	if = {
+		limit = { check_variable = { DHGE_s38_r2 < 2 } }
+		DHGE_s38_undecided_roll_effect = yes
+		if = {
+			limit = { check_variable = { DHGE_s38_new = 3 } }
+			set_country_flag = DHGE_s38_mutiny_2
+		}
+		set_temp_variable = { DHGE_s38_which = 2 }
+		DHGE_s38_set_receipt_effect = yes
+	}
+	if = {
+		limit = { check_variable = { DHGE_s38_r3 < 2 } }
+		DHGE_s38_undecided_roll_effect = yes
+		if = {
+			limit = { check_variable = { DHGE_s38_new = 3 } }
+			set_country_flag = DHGE_s38_mutiny_3
+		}
+		set_temp_variable = { DHGE_s38_which = 3 }
+		DHGE_s38_set_receipt_effect = yes
+	}
+	if = {
+		limit = { check_variable = { DHGE_s38_r4 < 2 } }
+		DHGE_s38_undecided_roll_effect = yes
+		if = {
+			limit = { check_variable = { DHGE_s38_new = 3 } }
+			set_country_flag = DHGE_s38_mutiny_4
+		}
+		set_temp_variable = { DHGE_s38_which = 4 }
+		DHGE_s38_set_receipt_effect = yes
+	}
+	if = {
+		limit = { check_variable = { DHGE_s38_r5 < 2 } }
+		DHGE_s38_undecided_roll_effect = yes
+		if = {
+			limit = { check_variable = { DHGE_s38_new = 3 } }
+			set_country_flag = DHGE_s38_mutiny_5
+		}
+		set_temp_variable = { DHGE_s38_which = 5 }
+		DHGE_s38_set_receipt_effect = yes
+	}
+	if = {
+		limit = { check_variable = { DHGE_s38_r6 < 2 } }
+		DHGE_s38_undecided_roll_effect = yes
+		if = {
+			limit = { check_variable = { DHGE_s38_new = 3 } }
+			set_country_flag = DHGE_s38_mutiny_6
+		}
+		set_temp_variable = { DHGE_s38_which = 6 }
+		DHGE_s38_set_receipt_effect = yes
+	}
+	if = {
+		limit = { check_variable = { DHGE_s38_r7 < 2 } }
+		DHGE_s38_undecided_roll_effect = yes
+		if = {
+			limit = { check_variable = { DHGE_s38_new = 3 } }
+			set_country_flag = DHGE_s38_mutiny_7
+		}
+		set_temp_variable = { DHGE_s38_which = 7 }
+		DHGE_s38_set_receipt_effect = yes
+	}
+	if = {
+		limit = { check_variable = { DHGE_s38_r8 < 2 } }
+		DHGE_s38_undecided_roll_effect = yes
+		if = {
+			limit = { check_variable = { DHGE_s38_new = 3 } }
+			set_country_flag = DHGE_s38_mutiny_8
+		}
+		set_temp_variable = { DHGE_s38_which = 8 }
+		DHGE_s38_set_receipt_effect = yes
+	}
+	if = {
+		limit = { check_variable = { DHGE_s38_r9 < 2 } }
+		DHGE_s38_undecided_roll_effect = yes
+		if = {
+			limit = { check_variable = { DHGE_s38_new = 3 } }
+			set_country_flag = DHGE_s38_mutiny_9
+		}
+		set_temp_variable = { DHGE_s38_which = 9 }
+		DHGE_s38_set_receipt_effect = yes
+	}
+	DHGE_s38_mutiny_watch_effect = yes
+	log = "DHGE_S38_TABLE undecided closed chance=[?DHGE_s38_dice_obey] mutiny=[?DHGE_s38_m10_count] obey=[?DHGE_s38_obey] date=[GetDateText]"
+	DHGE_s38_table_settle_effect = yes
+}
+
+DHGE_s38_undecided_roll_effect = {
+	random_list = {
+		seed = random
+		DHGE_s38_dice_obey = { set_temp_variable = { DHGE_s38_new = 2 } }
+		DHGE_s38_dice_refuse = { set_temp_variable = { DHGE_s38_new = 3 } }
+	}
+}
+
+# ---- Monday
+
+# Focuses that end on the same day have already counted. The board reads the same three triggers for "next Monday".
+DHGE_s38_monday_effect = {
+	set_variable = { DHGE_s38_agenda = 2 }
+	if = {
+		limit = { DHGE_s38_gor_up_trigger = yes }
+		add_to_variable = { DHGE_s38_gor_stage = 1 }
+	}
+	else_if = {
+		limit = { DHGE_s38_gor_down_trigger = yes }
+		add_to_variable = { DHGE_s38_gor_stage = -1 }
+		# Back to writing letters to the generals.
+		if = {
+			limit = { check_variable = { DHGE_s38_gor_stage = 1 } }
+			add_to_variable = { DHGE_s38_obey = -2 }
+		}
+	}
+	clr_country_flag = DHGE_s38_gor_skip
+	if = {
+		limit = { DHGE_s38_ss_up_trigger = yes }
+		add_to_variable = { DHGE_s38_ss_stage = 1 }
+	}
+	clr_country_flag = DHGE_s38_barracks_isolated
+	DHGE_s38_sudeten_monday_effect = yes
+	# The emergency wears off: every second Monday.
+	if = {
+		limit = { NOT = { check_variable = { DHGE_s38_day < DHGE_s38_next_drift } } }
+		add_to_variable = { DHGE_s38_next_drift = 14 }
+		if = {
+			limit = { check_variable = { DHGE_s38_obey > 59 } }
+			add_to_variable = { DHGE_s38_obey = -3 }
+		}
+	}
+	DHGE_s38_stage_spirits_effect = yes
+	DHGE_s38_seat_check_effect = yes
+	log = "DHGE_S38_TABLE monday day=[?DHGE_s38_day] obey=[?DHGE_s38_obey] credit=[?DHGE_s38_credit] border=[?DHGE_s38_border] gor=[?DHGE_s38_gor_stage] ss=[?DHGE_s38_ss_stage] seats=[?DHGE_s38_seat_gs] [?DHGE_s38_seat_wk3] [?DHGE_s38_seat_ost] [?DHGE_s38_seat_civ] date=[GetDateText]"
+}
+
+# What the stages of the two opponents mean on the map.
+DHGE_s38_stage_spirits_effect = {
+	if = {
+		limit = { check_variable = { DHGE_s38_gor_stage > 1 } NOT = { DHGE_s38_table_ended_trigger = yes } }
+		if = { limit = { NOT = { has_idea = DHGE_s38_air_grounded } } add_ideas = DHGE_s38_air_grounded }
+	}
+	else_if = {
+		limit = { has_idea = DHGE_s38_air_grounded }
+		remove_ideas = DHGE_s38_air_grounded
+	}
+	if = {
+		limit = { check_variable = { DHGE_s38_ss_stage > 3 } NOT = { DHGE_s38_table_ended_trigger = yes } }
+		if = { limit = { NOT = { has_idea = DHGE_s38_ss_in_the_open } } add_ideas = DHGE_s38_ss_in_the_open }
+	}
+	else_if = {
+		limit = { has_idea = DHGE_s38_ss_in_the_open }
+		remove_ideas = DHGE_s38_ss_in_the_open
+	}
+}
+
+# ---- Numbers of the table itself
+
+# A war eats more than the drill it replaced.
+DHGE_s38_war_month_effect = {
+	set_temp_variable = { DHGE_s38_debt_change = 2 }
+	set_temp_variable = { DHGE_s38_debt_reason = 21 }
+	DHGE_s38_debt_effect = yes
+}
+
+# ---- Missions. They only show a deadline; the tick or an answer settles them.
+
+# November 9: M6. A lost one means shooting in six cities and 60 more days of martial law.
+DHGE_s38_settle_m6_effect = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = DHGE_s38_m6_won }
+			NOT = { has_country_flag = DHGE_s38_m6_lost }
+		}
+		if = {
+			limit = { DHGE_s38_m6_ready_trigger = yes }
+			set_country_flag = DHGE_s38_m6_won
+			add_to_variable = { DHGE_s38_obey = 5 }
+			log = "DHGE_S38_TABLE M6 won obey=[?DHGE_s38_obey] ss=[?DHGE_s38_ss_stage] gau=[?DHGE_s38_gau_shut] date=[GetDateText]"
+		}
+		else = {
+			set_country_flag = DHGE_s38_m6_lost
+			if = {
+				limit = { has_idea = DHGE_s38_martial_law }
+				remove_ideas = DHGE_s38_martial_law
+			}
+			add_timed_idea = { idea = DHGE_s38_martial_law days = 60 }
+			log = "DHGE_S38_TABLE M6 lost obey=[?DHGE_s38_obey] ss=[?DHGE_s38_ss_stage] gau=[?DHGE_s38_gau_shut] date=[GetDateText]"
+		}
+	}
+}
+
+# The bar of M7 is as long as the time to its day, which .63 can move.
+DHGE_s38_start_m7_effect = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = DHGE_s38_m7_won }
+			NOT = { has_country_flag = DHGE_s38_m7_lost }
+			check_variable = { DHGE_s38_day < DHGE_s38_m7_day }
+		}
+		if = {
+			limit = { has_active_mission = DHGE_s38_m_year_end_bill }
+			remove_mission = DHGE_s38_m_year_end_bill
+		}
+		set_variable = { DHGE_s38_m7_time = DHGE_s38_m7_day }
+		subtract_from_variable = { DHGE_s38_m7_time = DHGE_s38_day }
+		activate_mission = DHGE_s38_m_year_end_bill
+	}
+}
+
+# The year-end account, on DHGE_s38_m7_day. London's answer (.54) of the day before is waited for, two days at most.
+DHGE_s38_m7_check_effect = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = DHGE_s38_m7_won }
+			NOT = { has_country_flag = DHGE_s38_m7_lost }
+			NOT = { check_variable = { DHGE_s38_day < DHGE_s38_m7_day } }
+		}
+		set_temp_variable = { DHGE_s38_m7_last = DHGE_s38_m7_day }
+		add_to_temp_variable = { DHGE_s38_m7_last = 2 }
+		if = {
+			limit = {
+				check_variable = { DHGE_s38_day < DHGE_s38_m7_last }
+				OR = {
+					has_country_flag = DHGE_s38_want_54
+					check_variable = { DHGE_s38_open = 1054 }
+				}
+			}
+			log = "DHGE_S38_TABLE M7 waits for London date=[GetDateText]"
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_ger_mefo_debt < 66 } }
+			set_country_flag = DHGE_s38_m7_won
+			log = "DHGE_S38_TABLE M7 won debt=[?DHGE_ger_mefo_debt] date=[GetDateText]"
+		}
+		else = {
+			set_country_flag = DHGE_s38_m7_lost
+			set_country_flag = DHGE_s38_want_73
+			log = "DHGE_S38_TABLE M7 lost debt=[?DHGE_ger_mefo_debt] date=[GetDateText]"
+		}
+	}
+}
+
+# M8 runs only while a lie is out: to day 37, or as many days less as the foreign reporters have taken from it
+# (DHGE_s38_lie_short). It ends with the truth, or with somebody else telling it (.44).
+DHGE_s38_m8_check_effect = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = DHGE_s38_m8_won }
+			NOT = { has_country_flag = DHGE_s38_m8_lost }
+		}
+		set_variable = { DHGE_s38_m8_time = 37 }
+		subtract_from_variable = { DHGE_s38_m8_time = DHGE_s38_lie_short }
+		subtract_from_variable = { DHGE_s38_m8_time = DHGE_s38_day }
+		if = {
+			limit = {
+				OR = {
+					has_country_flag = DHGE_s38_want_44
+					has_country_flag = DHGE_s38_had_44
+					AND = {
+						DHGE_s38_lied = yes
+						check_variable = { DHGE_s38_m8_time < 1 }
+					}
+				}
+			}
+			set_country_flag = DHGE_s38_m8_lost
+			if = {
+				limit = { NOT = { has_country_flag = DHGE_s38_had_44 } }
+				set_country_flag = DHGE_s38_want_44
+			}
+			log = "DHGE_S38_TABLE M8 lost date=[GetDateText]"
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_confessed }
+			set_country_flag = DHGE_s38_m8_won
+			log = "DHGE_S38_TABLE M8 won date=[GetDateText]"
+		}
+		else_if = {
+			limit = {
+				DHGE_s38_lied = yes
+				NOT = { has_active_mission = DHGE_s38_m_lie_expires }
+			}
+			activate_mission = DHGE_s38_m_lie_expires
+			log = "DHGE_S38_TABLE M8 start days=[?DHGE_s38_m8_time] date=[GetDateText]"
+		}
+		else_if = {
+			# The doctors answered for him, or nobody believes it any more: nothing is left to come out.
+			limit = {
+				NOT = { DHGE_s38_lied = yes }
+				has_active_mission = DHGE_s38_m_lie_expires
+			}
+			remove_mission = DHGE_s38_m_lie_expires
+		}
+	}
+}
+
+# Takes every settled mission off the screen, and all of them when the table is gone.
+DHGE_s38_sweep_missions_effect = {
+	if = {
+		limit = {
+			has_active_mission = DHGE_s38_m_ten_days
+			OR = { has_country_flag = DHGE_s38_m3_won has_country_flag = DHGE_s38_m3_lost DHGE_s38_table_ended_trigger = yes }
+		}
+		remove_mission = DHGE_s38_m_ten_days
+	}
+	if = {
+		limit = {
+			has_active_mission = DHGE_s38_m_midnight_29
+			OR = { has_country_flag = DHGE_s38_m5_won has_country_flag = DHGE_s38_m5_lost DHGE_s38_table_ended_trigger = yes }
+		}
+		remove_mission = DHGE_s38_m_midnight_29
+	}
+	if = {
+		limit = {
+			has_active_mission = DHGE_s38_m_november_nine
+			OR = { has_country_flag = DHGE_s38_m6_won has_country_flag = DHGE_s38_m6_lost DHGE_s38_table_ended_trigger = yes }
+		}
+		remove_mission = DHGE_s38_m_november_nine
+	}
+	if = {
+		limit = {
+			has_active_mission = DHGE_s38_m_year_end_bill
+			OR = { has_country_flag = DHGE_s38_m7_won has_country_flag = DHGE_s38_m7_lost DHGE_s38_table_ended_trigger = yes }
+		}
+		remove_mission = DHGE_s38_m_year_end_bill
+	}
+	if = {
+		limit = {
+			has_active_mission = DHGE_s38_m_lie_expires
+			OR = { has_country_flag = DHGE_s38_m8_won has_country_flag = DHGE_s38_m8_lost has_country_flag = DHGE_s38_had_44 DHGE_s38_table_ended_trigger = yes }
+		}
+		remove_mission = DHGE_s38_m_lie_expires
+	}
+}
+
+# ---- The four seats
+
+# Trust below 20: each seat comes to the table with it once. One a day at most, the next one on the following morning,
+# and none on day 90, which belongs to the name of the state.
+DHGE_s38_seat_check_effect = {
+	if = {
+		limit = {
+			NOT = { check_variable = { DHGE_s38_day = 90 } }
+			NOT = { check_variable = { DHGE_s38_seat_day = DHGE_s38_day } }
+		}
+		if = {
+			limit = {
+				check_variable = { DHGE_s38_seat_gs < 20 }
+				NOT = { has_country_flag = DHGE_s38_low_gs }
+				NOT = { has_country_flag = DHGE_s38_gs_left }
+			}
+			set_country_flag = DHGE_s38_low_gs
+			set_country_flag = DHGE_s38_want_60
+			set_variable = { DHGE_s38_seat_day = DHGE_s38_day }
+		}
+		else_if = {
+			limit = {
+				check_variable = { DHGE_s38_seat_wk3 < 20 }
+				NOT = { has_country_flag = DHGE_s38_low_wk3 }
+			}
+			set_country_flag = DHGE_s38_low_wk3
+			set_country_flag = DHGE_s38_want_61
+			set_variable = { DHGE_s38_seat_day = DHGE_s38_day }
+		}
+		else_if = {
+			limit = {
+				check_variable = { DHGE_s38_seat_ost < 20 }
+				NOT = { has_country_flag = DHGE_s38_low_ost }
+				NOT = { has_country_flag = DHGE_s38_ost_left }
+			}
+			set_country_flag = DHGE_s38_low_ost
+			set_country_flag = DHGE_s38_want_62
+			set_variable = { DHGE_s38_seat_day = DHGE_s38_day }
+		}
+		else_if = {
+			limit = {
+				check_variable = { DHGE_s38_seat_civ < 20 }
+				NOT = { has_country_flag = DHGE_s38_low_civ }
+			}
+			set_country_flag = DHGE_s38_low_civ
+			set_country_flag = DHGE_s38_want_63
+			set_variable = { DHGE_s38_seat_day = DHGE_s38_day }
+		}
+	}
+}
+
+# Nobody sits there any more, whatever a later event gives to that side.
+DHGE_s38_empty_chairs_effect = {
+	if = { limit = { has_country_flag = DHGE_s38_gs_left } set_variable = { DHGE_s38_seat_gs = 0 } }
+	if = { limit = { has_country_flag = DHGE_s38_ost_left } set_variable = { DHGE_s38_seat_ost = 0 } }
+}
+
+# Who pays for keeping somebody: the seat with the most trust among the other three. DHGE_s38_leaver (temp) is the seat
+# that is in question; 1 General Staff, 2 Third Military District, 3 Oster's people, 4 the civilians. An empty chair pays nothing.
+DHGE_s38_find_payer_effect = {
+	set_variable = { DHGE_s38_payer = 0 }
+	set_temp_variable = { DHGE_s38_best = -1 }
+	if = {
+		limit = {
+			NOT = { check_variable = { DHGE_s38_leaver = 1 } }
+			NOT = { has_country_flag = DHGE_s38_gs_left }
+			check_variable = { DHGE_s38_seat_gs > DHGE_s38_best }
+		}
+		set_temp_variable = { DHGE_s38_best = DHGE_s38_seat_gs }
+		set_variable = { DHGE_s38_payer = 1 }
+	}
+	if = {
+		limit = { NOT = { check_variable = { DHGE_s38_leaver = 2 } } check_variable = { DHGE_s38_seat_wk3 > DHGE_s38_best } }
+		set_temp_variable = { DHGE_s38_best = DHGE_s38_seat_wk3 }
+		set_variable = { DHGE_s38_payer = 2 }
+	}
+	if = {
+		limit = {
+			NOT = { check_variable = { DHGE_s38_leaver = 3 } }
+			NOT = { has_country_flag = DHGE_s38_ost_left }
+			check_variable = { DHGE_s38_seat_ost > DHGE_s38_best }
+		}
+		set_temp_variable = { DHGE_s38_best = DHGE_s38_seat_ost }
+		set_variable = { DHGE_s38_payer = 3 }
+	}
+	if = {
+		limit = { NOT = { check_variable = { DHGE_s38_leaver = 4 } } check_variable = { DHGE_s38_seat_civ > DHGE_s38_best } }
+		set_variable = { DHGE_s38_payer = 4 }
+	}
+}
+
+# The point of the agenda and the five of the seat that pays. The option itself sets the kept seat back to 25.
+DHGE_s38_pay_for_seat_effect = {
+	DHGE_s38_spend_agenda_effect = yes
+	if = {
+		limit = { check_variable = { DHGE_s38_payer = 1 } }
+		add_to_variable = { DHGE_s38_seat_gs = -5 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_payer = 2 } }
+		add_to_variable = { DHGE_s38_seat_wk3 = -5 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_payer = 3 } }
+		add_to_variable = { DHGE_s38_seat_ost = -5 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_payer = 4 } }
+		add_to_variable = { DHGE_s38_seat_civ = -5 }
+	}
+}
+
+# Halder goes. Without the General Staff no military government can be formed.
+DHGE_s38_default_60_effect = {
+	set_variable = { DHGE_s38_a_60 = 1 }
+	set_country_flag = DHGE_s38_gs_left
+	set_variable = { DHGE_s38_seat_gs = 0 }
+	if = {
+		limit = { has_idea = GER_Franz_Halder_CoStaff }
+		deactivate_advisor = GER_Franz_Halder_CoStaff
+	}
+	# .37 would bring his letter of resignation a second time.
+	if = {
+		limit = { check_variable = { DHGE_s38_a_37 = 0 } }
+		set_variable = { DHGE_s38_a_37 = 4 }
+		clr_country_flag = DHGE_s38_want_37
+	}
+}
+
+# The Third Military District makes its own arrests.
+DHGE_s38_default_61_effect = {
+	set_variable = { DHGE_s38_a_61 = 1 }
+	set_country_flag = DHGE_s38_wk3_alone
+	add_to_variable = { DHGE_s38_credit = -3 }
+	add_stability = -0.03
+}
+
+# The files are in the newspapers.
+DHGE_s38_default_62_effect = {
+	set_variable = { DHGE_s38_a_62 = 1 }
+	set_country_flag = DHGE_s38_files_abroad
+	add_to_variable = { DHGE_s38_credit = -12 }
+}
+
+# Schacht signs nothing more: the year-end account comes 20 days early, but not before three days from now. When it has
+# been settled already, offices wait for their money.
+DHGE_s38_default_63_effect = {
+	set_variable = { DHGE_s38_a_63 = 1 }
+	DHGE_s38_bill_sooner_effect = yes
+	if = {
+		limit = { check_variable = { DHGE_s38_m7_new > 0 } }
+		set_variable = { DHGE_s38_m7_day = DHGE_s38_m7_new }
+		if = {
+			limit = { has_active_mission = DHGE_s38_m_year_end_bill }
+			DHGE_s38_start_m7_effect = yes
+		}
+	}
+	else = {
+		add_political_power = -50
+	}
+}
+
+# DHGE_s38_m7_new is the day the account would move to, 0 when it is settled; DHGE_s38_m7_wait the days until then.
+DHGE_s38_bill_sooner_effect = {
+	set_variable = { DHGE_s38_m7_new = 0 }
+	set_variable = { DHGE_s38_m7_wait = 0 }
+	if = {
+		limit = {
+			NOT = { has_country_flag = DHGE_s38_m7_won }
+			NOT = { has_country_flag = DHGE_s38_m7_lost }
+			check_variable = { DHGE_s38_day < DHGE_s38_m7_day }
+		}
+		set_variable = { DHGE_s38_m7_new = DHGE_s38_day }
+		add_to_variable = { DHGE_s38_m7_new = 3 }
+		clamp_variable = { var = DHGE_s38_m7_new min = 65 max = 85 }
+		set_variable = { DHGE_s38_m7_wait = DHGE_s38_m7_new }
+		subtract_from_variable = { DHGE_s38_m7_wait = DHGE_s38_day }
+	}
+}

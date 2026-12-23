@@ -140,7 +140,7 @@ class Marker(unittest.TestCase):
         self.assertEqual([h.key for h in hooks], ["on_startup"], "only on_startup; zero on_daily")
         effects = [c for e in get_nodes(children_of(hooks[0]), "effect") for c in children_of(e)]
         got = [(n.key, {c.key: c.value for c in children_of(n)}) for n in effects]
-        self.assertEqual(got, [("set_variable", {MARKER: "2"}), ("add_to_variable", {DIRTY: "1"})])
+        self.assertEqual(got, [("set_variable", {MARKER: "3"}), ("add_to_variable", {DIRTY: "1"})])
 
     def test_marker_is_only_written_here(self) -> None:
         writers = []
@@ -191,7 +191,7 @@ class NoticeGui(unittest.TestCase):
         cvs = [c for n in nots for c in children_of(n) if c.key == "check_variable"]
         self.assertEqual(len(cvs), 1)
         kv = {c.key: c.value for c in children_of(cvs[0])}
-        self.assertEqual(kv, {"var": MARKER, "value": "2", "compare": "greater_than_or_equals"})
+        self.assertEqual(kv, {"var": MARKER, "value": "3", "compare": "greater_than_or_equals"})
 
     def test_every_click_dismisses_and_matches_a_button(self) -> None:
         effects = children_of(get_nodes(children_of(_sgui_window()), "effects")[0])

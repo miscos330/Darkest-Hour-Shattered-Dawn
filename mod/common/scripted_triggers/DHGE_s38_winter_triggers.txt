@@ -1,0 +1,128 @@
+# Winter events of the 1938 plot (.42 .44 .46 .47 .49 .50 .51 .92 .53 .54 .55 .82 .83). Scope: GER.
+# DHGE_s38_ok_<N>_trigger is asked by the table scheduler before it opens a window; false drops the request.
+
+# ---- shared conditions
+
+# The Polish Jews were put over the border in October, signed for or not. Bringing them back does not undo it.
+DHGE_s38_expulsion_trigger = {
+	OR = {
+		check_variable = { DHGE_s38_a_41 = 1 }
+		check_variable = { DHGE_s38_a_41 = 2 }
+	}
+}
+
+# Design book 6.3, third version: nothing happens in the night after 9 November.
+DHGE_s38_quiet_night_trigger = {
+	NOT = { DHGE_s38_expulsion_trigger = yes }
+	has_country_flag = DHGE_s38_m6_won
+	check_variable = { DHGE_s38_gau_shut > 1 }
+}
+
+# He is held and the open trial has begun. A rescue takes the flag away.
+DHGE_s38_trial_trigger = {
+	has_country_flag = DHGE_s38_outcome_alive
+	has_completed_focus = DHGE_GER_s38_open_trial
+}
+
+# .51: a second invention in November leaves only a closed court.
+DHGE_s38_trial_closed_trigger = {
+	check_variable = { DHGE_s38_a_44 = 3 }
+}
+
+# .51: focus 11 has fixed the list of witnesses and has already paid for it.
+DHGE_s38_witnesses_fixed_trigger = {
+	has_completed_focus = DHGE_GER_s38_officers_testify
+	NOT = { DHGE_s38_trial_closed_trigger = yes }
+}
+
+# .51: officers can be called now.
+DHGE_s38_officers_callable_trigger = {
+	NOT = { has_completed_focus = DHGE_GER_s38_officers_testify }
+	NOT = { DHGE_s38_trial_closed_trigger = yes }
+	NOT = { has_country_flag = DHGE_s38_promise_immunity }
+	check_variable = { DHGE_s38_credit > 54 }
+}
+
+# The decision sets the flag at once; the buyer comes with .83 three days later.
+DHGE_s38_shop_returned_trigger = {
+	has_country_flag = DHGE_s38_shop_returned
+}
+
+# ---- may the window open?
+
+DHGE_s38_ok_42_trigger = {
+	check_variable = { DHGE_s38_a_42 < 1 }
+}
+
+# A lie is still out: "the SS rose" (.5a), "the SS shot him" (.12b), or what the table counts as lied.
+DHGE_s38_ok_44_trigger = {
+	check_variable = { DHGE_s38_a_44 < 1 }
+	NOT = { has_country_flag = DHGE_s38_confessed }
+	OR = {
+		DHGE_s38_lied = yes
+		has_country_flag = DHGE_s38_after_blame
+		AND = {
+			has_country_flag = DHGE_s38_word_ss
+			NOT = { has_country_flag = DHGE_s38_after_admit }
+		}
+	}
+}
+
+DHGE_s38_ok_46_trigger = {
+	check_variable = { DHGE_s38_a_46 < 1 }
+}
+
+DHGE_s38_ok_47_trigger = {
+	check_variable = { DHGE_s38_a_47 < 1 }
+	NOT = { DHGE_s38_quiet_night_trigger = yes }
+}
+
+DHGE_s38_ok_49_trigger = {
+	check_variable = { DHGE_s38_a_49 < 1 }
+}
+
+DHGE_s38_ok_50_trigger = {
+	check_variable = { DHGE_s38_a_50 < 1 }
+}
+
+DHGE_s38_ok_51_trigger = {
+	check_variable = { DHGE_s38_a_51 < 1 }
+	check_variable = { DHGE_s38_a_92 < 1 }
+	DHGE_s38_trial_trigger = yes
+}
+
+DHGE_s38_ok_92_trigger = {
+	check_variable = { DHGE_s38_a_51 < 1 }
+	check_variable = { DHGE_s38_a_92 < 1 }
+	NOT = { DHGE_s38_trial_trigger = yes }
+}
+
+# Once, and once more while the caretaker government lets the army swear again.
+DHGE_s38_ok_53_trigger = {
+	OR = {
+		check_variable = { DHGE_s38_a_53 < 1 }
+		has_country_flag = DHGE_s38_caretaker
+	}
+}
+
+DHGE_s38_ok_54_trigger = {
+	check_variable = { DHGE_s38_a_54 < 1 }
+	has_completed_focus = DHGE_GER_s38_to_london
+	NOT = { has_war_with = ENG }
+}
+
+DHGE_s38_ok_55_trigger = {
+	check_variable = { DHGE_s38_a_55 < 1 }
+}
+
+DHGE_s38_ok_82_trigger = {
+	check_variable = { DHGE_s38_a_82 < 1 }
+	OR = {
+		has_country_flag = DHGE_s38_law_suspended
+		has_country_flag = DHGE_s38_law_repealed
+	}
+}
+
+DHGE_s38_ok_83_trigger = {
+	check_variable = { DHGE_s38_a_83 < 1 }
+}

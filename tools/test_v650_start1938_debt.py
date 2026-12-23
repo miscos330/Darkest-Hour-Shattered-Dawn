@@ -106,7 +106,7 @@ class TestWriter(unittest.TestCase):
         text = (MOD / EFFECTS).read_text(encoding="utf-8")
         table = text[text.index("# Reasons"):text.index(f"{self.NAME} = {{")]
         numbers = [int(n) for n in re.findall(r"(?:#|\t)(\d+) [a-zA-Z]", table)]
-        self.assertEqual(numbers, list(range(1, 22)))
+        self.assertEqual(numbers, [*range(1, 22), 30, 31])
 
 
 class TestReturn(unittest.TestCase):

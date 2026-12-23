@@ -1,0 +1,744 @@
+# The tree of the plotters' government, loaded by DHGE_s38_coup_settle_effect after a successful coup.
+# One chapter is 90 days and cost is counted in days, so most focuses take less than a week.
+focus_tree = {
+	id = DHGE_GER_sep38
+	country = { factor = 0 }
+	default = no
+	continuous_focus_position = { x = 50 y = 680 }
+	inlay_window = {
+		id = DHGE_ger_cabinet_inlay_window
+		position = { x = 1290 y = 680 }
+	}
+
+	# Completed by the effect that loads the tree.
+	focus = {
+		id = DHGE_GER_s38_root
+		icon = GFX_DHGE_GT_A_GER_Reform_the_Oberkommando
+		x = 12
+		y = 0
+		cost = 1
+		ai_will_do = { factor = 0 }
+		completion_reward = { custom_effect_tooltip = DHGE_GER_s38_root_tt }
+	}
+
+	focus = {
+		id = DHGE_GER_s38_one_order
+		icon = GFX_DHGE_GT_A_GER_OKW
+		x = 12
+		y = 1
+		cost = 3
+		prerequisite = { focus = DHGE_GER_s38_root }
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			if = {
+				limit = { has_country_flag = DHGE_s38_m2_closed }
+				custom_effect_tooltip = DHGE_GER_s38_one_order_late_tt
+				hidden_effect = { add_to_variable = { DHGE_s38_obey = 5 } }
+			}
+			else = {
+				custom_effect_tooltip = DHGE_GER_s38_one_order_calls_tt
+				hidden_effect = { add_to_variable = { DHGE_s38_calls = 2 } }
+			}
+			hidden_effect = { DHGE_s38_refresh_effect = yes }
+		}
+	}
+
+	# The border: stay, step back, or ask for something.
+	focus = {
+		id = DHGE_GER_s38_stay_put
+		icon = GFX_DHGE_GT_A_GENERIC_Digging_In
+		x = 0
+		y = 2
+		cost = 3
+		prerequisite = { focus = DHGE_GER_s38_one_order }
+		mutually_exclusive = { focus = DHGE_GER_s38_twenty_km }
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_s38_twenty_km }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_border_open_tt
+				NOT = { has_global_flag = DHGE_s38_cze_signed }
+				NOT = { has_country_flag = DHGE_s38_sudeten_transferred }
+			}
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_peace_tt
+				NOT = { has_war_with = CZE }
+			}
+		}
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_stay_put_fx_tt
+			hidden_effect = { DHGE_s38_focus_stay_put_effect = yes }
+		}
+	}
+
+	focus = {
+		id = DHGE_GER_s38_twenty_km
+		icon = GFX_DHGE_GT_D_GENERIC_Draw_Borders
+		x = 2
+		y = 2
+		cost = 5
+		prerequisite = { focus = DHGE_GER_s38_one_order }
+		mutually_exclusive = { focus = DHGE_GER_s38_stay_put }
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_s38_stay_put }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_border_open_tt
+				NOT = { has_global_flag = DHGE_s38_cze_signed }
+				NOT = { has_country_flag = DHGE_s38_sudeten_transferred }
+			}
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_peace_tt
+				NOT = { has_war_with = CZE }
+			}
+		}
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_twenty_km_fx_tt
+			hidden_effect = { DHGE_s38_focus_twenty_km_effect = yes }
+		}
+	}
+
+	focus = {
+		id = DHGE_GER_s38_september_paper
+		icon = GFX_JAP_Lytton_Report
+		x = 4
+		y = 2
+		cost = 3
+		prerequisite = { focus = DHGE_GER_s38_one_order }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_no_offer_tt
+				check_variable = { DHGE_s38_offer < 1 }
+			}
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_peace_tt
+				NOT = { has_war_with = CZE }
+			}
+		}
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_september_paper_fx_tt
+			hidden_effect = { DHGE_s38_focus_september_paper_effect = yes }
+		}
+	}
+
+	focus = {
+		id = DHGE_GER_s38_commission
+		icon = GFX_UN_Redrawing_the_Maps
+		x = 4
+		y = 3
+		cost = 5
+		# The title follows the kind of offer.
+		dynamic = yes
+		prerequisite = { focus = DHGE_GER_s38_september_paper }
+		allow_branch = {
+			NOT = { DHGE_s38_godesberg = yes }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_offer_tt
+				check_variable = { DHGE_s38_offer > 0 }
+			}
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_border_70_tt
+				OR = {
+					has_country_flag = DHGE_s38_commission_started
+					check_variable = { DHGE_s38_border < 70 }
+				}
+			}
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_peace_tt
+				NOT = { has_war_with = CZE }
+			}
+		}
+		select_effect = { hidden_effect = { set_country_flag = DHGE_s38_commission_started } }
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_commission_fx_tt
+			hidden_effect = { DHGE_s38_focus_commission_effect = yes }
+		}
+	}
+
+	focus = {
+		id = DHGE_GER_s38_to_london
+		icon = GFX_ENG_London_Economic_Conference
+		x = 4
+		y = 4
+		cost = 7
+		prerequisite = { focus = DHGE_GER_s38_commission }
+		allow_branch = {
+			NOT = { DHGE_s38_godesberg = yes }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_day_78_tt
+				OR = {
+					has_country_flag = DHGE_s38_london_started
+					check_variable = { DHGE_s38_day < 78 }
+				}
+			}
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_peace_tt
+				NOT = { has_war_with = CZE }
+			}
+		}
+		select_effect = { hidden_effect = { set_country_flag = DHGE_s38_london_started } }
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_to_london_fx_tt
+			hidden_effect = { DHGE_s38_focus_to_london_effect = yes }
+		}
+	}
+
+	# The SS and the police.
+	focus = {
+		id = DHGE_GER_s38_skulls_off
+		icon = GFX_SPA_Smash_Francos_Power
+		x = 6
+		y = 2
+		cost = 5
+		prerequisite = { focus = DHGE_GER_s38_one_order }
+		mutually_exclusive = { focus = DHGE_GER_s38_new_tunic }
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_s38_ss_in_army }
+		}
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_skulls_off_fx_tt
+			hidden_effect = { DHGE_s38_focus_skulls_off_effect = yes }
+		}
+	}
+
+	focus = {
+		id = DHGE_GER_s38_new_tunic
+		icon = GFX_DHGE_GT_A_GER_Reichswehr
+		x = 8
+		y = 2
+		cost = 4
+		prerequisite = { focus = DHGE_GER_s38_one_order }
+		mutually_exclusive = { focus = DHGE_GER_s38_skulls_off }
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_s38_ss_dissolved }
+		}
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_new_tunic_fx_tt
+			hidden_effect = { DHGE_s38_focus_new_tunic_effect = yes }
+		}
+	}
+
+	focus = {
+		id = DHGE_GER_s38_drawer
+		icon = GFX_DHGE_GT_P_GER_RSHA
+		x = 10
+		y = 2
+		cost = 4
+		prerequisite = { focus = DHGE_GER_s38_one_order }
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_drawer_fx_tt
+			show_ideas_tooltip = DHGE_s38_police_disorder
+			hidden_effect = { DHGE_s38_focus_drawer_effect = yes }
+		}
+	}
+
+	# The cabinet. What needs one hangs on this focus and asks for the cabinet itself, so a hidden list cuts no line.
+	focus = {
+		id = DHGE_GER_s38_cabinet
+		icon = GFX_DHGE_GT_P_GENERIC_Cabinet
+		x = 12
+		y = 2
+		cost = 2
+		prerequisite = { focus = DHGE_GER_s38_one_order }
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_cabinet_fx_tt
+		}
+	}
+
+	focus = {
+		id = DHGE_GER_s38_halder_list
+		icon = GFX_FIN_Kivimaki_Cabinet
+		x = 10
+		y = 3
+		cost = 3
+		prerequisite = { focus = DHGE_GER_s38_cabinet }
+		mutually_exclusive = { focus = DHGE_GER_s38_schacht_desk focus = DHGE_GER_s38_twenty_pages }
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_s38_cabinet_schacht }
+			NOT = { has_country_flag = DHGE_s38_cabinet_goerdeler }
+		}
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_halder_list_fx_tt
+			hidden_effect = { DHGE_s38_focus_halder_list_effect = yes }
+		}
+	}
+
+	focus = {
+		id = DHGE_GER_s38_schacht_desk
+		icon = GFX_DHGE_GT_E_GER_Hire_Leading_Economists
+		x = 12
+		y = 3
+		cost = 3
+		prerequisite = { focus = DHGE_GER_s38_cabinet }
+		mutually_exclusive = { focus = DHGE_GER_s38_halder_list focus = DHGE_GER_s38_twenty_pages }
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_s38_cabinet_halder }
+			NOT = { has_country_flag = DHGE_s38_cabinet_goerdeler }
+		}
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			if = {
+				limit = { has_country_flag = DHGE_s38_halder_acting }
+				custom_effect_tooltip = DHGE_GER_s38_schacht_desk_late_fx_tt
+			}
+			else = { custom_effect_tooltip = DHGE_GER_s38_schacht_desk_fx_tt }
+			hidden_effect = { DHGE_s38_focus_schacht_desk_effect = yes }
+		}
+	}
+
+	focus = {
+		id = DHGE_GER_s38_twenty_pages
+		icon = GFX_DHGE_GT_P_GENERIC_New_Constitution
+		x = 14
+		y = 3
+		cost = 3
+		prerequisite = { focus = DHGE_GER_s38_cabinet }
+		mutually_exclusive = { focus = DHGE_GER_s38_halder_list focus = DHGE_GER_s38_schacht_desk }
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_s38_cabinet_halder }
+			NOT = { has_country_flag = DHGE_s38_cabinet_schacht }
+		}
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			if = {
+				limit = { has_country_flag = DHGE_s38_halder_acting }
+				custom_effect_tooltip = DHGE_GER_s38_twenty_pages_late_fx_tt
+			}
+			else = { custom_effect_tooltip = DHGE_GER_s38_twenty_pages_fx_tt }
+			hidden_effect = { DHGE_s38_focus_twenty_pages_effect = yes }
+		}
+	}
+
+	focus = {
+		id = DHGE_GER_s38_third_line
+		icon = GFX_DHGE_GT_E_GENERIC_Dissolve_Small_Corporations
+		x = 9
+		y = 4
+		cost = 7
+		prerequisite = { focus = DHGE_GER_s38_cabinet }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_cabinet_tt
+				DHGE_s38_cabinet = yes
+			}
+		}
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_third_line_fx_tt
+			show_ideas_tooltip = DHGE_s38_third_line_stopped
+			hidden_effect = { DHGE_s38_focus_third_line_effect = yes }
+		}
+	}
+
+	focus = {
+		id = DHGE_GER_s38_suspend
+		icon = GFX_DHGE_GT_P_GENERIC_Abolish_the_Agrarian_Decrees
+		x = 11
+		y = 4
+		cost = 5
+		prerequisite = { focus = DHGE_GER_s38_cabinet }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_cabinet_tt
+				DHGE_s38_cabinet = yes
+			}
+		}
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_suspend_fx_tt
+			show_ideas_tooltip = DHGE_s38_laws_suspended
+			hidden_effect = { DHGE_s38_focus_suspend_effect = yes }
+		}
+	}
+
+	focus = {
+		id = DHGE_GER_s38_workers_in
+		icon = GFX_FRA_Matignot_Agreement
+		x = 13
+		y = 4
+		cost = 7
+		prerequisite = { focus = DHGE_GER_s38_cabinet }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_cabinet_tt
+				DHGE_s38_cabinet = yes
+			}
+		}
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			if = {
+				limit = { has_country_flag = DHGE_s38_cabinet_schacht }
+				custom_effect_tooltip = DHGE_GER_s38_workers_in_schacht_fx_tt
+			}
+			else = { custom_effect_tooltip = DHGE_GER_s38_workers_in_fx_tt }
+			hidden_effect = { DHGE_s38_focus_workers_in_effect = yes }
+		}
+	}
+
+	focus = {
+		id = DHGE_GER_s38_vienna
+		icon = GFX_DHGE_GT_D_GER_Rule_over_the_Danube
+		x = 15
+		y = 4
+		cost = 5
+		prerequisite = { focus = DHGE_GER_s38_cabinet }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_cabinet_tt
+				DHGE_s38_cabinet = yes
+			}
+		}
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_vienna_fx_tt
+			hidden_effect = { DHGE_s38_focus_vienna_effect = yes }
+		}
+	}
+
+	focus = {
+		id = DHGE_GER_s38_repeal
+		icon = GFX_UN_Addressing_our_Sins
+		x = 11
+		y = 5
+		cost = 10
+		prerequisite = { focus = DHGE_GER_s38_suspend }
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_repeal_fx_tt
+			show_ideas_tooltip = DHGE_s38_laws_repealed
+			hidden_effect = { DHGE_s38_focus_repeal_effect = yes }
+		}
+	}
+
+	# Only with Goering behind bars.
+	focus = {
+		id = DHGE_GER_s38_four_year_plan
+		icon = GFX_DHGE_GT_E_GER_Goerings_Four_Year_Plan
+		x = 15
+		y = 2
+		cost = 7
+		prerequisite = { focus = DHGE_GER_s38_one_order }
+		allow_branch = {
+			has_country_flag = DHGE_s38_goring_yes
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_goring_tt
+				check_variable = { DHGE_s38_gor_stage < 1 }
+			}
+		}
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_four_year_plan_fx_tt
+			show_ideas_tooltip = DHGE_s38_materials_disorder
+			hidden_effect = { DHGE_s38_focus_four_year_plan_effect = yes }
+		}
+	}
+
+	# The camps and the way to an election; the other way needs no camp and no line.
+	focus = {
+		id = DHGE_GER_s38_open_gate
+		icon = GFX_SPA_Amnesty_for_the_Sanjurjada
+		x = 17
+		y = 2
+		cost = 4
+		prerequisite = { focus = DHGE_GER_s38_one_order }
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_open_gate_fx_tt
+			hidden_effect = { DHGE_s38_focus_open_gate_effect = yes }
+		}
+	}
+
+	focus = {
+		id = DHGE_GER_s38_every_name
+		icon = GFX_BUL_Appoint_Loyal_Officials
+		x = 16
+		y = 3
+		cost = 7
+		prerequisite = { focus = DHGE_GER_s38_open_gate }
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_every_name_fx_tt
+			hidden_effect = { DHGE_s38_focus_every_name_effect = yes }
+		}
+	}
+
+	focus = {
+		id = DHGE_GER_s38_election_law
+		icon = GFX_ROM_General_Elections
+		x = 18
+		y = 3
+		cost = 10
+		prerequisite = { focus = DHGE_GER_s38_open_gate }
+		mutually_exclusive = { focus = DHGE_GER_s38_martial_again }
+		allow_branch = {
+			NOT = { DHGE_s38_republic_barred = yes }
+			NOT = { has_country_flag = DHGE_s38_route_military }
+		}
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_election_law_fx_tt
+			hidden_effect = { DHGE_s38_focus_election_law_effect = yes }
+		}
+	}
+
+	focus = {
+		id = DHGE_GER_s38_martial_again
+		icon = GFX_TUR_Instate_Direct_Rule
+		x = 20
+		y = 3
+		cost = 3
+		mutually_exclusive = { focus = DHGE_GER_s38_election_law }
+		allow_branch = {
+			NOT = { has_country_flag = DHGE_s38_route_republic }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_day_28_tt
+				check_variable = { DHGE_s38_day > 27 }
+			}
+		}
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_martial_again_fx_tt
+			show_ideas_tooltip = DHGE_s38_martial_law
+			hidden_effect = { DHGE_s38_focus_martial_again_effect = yes }
+		}
+	}
+
+	focus = {
+		id = DHGE_GER_s38_state_name
+		icon = GFX_DHGE_GT_P_GER_Prussian_Constitutionalism
+		x = 19
+		y = 4
+		cost = 1
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_route_tt
+				OR = {
+					has_country_flag = DHGE_s38_route_republic
+					has_country_flag = DHGE_s38_route_military
+				}
+			}
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_day_60_tt
+				check_variable = { DHGE_s38_day > 59 }
+				NOT = { has_country_flag = DHGE_s38_caretaker }
+			}
+		}
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_state_name_fx_tt
+			hidden_effect = { DHGE_s38_focus_state_name_effect = yes }
+		}
+	}
+
+	# What becomes of Hitler, alive or dead.
+	focus = {
+		id = DHGE_GER_s38_open_trial
+		icon = GFX_DHGE_GT_P_GER_Denazification
+		x = 19
+		y = 2
+		cost = 10
+		prerequisite = { focus = DHGE_GER_s38_one_order }
+		mutually_exclusive = { focus = DHGE_GER_s38_certificate }
+		allow_branch = {
+			has_country_flag = DHGE_s38_outcome_alive
+			NOT = { has_country_flag = DHGE_s38_word_ill }
+			NOT = { has_country_flag = DHGE_s38_certified }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_prisoner_tt
+				has_country_flag = DHGE_s38_outcome_alive
+			}
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_trial_possible_tt
+				NOT = { check_variable = { DHGE_s38_a_44 = 3 } }
+				NOT = { has_country_flag = DHGE_s38_had_92 }
+			}
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_day_67_tt
+				OR = {
+					has_country_flag = DHGE_s38_trial_started
+					check_variable = { DHGE_s38_day < 67 }
+				}
+			}
+		}
+		select_effect = { hidden_effect = { set_country_flag = DHGE_s38_trial_started } }
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			if = {
+				limit = { check_variable = { DHGE_s38_a_25 = 2 } }
+				custom_effect_tooltip = DHGE_GER_s38_open_trial_no_lawyer_fx_tt
+			}
+			else = { custom_effect_tooltip = DHGE_GER_s38_open_trial_fx_tt }
+			hidden_effect = { DHGE_s38_focus_open_trial_effect = yes }
+		}
+	}
+
+	focus = {
+		id = DHGE_GER_s38_certificate
+		icon = GFX_ENG_Fund_the_Medical_Corps
+		x = 21
+		y = 2
+		cost = 5
+		prerequisite = { focus = DHGE_GER_s38_one_order }
+		mutually_exclusive = { focus = DHGE_GER_s38_open_trial }
+		allow_branch = {
+			has_country_flag = DHGE_s38_outcome_alive
+			NOT = { has_country_flag = DHGE_s38_trial_open }
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_prisoner_tt
+				has_country_flag = DHGE_s38_outcome_alive
+			}
+		}
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_certificate_fx_tt
+			hidden_effect = { DHGE_s38_focus_certificate_effect = yes }
+		}
+	}
+
+	focus = {
+		id = DHGE_GER_s38_who_fired
+		icon = GFX_SOV_Kirov_Assassination
+		x = 23
+		y = 2
+		cost = 5
+		prerequisite = { focus = DHGE_GER_s38_one_order }
+		allow_branch = {
+			has_country_flag = DHGE_s38_outcome_killed
+		}
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_who_fired_fx_tt
+			hidden_effect = { DHGE_s38_focus_who_fired_effect = yes }
+		}
+	}
+
+	focus = {
+		id = DHGE_GER_s38_officers_testify
+		icon = GFX_SOV_Moscow_Trials
+		x = 22
+		y = 3
+		cost = 7
+		allow_branch = {
+			OR = {
+				has_country_flag = DHGE_s38_outcome_killed
+				AND = {
+					has_country_flag = DHGE_s38_outcome_alive
+					NOT = { has_country_flag = DHGE_s38_word_ill }
+					NOT = { has_country_flag = DHGE_s38_certified }
+				}
+			}
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_inquiry_tt
+				OR = {
+					has_country_flag = DHGE_s38_trial_open
+					has_country_flag = DHGE_s38_shots_examined
+				}
+			}
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_credit_55_tt
+				OR = {
+					has_country_flag = DHGE_s38_officers_started
+					check_variable = { DHGE_s38_credit > 54 }
+				}
+			}
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_no_immunity_tt
+				NOT = { has_country_flag = DHGE_s38_promise_immunity }
+			}
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_before_trial_tt
+				NOT = { has_country_flag = DHGE_s38_had_51 }
+				NOT = { has_country_flag = DHGE_s38_had_92 }
+			}
+		}
+		select_effect = { hidden_effect = { set_country_flag = DHGE_s38_officers_started } }
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			if = {
+				limit = {
+					has_country_flag = DHGE_s38_trial_open
+					check_variable = { DHGE_s38_a_25 = 2 }
+				}
+				custom_effect_tooltip = DHGE_GER_s38_officers_testify_no_lawyer_fx_tt
+			}
+			else = { custom_effect_tooltip = DHGE_GER_s38_officers_testify_fx_tt }
+			hidden_effect = { DHGE_s38_focus_officers_testify_effect = yes }
+		}
+	}
+
+	focus = {
+		id = DHGE_GER_s38_fritsch_file
+		icon = GFX_SOV_Great_Purge
+		x = 25
+		y = 2
+		cost = 5
+		prerequisite = { focus = DHGE_GER_s38_one_order }
+		allow_branch = {
+			has_country_flag = DHGE_s38_gestapo_yes
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_fritsch_tt
+				NOT = { has_country_flag = DHGE_s38_fritsch_traded }
+			}
+		}
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_fritsch_file_fx_tt
+			hidden_effect = { DHGE_s38_focus_fritsch_file_effect = yes }
+		}
+	}
+
+	focus = {
+		id = DHGE_GER_s38_say_it
+		icon = GFX_DHGE_GT_P_GER_A_Loudspeaker_in_Every_House
+		x = 27
+		y = 2
+		cost = 3
+		prerequisite = { focus = DHGE_GER_s38_one_order }
+		allow_branch = {
+			OR = {
+				DHGE_s38_lied = yes
+				has_completed_focus = DHGE_GER_s38_say_it
+			}
+		}
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = DHGE_s38_f_need_lie_tt
+				DHGE_s38_lied = yes
+				NOT = { has_country_flag = DHGE_s38_m8_lost }
+			}
+		}
+		ai_will_do = { factor = 1 }
+		completion_reward = {
+			custom_effect_tooltip = DHGE_GER_s38_say_it_fx_tt
+			hidden_effect = { DHGE_s38_focus_say_it_effect = yes }
+		}
+	}
+}

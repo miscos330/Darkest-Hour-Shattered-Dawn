@@ -844,7 +844,7 @@ class TestV11GatekeeperGuards(unittest.TestCase):
             tc = TestCheckMod()
             mod, dh, hooks, receipt = tc._create_base_fixture(Path(td))
 
-            def write_tree(short_count: int, tiny_cost: int | None = None) -> dict:
+            def write_tree(short_count: int, tiny_cost: int | None = None, tree: str = "DHGE_cost_test") -> dict:
                 focuses = []
                 en_lines = ["l_english:"]
                 cn_lines = ["l_simp_chinese:"]
@@ -859,7 +859,7 @@ class TestV11GatekeeperGuards(unittest.TestCase):
                     cn_lines.append(f' {fid}:0 "国策{i}"')
                     cn_lines.append(f' {fid}_desc:0 "描述{i}"')
                 (mod / "common" / "national_focus" / "DHGE_cost_test_focus.txt").write_text(
-                    "focus_tree = {\n\tid = DHGE_cost_test\n\tdefault = no\n\tcountry = { factor = 0 }\n"
+                    f"focus_tree = {{\n\tid = {tree}\n\tdefault = no\n\tcountry = {{ factor = 0 }}\n"
                     + "\n".join(focuses)
                     + "\n}\n",
                     encoding="utf-8",
@@ -885,6 +885,14 @@ class TestV11GatekeeperGuards(unittest.TestCase):
             res_tiny = write_tree(short_count=1, tiny_cost=6)
             self.assertFalse(res_tiny["ok"])
             self.assertTrue(any("[focus-cost-guard]" in e and "cost<=6" in e for e in res_tiny["errors"]), res_tiny["errors"])
+
+            # The 90-day chapter of the 1938 plot may have short focuses, as many as it wants; a tree with a similar name may not
+            res_plot = write_tree(short_count=1, tiny_cost=3, tree="DHGE_GER_sep38")
+            self.assertTrue(res_plot["ok"], res_plot["errors"])
+            self.assertFalse(write_tree(short_count=1, tiny_cost=3, tree="DHGE_GER_sep38_2")["ok"])
+            res_plot = write_tree(short_count=7, tree="DHGE_GER_sep38")
+            self.assertTrue(res_plot["ok"], res_plot["errors"])
+            self.assertFalse(write_tree(short_count=7, tree="DHGE_GER_sep38_2")["ok"])
 
     def test_nw_state_whitelist_prc_events_oob_and_colors(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -4332,7 +4340,7 @@ class TestV290IntegrationGates(unittest.TestCase):
             for fp in sorted((mod / "common/national_focus").glob("*.txt"))
             if fp.name not in ("GER_focus.txt", "united_nations_shared.txt")
         )
-        self.assertEqual(non_ger_focuses, 14159)  # +2: v6.7.0 POL/ETH fork focuses; +18: interim tree of the 1938 start
+        self.assertEqual(non_ger_focuses, 14190)  # +2: v6.7.0 POL/ETH fork focuses; +18: interim tree of the 1938 start; +31: DHGE_GER_sep38
 
         # Version parity 2.9.0
         self.assertEqual(bsr.release_version_problems(DHGE_VERSION, repo), [])
@@ -4569,7 +4577,7 @@ class TestV300GoldIntegrationGates(unittest.TestCase):
             for fp in sorted(nf.glob("*.txt"))
             if fp.name not in ("GER_focus.txt", "united_nations_shared.txt")
         )
-        self.assertEqual(non_ger_total, 14159)  # +2: v6.7.0 POL/ETH fork focuses; +18: interim tree of the 1938 start
+        self.assertEqual(non_ger_total, 14190)  # +2: v6.7.0 POL/ETH fork focuses; +18: interim tree of the 1938 start; +31: DHGE_GER_sep38
 
     def test_v300_jumpstart_rules_research_offset_and_load_focus_tree(self) -> None:
         import re
@@ -6525,6 +6533,27 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             sh_errs = _cm.check_shadow_focus_tree_guard(fake_mod)
             self.assertEqual(len(sh_errs), 1)
             self.assertIn("[shadow-focus-tree-guard]", sh_errs[0])
+
+        # 2b. The exception for the 1938 plot (b5_probe) covers its own tree and the 1938 conditions of the two old trees only
+        plot = "NOT = { DHGE_s38_coup_done = yes }"
+        for name, tree, branch, allowed in (
+            ("DHGE_GER_sep38_focus.txt", "DHGE_GER_sep38", "always = yes", True),
+            ("DHGE_mil_focus.txt", "DHGE_GER_military_empire", plot, True),
+            ("DHGE_wei_focus.txt", "DHGE_GER_weimar_republic", "NOT = { DHGE_start_1938 = yes }", True),
+            ("DHGE_mil_focus.txt", "DHGE_GER_military_empire", "has_country_flag = DHGE_mil_phase4_open", False),
+            ("DHGE_wei_focus.txt", "DHGE_GER_weimar_republic", "date > 1942.1.1", False),
+            ("DHGE_red_focus.txt", "DHGE_GER_red", plot, False),
+            ("DHGE_GER_sep38_focus.txt", "DHGE_GER_sep38_2", "always = yes", False),
+        ):
+            with self.subTest(file=name, tree=tree, branch=branch), tempfile.TemporaryDirectory() as tmp:
+                nf_dir = Path(tmp) / "common/national_focus"
+                nf_dir.mkdir(parents=True)
+                (nf_dir / name).write_text(
+                    f"focus_tree = {{\n\tid = {tree}\n\tfocus = {{\n\t\tid = DHGE_below\n"
+                    f"\t\tallow_branch = {{ {branch} }}\n\t\tprerequisite = {{ focus = DHGE_root }}\n\t}}\n}}\n",
+                    encoding="utf-8",
+                )
+                self.assertEqual(len(_cm.check_focus_model_b_guard(Path(tmp))), 0 if allowed else 1)
 
         # 3. All 4 v340-v370 shared focus files have 0 unguarded root shared_focuses
         for fn in (

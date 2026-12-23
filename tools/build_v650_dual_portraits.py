@@ -49,6 +49,8 @@ GENERIC_VACANT_SPRITE = "GFX_P_Vacant"
 # Same person, portrait registered under a different id
 ALIASES = {
     "USA_Allan_L_Benson": "GFX_P_USA_Allan_Benson_0",
+    # He rules from September 1938; portrait _0 wears a Knight's Cross, which did not exist yet.
+    "GER_Erwin_von_Witzleben": "GFX_M_GER_Erwin_von_Witzleben_1",
 }
 
 FLAG_LINE = "set_character_flag = is_incumbent_deputy"

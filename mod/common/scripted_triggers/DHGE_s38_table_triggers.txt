@@ -1,0 +1,134 @@
+# Conditions of the conference table of the 1938 plot, days 9-150. Scope: GER, the player.
+# Every window N of the scheduler has a DHGE_s38_ok_<N>_trigger in the file of its author; those of .60-.63 are here.
+
+# The table stands and may show a window.
+DHGE_s38_table_running = {
+	original_tag = GER
+	is_ai = no
+	DHGE_s38_plot_line = yes
+	DHGE_s38_coup_done = yes
+	has_country_flag = DHGE_s38_table_open
+	NOT = { has_country_flag = DHGE_s38_table_closed }
+	NOT = { has_global_flag = DHGE_s38_plot_aborted }
+}
+
+# The story of this part is over: the page .190 is asked for or was shown, or a new government took the table away.
+DHGE_s38_table_ended_trigger = {
+	OR = {
+		has_country_flag = DHGE_s38_want_190
+		has_country_flag = DHGE_s38_had_190
+		has_country_flag = DHGE_s38_table_closed
+	}
+}
+
+# A lie is still out: "the SS rose", "the SS shot him", "the Fuehrer is ill", or a forged report of the doctors. What was
+# said ends as a lie when Berlin takes it back (DHGE_s38_confessed, or the shot was admitted that same night), and "ill"
+# also when he turned up alive elsewhere (.27 has charged for it then, and catching him in Munich does not bring the story
+# back), when real doctors signed for it (.59, answer 4) and when nobody believed it any more (.59, answer 2).
+DHGE_s38_lied = {
+	NOT = { has_country_flag = DHGE_s38_confessed }
+	OR = {
+		AND = {
+			has_country_flag = DHGE_s38_word_ss
+			NOT = { has_country_flag = DHGE_s38_after_admit }
+		}
+		has_country_flag = DHGE_s38_after_blame
+		AND = {
+			has_country_flag = DHGE_s38_word_ill
+			NOT = { has_country_flag = DHGE_s38_after_admit }
+			NOT = { has_country_flag = DHGE_s38_outcome_escaped }
+			NOT = { has_country_flag = DHGE_s38_munich_caught }
+			NOT = { check_variable = { DHGE_s38_a_59 = 2 } }
+			NOT = { check_variable = { DHGE_s38_a_59 = 4 } }
+		}
+	}
+}
+
+# One of the three lists of focus 18. Halder acting for a cabinet is none.
+DHGE_s38_cabinet = {
+	has_country_flag = DHGE_s38_cabinet_formed
+}
+
+# The terms of Godesberg are Berlin's terms now. DHGE_s38_godesberg_once remembers that they ever were.
+DHGE_s38_godesberg = {
+	check_variable = { DHGE_s38_offer = 3 }
+}
+# Whoever has asked for them once gets no guarantee for a republic before September 1939. Taking them back only reopens the talks.
+DHGE_s38_republic_barred = {
+	has_country_flag = DHGE_s38_godesberg_once
+}
+
+# The Polish Jews are out of the country and nobody has fetched them back.
+DHGE_s38_expelled = {
+	OR = {
+		check_variable = { DHGE_s38_a_41 = 1 }
+		check_variable = { DHGE_s38_a_41 = 2 }
+	}
+	NOT = { has_country_flag = DHGE_s38_brought_back }
+}
+
+# ---- Next Monday
+
+# No step while he waits for an answer: .21b (the first Monday), .89b (14 days).
+DHGE_s38_gor_waits_trigger = {
+	OR = {
+		has_country_flag = DHGE_s38_gor_frozen
+		has_country_flag = DHGE_s38_gor_skip
+	}
+}
+
+# Obedience below 45 or credit below 30 brings him on, obedience above 59 pushes him back. Both at once: he stays.
+DHGE_s38_gor_up_trigger = {
+	check_variable = { DHGE_s38_gor_stage > 0 }
+	check_variable = { DHGE_s38_gor_stage < 4 }
+	OR = {
+		check_variable = { DHGE_s38_obey < 45 }
+		check_variable = { DHGE_s38_credit < 30 }
+	}
+	NOT = { check_variable = { DHGE_s38_obey > 59 } }
+	NOT = { DHGE_s38_gor_waits_trigger = yes }
+}
+
+DHGE_s38_gor_down_trigger = {
+	check_variable = { DHGE_s38_gor_stage > 1 }
+	check_variable = { DHGE_s38_gor_stage < 4 }
+	check_variable = { DHGE_s38_obey > 59 }
+	NOT = { check_variable = { DHGE_s38_credit < 30 } }
+	NOT = { DHGE_s38_gor_waits_trigger = yes }
+}
+
+DHGE_s38_ss_up_trigger = {
+	check_variable = { DHGE_s38_ss_stage > 0 }
+	check_variable = { DHGE_s38_ss_stage < 4 }
+	NOT = { has_country_flag = DHGE_s38_barracks_isolated }
+}
+
+# ---- Missions
+
+DHGE_s38_m6_ready_trigger = {
+	check_variable = { DHGE_s38_obey > 44 }
+	OR = {
+		check_variable = { DHGE_s38_ss_stage = 0 }
+		check_variable = { DHGE_s38_gau_shut > 1 }
+	}
+}
+
+# ---- May the window open? A seat that has recovered by itself does not leave.
+
+DHGE_s38_ok_60_trigger = {
+	check_variable = { DHGE_s38_seat_gs < 20 }
+	NOT = { has_country_flag = DHGE_s38_gs_left }
+}
+
+DHGE_s38_ok_61_trigger = {
+	check_variable = { DHGE_s38_seat_wk3 < 20 }
+}
+
+DHGE_s38_ok_62_trigger = {
+	check_variable = { DHGE_s38_seat_ost < 20 }
+	NOT = { has_country_flag = DHGE_s38_ost_left }
+}
+
+DHGE_s38_ok_63_trigger = {
+	check_variable = { DHGE_s38_seat_civ < 20 }
+}

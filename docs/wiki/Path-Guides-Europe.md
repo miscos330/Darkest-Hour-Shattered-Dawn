@@ -1,4 +1,4 @@
-# 欧洲路线指南（v6.4.0）
+# 欧洲路线指南（v6.5.0）
 
 > **26 页路线指南**在开局欢迎窗和顶栏「破碎黎明」按钮的「资料」页里都能打开：它会自动跳到你所在国家的章节，并标出每条分支是否已完成。
 
@@ -41,6 +41,20 @@
 - **波兰「走廊货车如何过境」**：完成后有 45 天过境谈判，可以请柏林承认波兰海关封签，也可以逐车查验，否则改走国内线路。
 - **英国和法国**：移除 6 个重复的路线筹备决议（爱德华八世、莫斯利、工会、公社、王国、元帅），这些路线仍可通过各自的决议、事件和国策进入。
 
+## 1938 年开局「九月密谋」：德国（v6.5.0）
+
+这段剧情只在玩家控制德国时出现。
+
+1. **头八天**：9 月 28 日决定布劳希奇的签字、动员令、对士兵的说法和要占的地方。泄密从 20 起算，过了 59，盖世太保就先到，密谋失败，德国照原定时刻进攻捷克斯洛伐克。9 月 29 日凌晨希特勒可能被捕、被打死或逃脱；9 月 30 日清晨看边境停不停得住；10 月 6 日清点九个司令部的回执，目标是至少六部服从、最多两部拒绝。
+2. **会议桌**：10 月 7 日起，决议栏出现「会议桌」。四席是总参谋部、第三军区（维茨莱本）、奥斯特的人和文官。每周一有 2 个议程点，没用完的作废。
+3. **日子**：10 月 12 日以前组成内阁，10 月底处理驱逐令，11 月 9 日，12 月 17 日军队宣誓，12 月 22 日付年底的账。
+4. **苏台德**：国策「九月二十一日那张纸」三选一：按 9 月 21 日的信划界，两边先撤兵，或坚持哥德斯堡的条件。选了哥德斯堡，共和国的路在这一局里永久关闭；到 11 月 7 日（第 40 天）还没有选，也按哥德斯堡的条件处理；如果打过仗，从停火那天起算四十天。
+5. **结局**：12 月 27 日（第 90 天）判定，条件看「离结局还差什么」。
+   - 军政府：国策「戒严再延长」，服从 60，总参谋部信任 50，向国家元首或总司令宣誓。
+   - 共和国：国策「选举法」，外国信用 60，文官信任 55，服从 40，向宪法宣誓。
+   - 这些是基本要求，途中的一些结果会让其中几项降低 5 或 10，以窗口里的数字为准。都不够，看守政府留到 2 月 25 日（第 150 天）再判一次。
+6. **一页收尾的路**：内战、赖歇瑙或戈林夺权、希特勒始终没有抓到、停火谈不成时，由军队接管，换用军政府国策树，起点最低。
+
 ## English: what changed in v6.4.0 (1933 start)
 
 33 routes of Germany, the Soviet Union, both Chinas, Japan and Italy now follow the same order.
@@ -56,3 +70,13 @@
 - **Extra Soviet and Italian focus branches** appear only on their own route, and subjects cannot complete them. Related events can also open a few, such as Italy's "Hold the Stresa Front".
 - **Poland's "Freight through the Corridor"** opens 45 days of transit talks: ask Berlin to accept Polish customs seals, or inspect every wagon; otherwise freight moves to domestic lines.
 - **Britain and France**: 6 duplicate route-preparation decisions are removed (Edward VIII, Mosley, the unions, the Commune, the Kingdom, the Marshal). Those routes are still open through their own decisions, events and focuses.
+
+## English: the 1938 start "The September Conspiracy" (v6.5.0)
+
+The story exists only when you play Germany. In the first eight days you prepare the arrest of Hitler, win over nine commands and try to stop the attack on Czechoslovakia at dawn on 30 September. If the leak passes 59, the Gestapo comes first and the plot fails. From 7 October the Conference Table opens: four seats, 2 agenda points every Monday, and dates from the cabinet on 12 October to the army's oath on 17 December.
+
+- **The Sudeten areas**: draw a line after the letter of 21 September, withdraw troops first, or insist on the Godesberg terms. Godesberg closes the road to the republic for the rest of the game, and no choice by 7 November (day 40) counts as Godesberg; after a war the forty days start with the ceasefire.
+- **Military government**: the focus "Martial Law Goes On", obedience 60, General Staff trust 50, and an oath to the head of state or the commander-in-chief.
+- **The republic**: the focus "The Election Law", foreign credit 60, civilian trust 55, obedience 40, and an oath to the constitution.
+- These are the basic numbers; some results along the way lower a few of them by 5 or 10, and the window shows the current ones. If neither ending is ready on 27 December (day 90), a caretaker government stays until 25 February (day 150).
+- Civil war, a takeover by Reichenau or Göring, Hitler never caught and a failed ceasefire end in one page, and the army takes over with the lowest start.

@@ -1,0 +1,1128 @@
+# The Sudeten question of the 1938 plot, days 9-150, and the end of the war of 30 September. Scope: GER, the player.
+#	DHGE_s38_offer		0 none yet, 1 the paper of 21 September, 2 both sides draw back, 3 Godesberg
+#	DHGE_s38_cze_stance	1 stands by its letter, 2 takes it back, 3 leaves it to an international commission
+#	DHGE_s38_package	1 land (69 74 1105 1406), 2 people (69 74 1406), 3 railway (69 1105 1406)
+#	DHGE_s38_a_<N>		the answer by the letter of the option: a = 1, b = 2, c = 3, e = 4
+#	DHGE_s38_chips		each bargaining chip is worth 5 % when Prague is asked to sign
+# DHGE_s38_default_<N>_effect is the whole result of the first option the window would offer. Clamping is left to the
+# caller (DHGE_s38_table_close_effect or DHGE_s38_refresh_effect).
+# Land changes hands only in DHGE_s38_transfer_states_effect, and only with the global flag DHGE_s38_cze_signed.
+# Hidden events: .930 the vote, .931 the next meeting falls due, .932 Prague makes up its mind, .933 the last day of M4,
+# .934 the letter from Prague, or the delayed transfer, .936 the war that outlived the table, .937 the result page waits.
+
+# ---- Day 9, once, from the opening of the conference table
+
+DHGE_s38_draw_stance_effect = {
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_s38_stance_drawn } }
+		set_country_flag = DHGE_s38_stance_drawn
+		set_variable = { DHGE_s38_offer = 0 }
+		set_variable = { DHGE_s38_package = 0 }
+		set_variable = { DHGE_s38_meet_due = 0 }
+		set_variable = { DHGE_s38_meetings = 0 }
+		set_variable = { DHGE_s38_insisted = 0 }
+		set_variable = { DHGE_s38_silent = 0 }
+		set_variable = { DHGE_s38_hold_land = 0 }
+		set_variable = { DHGE_s38_hold_people = 0 }
+		set_variable = { DHGE_s38_hold_rail = 0 }
+		set_variable = { DHGE_s38_hold_last = 0 }
+		set_variable = { DHGE_s38_round_88 = 0 }
+		set_variable = { DHGE_s38_tries_74 = 0 }
+		# Without an offer by that day Godesberg counts as the offer.
+		set_variable = { DHGE_s38_paper_day = 40 }
+		set_variable = { DHGE_s38_w_withdraw = 25 }
+		if = {
+			limit = { check_variable = { DHGE_s38_border > 69 } }
+			add_to_variable = { DHGE_s38_w_withdraw = 15 }
+		}
+		random_list = {
+			seed = random
+			35 = { set_variable = { DHGE_s38_cze_stance = 1 } }
+			DHGE_s38_w_withdraw = { set_variable = { DHGE_s38_cze_stance = 2 } }
+			40 = { set_variable = { DHGE_s38_cze_stance = 3 } }
+		}
+		DHGE_s38_move_m1c_effect = yes
+		log = "DHGE_S38_TABLE stance=[?DHGE_s38_cze_stance] border=[?DHGE_s38_border] date=[GetDateText]"
+	}
+}
+
+# ---- Clocks. The daily tick and the Monday settlement of the table call these two before they move the scheduler.
+
+DHGE_s38_sudeten_daily_effect = {
+	if = {
+		limit = { DHGE_s38_cze_war_open_trigger = yes }
+		if = {
+			limit = {
+				OR = {
+					NOT = { country_exists = CZE }
+					CZE = { has_capitulated = yes }
+				}
+			}
+			# The surrender limit did not hold. The peace conference is the game's own; this only leaves the story.
+			log = "DHGE_S38_TABLE Prague is gone date=[GetDateText]"
+			DHGE_s38_war_goes_on_effect = yes
+		}
+		else_if = {
+			limit = { NOT = { has_war_with = CZE } }
+			# Peace that did not come through .74.
+			set_country_flag = DHGE_s38_ceasefire_done
+			set_country_flag = DHGE_s38_m1c_won
+			DHGE_s38_cze_war_over_effect = yes
+			DHGE_s38_refresh_effect = yes
+			log = "DHGE_S38_TABLE M1c won by another peace date=[GetDateText]"
+		}
+		else_if = {
+			# With DHGE_s38_cze_holds_out the measured progress ends near 0.39, with every Czech state lost.
+			limit = {
+				NOT = { has_country_flag = DHGE_s38_cze_asks }
+				NOT = { check_variable = { DHGE_s38_open = 1074 } }
+				OR = {
+					controls_state = 9
+					CZE = { surrender_progress > 0.3 }
+				}
+			}
+			set_country_flag = DHGE_s38_cze_asks
+			set_country_flag = DHGE_s38_want_74
+			log = "DHGE_S38_TABLE Prague asks for a ceasefire date=[GetDateText]"
+		}
+	}
+	# What the mission M4 quotes.
+	if = {
+		limit = { DHGE_s38_talks_on_trigger = yes }
+		DHGE_s38_talks_odds_effect = yes
+	}
+	# The last day for an offer: from now on the terms of Godesberg count as the answer. A running focus 22 may finish.
+	if = {
+		limit = {
+			DHGE_s38_no_offer_trigger = yes
+			NOT = { check_variable = { DHGE_s38_day < DHGE_s38_paper_day } }
+			NOT = { focus_progress = { focus = DHGE_GER_s38_september_paper progress > 0 } }
+		}
+		set_country_flag = DHGE_s38_paper_overdue
+		clr_country_flag = DHGE_s38_want_31
+		DHGE_s38_godesberg_effect = yes
+		DHGE_s38_close_paper_focus_effect = yes
+		DHGE_s38_offer_end_effect = yes
+	}
+	DHGE_s38_sudeten_shut_effect = yes
+}
+
+# A window that lost its ground while it was on the screen: Prague fell, or a war began or ended.
+DHGE_s38_sudeten_shut_effect = {
+	if = {
+		limit = {
+			OR = {
+				AND = {
+					check_variable = { DHGE_s38_open = 1074 }
+					NOT = { DHGE_s38_ok_74_trigger = yes }
+				}
+				AND = {
+					check_variable = { DHGE_s38_open = 1031 }
+					NOT = { DHGE_s38_ok_31_trigger = yes }
+				}
+				AND = {
+					OR = {
+						check_variable = { DHGE_s38_open = 1122 }
+						check_variable = { DHGE_s38_open = 1131 }
+					}
+					NOT = { DHGE_s38_prague_ok_trigger = yes }
+				}
+				AND = {
+					OR = {
+						check_variable = { DHGE_s38_open = 1038 }
+						check_variable = { DHGE_s38_open = 1039 }
+						check_variable = { DHGE_s38_open = 1040 }
+						check_variable = { DHGE_s38_open = 1086 }
+						check_variable = { DHGE_s38_open = 1088 }
+					}
+					NOT = { DHGE_s38_talks_on_trigger = yes }
+				}
+			}
+		}
+		DHGE_s38_table_close_effect = yes
+	}
+}
+
+# No offer yet: the border gets worse every week.
+DHGE_s38_sudeten_monday_effect = {
+	if = {
+		limit = { DHGE_s38_no_offer_trigger = yes }
+		add_to_variable = { DHGE_s38_border = 4 }
+	}
+}
+
+# ---- The offer
+
+DHGE_s38_offer_921_effect = {
+	set_variable = { DHGE_s38_offer = 1 }
+	add_to_variable = { DHGE_s38_seat_gs = -5 }
+	set_temp_variable = { DHGE_s38_credit_change = 5 }
+	DHGE_s38_credit_up_effect = yes
+	DHGE_s38_offer_end_effect = yes
+}
+
+DHGE_s38_offer_pause_effect = {
+	set_variable = { DHGE_s38_offer = 2 }
+	add_to_variable = { DHGE_s38_seat_gs = -12 }
+	set_temp_variable = { DHGE_s38_credit_change = 4 }
+	DHGE_s38_credit_up_effect = yes
+	add_to_variable = { DHGE_s38_border = -15 }
+	DHGE_s38_offer_end_effect = yes
+}
+
+DHGE_s38_offer_godesberg_effect = {
+	add_to_variable = { DHGE_s38_seat_gs = 10 }
+	add_to_variable = { DHGE_s38_credit = -12 }
+	add_to_variable = { DHGE_s38_border = 10 }
+	DHGE_s38_godesberg_effect = yes
+	DHGE_s38_offer_end_effect = yes
+}
+
+# The terms themselves. DHGE_s38_d_reopen_effect can take them back and open the talks again; the road to the republic stays
+# shut (DHGE_s38_godesberg_once, trigger DHGE_s38_republic_barred).
+DHGE_s38_godesberg_effect = {
+	set_variable = { DHGE_s38_offer = 3 }
+	set_country_flag = DHGE_s38_godesberg_once
+	set_country_flag = DHGE_s38_talks_frozen
+	if = {
+		limit = { check_variable = { DHGE_s38_cze_stance = 1 } }
+		set_variable = { DHGE_s38_cze_stance = 2 }
+		set_country_flag = DHGE_s38_letter_withdrawn
+	}
+}
+
+# The focuses 19b, 23 and 26 depend on the offer. Prague answers one day later.
+DHGE_s38_offer_end_effect = {
+	mark_focus_tree_layout_dirty = yes
+	set_variable = { DHGE_s38_a_131 = 0 }
+	set_country_flag = DHGE_s38_reply_due
+	country_event = { id = DHGE_s38_ger.934 hours = 24 }
+	log = "DHGE_S38_TABLE offer=[?DHGE_s38_offer] stance=[?DHGE_s38_cze_stance] date=[GetDateText]"
+}
+
+# The paper was dealt with without the focus: mark it as done, or it would offer a choice that no longer exists.
+DHGE_s38_close_paper_focus_effect = {
+	if = {
+		limit = { NOT = { has_completed_focus = DHGE_GER_s38_september_paper } }
+		unlock_national_focus = DHGE_GER_s38_september_paper
+	}
+}
+
+# Prague hears "agreed, let us talk about customs" and is relieved.
+DHGE_s38_reply_extra_effect = {
+	if = {
+		limit = {
+			check_variable = { DHGE_s38_offer = 2 }
+			check_variable = { DHGE_s38_cze_stance = 1 }
+		}
+		set_temp_variable = { DHGE_s38_credit_change = 4 }
+		DHGE_s38_credit_up_effect = yes
+		add_to_variable = { DHGE_s38_border = -5 }
+	}
+}
+
+# ---- Decisions of the table. The decision takes the agenda point.
+
+# Takes the terms of 1 October back, once per game.
+DHGE_s38_d_reopen_effect = {
+	if = {
+		limit = {
+			check_variable = { DHGE_s38_offer = 3 }
+			NOT = { has_country_flag = DHGE_s38_reopened }
+		}
+		set_country_flag = DHGE_s38_reopened
+		clr_country_flag = DHGE_s38_talks_frozen
+		clr_country_flag = DHGE_s38_letter_withdrawn
+		set_variable = { DHGE_s38_offer = 1 }
+		add_to_variable = { DHGE_s38_seat_gs = -10 }
+		add_to_variable = { DHGE_s38_obey = -3 }
+		random_list = {
+			seed = random
+			50 = { set_variable = { DHGE_s38_cze_stance = 2 } }
+			50 = { set_variable = { DHGE_s38_cze_stance = 3 } }
+		}
+		DHGE_s38_close_paper_focus_effect = yes
+		DHGE_s38_offer_end_effect = yes
+	}
+}
+
+DHGE_s38_d_recall_corps_effect = {
+	set_country_flag = DHGE_s38_corps_recalled
+	add_to_variable = { DHGE_s38_border = -8 }
+	add_to_variable = { DHGE_s38_chips = -1 }
+}
+
+# ---- The talks. Focus 23 calls this.
+
+DHGE_s38_start_partition_effect = {
+	if = {
+		limit = {
+			NOT = { has_country_flag = DHGE_s38_talks_open }
+			OR = {
+				check_variable = { DHGE_s38_offer = 1 }
+				check_variable = { DHGE_s38_offer = 2 }
+			}
+		}
+		set_country_flag = DHGE_s38_talks_open
+		country_event = { id = DHGE_s38_ger.931 days = 2 }
+		if = {
+			limit = { check_variable = { DHGE_s38_offer = 1 } }
+			country_event = { id = DHGE_s38_ger.931 days = 8 }
+			country_event = { id = DHGE_s38_ger.931 days = 14 }
+		}
+		country_event = { id = DHGE_s38_ger.933 days = 22 }
+		log = "DHGE_S38_TABLE talks open offer=[?DHGE_s38_offer] stance=[?DHGE_s38_cze_stance] date=[GetDateText]"
+	}
+}
+
+# From .931.
+DHGE_s38_next_meeting_effect = {
+	if = {
+		limit = { DHGE_s38_talks_on_trigger = yes }
+		add_to_variable = { DHGE_s38_meet_due = 1 }
+		DHGE_s38_start_m4_effect = yes
+		if = {
+			limit = { check_variable = { DHGE_s38_offer = 2 } }
+			set_country_flag = DHGE_s38_want_88
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_meet_due = 1 } }
+			set_country_flag = DHGE_s38_want_38
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_meet_due = 2 } }
+			set_country_flag = DHGE_s38_want_39
+		}
+		else = {
+			set_country_flag = DHGE_s38_want_40
+		}
+		DHGE_s38_talks_odds_effect = yes
+		DHGE_s38_table_advance_effect = yes
+	}
+}
+
+# One of these four per meeting.
+DHGE_s38_hold_people_effect = {
+	add_to_variable = { DHGE_s38_hold_people = 1 }
+	add_to_variable = { DHGE_s38_insisted = 1 }
+	set_variable = { DHGE_s38_hold_last = 2 }
+	DHGE_s38_meeting_done_effect = yes
+}
+
+DHGE_s38_hold_land_effect = {
+	add_to_variable = { DHGE_s38_hold_land = 1 }
+	add_to_variable = { DHGE_s38_insisted = 1 }
+	set_variable = { DHGE_s38_hold_last = 1 }
+	DHGE_s38_meeting_done_effect = yes
+}
+
+DHGE_s38_hold_rail_effect = {
+	add_to_variable = { DHGE_s38_hold_rail = 1 }
+	add_to_variable = { DHGE_s38_insisted = 1 }
+	set_variable = { DHGE_s38_hold_last = 3 }
+	DHGE_s38_meeting_done_effect = yes
+}
+
+DHGE_s38_hold_nothing_effect = {
+	add_to_variable = { DHGE_s38_silent = 1 }
+	DHGE_s38_meeting_done_effect = yes
+}
+
+# Prague signs or does not sign the day after the third meeting.
+DHGE_s38_meeting_done_effect = {
+	add_to_variable = { DHGE_s38_meetings = 1 }
+	DHGE_s38_package_effect = yes
+	DHGE_s38_talks_odds_effect = yes
+	if = {
+		limit = { check_variable = { DHGE_s38_meetings = 3 } }
+		country_event = { id = DHGE_s38_ger.932 hours = 24 }
+	}
+	log = "DHGE_S38_TABLE meeting [?DHGE_s38_meetings] land=[?DHGE_s38_hold_land] people=[?DHGE_s38_hold_people] rail=[?DHGE_s38_hold_rail] package=[?DHGE_s38_package] date=[GetDateText]"
+}
+
+# What Berlin insisted on most often; a tie goes to the last one, silence to the people.
+DHGE_s38_package_effect = {
+	if = {
+		limit = { check_variable = { DHGE_s38_insisted = 0 } }
+		set_variable = { DHGE_s38_package = 2 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { DHGE_s38_hold_land > DHGE_s38_hold_people }
+			check_variable = { DHGE_s38_hold_land > DHGE_s38_hold_rail }
+		}
+		set_variable = { DHGE_s38_package = 1 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { DHGE_s38_hold_people > DHGE_s38_hold_land }
+			check_variable = { DHGE_s38_hold_people > DHGE_s38_hold_rail }
+		}
+		set_variable = { DHGE_s38_package = 2 }
+	}
+	else_if = {
+		limit = {
+			check_variable = { DHGE_s38_hold_rail > DHGE_s38_hold_land }
+			check_variable = { DHGE_s38_hold_rail > DHGE_s38_hold_people }
+		}
+		set_variable = { DHGE_s38_package = 3 }
+	}
+	else = {
+		set_variable = { DHGE_s38_package = DHGE_s38_hold_last }
+	}
+}
+
+# DHGE_s38_c86: chance that Prague signs. DHGE_s38_c86_again: the same after one more push, with the border 10 higher.
+# DHGE_s38_c88_a, _b, _c: chance of the withdrawal for each option of .88.
+DHGE_s38_talks_odds_effect = {
+	if = {
+		limit = { check_variable = { DHGE_s38_offer = 1 } }
+		set_variable = { DHGE_s38_c86 = 60 }
+		if = {
+			limit = { check_variable = { DHGE_s38_cze_stance = 1 } }
+			set_variable = { DHGE_s38_c86 = 75 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_s38_cze_stance = 2 } }
+			set_variable = { DHGE_s38_c86 = 40 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_s38_package = 1 } }
+			add_to_variable = { DHGE_s38_c86 = -10 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_package = 3 } }
+			add_to_variable = { DHGE_s38_c86 = -15 }
+		}
+		else = {
+			add_to_variable = { DHGE_s38_c86 = 10 }
+		}
+		set_temp_variable = { DHGE_s38_part = DHGE_s38_silent }
+		multiply_temp_variable = { DHGE_s38_part = 10 }
+		add_to_variable = { DHGE_s38_c86 = DHGE_s38_part }
+		DHGE_s38_talks_common_odds_effect = yes
+		add_to_variable = { DHGE_s38_c86 = DHGE_s38_part }
+		set_variable = { DHGE_s38_c86_again = DHGE_s38_c86 }
+		if = {
+			limit = { check_variable = { DHGE_s38_border < 40 } }
+			add_to_variable = { DHGE_s38_c86 = 15 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_border > 69 } }
+			add_to_variable = { DHGE_s38_c86 = -30 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_border > 59 } }
+			add_to_variable = { DHGE_s38_c86 = -15 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_s38_border < 30 } }
+			add_to_variable = { DHGE_s38_c86_again = 15 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_border > 59 } }
+			add_to_variable = { DHGE_s38_c86_again = -30 }
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_s38_border > 49 } }
+			add_to_variable = { DHGE_s38_c86_again = -15 }
+		}
+		clamp_variable = { var = DHGE_s38_c86 min = 10 max = 90 }
+		clamp_variable = { var = DHGE_s38_c86_again min = 10 max = 90 }
+	}
+	else = {
+		set_variable = { DHGE_s38_c88_c = 70 }
+		if = {
+			limit = { check_variable = { DHGE_s38_cze_stance = 1 } }
+			set_variable = { DHGE_s38_c88_c = 80 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_s38_cze_stance = 2 } }
+			set_variable = { DHGE_s38_c88_c = 55 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_s38_border > 59 } }
+			add_to_variable = { DHGE_s38_c88_c = -20 }
+		}
+		DHGE_s38_talks_common_odds_effect = yes
+		add_to_variable = { DHGE_s38_c88_c = DHGE_s38_part }
+		set_variable = { DHGE_s38_c88_a = DHGE_s38_c88_c }
+		add_to_variable = { DHGE_s38_c88_a = 15 }
+		set_variable = { DHGE_s38_c88_b = DHGE_s38_c88_c }
+		add_to_variable = { DHGE_s38_c88_b = 5 }
+		clamp_variable = { var = DHGE_s38_c88_a min = 5 max = 95 }
+		clamp_variable = { var = DHGE_s38_c88_b min = 5 max = 95 }
+		clamp_variable = { var = DHGE_s38_c88_c min = 5 max = 95 }
+	}
+}
+
+# Temp DHGE_s38_part: bargaining chips, and the word given at the ceasefire.
+DHGE_s38_talks_common_odds_effect = {
+	set_temp_variable = { DHGE_s38_part = DHGE_s38_chips }
+	multiply_temp_variable = { DHGE_s38_part = 5 }
+	if = {
+		limit = { has_country_flag = DHGE_s38_ceasefire_talks }
+		add_to_temp_variable = { DHGE_s38_part = 10 }
+	}
+}
+
+# Rolls DHGE_s38_dice against 100, sets the temp variable DHGE_s38_hit to 1 or 0.
+DHGE_s38_dice_effect = {
+	set_variable = { DHGE_s38_dice_miss = 100 }
+	subtract_from_variable = { DHGE_s38_dice_miss = DHGE_s38_dice }
+	random_list = {
+		seed = random
+		DHGE_s38_dice = { set_temp_variable = { DHGE_s38_hit = 1 } }
+		DHGE_s38_dice_miss = { set_temp_variable = { DHGE_s38_hit = 0 } }
+	}
+}
+
+# From .932 and from the last day.
+DHGE_s38_sign_roll_effect = {
+	if = {
+		limit = {
+			DHGE_s38_talks_on_trigger = yes
+			check_variable = { DHGE_s38_offer = 1 }
+			check_variable = { DHGE_s38_meetings > 2 }
+			NOT = { has_country_flag = DHGE_s38_sign_yes }
+			NOT = { has_country_flag = DHGE_s38_sign_no }
+		}
+		DHGE_s38_package_effect = yes
+		DHGE_s38_talks_odds_effect = yes
+		set_variable = { DHGE_s38_dice = DHGE_s38_c86 }
+		DHGE_s38_dice_effect = yes
+		if = {
+			limit = { check_variable = { DHGE_s38_hit = 1 } }
+			set_country_flag = DHGE_s38_sign_yes
+		}
+		else = {
+			set_country_flag = DHGE_s38_sign_no
+		}
+		set_country_flag = DHGE_s38_want_86
+		log = "DHGE_S38_TABLE signature chance=[?DHGE_s38_c86] result=[?DHGE_s38_hit] package=[?DHGE_s38_package] date=[GetDateText]"
+	}
+}
+
+# .86 with a signature. The caller decides what follows from it.
+DHGE_s38_signed_effect = {
+	set_global_flag = DHGE_s38_cze_signed
+	set_country_flag = DHGE_s38_talks_done
+	clr_country_flag = DHGE_s38_sign_yes
+	DHGE_s38_win_m4_effect = yes
+}
+
+DHGE_s38_sign_transfer_effect = {
+	set_variable = { DHGE_s38_a_86 = 1 }
+	DHGE_s38_signed_effect = yes
+	DHGE_s38_transfer_package_effect = yes
+}
+
+DHGE_s38_sign_delay_effect = {
+	set_variable = { DHGE_s38_a_86 = 2 }
+	DHGE_s38_signed_effect = yes
+	set_temp_variable = { DHGE_s38_credit_change = 3 }
+	DHGE_s38_credit_up_effect = yes
+	add_to_variable = { DHGE_s38_seat_gs = -5 }
+	set_country_flag = DHGE_s38_transfer_booked
+	country_event = { id = DHGE_s38_ger.934 days = 30 }
+}
+
+DHGE_s38_sign_vote_effect = {
+	set_variable = { DHGE_s38_a_86 = 3 }
+	DHGE_s38_signed_effect = yes
+	set_country_flag = DHGE_s38_vote_booked
+	country_event = { id = DHGE_s38_ger.930 days = 35 }
+}
+
+# .86 without one.
+DHGE_s38_sign_refused_effect = {
+	set_variable = { DHGE_s38_a_86 = 4 }
+	clr_country_flag = DHGE_s38_sign_no
+	add_to_variable = { DHGE_s38_border = 15 }
+	DHGE_s38_lose_m4_effect = yes
+}
+
+DHGE_s38_sign_again_effect = {
+	set_country_flag = DHGE_s38_pressed
+	clr_country_flag = DHGE_s38_sign_no
+	DHGE_s38_spend_agenda_effect = yes
+	add_to_variable = { DHGE_s38_border = 10 }
+	country_event = { id = DHGE_s38_ger.932 hours = 24 }
+}
+
+# ---- .88: set DHGE_s38_dice to the chance of the option, then call this
+
+DHGE_s38_withdrawal_roll_effect = {
+	add_to_variable = { DHGE_s38_round_88 = 1 }
+	DHGE_s38_dice_effect = yes
+	log = "DHGE_S38_TABLE withdrawal round=[?DHGE_s38_round_88] chance=[?DHGE_s38_dice] result=[?DHGE_s38_hit] date=[GetDateText]"
+	if = {
+		limit = { check_variable = { DHGE_s38_hit = 1 } }
+		set_country_flag = DHGE_s38_withdrawal_signed
+		set_country_flag = DHGE_s38_talks_done
+		DHGE_s38_win_m4_effect = yes
+	}
+	else = {
+		add_to_variable = { DHGE_s38_border = 10 }
+		if = {
+			limit = { check_variable = { DHGE_s38_round_88 > 1 } }
+			DHGE_s38_lose_m4_effect = yes
+		}
+		else = {
+			country_event = { id = DHGE_s38_ger.931 days = 10 }
+		}
+	}
+}
+
+# ---- Mission M4, 20 days from the first meeting
+
+DHGE_s38_start_m4_effect = {
+	if = {
+		limit = {
+			NOT = { has_active_mission = DHGE_s38_m_partition }
+			check_variable = { DHGE_s38_meet_due = 1 }
+		}
+		activate_mission = DHGE_s38_m_partition
+	}
+}
+
+DHGE_s38_end_m4_effect = {
+	if = {
+		limit = { has_active_mission = DHGE_s38_m_partition }
+		remove_mission = DHGE_s38_m_partition
+	}
+}
+
+DHGE_s38_win_m4_effect = {
+	set_country_flag = DHGE_s38_m4_won
+	add_to_variable = { DHGE_s38_obey = 5 }
+	add_to_variable = { DHGE_s38_border = -10 }
+	DHGE_s38_end_m4_effect = yes
+	log = "DHGE_S38_TABLE M4 won offer=[?DHGE_s38_offer] date=[GetDateText]"
+}
+
+# The talks stay frozen to the end of this part.
+DHGE_s38_lose_m4_effect = {
+	set_country_flag = DHGE_s38_m4_lost
+	set_country_flag = DHGE_s38_talks_frozen
+	DHGE_s38_end_m4_effect = yes
+	log = "DHGE_S38_TABLE M4 lost offer=[?DHGE_s38_offer] border=[?DHGE_s38_border] date=[GetDateText]"
+}
+
+# From .933. Whatever is still open is decided as if nobody had answered.
+DHGE_s38_partition_deadline_effect = {
+	if = {
+		limit = {
+			has_country_flag = DHGE_s38_talks_open
+			NOT = { has_country_flag = DHGE_s38_m4_won }
+			NOT = { has_country_flag = DHGE_s38_m4_lost }
+		}
+		if = {
+			# The government has moved on, or there is no Prague left to talk to.
+			limit = {
+				OR = {
+					has_country_flag = DHGE_s38_table_closed
+					NOT = { DHGE_s38_talks_on_trigger = yes }
+				}
+			}
+			DHGE_s38_lose_m4_effect = yes
+		}
+		else = {
+			if = {
+				limit = { check_variable = { DHGE_s38_offer = 1 } }
+				if = {
+					limit = { check_variable = { DHGE_s38_a_38 = 0 } }
+					DHGE_s38_default_38_effect = yes
+				}
+				if = {
+					limit = { check_variable = { DHGE_s38_a_39 = 0 } }
+					DHGE_s38_default_39_effect = yes
+				}
+				if = {
+					limit = { check_variable = { DHGE_s38_a_40 = 0 } }
+					DHGE_s38_default_40_effect = yes
+				}
+				DHGE_s38_sign_roll_effect = yes
+				DHGE_s38_default_86_effect = yes
+			}
+			else = {
+				# No third table: this answer is the last one.
+				set_variable = { DHGE_s38_round_88 = 1 }
+				DHGE_s38_default_88_effect = yes
+			}
+			clr_country_flag = DHGE_s38_want_38
+			clr_country_flag = DHGE_s38_want_39
+			clr_country_flag = DHGE_s38_want_40
+			clr_country_flag = DHGE_s38_want_86
+			clr_country_flag = DHGE_s38_want_88
+			if = {
+				limit = {
+					OR = {
+						check_variable = { DHGE_s38_open = 1038 }
+						check_variable = { DHGE_s38_open = 1039 }
+						check_variable = { DHGE_s38_open = 1040 }
+						check_variable = { DHGE_s38_open = 1086 }
+						check_variable = { DHGE_s38_open = 1088 }
+					}
+				}
+				DHGE_s38_table_close_effect = yes
+			}
+			else = {
+				DHGE_s38_refresh_effect = yes
+			}
+		}
+	}
+}
+
+# ---- Land
+
+# The package as DHGE_s38_give_<state> (temp).
+DHGE_s38_package_states_effect = {
+	set_temp_variable = { DHGE_s38_give_69 = 1 }
+	set_temp_variable = { DHGE_s38_give_74 = 1 }
+	set_temp_variable = { DHGE_s38_give_1105 = 1 }
+	set_temp_variable = { DHGE_s38_give_1406 = 1 }
+	if = {
+		limit = { check_variable = { DHGE_s38_package = 2 } }
+		set_temp_variable = { DHGE_s38_give_1105 = 0 }
+	}
+	if = {
+		limit = { check_variable = { DHGE_s38_package = 3 } }
+		set_temp_variable = { DHGE_s38_give_74 = 0 }
+	}
+}
+
+DHGE_s38_transfer_package_effect = {
+	clr_country_flag = DHGE_s38_transfer_booked
+	DHGE_s38_package_states_effect = yes
+	DHGE_s38_transfer_states_effect = yes
+}
+
+# The one place where the four states change hands. Czech units would stay inside, so they are moved to Bohemia first.
+# Losing 69 ends the Czech crisis spirit and with it a penalty; the price of the signature is written here.
+DHGE_s38_transfer_states_effect = {
+	set_temp_variable = { DHGE_s38_moved = 0 }
+	if = {
+		limit = {
+			has_global_flag = DHGE_s38_cze_signed
+			DHGE_s38_prague_ok_trigger = yes
+		}
+		if = {
+			limit = {
+				check_variable = { DHGE_s38_give_69 = 1 }
+				69 = { is_owned_by = CZE }
+			}
+			69 = { teleport_armies = { limit = { tag = CZE } to_state = 9 } }
+			transfer_state = 69
+			add_to_temp_variable = { DHGE_s38_moved = 1 }
+			log = "DHGE_S38_TABLE transfer 69 date=[GetDateText]"
+		}
+		if = {
+			limit = {
+				check_variable = { DHGE_s38_give_74 = 1 }
+				74 = { is_owned_by = CZE }
+			}
+			74 = { teleport_armies = { limit = { tag = CZE } to_state = 9 } }
+			transfer_state = 74
+			add_to_temp_variable = { DHGE_s38_moved = 1 }
+			log = "DHGE_S38_TABLE transfer 74 date=[GetDateText]"
+		}
+		if = {
+			limit = {
+				check_variable = { DHGE_s38_give_1105 = 1 }
+				1105 = { is_owned_by = CZE }
+			}
+			1105 = { teleport_armies = { limit = { tag = CZE } to_state = 9 } }
+			transfer_state = 1105
+			add_to_temp_variable = { DHGE_s38_moved = 1 }
+			log = "DHGE_S38_TABLE transfer 1105 date=[GetDateText]"
+		}
+		if = {
+			limit = {
+				check_variable = { DHGE_s38_give_1406 = 1 }
+				1406 = { is_owned_by = CZE }
+			}
+			1406 = { teleport_armies = { limit = { tag = CZE } to_state = 9 } }
+			transfer_state = 1406
+			add_to_temp_variable = { DHGE_s38_moved = 1 }
+			log = "DHGE_S38_TABLE transfer 1406 date=[GetDateText]"
+		}
+		if = {
+			limit = {
+				check_variable = { DHGE_s38_moved > 0 }
+				NOT = { has_country_flag = DHGE_s38_sudeten_transferred }
+			}
+			set_country_flag = DHGE_s38_sudeten_transferred
+			# The state form fails after a peaceful transfer, so the law is the country's own.
+			set_occupation_law = foreign_civilian_oversight
+			CZE = {
+				add_stability = -0.15
+				add_war_support = -0.15
+			}
+		}
+	}
+	log = "DHGE_S38_TABLE transfer states=[?DHGE_s38_moved] package=[?DHGE_s38_package] date=[GetDateText]"
+}
+
+# From .930, 35 days after the signature. Also right after a change of the focus tree, when the table is gone.
+# DHGE_s38_vote_<state>: 0 no vote there, 1 yes, 2 no.
+DHGE_s38_vote_effect = {
+	if = {
+		limit = {
+			has_country_flag = DHGE_s38_vote_booked
+			NOT = { has_country_flag = DHGE_s38_vote_held }
+			NOT = { has_country_flag = DHGE_s38_vote_void }
+		}
+		if = {
+			limit = {
+				has_global_flag = DHGE_s38_cze_signed
+				DHGE_s38_prague_ok_trigger = yes
+			}
+			set_country_flag = DHGE_s38_vote_held
+			set_variable = { DHGE_s38_c87 = 85 }
+			set_variable = { DHGE_s38_c87_south = 40 }
+			if = {
+				limit = { check_variable = { DHGE_s38_border > 59 } }
+				add_to_variable = { DHGE_s38_c87 = -15 }
+				add_to_variable = { DHGE_s38_c87_south = -15 }
+				set_country_flag = DHGE_s38_vote_sentries
+			}
+			DHGE_s38_package_states_effect = yes
+			set_variable = { DHGE_s38_dice = DHGE_s38_c87 }
+			if = {
+				limit = { check_variable = { DHGE_s38_give_69 = 1 } }
+				DHGE_s38_dice_effect = yes
+				set_temp_variable = { DHGE_s38_give_69 = DHGE_s38_hit }
+				set_variable = { DHGE_s38_vote_69 = 2 }
+				subtract_from_variable = { DHGE_s38_vote_69 = DHGE_s38_hit }
+			}
+			if = {
+				limit = { check_variable = { DHGE_s38_give_74 = 1 } }
+				DHGE_s38_dice_effect = yes
+				set_temp_variable = { DHGE_s38_give_74 = DHGE_s38_hit }
+				set_variable = { DHGE_s38_vote_74 = 2 }
+				subtract_from_variable = { DHGE_s38_vote_74 = DHGE_s38_hit }
+			}
+			if = {
+				limit = { check_variable = { DHGE_s38_give_1406 = 1 } }
+				DHGE_s38_dice_effect = yes
+				set_temp_variable = { DHGE_s38_give_1406 = DHGE_s38_hit }
+				set_variable = { DHGE_s38_vote_1406 = 2 }
+				subtract_from_variable = { DHGE_s38_vote_1406 = DHGE_s38_hit }
+			}
+			if = {
+				limit = { check_variable = { DHGE_s38_give_1105 = 1 } }
+				set_variable = { DHGE_s38_dice = DHGE_s38_c87_south }
+				DHGE_s38_dice_effect = yes
+				set_temp_variable = { DHGE_s38_give_1105 = DHGE_s38_hit }
+				set_variable = { DHGE_s38_vote_1105 = 2 }
+				subtract_from_variable = { DHGE_s38_vote_1105 = DHGE_s38_hit }
+			}
+			log = "DHGE_S38_TABLE vote 69=[?DHGE_s38_vote_69] 74=[?DHGE_s38_vote_74] 1105=[?DHGE_s38_vote_1105] 1406=[?DHGE_s38_vote_1406] date=[GetDateText]"
+			DHGE_s38_transfer_states_effect = yes
+		}
+		else = {
+			set_country_flag = DHGE_s38_vote_void
+			log = "DHGE_S38_TABLE vote void date=[GetDateText]"
+		}
+		set_country_flag = DHGE_s38_want_87
+		DHGE_s38_vote_page_effect = yes
+	}
+}
+
+# The result page .87. While the table stands, its scheduler opens the page. After the handover nobody else does, and the
+# last page .156 may still be on the screen. So .937 asks once a day until the page was shown or the table let it lapse.
+DHGE_s38_vote_page_effect = {
+	if = {
+		limit = { has_country_flag = DHGE_s38_want_87 }
+		DHGE_s38_table_advance_effect = yes
+		if = {
+			limit = {
+				has_country_flag = DHGE_s38_want_87
+				has_country_flag = DHGE_s38_table_closed
+				check_variable = { DHGE_s38_open = 0 }
+			}
+			clr_country_flag = DHGE_s38_want_87
+			if = {
+				limit = { DHGE_s38_ok_87_trigger = yes }
+				set_country_flag = DHGE_s38_had_87
+				set_variable = { DHGE_s38_open = 1087 }
+				log = "DHGE_S38_TABLE open 87 after the table date=[GetDateText]"
+				country_event = { id = DHGE_s38_ger.87 }
+			}
+		}
+		else_if = {
+			limit = {
+				has_country_flag = DHGE_s38_want_87
+				OR = {
+					has_country_flag = DHGE_s38_table_closed
+					DHGE_s38_table_running = yes
+				}
+			}
+			country_event = { id = DHGE_s38_ger.937 days = 1 }
+		}
+	}
+}
+
+# ---- The war of 30 September
+
+# DHGE_s38_c74_a, _b: chance of a ceasefire, on the numbers before the option costs anything.
+DHGE_s38_ceasefire_odds_effect = {
+	set_variable = { DHGE_s38_c74_a = 40 }
+	if = {
+		limit = { check_variable = { DHGE_s38_a_74 = 1 } }
+		add_to_variable = { DHGE_s38_c74_a = 10 }
+	}
+	set_variable = { DHGE_s38_c74_b = 20 }
+	set_temp_variable = { DHGE_s38_part = 0 }
+	if = {
+		limit = { check_variable = { DHGE_s38_border < 50 } }
+		add_to_temp_variable = { DHGE_s38_part = 15 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_border > 69 } }
+		add_to_temp_variable = { DHGE_s38_part = -20 }
+	}
+	if = {
+		limit = { check_variable = { DHGE_s38_credit > 54 } }
+		add_to_temp_variable = { DHGE_s38_part = 15 }
+	}
+	else_if = {
+		limit = { check_variable = { DHGE_s38_credit < 30 } }
+		add_to_temp_variable = { DHGE_s38_part = -15 }
+	}
+	add_to_variable = { DHGE_s38_c74_a = DHGE_s38_part }
+	add_to_variable = { DHGE_s38_c74_b = DHGE_s38_part }
+	clamp_variable = { var = DHGE_s38_c74_a min = 5 max = 85 }
+	clamp_variable = { var = DHGE_s38_c74_b min = 5 max = 85 }
+}
+
+DHGE_s38_ceasefire_border_effect = {
+	set_variable = { DHGE_s38_a_74 = 1 }
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_s38_guns_back } }
+		set_country_flag = DHGE_s38_guns_back
+		add_to_variable = { DHGE_s38_border = -20 }
+		add_to_variable = { DHGE_s38_seat_gs = -8 }
+	}
+	set_variable = { DHGE_s38_dice = DHGE_s38_c74_a }
+	DHGE_s38_ceasefire_roll_effect = yes
+}
+
+# The land goes back here too: nothing changes hands without a signature. What it buys is a better chance at the table.
+DHGE_s38_ceasefire_paper_effect = {
+	set_variable = { DHGE_s38_a_74 = 2 }
+	add_to_variable = { DHGE_s38_credit = -10 }
+	set_variable = { DHGE_s38_dice = DHGE_s38_c74_b }
+	DHGE_s38_ceasefire_roll_effect = yes
+	if = {
+		limit = { has_country_flag = DHGE_s38_ceasefire_done }
+		set_country_flag = DHGE_s38_ceasefire_talks
+	}
+}
+
+DHGE_s38_ceasefire_roll_effect = {
+	add_to_variable = { DHGE_s38_tries_74 = 1 }
+	DHGE_s38_dice_effect = yes
+	log = "DHGE_S38_TABLE ceasefire try=[?DHGE_s38_tries_74] answer=[?DHGE_s38_a_74] chance=[?DHGE_s38_dice] result=[?DHGE_s38_hit] date=[GetDateText]"
+	if = {
+		limit = { check_variable = { DHGE_s38_hit = 1 } }
+		DHGE_s38_ceasefire_effect = yes
+	}
+	else_if = {
+		# The third answer, 21 October.
+		limit = { check_variable = { DHGE_s38_day > 22 } }
+		DHGE_s38_war_goes_on_effect = yes
+	}
+}
+
+# Only from an ordinary event, never from a war or capitulation hook. Occupied states go back to their owner by themselves.
+DHGE_s38_ceasefire_effect = {
+	set_country_flag = DHGE_s38_ceasefire_done
+	set_country_flag = DHGE_s38_m1c_won
+	white_peace = {
+		tag = CZE
+		message = DHGE_s38_ceasefire_message
+	}
+	add_to_variable = { DHGE_s38_credit = -10 }
+	DHGE_s38_cze_war_over_effect = yes
+	# The clock of the offer starts with the peace.
+	set_variable = { DHGE_s38_paper_day = DHGE_s38_day }
+	add_to_variable = { DHGE_s38_paper_day = 40 }
+	if = {
+		limit = { check_variable = { DHGE_s38_offer = 0 } }
+		if = {
+			limit = { has_completed_focus = DHGE_GER_s38_september_paper }
+			set_country_flag = DHGE_s38_want_122
+		}
+		else = {
+			set_country_flag = DHGE_s38_want_31
+		}
+	}
+	log = "DHGE_S38_TABLE M1c won date=[GetDateText]"
+}
+
+# Takes back what DHGE_s38_start_cze_war_effect and .918 did. Also comes after a peace conference (.936): by then CZE may
+# be gone, or a puppet, and nobody guarantees that.
+DHGE_s38_cze_war_over_effect = {
+	clr_global_flag = DHGE_s38_cze_war
+	clr_country_flag = DHGE_s38_cze_asks
+	DHGE_s38_end_m1c_effect = yes
+	DHGE_s38_cze_limit_off_effect = yes
+	if = {
+		limit = { country_exists = CZE }
+		CZE = { set_rule = { can_join_factions = yes } }
+	}
+	FRA = {
+		if = {
+			limit = { DHGE_s38_guarantee_back_trigger = yes }
+			give_guarantee = CZE
+		}
+		clr_country_flag = DHGE_s38_cze_obligation
+	}
+	ROM = {
+		if = {
+			limit = { DHGE_s38_guarantee_back_trigger = yes }
+			give_guarantee = CZE
+		}
+		clr_country_flag = DHGE_s38_cze_obligation
+	}
+	YUG = {
+		if = {
+			limit = { DHGE_s38_guarantee_back_trigger = yes }
+			give_guarantee = CZE
+		}
+		clr_country_flag = DHGE_s38_cze_obligation
+	}
+	# Its dynamic modifier goes with the flag.
+	69 = { clr_state_flag = DHGE_v280_war_devastation_scar }
+}
+
+# No ceasefire by 21 October, or refused when Prague asked: the war goes on as an ordinary war, the story ends in .190,
+# and DHGE_s38_leave_cze_war_effect does the rest there.
+DHGE_s38_war_goes_on_effect = {
+	set_country_flag = DHGE_s38_end_war
+	set_country_flag = DHGE_s38_m1c_lost
+	set_country_flag = DHGE_s38_want_190
+	clr_country_flag = DHGE_s38_want_74
+	DHGE_s38_end_m1c_effect = yes
+	DHGE_s38_cze_limit_off_effect = yes
+	log = "DHGE_S38_TABLE M1c lost date=[GetDateText]"
+}
+
+# The table was closed (.190 .56) and nobody has ended the war of 30 September: from here on it is an ordinary war. What
+# holds the other countries off stays until there is peace; .936 looks every seven days.
+DHGE_s38_leave_cze_war_effect = {
+	if = {
+		limit = { has_global_flag = DHGE_s38_cze_war }
+		set_country_flag = DHGE_s38_m1c_lost
+		clr_country_flag = DHGE_s38_cze_asks
+		clr_country_flag = DHGE_s38_want_74
+		DHGE_s38_end_m1c_effect = yes
+		DHGE_s38_cze_limit_off_effect = yes
+		country_event = { id = DHGE_s38_ger.936 days = 7 }
+		log = "DHGE_S38_TABLE left with the war open date=[GetDateText]"
+	}
+}
+
+# From .936, for as long as that war lasts.
+DHGE_s38_watch_cze_war_effect = {
+	if = {
+		limit = { has_global_flag = DHGE_s38_cze_war }
+		if = {
+			limit = { country_exists = CZE has_war_with = CZE }
+			country_event = { id = DHGE_s38_ger.936 days = 7 }
+		}
+		else = {
+			DHGE_s38_cze_war_over_effect = yes
+			log = "DHGE_S38_TABLE the open war is over date=[GetDateText]"
+		}
+	}
+}
+
+# For the lines of .31.
+DHGE_s38_paper_left_effect = {
+	set_variable = { DHGE_s38_paper_left = DHGE_s38_paper_day }
+	subtract_from_variable = { DHGE_s38_paper_left = DHGE_s38_day }
+}
+
+# ---- What a lapsed request gets
+
+DHGE_s38_default_31_effect = {
+	set_variable = { DHGE_s38_a_31 = 1 }
+}
+
+DHGE_s38_default_122_effect = {
+	set_variable = { DHGE_s38_a_122 = 1 }
+	DHGE_s38_offer_921_effect = yes
+}
+
+DHGE_s38_default_131_effect = {
+	set_variable = { DHGE_s38_a_131 = 1 }
+	add_to_variable = { DHGE_s38_border = -3 }
+	DHGE_s38_reply_extra_effect = yes
+}
+
+DHGE_s38_default_38_effect = {
+	set_variable = { DHGE_s38_a_38 = 1 }
+	DHGE_s38_hold_people_effect = yes
+}
+
+DHGE_s38_default_39_effect = {
+	set_variable = { DHGE_s38_a_39 = 1 }
+	DHGE_s38_hold_people_effect = yes
+}
+
+DHGE_s38_default_40_effect = {
+	if = {
+		limit = { DHGE_s38_may_insist_trigger = yes }
+		set_variable = { DHGE_s38_a_40 = 1 }
+		DHGE_s38_hold_people_effect = yes
+	}
+	else = {
+		set_variable = { DHGE_s38_a_40 = 4 }
+		DHGE_s38_hold_nothing_effect = yes
+	}
+}
+
+DHGE_s38_default_86_effect = {
+	if = {
+		limit = {
+			has_country_flag = DHGE_s38_sign_yes
+			check_variable = { DHGE_s38_cze_stance = 2 }
+		}
+		DHGE_s38_sign_vote_effect = yes
+	}
+	else_if = {
+		limit = { has_country_flag = DHGE_s38_sign_yes }
+		DHGE_s38_sign_transfer_effect = yes
+	}
+	else_if = {
+		limit = { has_country_flag = DHGE_s38_sign_no }
+		DHGE_s38_sign_refused_effect = yes
+	}
+}
+
+DHGE_s38_default_87_effect = {
+	set_variable = { DHGE_s38_a_87 = 1 }
+}
+
+DHGE_s38_default_88_effect = {
+	set_variable = { DHGE_s38_a_88 = 1 }
+	DHGE_s38_talks_odds_effect = yes
+	add_to_variable = { DHGE_s38_seat_gs = -5 }
+	set_variable = { DHGE_s38_dice = DHGE_s38_c88_a }
+	DHGE_s38_withdrawal_roll_effect = yes
+}
+
+DHGE_s38_default_74_effect = {
+	if = {
+		limit = { has_country_flag = DHGE_s38_cze_asks }
+		set_variable = { DHGE_s38_a_74 = 3 }
+		DHGE_s38_ceasefire_effect = yes
+	}
+	else = {
+		DHGE_s38_ceasefire_odds_effect = yes
+		DHGE_s38_ceasefire_border_effect = yes
+	}
+}
