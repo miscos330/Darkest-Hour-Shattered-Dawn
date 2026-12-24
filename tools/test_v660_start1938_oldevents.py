@@ -186,6 +186,7 @@ class TestPulses(unittest.TestCase):
                     self.assertEqual(any("613" in words(x) for x in got), nanjing)
                     self.assertTrue(all({"620", "DHGE_chi_moved_to_chongqing"} & set(words(x)) for x in got))
 
+    @needs_base
     def test_the_showa_storm_is_not_news_in_1938(self):
         """The start of 1938 sets the Toseiha flag itself; the live run of 2026-12-24 showed the 1936 poster on 1 October."""
         def branches(root, start):
@@ -206,6 +207,7 @@ class TestPulses(unittest.TestCase):
             self.assertIn(f"has_country_flag = {flag}", bypass)
             self.assertIn(f"set_country_flag = {flag}", event)
 
+    @needs_base
     def test_landings_of_1937_are_over(self):
         """Live run of 2026-12-24: after guerrillas walked into Qingdao, Japan "landed" there with the text of 1938."""
         rel = EV + "DHGE_jap_landing_fallback_events.txt"
@@ -218,6 +220,7 @@ class TestPulses(unittest.TestCase):
         for start in OLD_STARTS:
             self.assertEqual(fold(MOD, rel, start), fold(BASE, rel, start))
 
+    @needs_base
     def test_pulses_found_in_the_live_run(self):
         """Old starts read what v6.4.0 had; 1938 waits for June 1939, has no decree of 1936 and keeps the army of 1941."""
         for name in ("DHGE_v250_mtth_dispatch_on_actions.txt", "DHGE_v450_major_mtth_on_actions.txt"):
