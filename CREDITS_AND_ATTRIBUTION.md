@@ -1,4 +1,4 @@
-# Credits, Sources & Attribution — Darkest Hour: Shattered Dawn (v6.5.0)
+# Credits, Sources & Attribution — Darkest Hour: Shattered Dawn (v6.6.0)
 
 This standalone single-subscription distribution of **Darkest Hour: Shattered Dawn** (`至暗时刻：破碎黎明`)
 is built upon the 1933 grand-strategy foundation created by the following community projects:
@@ -11,7 +11,7 @@ is built upon the 1933 grand-strategy foundation created by the following commun
    - Provides foundational Simplified Chinese localization and Chinese font support for the 1933 base framework.
    - Special thanks to the Darkest Hour CN translation team for making the 1933 scenario accessible to Chinese-speaking players.
 
-3. **Darkest Hour: Shattered Dawn Expansion Layer (`DHGE_*`, v6.5.0)**
+3. **Darkest Hour: Shattered Dawn Expansion Layer (`DHGE_*`, v6.6.0)**
    - Adds `179` national and regional focus trees (`14,542` custom focuses), `489` static expansion TAGs (including 1933 lobby-selectable Lanzhou/Gansu `GSU` and Northwest Army `NWB`), `11,043` narrative & chained events, `4,182` decisions, `32` Balance of Power systems, `414` Dynamic Modifiers (including the event-driven Global DMZ Breach, Concession & Restoration Engine with 0 `on_daily` hooks), `187` interactive Scripted GUIs, `1,944` painterly WW2 national spirit icons, `167,836` / `167,857` aligned EN/CN localization keys, a 5-way player automation suite, bespoke 1930s Art Deco frontend/scenario UI, and full HOI4 `1.20.*` compatibility.
 
 4. **Design & Thematic Inspiration (Original Re-Implementation Only)**

@@ -2,9 +2,9 @@
 
 > A standalone total conversion for Hearts of Iron IV 1.20.*, from 1933 all the way to 1980. Act I is the Second World War. The war ends; the world doesn't — Act II is the Cold War after Yalta, and Act III carries it to the endings of 1980. You can also start straight from the 1938 "September Conspiracy" scenario, the 1946 "Yalta Cold War" scenario or the alternate-history 1950 "Shattered Order" scenario. One subscription, English and Simplified Chinese built in, playable without NSB/BBA.
 
-[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [v6.5.0 Release Notes](./docs/release/GITHUB_RELEASE_v6.5.0.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
+[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [v6.6.0 Release Notes](./docs/release/GITHUB_RELEASE_v6.6.0.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
 
-Current version: **v6.5.0**
+Current version: **v6.6.0**
 
 ---
 
@@ -26,7 +26,7 @@ Current version: **v6.5.0**
 - **Act I, 1933–1945**: rewritten focus trees for the great powers. Germany can follow history or take the Brown Revolution, a Wehrmacht junta, a Hohenzollern restoration, a Weimar revival, Red Germany or Schleicher holding power in 1933. 33 routes of Germany, the Soviet Union, both Chinas, Japan and Italy each have a mid-route crisis, an ending choice and a foreign aim. A global puppet and release system covers every country and hands over garrisons, equipment and manpower on release; formable nations and historical unification decisions, plus a run of historical border clashes from Halaha Temple to the Ili revolt.
 - **Act II, 1945–1968**: let it grow out of your war, or start on day 2 in one of four postwar worlds — Yalta 1946, tripolar, transatlantic bipolar or a multipolar alternate history. Or pick the 1946 "Yalta Cold War" on the scenario screen, with 16 selectable countries. The German zones, the Chinese Civil War, the Korean 38th parallel and decolonisation all have fallbacks; the five permanent members propose, vote and veto in the Security Council; Berlin, Korea, Suez, Cuba and other Cold War crises; nuclear deterrence and World War III rules are yours to choose.
 - **Act III, 1969–1980**: 36 events, from the Zhenbao Island clash, ping-pong diplomacy, the two oil shocks and the fall of Saigon to the Iranian Revolution, the Soviet–Afghan war and SALT II; in 1980 the game is scored by world line, with 20 endings.
-- **The 1938 start "The September Conspiracy"**: the Munich conference never meets, and a few generals in Berlin prepare to arrest Hitler. If you play Germany, you get 31 focuses of your own and a story of up to 150 days that ends in a military government or the republic. Every other country can be played without this story.
+- **The 1938 start "The September Conspiracy"**: the Munich conference never meets, and a few generals in Berlin prepare to arrest Hitler. If you play Germany, you get 31 focuses of your own and a story of up to 150 days that ends in a military government or the republic. Every other country can be played without this story. The war between China and Japan and the Spanish Civil War are already being fought, and Japan, China and both sides in Spain use their own focus trees.
 - **The alternate 1950 start "Shattered Order"**: five years after an Axis victory, the Greater Germanic Reich, Imperial Japan and the US-led Trans-Oceanic Free Alliance face off in a three-way nuclear Cold War; 16 selectable countries, 5 dedicated focus trees, and a game rule that can split North America three ways.
 
 ## The war in China
@@ -59,7 +59,7 @@ In Custom Game Settings, pick a **Master Campaign Preset** first — Historical 
 
 ## Notes
 
-- **Old saves are not compatible: v6.5.0 changes focuses, decisions, events and the interface, so saves from v6.4.0 or earlier are not supported. Please start a new game.**
+- **Old saves are not compatible: saves from v6.4.0 or earlier are not supported, and the new 1938 map only applies to newly started games. Please start a new game.**
 - The game is still slow from 1939 onwards. This version does not solve that, and we are continuing to work on it. The late game also slows down as the number of divisions grows; the "Late-Game Performance Mode" game rule helps. Some windows cannot be used in observer mode.
 - If you jump to the Cold War from a 1933 game with the "Start Directly: Historical Cold War of 1946" rule, the top bar keeps showing the 1933 date because of an engine limit. For a real 1946 calendar, pick the 1946 "Yalta Cold War" start instead.
 - This is a complete standalone total conversion; do not load it with other large map or total-conversion mods or the old base mod.
@@ -69,6 +69,16 @@ In Custom Game Settings, pick a **Master Campaign Preset** first — Historical 
 ## Version history
 
 Full details for every version are in [CHANGELOG.md](./CHANGELOG.md).
+
+### v6.6.0
+
+The 1938 start "The September Conspiracy" now covers the whole world, with the war between China and Japan and the Spanish Civil War under way from the first day.
+
+- **Map and armies**: the world outside Europe is as it was on 28 September 1938. Leaders, factories and armies of the main countries and colonies are set up for 1938, and occupied China is divided province by province.
+- **China and Japan**: the battle for Wuhan is being fought. The Japanese land in Guangdong in October, and the Nationalist government then has to give up Wuhan or hold it. The peace maintenance committees, Wang Jingwei's defection and the landing on Hainan follow. The old events of 1937 do not play again.
+- **The Spanish Civil War** starts with the Battle of the Ebro. If you pick Spain, you can take over the Nationalists instead.
+- **Focus trees**: Japan, Nationalist China, the Chinese Communists, Manchukuo and both sides in Spain use their own trees in the 1938 start.
+- **Fixes**: New Zealand and Belgium no longer hold the same election twice, Wang Jingwei no longer defects twice, and a few titles and a party name are corrected.
 
 ### v6.5.0
 

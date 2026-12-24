@@ -1,4 +1,4 @@
-# 欧洲路线指南（v6.5.0）
+# 欧洲路线指南（v6.6.0）
 
 > **26 页路线指南**在开局欢迎窗和顶栏「破碎黎明」按钮的「资料」页里都能打开：它会自动跳到你所在国家的章节，并标出每条分支是否已完成。
 
@@ -70,6 +70,18 @@
 - **Extra Soviet and Italian focus branches** appear only on their own route, and subjects cannot complete them. Related events can also open a few, such as Italy's "Hold the Stresa Front".
 - **Poland's "Freight through the Corridor"** opens 45 days of transit talks: ask Berlin to accept Polish customs seals, or inspect every wagon; otherwise freight moves to domestic lines.
 - **Britain and France**: 6 duplicate route-preparation decisions are removed (Edward VIII, Mosley, the unions, the Commune, the Kingdom, the Marshal). Those routes are still open through their own decisions, events and focuses.
+
+## 1938 年开局：西班牙内战（v6.6.0）
+
+- **选边**：选西班牙后，第一个窗口问你留在巴塞罗那指挥共和国，还是去布尔戈斯接手国民军。
+- **埃布罗河**：共和军守着右岸的桥头堡，国民军正在反攻。桥头堡丢掉后，下一个目标是加泰罗尼亚。
+- **外国部队**：10 月初国际纵队离开前线，不肯走的人可以编成西班牙兵留下；10 月下旬意大利撤走一万人。德国的空军部队仍编在国民军的机队里。
+
+## English: the Spanish Civil War in the 1938 start (v6.6.0)
+
+- **Choosing a side**: if you pick Spain, the first window asks whether you stay in Barcelona with the Republic or go to Burgos and take over the Nationalists.
+- **The Ebro**: the Republican army holds a bridgehead on the right bank and the Nationalists are counterattacking. Once it is lost, Catalonia is next.
+- **Foreign troops**: in early October the International Brigades leave the front, and those who refuse can stay on as Spanish soldiers. In late October Italy withdraws ten thousand men. The German air units stay in the Nationalist air force.
 
 ## English: the 1938 start "The September Conspiracy" (v6.5.0)
 

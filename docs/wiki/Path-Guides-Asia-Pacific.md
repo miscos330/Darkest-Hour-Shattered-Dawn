@@ -1,4 +1,4 @@
-# 亚太、美洲与中东非洲路线指南（v6.5.0）
+# 亚太、美洲与中东非洲路线指南（v6.6.0）
 
 > 全部 **436** 个国家都有国策。26 页路线指南在开局欢迎窗和顶栏「破碎黎明」按钮的「资料」页里都能打开，会自动跳到你所在国家的章节。
 
@@ -29,6 +29,19 @@
 - 日本大正民主路线的结局国策要等到 1940 年 9 月以后，或已与美国或英国交战；其余四条要等到 1936 年 2 月 26 日以后，或已处于战争。
 - 日本、国民政府和中共的补充国策分支只在对应路线出现（中共的几条也可以由相关事件或国策打开，例如「遵义会议」），附庸国不能完成。
 - 绥远战役每局只打一次，奖励只结算一次；战斗没能打起来时退还 50 政治点数。
+
+## 1938 年开局：中日战争（v6.6.0）
+
+- **开局**：9 月 28 日，武汉会战正在进行。国民政府在武汉指挥，中共、新四军、山西、广西和云南一同作战；满洲国、蒙疆和占领区政权站在日本一边。
+- **广州**：日军在 10 月登陆广东。
+- **武汉的去留**：广州失守后，或者拖到 11 月中旬以后，国民政府要做一次选择。
+  - 「保住军队，撤往湖南」：部队撤出湖北，武汉交给日军，稳定度减 3%，指挥点数加 30。
+  - 「守住武汉」：战争支持度加 3%，指挥点数减 30。
+  - 史实模式下，电脑控制的国民政府会撤退。玩家选日本时没有这个事件，武汉要自己打下来。
+- **后续**：迁都重庆，武汉和广州成立维持会，汪精卫出走，日军在 1939 年初登陆海南岛。
+- 日本、国民政府、中共和满洲国用自己的国策树，1938 年 9 月以前的国策已标为完成。
+
+**English: China and Japan in the 1938 start (v6.6.0)** — The game opens during the battle for Wuhan. The Japanese land in Guangdong in October. Once Canton has fallen, or from mid-November, the Nationalist government chooses: withdraw to Hunan (Hubei goes to Japan, −3% stability, +30 command power) or hold the city (+3% war support, −30 command power). With historical AI, a computer-controlled China withdraws. If you play Japan, this event does not come and you have to take the city. The move to Chongqing, the peace maintenance committees, Wang Jingwei's defection and the landing on Hainan follow.
 
 ## 其他地区的次强与区域国策
 

@@ -1762,7 +1762,7 @@ class TestV220IntegrationGates(unittest.TestCase):
                 "\t\tai_enabled = { always = no }\n\t}\n}\n",
                 encoding="utf-8",
             )
-            # [sgui-consistency-guard] (v6.6.0): a scripted GUI's window_name must exist in some .gui
+            # [sgui-consistency-guard]: a scripted GUI's window_name must exist in some .gui
             (mod / "interface").mkdir(parents=True, exist_ok=True)
             (mod / "interface" / "DHGE_v220_ok.gui").write_text(
                 "guiTypes = {\n\tcontainerWindowType = {\n\t\tname = \"DHGE_v220_ok_win\"\n\t}\n}\n",
@@ -4876,7 +4876,7 @@ class TestV301LiveFixGates(unittest.TestCase):
 
         self.assertEqual(cm.check_topbar_deadzone_guard(mod), [])
 
-        # v6.6.0 phase 1 moved both entries to the left-anchored second row; TopBarEntriesDoNotOverlap
+        # The layout pass moved both entries to the left-anchored second row; TopBarEntriesDoNotOverlap
         # (test_v660_gui_fit.py) checks them against the vanilla/DH controls at 1600/1920/2560.
         expected = {
             "interface/DHGE_achievements.gui": ("DHGE_ach_topbar_entry", 978, 156, 83),
