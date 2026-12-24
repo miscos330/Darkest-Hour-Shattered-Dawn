@@ -75,10 +75,13 @@ def extract_block(text: str, marker: str) -> str:
     raise AssertionError(f'Unclosed block for {marker}')
 
 
-def resolve_states_dir() -> Path:
-    if (STATES_DIR / '9-Bohemia.txt').is_file() and (STATES_DIR / '393-Lower Michigan.txt').is_file():
-        return STATES_DIR
-    return ROOT / 'release_standalone/ShatteredDawn/history/states'
+def find_state_file(state: str) -> Path | None:
+    """The file the game loads: mod/ holds only the states it changes, the packaged base has the rest."""
+    for folder in (STATES_DIR, ROOT / 'release_standalone/ShatteredDawn/history/states'):
+        matches = [*folder.glob(f'{state}-*.txt'), *folder.glob(f'{state} *.txt')]
+        if matches:
+            return matches[0]
+    return None
 
 
 class V660DScienceTests(unittest.TestCase):
@@ -170,7 +173,6 @@ class V660DScienceTests(unittest.TestCase):
         self.assertEqual(rec['DHGE_sci_USA_Enrico_Fermi'], ['ITA - Italy.txt'])
 
     def test_22_facilities_states_and_provinces_valid(self):
-        sdir = resolve_states_dir()
         fac_txt = FAC_ON.read_text(encoding='utf-8-sig')
         dec_txt = ACAD_DEC.read_text(encoding='utf-8-sig')
         # Check all add_building_construction blocks in facilities on_actions and CZE/SWE decisions
@@ -180,9 +182,9 @@ class V660DScienceTests(unittest.TestCase):
         )
         self.assertGreaterEqual(len(pairs), 22)
         for st, ftype, prov in pairs:
-            matches = list(sdir.glob(f'{st}-*.txt')) + list(sdir.glob(f'{st} *.txt'))
-            self.assertTrue(matches, f'Missing state file for {st} ({ftype})')
-            t = matches[0].read_text(encoding='utf-8-sig', errors='ignore')
+            state_file = find_state_file(st)
+            self.assertIsNotNone(state_file, f'Missing state file for {st} ({ftype})')
+            t = state_file.read_text(encoding='utf-8-sig', errors='ignore')
             pm = re.search(r'provinces\s*=\s*\{([^}]*)\}', t)
             provs = set(pm.group(1).split()) if pm else set()
             self.assertIn(prov, provs, f'Province {prov} not in state {st} ({ftype})')

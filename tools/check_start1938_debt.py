@@ -71,6 +71,10 @@ WHITELIST: dict[tuple[str, str], tuple[int, str]] = {
     ("DHGE_bop_GER_dec_audit_cabinet", "DHGE_ger_mefo_debt"): (
         2, "its panel opens with the next tree, and after a coup it leaves the debt alone"),
     ("DHGE_OBG_fan_berlin_crash_panic", "DHGE_ger_mefo_debt"): (2, "a tree that only the 1950 start gives to Burgundy"),
+    ("DHGE_dmz_engine_on_actions.txt:on_war_relation_added", "DHGE_shanghai_isolated_island_active"): (
+        1, "the settlements in Shanghai lose their peace when Japan fights Britain or America; no debt script reads it"),
+    ("DHGE_dmz_engine_on_actions.txt:on_state_control_changed", "DHGE_shanghai_isolated_island_active"): (
+        1, "China takes Shanghai back; no debt script reads it"),
 }
 
 # The handover ends the puzzle: from there on Germany has one of the old trees. Asked for once the effect exists.

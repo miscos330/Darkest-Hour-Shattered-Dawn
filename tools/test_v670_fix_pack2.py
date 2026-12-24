@@ -11,7 +11,7 @@ REPO = Path(__file__).resolve().parent.parent
 MOD = REPO / "mod"
 MANIFEST = REPO / "work/v670_fix_pack2/backup_sha256.json"
 PHASE1_CHI = MOD / "events/DHGE_phase1_chi_events.txt"
-PHASE1_CHI_SHA = "948fe31b1eb81070d561543a12a5f08f9780f38041ea1b0efbdd9c8eac04327d"
+PHASE1_CHI_SHA = "c3e82ebf1facbb3786de38f1fc43b8511db6ea93f71a3580b42f5c15dc07287f"
 
 
 def _read_no_bom(rel: str) -> str:

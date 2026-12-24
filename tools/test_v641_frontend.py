@@ -18,7 +18,7 @@ class BookmarkRows(unittest.TestCase):
     def test_two_bound_rows_per_scenario(self):
         for file, expected in {
             "1933": "GER SOV CHI JAP USA ENG FRA ITA --- PRC SPA POL MAN CAN RAJ TUR BRA",
-            "DHGE_1938": "GER CZE POL ENG FRA SOV ITA HUN --- USA JAP CHI ROM YUG LIT DNZ",
+            "DHGE_1938": "GER CZE POL ENG FRA SOV ITA HUN --- USA JAP CHI SPA ROM YUG LIT DNZ",
             "DHGE_1946": "USA SOV ENG FRA CHI PRC JAP UOZ --- EGR POL ITA RAJ KOR DPR VIN EGY",
             "DHGE_1950": "GER JAP USA OBG ITA SOV WJW GND --- OMK ENG CHI RBR RMO RZA SAF TMK",
         }.items():

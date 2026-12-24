@@ -29,6 +29,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from bookmark_industry import strip_1938_block
+
 REPO = Path(__file__).resolve().parent.parent
 SA = REPO / "release_standalone" / "ShatteredDawn"
 MOD = REPO / "mod"
@@ -1063,7 +1066,8 @@ def load_game_data():
     for sid, fp in sorted(state_files.items()):
         m = re.match(r"^\d+-(.+)\.txt$", fp.name)
         state_names[sid] = m.group(1) if m else str(sid)
-        txt = fp.read_text(encoding="utf-8-sig", errors="replace")
+        # Cores of the puppets that only the 1938 start founds would change the releases of every start.
+        txt = strip_1938_block(fp.read_text(encoding="utf-8-sig", errors="replace"))
         code = "\n".join(ln.split("#", 1)[0] for ln in txt.splitlines())
         if re.search(r"\bimpassable\s*=\s*yes\b", code):
             state_impass.add(sid)

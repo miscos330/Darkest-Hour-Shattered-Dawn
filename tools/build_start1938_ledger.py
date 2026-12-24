@@ -182,16 +182,19 @@ def problems(entries: list[Entry], found: dict[str, list[Reader]]) -> list[str]:
             if not any(r[:3] == (kind, rel, obj) for r in asking):
                 out.append(f"{entry.flag}: {obj} in {rel} is gone or does not read this {kind} flag")
         known = {*entry.blocks, *entry.others}
+        # A global and a country flag of the same name are two flags.
         out += [f"{entry.flag}: {obj} in {rel} reads it but is not in the data"
-                for rel, obj in sorted({(r.file, r.object) for r in asking} - known)]
+                for rel, obj in sorted({(r.file, r.object) for r in asking if r.kind == kind} - known)]
     return out
 
 
 def closes(entry: Entry) -> str:
-    objects = [obj for _, obj in entry.others if entry.fact] or [obj for _, obj in entry.blocks]
+    objects = list(dict.fromkeys(obj for _, obj in (entry.others if entry.fact else entry.blocks)))
+    more = f" and {len(objects) - 6} more" if len(objects) > 6 else ""
+    objects = objects[:6]
     stem = objects[0].rpartition("_")[0]
     text = ", ".join([objects[0], *(o.removeprefix(stem) if o.rpartition("_")[0] == stem else o for o in objects[1:])])
-    return f"closes nothing: {text} needs it" if entry.fact else text
+    return f"closes nothing: {text}{more} needs it" if entry.fact else text + more
 
 
 def open_missions(entries: list[Entry], mod: Path = MOD) -> list[str]:

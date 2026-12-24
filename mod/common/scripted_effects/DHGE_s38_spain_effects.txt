@@ -1,0 +1,484 @@
+# The Spanish Civil War at the 1938 start. The Republic is Spain itself and gets its half from its history block
+# (tools/start1938_spain.py); the Nationalists have no country file and are made here on the first day.
+# SPN is a tag alias: it answers only once a country of Spain carries the cosmetic tag SPN.
+
+# Scope: SPA. Called once by DHGE_zz_s38_world_on_actions.txt, after the scripts that split off RIF and load the trees.
+# DHGE_s38_spain.9 runs the same effect in the first hour, should the game not accept it during startup.
+DHGE_s38_spain_start_effect = {
+	if = {
+		limit = {
+			tag = SPA
+			DHGE_start_1938 = yes
+			NOT = { has_global_flag = DHGE_s38_spain_started }
+		}
+		set_global_flag = DHGE_s38_spain_started
+		# Before the declaration of war: the pacing script and the hooks for Morocco ask for it.
+		set_global_flag = Spanish_Civil_War
+
+		create_dynamic_country = {
+			original_tag = SPA
+			set_cosmetic_tag = SPN
+			SPA = {
+				every_owned_state = {
+					limit = {
+						OR = {
+							state = 166
+							state = 169
+							state = 170
+							state = 171
+							state = 172
+							state = 174
+							state = 176
+							state = 177
+							state = 178
+							state = 775
+							state = 776
+							state = 1222
+							state = 1403
+							state = 1643
+							state = 948
+							state = 949
+							state = 297
+							state = 1180
+							# Morocco and the Sahara are still Spanish when the colonies were not split up (CPU saver).
+							state = 290
+							state = 699
+							state = 950
+							state = 951
+							state = 954
+						}
+					}
+					transfer_state_to = SPN
+				}
+			}
+			set_capital = { state = 176 remember_old_capital = no }
+			set_politics = { ruling_party = fascist elections_allowed = no }
+			# Design values: there was one party and no vote.
+			set_popularities = {
+				fascist = 45
+				authoritarian = 45
+				democratic = 5
+				socialist = 4
+				communist = 1
+			}
+			set_party_name = {
+				ideology = fascist
+				long_name = SPA_fascist_party_FETJONS_long
+				name = SPA_fascist_party_FETJONS
+			}
+			set_party_name = {
+				ideology = democratic
+				long_name = SPA_democratic_party_FNC_long
+				name = SPA_democratic_party_FNC
+			}
+		}
+
+		SPN = { DHGE_s38_spain_nationalist_setup_effect = yes }
+
+		# Attacks stall everywhere but in Catalonia, where the Ebro bridgehead (6966) is being fought over.
+		every_country = {
+			limit = { original_tag = SPA }
+			every_owned_state = {
+				limit = {
+					is_on_continent = europe
+					NOT = { state = 165 }
+				}
+				add_dynamic_modifier = { modifier = SPA_Spanish_Civil_War_Modifier }
+			}
+		}
+
+		every_character = {
+			limit = {
+				OR = {
+					is_character = SPA_Francisco_Franco
+					is_character = SPA_Luis_Orgaz_Yoldi
+					is_character = SPA_Jose_Millan_Astray
+					is_character = SPA_Jose_Moscardo_Ituarte
+					is_character = DHGE_v250_SPA_Agustin_Munoz_Grandes
+					is_character = DHGE_v250_SPA_Francisco_Moreno_Fernandez
+					is_character = DHGE_v250_SPA_Luis_Carrero_Blanco
+					is_character = DHGE_v250_SPA_Ramon_Serrano_Suner
+					is_character = DHGE_v250_SPA_Juan_Antonio_Suanzes
+				}
+			}
+			set_nationality = SPN
+		}
+		SPN = { DHGE_s38_spain_nationalist_people_effect = yes }
+
+		SPN = {
+			# Lleida, Tremp, Pallars
+			set_province_controller = 872
+			set_province_controller = 897
+			set_province_controller = 15362
+			# Morella and Castellon
+			set_province_controller = 3873
+			set_province_controller = 6817
+			# Getafe, Somosierra, Navacerrada
+			set_province_controller = 14961
+			set_province_controller = 977
+			set_province_controller = 3794
+			# Toledo, Talavera, Illescas
+			set_province_controller = 3938
+			set_province_controller = 11820
+			set_province_controller = 896
+			# Siguenza and Molina
+			set_province_controller = 14963
+			set_province_controller = 9933
+			set_province_controller = 6841
+			# Malaga, Granada, Motril
+			set_province_controller = 9979
+			set_province_controller = 1176
+			set_province_controller = 7153
+			set_province_controller = 7068
+			set_province_controller = 10009
+			set_province_controller = 10063
+			set_province_controller = 1090
+		}
+		SPA = {
+			# Pozoblanco, the hills north of Montoro, La Siberia, Menorca
+			set_province_controller = 3810
+			set_province_controller = 3871
+			set_province_controller = 6948
+			set_province_controller = 9845
+		}
+
+		# Units go to provinces of their own side only, so this has to wait for the front line.
+		SPN = {
+			set_technology = { CRO_BlackLegion = 1 popup = no }
+			load_oob = "DHGE_1938_SPN"
+			set_fuel_ratio = 0.5
+			add_manpower = 60000
+		}
+		SPA = {
+			load_oob = "DHGE_1938_SPA_south"
+			set_politics = { ruling_party = democratic elections_allowed = no }
+			add_ideas = army_spending_level_5
+		}
+
+		DHGE_s38_spain_morocco_effect = yes
+
+		SPA = { if = { limit = { is_in_faction = yes } leave_faction = yes } }
+		SPN = { if = { limit = { is_in_faction = yes } leave_faction = yes } }
+		SPN = {
+			declare_war_on = {
+				target = SPA
+				type = civil_war
+			}
+		}
+		# It takes itself off without an enemy, so it cannot come before the war.
+		SPA = { add_ideas = SPA_La_Guerra_Civil }
+		SPN = { add_ideas = SPA_La_Guerra_Civil }
+		every_country = {
+			limit = {
+				original_tag = SPA
+				is_ai = yes
+			}
+			DHGE_s38_spain_brakes_on_effect = yes
+		}
+
+		SPA = {
+			if = {
+				limit = { is_ai = no }
+				country_event = { id = DHGE_s38_spain.1 hours = 1 }
+			}
+			# 4 October
+			country_event = { id = DHGE_s38_spain.2 days = 6 }
+		}
+		SPN = {
+			# 20 October
+			country_event = { id = DHGE_s38_spain.3 days = 22 }
+			# 16 November
+			country_event = { id = DHGE_s38_spain.4 days = 49 }
+		}
+		log = "DHGE_S38_SPAIN_START date=[GetDateText] spn=[SPN.GetTag] spa_progress=[?SPA.surrender_progress|3]"
+		if = {
+			limit = { SPN = { NOT = { has_war_with = SPA } } }
+			log = "DHGE_S38_SPAIN_ERROR no war between SPN and SPA"
+		}
+	}
+}
+
+# Scope: SPN, right after its creation. Whatever other scripts give a country at startup may have run before this one
+# existed, and nobody writes the 1933 values of the Spanish board for it: it gets everything by name.
+DHGE_s38_spain_nationalist_setup_effect = {
+	# A copy of Spain may bring the government and the spirits of the Republic along.
+	if = { limit = { has_idea = SPA_Juan_Negrin_Deputy } remove_ideas = SPA_Juan_Negrin_Deputy }
+	if = { limit = { has_idea = DHGE_v250_SPA_Julio_Alvarez_del_Vayo_FM } remove_ideas = DHGE_v250_SPA_Julio_Alvarez_del_Vayo_FM }
+	if = { limit = { has_idea = DHGE_v250_SPA_Ignacio_Hidalgo_de_Cisneros_CoAir } remove_ideas = DHGE_v250_SPA_Ignacio_Hidalgo_de_Cisneros_CoAir }
+	if = { limit = { has_idea = DHGE_SPA_agrarian_reform_institute } remove_ideas = DHGE_SPA_agrarian_reform_institute }
+	if = { limit = { has_idea = DHGE_SPA_assault_guards_reform } remove_ideas = DHGE_SPA_assault_guards_reform }
+	if = { limit = { has_idea = DHGE_SPA_popular_front_coalition } remove_ideas = DHGE_SPA_popular_front_coalition }
+	if = { limit = { has_idea = DHGE_SPA_ejercito_popular_regular } remove_ideas = DHGE_SPA_ejercito_popular_regular }
+	if = { limit = { has_idea = DHGE_SPA_moscow_gold_idea } remove_ideas = DHGE_SPA_moscow_gold_idea }
+	if = { limit = { has_idea = DHGE_SPA_negrin_thirteen_points_idea } remove_ideas = DHGE_SPA_negrin_thirteen_points_idea }
+	if = { limit = { has_idea = DHGE_SPA_cortes_deadlock } remove_ideas = DHGE_SPA_cortes_deadlock }
+	if = { limit = { has_idea = DHGE_SPA_bienio_negro_cabinet } remove_ideas = DHGE_SPA_bienio_negro_cabinet }
+	clr_country_flag = Allows_Socialists_Ministers
+	clr_country_flag = DHGE_SPA_act2_rep_active
+	clr_country_flag = DHGE_SPA_companys_cabinet
+	clr_country_flag = DHGE_coalition_partner_soc
+	clr_country_flag = DHGE_coalition_partner_com
+
+	add_ideas = {
+		totalitarian_system
+		corporatism
+		neutrality
+		law_war_economy
+		law_limited_exports
+		law_service_by_requirement
+		taxation_level_3
+		social_spending_level_3
+		research_spending_level_3
+		army_spending_level_5
+		SPA_The_Army_Is_With_Us
+		SPA_The_Church_Is_With_Us
+		DHGE_SPA_carlist_requetes
+		DHGE_SPA_ctv_expedition_aid
+		DHGE_SPA_hisma_mineral_debt
+		DHGE_SPA_unification_decree_fet
+		DHGE_s38_SPN_condor
+	}
+	if = { limit = { NOT = { has_idea = PTNT_hidden } } add_ideas = PTNT_hidden }
+	# Together with the spirits above 0.45 and 0.65 (design values, tools/test_v660_start1938_spain.py).
+	set_stability = 0.52
+	set_war_support = 0.34
+
+	set_country_flag = DHGE_SPA_act2_nat_active
+	set_country_flag = DHGE_SPA_route_locked
+	set_country_flag = DHGE_SPA_sd_active
+	Assign_Continent_Flags = yes
+
+	set_variable = { money = 200 }
+	add_dynamic_modifier = { modifier = inflation_dynamic_modifier }
+	update_money_gui_effect = yes
+
+	set_variable = { DHGE_dyn_SPA_frac_stab = -0.10 }
+	set_variable = { DHGE_dyn_SPA_frac_pp = -0.08 }
+	set_variable = { DHGE_dyn_SPA_frac_ic = -0.03 }
+	set_variable = { DHGE_dyn_SPA_frac_build = -0.02 }
+	set_variable = { DHGE_dyn_SPA_frac_org = 0 }
+	set_variable = { DHGE_dyn_SPA_frac_def = 0.02 }
+	set_variable = { DHGE_dyn_SPA_frac_rec = 0.02 }
+	add_dynamic_modifier = { modifier = DHGE_dyn_SPA_iberian_fracture }
+	set_variable = { DHGE_dyn_SPA_dep_cg = 0.03 }
+	set_variable = { DHGE_dyn_SPA_dep_sci = 0 }
+	set_variable = { DHGE_dyn_SPA_dep_xp = 0.04 }
+	set_variable = { DHGE_dyn_SPA_dep_eff = 0.03 }
+	set_variable = { DHGE_dyn_SPA_dep_dock = 0.04 }
+	set_variable = { DHGE_dyn_SPA_dep_res = 0.09 }
+	set_variable = { DHGE_dyn_SPA_dep_trade = 0.04 }
+	add_dynamic_modifier = { modifier = DHGE_dyn_SPA_foreign_leverage }
+	force_update_dynamic_modifier = yes
+
+	set_variable = { DHGE_spa_prov_mad = 54 }
+	set_variable = { DHGE_spa_prov_cat = 48 }
+	set_variable = { DHGE_spa_prov_and = 44 }
+	set_variable = { DHGE_spa_prov_cas = 46 }
+	set_variable = { DHGE_spa_prov_vas = 50 }
+	set_variable = { DHGE_spa_prov_ast = 52 }
+	# Above 84 the script of 1936 would let the army mutiny once more.
+	set_variable = { DHGE_spa_polar = 80 }
+	set_variable = { DHGE_spa_ruin = 60 }
+	set_variable = { DHGE_spa_aid_count = 0 }
+	set_power_balance = {
+		id = DHGE_bop_SPA
+		left_side = DHGE_bop_SPA_left
+		right_side = DHGE_bop_SPA_right
+		set_value = 0.69
+	}
+}
+
+# Scope: SPN, after its people have changed sides.
+DHGE_s38_spain_nationalist_people_effect = {
+	add_country_leader_role = {
+		character = SPA_Francisco_Franco
+		promote_leader = yes
+		country_leader = {
+			ideology = falangism
+			desc = DHGE_s38_SPN_Franco_desc
+			traits = {
+				POSITION_Caudillo
+				SUBIDEOLOGY_Falangism
+			}
+		}
+	}
+	# Minister of Industry and Commerce since the first cabinet of Burgos, January 1938
+	add_ideas = DHGE_v250_SPA_Juan_Antonio_Suanzes_AM
+	# His file borrows the face of Yague, who is present in this start.
+	set_portraits = {
+		character = DHGE_v250_SPA_Agustin_Munoz_Grandes
+		army = { large = "GFX_M_Generic_3" small = "GFX_idea_Generic_Minister" }
+	}
+	# Made here and not in a character file: no other start may meet them. Skills and traits are design values.
+	generate_character = {
+		token_base = DHGE_s38_SPN_yague
+		name = DHGE_s38_SPN_Juan_Yague
+		portraits = {
+			army = { large = "GFX_M_SPA_Juan_Yague_0" small = "GFX_idea_Juan_Yague" }
+		}
+		corps_commander = {
+			traits = { career_officer trickster infantry_leader }
+			skill = 4
+			attack_skill = 4
+			defense_skill = 2
+			planning_skill = 3
+			logistics_skill = 3
+		}
+	}
+	generate_character = {
+		token_base = DHGE_s38_SPN_queipo
+		name = DHGE_s38_SPN_Queipo_de_Llano
+		portraits = {
+			army = { large = "GFX_M_SPA_Gonzalo_Queipo_de_Llano_0" small = "GFX_idea_Gonzalo_Queipo_de_Llano" }
+		}
+		corps_commander = {
+			traits = { media_personality old_guard }
+			skill = 2
+			attack_skill = 2
+			defense_skill = 2
+			planning_skill = 1
+			logistics_skill = 2
+		}
+	}
+}
+
+# Scope: any. The protectorate was the base of the rising. The hook in DHGE_v220_colonial_on_actions.txt does the same an
+# hour after a declaration of war, but by then Morocco has been drawn in on the side of the Republic.
+# Without RIF (CPU saver) Morocco came with the other states, and the flag keeps the hooks quiet.
+DHGE_s38_spain_morocco_effect = {
+	if = {
+		limit = {
+			country_exists = RIF
+			RIF = { is_subject_of = SPA }
+		}
+		if = {
+			limit = { has_game_rule = { rule = DHGE_rule_subject_color option = DHGE_SUBJECT_COLOR_OVERLORD } }
+			SPN = {
+				set_autonomy = {
+					target = RIF
+					autonomy_state = AUTONOMY_Colony
+					end_wars = no
+					end_civil_wars = no
+				}
+			}
+		}
+		else = {
+			SPN = {
+				set_autonomy = {
+					target = RIF
+					autonomy_state = AUTONOMY_Protectorate
+					end_wars = no
+					end_civil_wars = no
+				}
+			}
+		}
+		# A new overlord brings its own ideology, so the government comes after it.
+		RIF = {
+			if = {
+				limit = { owns_state = 290 }
+				give_resource_rights = { receiver = SPN state = 290 }
+			}
+			set_politics = { ruling_party = authoritarian elections_allowed = no }
+			if = {
+				limit = { has_character = DHGE_v302_RIF_Luciano_Lopez_Ferrer }
+				retire_character = DHGE_v302_RIF_Luciano_Lopez_Ferrer
+			}
+			if = {
+				limit = { has_character = DHGE_v302_RIF_Juan_Moles }
+				retire_character = DHGE_v302_RIF_Juan_Moles
+			}
+			create_country_leader = {
+				name = DHGE_s38_RIF_Juan_Beigbeder
+				desc = DHGE_s38_RIF_Juan_Beigbeder_desc
+				picture = "GFX_P_SPN_Vacant_0"
+				ideology = colonial_administration
+				traits = {
+					POSITION_High_Commissioner
+					SUBIDEOLOGY_Colonial_Administration
+				}
+			}
+		}
+		log = "DHGE_SCW_RIF_TRANSFERRED_TO_SPN date=[GetDateText]"
+	}
+	set_global_flag = DHGE_v221_rif_scw_transferred
+}
+
+# Scope: one side of the war, computer only. What the monthly pacing (DHGE_v241_theater_pacing.txt) gives in its second
+# phase, for the days until its first pulse.
+DHGE_s38_spain_brakes_on_effect = {
+	if = { limit = { NOT = { has_idea = DHGE_v241_SCW_attrition_waning } } add_ideas = DHGE_v241_SCW_attrition_waning }
+	if = { limit = { NOT = { has_idea = DHGE_v301_SCW_phase2_grind } } add_ideas = DHGE_v301_SCW_phase2_grind }
+	if = {
+		limit = {
+			NOT = { has_cosmetic_tag = SPN }
+			NOT = { has_idea = DHGE_v302_SCW_rep_phase2_anchor }
+		}
+		add_ideas = DHGE_v302_SCW_rep_phase2_anchor
+	}
+}
+
+DHGE_s38_spain_brakes_off_effect = {
+	if = { limit = { has_idea = DHGE_v241_SCW_attrition_waning } remove_ideas = DHGE_v241_SCW_attrition_waning }
+	if = { limit = { has_idea = DHGE_v301_SCW_phase2_grind } remove_ideas = DHGE_v301_SCW_phase2_grind }
+	if = { limit = { has_idea = DHGE_v302_SCW_rep_phase2_anchor } remove_ideas = DHGE_v302_SCW_rep_phase2_anchor }
+	if = { limit = { has_idea = DHGE_v302_SCW_emergency_hold } remove_ideas = DHGE_v302_SCW_emergency_hold }
+	if = { limit = { has_idea = DHGE_SPA_no_pasaran_attrition } remove_ideas = DHGE_SPA_no_pasaran_attrition }
+}
+
+# Scope: SPN, 16 November 1938. The monthly pulse would only bring the third phase on 1 December; from then on it finds
+# everything done and the log flag set.
+DHGE_s38_spain_third_phase_effect = {
+	every_country = {
+		limit = { original_tag = SPA }
+		DHGE_s38_spain_brakes_off_effect = yes
+		if = {
+			limit = {
+				is_ai = yes
+				has_cosmetic_tag = SPN
+				NOT = { has_idea = DHGE_v301_SCW_phase3_nat_push }
+			}
+			add_ideas = DHGE_v301_SCW_phase3_nat_push
+		}
+		else_if = {
+			limit = {
+				is_ai = yes
+				NOT = { has_cosmetic_tag = SPN }
+				NOT = { has_idea = DHGE_v251_SCW_final_exhaustion }
+			}
+			add_ideas = DHGE_v251_SCW_final_exhaustion
+		}
+	}
+	if = {
+		limit = {
+			country_exists = RIF
+			RIF = { has_idea = DHGE_v302_SCW_rif_brake }
+		}
+		RIF = { remove_ideas = DHGE_v302_SCW_rif_brake }
+	}
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_v251_scw_p3_logged } }
+		set_global_flag = DHGE_v251_scw_p3_logged
+		log = "DHGE_V251_SCW_PHASE3 date=[GetDateText]"
+		log = "DHGE_SCW_PHASE phase=3 date=[GetDateText] spa_sp=[?SPA.surrender_progress|3]"
+	}
+}
+
+# Scope: SPN. Tells both sides once that the bridgehead is gone, or looks again in a week.
+DHGE_s38_spain_ebro_check_effect = {
+	if = {
+		limit = {
+			has_war_with = SPA
+			NOT = { has_global_flag = DHGE_s38_ebro_over }
+		}
+		if = {
+			limit = { controls_province = 6966 }
+			set_global_flag = DHGE_s38_ebro_over
+			SPN = { country_event = { id = DHGE_s38_spain.6 hours = 1 } }
+			SPA = { country_event = { id = DHGE_s38_spain.7 hours = 1 } }
+			log = "DHGE_S38_SPAIN_EBRO over date=[GetDateText]"
+		}
+		else = {
+			country_event = { id = DHGE_s38_spain.5 days = 7 }
+		}
+	}
+}

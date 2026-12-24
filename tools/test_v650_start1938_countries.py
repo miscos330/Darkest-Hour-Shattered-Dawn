@@ -12,6 +12,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_1938_bookmark as builder
+import build_start1938_startup as startup
 import start1938_countries as countries
 from _paths import STANDALONE_DIR, skip_unless_assets
 from bookmark_industry import strip_1938_block
@@ -32,11 +33,15 @@ DATE_IN_LIMIT = re.compile(r"(\d+)\.(\d+)\.(\d+)")
 FIRES_EVENTS = {"country_event", "news_event", "state_event", "complete_national_focus", "activate_mission",
                 "declare_war_on", "create_faction_from_template", "create_faction", "add_to_faction"}
 
+# The war in China was under way: Japan declares it, China leads the united front.
+WARS_IN_HISTORY = {"JAP": {"declare_war_on"}, "CHI": {"create_faction_from_template", "add_to_faction"}}
+
 # Trees of the 1938 start: reloaded empty by DHGE_v3_startup_split_on_actions.txt, except the German and the Czech one.
 TREES = {
     "GER": "GER_fascist", "CZE": "DHGE_cze_tree", "POL": "DHGE_POL_act1_sanation", "ENG": "DHGE_ENG_act1_national_gov",
     "FRA": "DHGE_FRA_act1_valse", "ITA": "DHGE_ITA_act1_diarchia", "SOV": "DHGE_SOV_red_tree",
-    "USA": "DHGE_USA_act1_new_deal",
+    "USA": "DHGE_USA_act1_new_deal", "JAP": "DHGE_JAP_act1_national_unity", "CHI": "DHGE_CHI_act1_nanjing",
+    "PRC": "DHGE_PRC_act1_soviet_longmarch", "MAN": "DHGE_MAN_act1_regency", "SPA": "DHGE_SPA_act1_cortes",
 }
 WINDOW = 60
 # Events and appointments of the focuses that can be chosen in the first 60 days, read one by one: undated, or later than
@@ -73,6 +78,22 @@ REVIEWED = {
         DHGE_usa_v13.88 DHGE_usa_v13.96 DHGE_usa_v13.98 DHGE_usa_v13.109 DHGE_usa_v13.121 DHGE_usa_v13.123
         DHGE_usa_v13.142 DHGE_v230_uj.2 DHGE_v290_maj.9 DHGE_v290_maj.63 DHGE_v360_maj.2 DHGE_v470_council.11
         DHGE_v510_wave2.16 UN_News.1 UN_News.2 UN_UNSC.1 USA_Harry_L_Hopkins_AM""",
+    "JAP": """DHGE_jap_v13.34 DHGE_jap_v13.40 DHGE_jap_v13.50 DHGE_jap_v13.72 DHGE_jap_v13.94 DHGE_v290_maj.14 DHGE_v290_maj.63
+        DHGE_v470_council.11 DHGE_v510_wave2.16""",
+    "CHI": """DHGE_chi.28 DHGE_chi.29 DHGE_chi.30 DHGE_chi.31 DHGE_chi.32 DHGE_chi.33 DHGE_chi_exp.107 DHGE_chi_exp.45
+        DHGE_chi_exp.62 DHGE_chi_exp.70 DHGE_chi_exp.72 DHGE_chi_exp.74 DHGE_chi_exp.78 DHGE_chi_exp.79
+        DHGE_chi_exp.81 DHGE_chi_exp.82 DHGE_chi_exp.83 DHGE_chi_exp.84 DHGE_chi_exp.92 DHGE_chi_exp.93
+        DHGE_chi_exp.94 DHGE_chi_exp.95 DHGE_chi_exp.98 DHGE_chi_news.12 DHGE_chi_news.6 DHGE_chi_news.7
+        DHGE_chi_news.8 DHGE_v220_crisis.95 DHGE_v230_cps.4 DHGE_v290_maj.39 DHGE_v290_maj.63 DHGE_v510_pup.11""",
+    "PRC": """DHGE_prc_cw.44 DHGE_prc_cw.48 DHGE_prc_cw.49 DHGE_prc_cw.50 DHGE_prc_cw.51 DHGE_prc_cw.52 DHGE_prc_cw.53
+        DHGE_prc_cw.54 DHGE_prc_cw.56 DHGE_prc_cw.57 DHGE_prc_cw.58 DHGE_prc_cw.59 DHGE_prc_cw.62 DHGE_prc_cw.63
+        DHGE_prc_cw.64 DHGE_prc_cw.65 DHGE_prc_cw.67 DHGE_prc_cw.68 DHGE_prc_cw.72 DHGE_prc_cw.73 DHGE_prc_cw.74
+        DHGE_prc_cw.75 DHGE_prc_cw.76 DHGE_prc_cw.77 DHGE_prc_cw.78 DHGE_prc_cw.80 DHGE_v220_crisis.95
+        DHGE_v220_itaprc.12 DHGE_v220_itaprc.18 DHGE_v290_maj.43 DHGE_v290_maj.47 DHGE_v510_pup.11""",
+    "MAN": """DHGE_man.10 DHGE_man.38 DHGE_man.39 DHGE_man.40 DHGE_man.41 DHGE_man.42 DHGE_man.43 DHGE_man.44 DHGE_man.45
+        DHGE_v290_maj.63""",
+    "SPA": """DHGE_spa_v13.110 DHGE_spa_v13.111 DHGE_spa_v13.117 DHGE_spa_v13.119 DHGE_spa_v13.92 DHGE_spa_v13.93
+        DHGE_v230_cps.22 DHGE_v290_maj.27 DHGE_v290_maj.28 DHGE_v290_maj.63 DHGE_v470_council.11""",
 }
 # Focuses of the first weeks whose own text only names years from 1933 to 1937. Roads history did not take, or plans that go
 # on from there; none of them brings an old event.
@@ -86,6 +107,7 @@ OLD_BACKGROUND = {
     "SOV": "",
     "USA": """DHGE_V360_USA_long_1 DHGE_V360_USA_techno_1 DHGE_V360_USA_techno_2 DHGE_V360_USA_red_1 DHGE_V360_USA_ic_2
         DHGE_V360_USA_bplot_3 DHGE_V360_USA_bplot_4""",
+    "JAP": "", "CHI": "", "PRC": "", "MAN": "", "SPA": "",
 }
 # Its text dates the Pact of Steel to 1933; a slip of the old text, the event itself is later.
 YEAR_IS_A_SLIP = {"GER_Berlin_Pact.5"}
@@ -103,6 +125,14 @@ ENG_Fortify_El_Alamein ENG_Imperial_Defence_Shakeup_Category ENG_Reinforce_the_I
 FRA_Finish_the_Maginot_Line_category GER_End_of_Czechoslovakia GER_Incorporate_The_Sudetenland GER_Integrate_Ostmark
 GER_Memel GER_Reichswerke_category GER_Waffen_SS_category ITA_Impero_Coloniale SOV_Purge_Anti_Soviet_Army_Officers
 SOV_Start_of_Constitutional_Elections USA_Bad_Neighbour
+CHI_Expand_State_Steel_Mining CHI_Expand_State_Tungsten_Mining CHI_Mobilize_Newspaper_Companies
+CHI_Mobilize_Student_Associations CHI_Mobilize_Trade_Unions CHI_Nationalize_Key_Industry
+CHI_Nationalize_Mining CHI_Provincial_Representatives CHI_Provincial_Station_Troops CHI_Provincial_Taxes
+DHGE_JAP_v13_dec_coal_liquefaction_push DHGE_JAP_v13_dec_manchuria_shale_surge
+DHGE_prep_PRC_wangming DHGE_prep_PRC_zhou Expand_Manchurian_Airfields JAP_Advertise_Manchurian_Prosperity
+JAP_Distribute_Monopolies_to_State_Companies JAP_Dowa_Automobiles JAP_Expand_Showa_Steel_Works
+JAP_Hirotas_3_Principles_category JAP_Joint_Military_Exercises JAP_Manchurian_Airplanes
+JAP_Manchurian_Chemical_Industry
 """.split())
 
 
@@ -240,6 +270,8 @@ def scripted_effects() -> dict[str, list[Node]]:
 
 
 def done_before(tag: str) -> list[str]:
+    if tag in startup.OWN_TREES:
+        return startup.OWN_TREES[tag].focuses()
     return countries.startup_focuses().get(tag) or scalars(body(tag), "unlock_national_focus")
 
 
@@ -521,7 +553,7 @@ class BodiesTest(unittest.TestCase):
     def test_no_body_starts_events_wars_or_factions(self):
         for tag, text in bodies().items():
             found = {node.key for node in walk_nodes(parse_text(text))} & FIRES_EVENTS
-            self.assertFalse(found, tag)
+            self.assertLessEqual(found, WARS_IN_HISTORY.get(tag, set()), tag)
 
     def test_popularities_add_up(self):
         for tag in bodies():
@@ -747,7 +779,7 @@ class DeepCountriesTest(unittest.TestCase):
                     alone.add(name)
                 for group in get_nodes(fields, "mutually_exclusive"):
                     self.assertFalse(set(scalars(children_of(group), "focus")) & set(done), f"{name}: excluded")
-        self.assertEqual(alone, countries.MARKED_WITHOUT_PREREQUISITE)
+        self.assertEqual(alone, countries.MARKED_WITHOUT_PREREQUISITE | set(startup.EARLY))
         self.assertIn("GER_Enabling_Act", scalars(body("GER"), "unlock_national_focus"))
 
     def test_every_reloaded_tree_is_marked(self):
@@ -890,7 +922,12 @@ class DiplomacyTest(unittest.TestCase):
                     for block in only_1933 for a in get_nodes(children_of(block), "set_autonomy")}
             own = body(tag) if tag in bodies() else []
             kept = {tuple(sorted((n.key, n.value) for n in children_of(a))) for a in get_nodes(own, "set_autonomy")}
-            self.assertEqual(lost, kept, tag)
+            # Subjects without a state of their own in 1938 are gone, and the war in China brought new ones.
+            alive = set(world().owners.values())
+            lost = {one for one in lost if dict(one)["target"] in alive}
+            subjects = {dict(one)["target"] for one in kept}
+            self.assertEqual(lost, {one for one in kept if dict(one)["target"] in {dict(old)["target"] for old in lost}}, tag)
+            self.assertLessEqual(subjects, alive, tag)
 
 
 if __name__ == "__main__":

@@ -116,7 +116,8 @@ class TestInterimTree(unittest.TestCase):
     def test_only_countries_with_a_prepared_tree_keep_it(self):
         from tools.test_v650_start1938_countries import TREES
         spared = [n[2] for n in flat(self.loader()) if len(n) == 3 and n[0] == "original_tag"]
-        self.assertEqual(sorted(spared), sorted(TREES))
+        # The countries of OWN_TREES take the interim tree first; their own is loaded over it later.
+        self.assertEqual(sorted(spared), sorted(set(TREES) - set(gen.OWN_TREES)))
 
     def test_it_replaces_the_trees_of_1933(self):
         got = startup_words(MOD, SPLIT, S38)
@@ -125,11 +126,13 @@ class TestInterimTree(unittest.TestCase):
             self.assertNotIn(self.NAME, startup_words(MOD, SPLIT, start))
 
     def test_no_country_chooses_it_by_itself(self):
+        """The generated effect of the 1938 start loads it for Nationalists whose own tree is refused."""
         text = (MOD / self.FILE).read_text("utf-8")
         self.assertRegex(text, r"country = \{ factor = 0 \}")
         users = [path.name for path in (MOD / "common").rglob("*.txt") if path.name != Path(self.FILE).name
                  and self.NAME in path.read_text("utf-8-sig", errors="replace")]
-        self.assertEqual(sorted(users), sorted([Path(SPLIT).name, Path(self.RESCUE).name]))
+        self.assertEqual(sorted(users), sorted([Path(SPLIT).name, Path(self.RESCUE).name,
+                                                "DHGE_s38_startup_generated_effects.txt"]))
 
     def test_countries_that_appear_later_get_it_too(self):
         """Every shared tree the rescue effect hands out opens in 1933, except the undated ones."""
@@ -280,6 +283,9 @@ class TestTexts(unittest.TestCase):
             "DHGE_GetStartupSubtitle": [("DHGE_s38_SW_SUBTITLE", True)],
             "DHGE_GetStartupBriefing": [
                 *((f"DHGE_s38_SW_BRIEF_{tag}", ("original_tag", "=", tag)) for tag in BRIEFINGS),
+                *((f"DHGE_s38_SW_BRIEF_{tag}", ("original_tag", "=", tag)) for tag in ("JAP", "CHI", "PRC", "MAN")),
+                ("DHGE_s38_SW_BRIEF_SPN", ("has_cosmetic_tag", "=", "SPN")),
+                ("DHGE_s38_SW_BRIEF_SPA", ("original_tag", "=", "SPA")),
                 ("DHGE_s38_SW_BRIEF_OTHER", True),
             ],
         }

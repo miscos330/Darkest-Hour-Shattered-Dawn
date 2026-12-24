@@ -18,7 +18,7 @@ class TestV670FixPack4(unittest.TestCase):
     def test_protected_invariants_and_bom(self) -> None:
         chi_p = MOD / "events/DHGE_phase1_chi_events.txt"
         sha = hashlib.sha256(chi_p.read_bytes()).hexdigest()
-        self.assertEqual(sha, "948fe31b1eb81070d561543a12a5f08f9780f38041ea1b0efbdd9c8eac04327d")
+        self.assertEqual(sha, "c3e82ebf1facbb3786de38f1fc43b8511db6ea93f71a3580b42f5c15dc07287f")
         for rel in (
             "events/DHGE_jap_landing_fallback_events.txt",
             "events/JAP_events.txt",

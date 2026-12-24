@@ -132,6 +132,25 @@
 | `Allows_Fascists_Ministers` | country_flag | DH 法西斯阁员许可旗标（九月密谋恢复共和国时设置：政府换成民主以后，仍在任的部长和仍有效的法律不会当场被撤下） | `common/scripted_triggers/_General_scripted_triggers.txt:236` | 离线检查通过，未实机 |
 | `Suiyan_Campaign` | global_flag | DH 绥远战役已发生旗标（v6.5.0 晚于战役的开局由台账预设，避免重演） | `common/decisions/MEN_decisions.txt:105,128` | 已启用（v6.5.0） |
 | `GER_flag_Reichstag_Fire` | country_flag | DH 国会纵火案已发生旗标（v6.5.0 晚于事件的开局由台账预设，避免重演） | `events/GER_events.txt:495,540` | 已启用（v6.5.0） |
+| `ITA_Won_Against_Ethiopia` | global_flag | DH 意大利已征服埃塞俄比亚旗标（1938 开局由台账预设，避免重演战争） | `common/scripted_effects/DHGE_s38_ledger_effects.txt` | 离线检查通过，未实机 |
+| `CHI_Sino_Japanese_War` | global_flag | DH 全面抗战已爆发旗标（1938 开局由台账预设，避免重演卢沟桥） | `common/scripted_effects/DHGE_s38_ledger_effects.txt` | 离线检查通过，未实机 |
+| `CHI_NAP_with_Soviets` | country_flag | DH 中苏互不侵犯条约已签旗标（1938 开局由台账预设） | `common/scripted_effects/DHGE_s38_ledger_effects.txt` | 离线检查通过，未实机 |
+| `Allows_Socialists_Ministers` | country_flag | DH 社会主义阁员许可旗标（1938 开局共和国保留，国民军建国时清除） | `common/scripted_effects/DHGE_s38_spain_effects.txt` | 离线检查通过，未实机 |
+| `show_dh_message_log_window` | variable | DH 消息窗口开关（选边改打国民军后重新打开） | `common/on_actions/DH_on_startup.txt:71` | 离线检查通过，未实机 |
+| `ITA_Ethiopian_Unrest_partisan` | variable | DH 意属东非抵抗强度（1938 开局沿用旧事件的 0.5） | `common/dynamic_modifiers/DH_ITA_dynamic_modifiers.txt` | 离线检查通过，未实机 |
+| `ITA_Ethiopian_Unrest_damage` | variable | DH 意属东非抵抗破坏（同上） | `common/dynamic_modifiers/DH_ITA_dynamic_modifiers.txt` | 离线检查通过，未实机 |
+| `faction_influence_7` | variable | DH 日本派系影响力（派系 7，1938 开局第 1 小时写入） | `common/scripted_effects/_Factions_scripted_effects.txt` | 离线检查通过，未实机 |
+| `faction_loyalty_7` | variable | DH 日本派系忠诚（派系 7，1938 开局第 1 小时写入） | `common/scripted_effects/_Factions_scripted_effects.txt` | 离线检查通过，未实机 |
+| `faction_influence_8` | variable | DH 日本派系影响力（派系 8，1938 开局第 1 小时写入） | `common/scripted_effects/_Factions_scripted_effects.txt` | 离线检查通过，未实机 |
+| `faction_loyalty_8` | variable | DH 日本派系忠诚（派系 8，1938 开局第 1 小时写入） | `common/scripted_effects/_Factions_scripted_effects.txt` | 离线检查通过，未实机 |
+| `faction_influence_9` | variable | DH 日本派系影响力（派系 9，1938 开局第 1 小时写入） | `common/scripted_effects/_Factions_scripted_effects.txt` | 离线检查通过，未实机 |
+| `faction_loyalty_9` | variable | DH 日本派系忠诚（派系 9，1938 开局第 1 小时写入） | `common/scripted_effects/_Factions_scripted_effects.txt` | 离线检查通过，未实机 |
+| `faction_influence_10` | variable | DH 日本派系影响力（派系 10，1938 开局第 1 小时写入） | `common/scripted_effects/_Factions_scripted_effects.txt` | 离线检查通过，未实机 |
+| `faction_loyalty_10` | variable | DH 日本派系忠诚（派系 10，1938 开局第 1 小时写入） | `common/scripted_effects/_Factions_scripted_effects.txt` | 离线检查通过，未实机 |
+| `faction_influence_25` | variable | DH 日本派系影响力（派系 25，1938 开局第 1 小时写入） | `common/scripted_effects/_Factions_scripted_effects.txt` | 离线检查通过，未实机 |
+| `faction_loyalty_25` | variable | DH 日本派系忠诚（派系 25，1938 开局第 1 小时写入） | `common/scripted_effects/_Factions_scripted_effects.txt` | 离线检查通过，未实机 |
+| `faction_influence_26` | variable | DH 日本派系影响力（派系 26，1938 开局第 1 小时写入） | `common/scripted_effects/_Factions_scripted_effects.txt` | 离线检查通过，未实机 |
+| `faction_loyalty_26` | variable | DH 日本派系忠诚（派系 26，1938 开局第 1 小时写入） | `common/scripted_effects/_Factions_scripted_effects.txt` | 离线检查通过，未实机 |
 
 ## 已登记的 `dh_base_patch_specs.py` v2.3.0 幂等底层补丁
 

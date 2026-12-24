@@ -1,0 +1,315 @@
+# Governments of the subjects of the 1938 start. Called once on startup in the scope of ENG, after the colonies have been
+# split off (DHGE_v220_colonial_on_actions.txt) and their first governors appointed (DHGE_v302, DHGE_v403).
+# set_autonomy gives a subject the ruling party and the popularities of its overlord: whatever changes the autonomy comes first.
+# Popularities are design values.
+
+DHGE_s38_world_colony_start_effect = {
+	DHGE_s38_world_new_subjects_effect = yes
+	DHGE_s38_world_changed_subjects_effect = yes
+	DHGE_s38_world_governors_effect = yes
+	if = {
+		limit = { PER = { exists = yes } }
+		PER = {
+			set_province_name = { id = 15152 name = VICTORY_POINTS_15152_2 }
+			set_province_name = { id = 4983 name = VICTORY_POINTS_4983_2 }
+			set_province_name = { id = 12704 name = VICTORY_POINTS_12704_2 }
+		}
+	}
+	log = "DHGE_S38_WORLD_COLONIES done date=[GetDateText]"
+}
+
+# Italian East Africa, Burma and Hatay are on the map of 1938, but no history file makes them subjects.
+# DHGE_v420_starting_subject: the marking on startup ran before, and without it their overlord could give them away.
+DHGE_s38_world_new_subjects_effect = {
+	if = {
+		limit = { AOI = { exists = yes } ITA = { exists = yes } }
+		ITA = { set_autonomy = { target = AOI autonomy_state = AUTONOMY_Colony end_wars = no end_civil_wars = no } }
+		AOI = {
+			set_country_flag = DHGE_colonial_origin_flag
+			set_country_flag = DHGE_v420_starting_subject
+			set_politics = { ruling_party = fascist elections_allowed = no }
+			set_popularities = { fascist = 100 }
+			add_country_leader_role = {
+				character = AOI_Amedeo_di_Savoia
+				promote_leader = yes
+				country_leader = {
+					ideology = fascism
+					traits = {
+						POSITION_Vicere_of_Ethiopia
+						SUBIDEOLOGY_Fascism
+					}
+				}
+			}
+			inherit_technology = ITA
+			# The value of the conquest in 1936 (ITA_Colonial.5): the Arbegnoch still held much of the highlands.
+			set_variable = { var = ITA_Ethiopian_Unrest_partisan value = 0.5 }
+			set_variable = { var = ITA_Ethiopian_Unrest_damage value = 0.5 }
+			add_dynamic_modifier = { modifier = ITA_Ethiopian_Unrest }
+		}
+	}
+	if = {
+		limit = { BRM = { exists = yes } }
+		ENG = { set_autonomy = { target = BRM autonomy_state = AUTONOMY_Colony end_wars = no end_civil_wars = no } }
+		if = {
+			limit = { ENG = { has_character = ENG_Archibald_Cochrane } }
+			ENG = {
+				random_character = {
+					limit = { is_character = ENG_Archibald_Cochrane }
+					set_nationality = BRM
+				}
+			}
+		}
+		BRM = {
+			set_country_flag = DHGE_colonial_origin_flag
+			set_country_flag = DHGE_v420_starting_subject
+			set_cosmetic_tag = BRM_ENG
+			set_politics = { ruling_party = authoritarian elections_allowed = no }
+			set_popularities = { authoritarian = 60 socialist = 20 democratic = 12 fascist = 3 communist = 5 }
+			if = {
+				limit = { has_character = ENG_Archibald_Cochrane }
+				add_country_leader_role = {
+					character = ENG_Archibald_Cochrane
+					promote_leader = yes
+					country_leader = {
+						ideology = colonial_administration
+						traits = {
+							POSITION_Governor
+							SUBIDEOLOGY_Colonial_Administration
+						}
+					}
+				}
+			}
+			give_resource_rights = { receiver = ENG state = 288 }
+			give_resource_rights = { receiver = ENG state = 1531 }
+		}
+	}
+	# FRA_Hatay.2 hands Hatay to Turkey in July 1939, but only from a French subject.
+	if = {
+		limit = { HAT = { exists = yes } FRA = { exists = yes } }
+		FRA = { set_autonomy = { target = HAT autonomy_state = AUTONOMY_Protectorate end_wars = no end_civil_wars = no } }
+		HAT = {
+			set_country_flag = DHGE_v420_starting_subject
+			set_politics = { ruling_party = democratic elections_allowed = no }
+			set_popularities = { democratic = 60 authoritarian = 30 socialist = 5 communist = 5 }
+			promote_character = { character = HAT_Tayfur_Sokmen ideology = social_democracy }
+			give_military_access = TUR
+		}
+	}
+}
+
+# Subjects of 1933 whose status or government has changed.
+DHGE_s38_world_changed_subjects_effect = {
+	# The treaty of 1936: independent, but with a British garrison on the canal and bound to Britain in war.
+	if = {
+		limit = { EGY = { exists = yes is_subject_of = ENG } }
+		ENG = { set_autonomy = { target = EGY autonomy_state = autonomy_dhge_treaty_base_state end_wars = no end_civil_wars = no } }
+		EGY = {
+			# Its name is "under British protection".
+			drop_cosmetic_tag = yes
+			set_politics = { ruling_party = authoritarian elections_allowed = no }
+			set_popularities = { authoritarian = 70 democratic = 30 }
+			# His role is given by the 1938 history; in the character file he has none.
+			if = {
+				limit = { EGY_Farouk_I = { can_be_country_leader = yes } }
+				promote_character = { character = EGY_Farouk_I ideology = monarchism }
+			}
+		}
+	}
+	# The Commission of Government, answerable to London alone.
+	if = {
+		limit = { NFL = { exists = yes is_subject_of = ENG } }
+		ENG = { set_autonomy = { target = NFL autonomy_state = AUTONOMY_Colony end_wars = no end_civil_wars = no } }
+		NFL = {
+			set_politics = { ruling_party = authoritarian elections_allowed = no }
+			set_popularities = { authoritarian = 60 democratic = 25 socialist = 10 fascist = 3 communist = 2 }
+			create_country_leader = {
+				name = DHGE_s38_NFL_Humphrey_Walwyn
+				picture = GFX_P_ENG_Vacant_0
+				ideology = colonial_administration
+				traits = {
+					POSITION_Governor
+					SUBIDEOLOGY_Colonial_Administration
+				}
+			}
+		}
+	}
+	if = {
+		limit = { PHI = { exists = yes is_subject_of = USA } }
+		USA = { set_autonomy = { target = PHI autonomy_state = AUTONOMY_Satellite end_wars = no end_civil_wars = no } }
+		PHI = {
+			set_politics = {
+				ruling_party = democratic
+				last_election = "1935.9.16"
+				election_frequency = 72
+				elections_allowed = yes
+			}
+			set_popularities = { democratic = 65 authoritarian = 15 socialist = 10 fascist = 5 communist = 5 }
+			promote_character = { character = PHI_Manuel_L_Quezon ideology = social_conservatism }
+		}
+	}
+	# France's 1938 history sets the autonomy of Indochina again, which made it a democracy under Ngo Dinh Diem.
+	if = {
+		limit = { VIN = { exists = yes is_subject_of = FRA } }
+		VIN = {
+			set_politics = { ruling_party = authoritarian elections_allowed = no }
+			set_popularities = { authoritarian = 56 democratic = 22 communist = 22 }
+			create_country_leader = {
+				name = DHGE_AOF_Jules_Brevie
+				picture = GFX_P_DHGE_AOF_Jules_Brevie_0
+				ideology = colonial_administration
+				traits = {
+					POSITION_Governor_General
+					SUBIDEOLOGY_Colonial_Administration
+				}
+			}
+		}
+	}
+}
+
+# Governors of the colonies that only exist after startup, by map rule: every block asks for its country.
+DHGE_s38_world_governors_effect = {
+	# These have a role for each government they can come under, as in the events that appoint them in the 1933 start.
+	if = {
+		limit = { SUD = { exists = yes is_subject_of = ENG has_character = DHGE_v302_SUD_Stewart_Symes } }
+		SUD = {
+			promote_character = { character = DHGE_v302_SUD_Stewart_Symes ideology = colonial_administration }
+			promote_character = { character = DHGE_v302_SUD_Stewart_Symes ideology = social_conservatism }
+		}
+	}
+	if = {
+		limit = { NGA = { exists = yes is_subject_of = ENG has_character = DHGE_v302_NGA_Bernard_Bourdillon } }
+		NGA = {
+			promote_character = { character = DHGE_v302_NGA_Bernard_Bourdillon ideology = colonial_administration }
+			promote_character = { character = DHGE_v302_NGA_Bernard_Bourdillon ideology = social_conservatism }
+		}
+	}
+	if = {
+		limit = { PAL = { exists = yes is_subject_of = ENG has_character = DHGE_v302_PAL_Harold_MacMichael } }
+		PAL = {
+			promote_character = { character = DHGE_v302_PAL_Harold_MacMichael ideology = colonial_administration }
+			promote_character = { character = DHGE_v302_PAL_Harold_MacMichael ideology = league_of_nations_administration }
+		}
+	}
+	# De Coppet had left in July and Geismar acted for him; the mod does not have Geismar.
+	if = {
+		limit = { AOF = { exists = yes is_subject_of = FRA has_character = DHGE_v302_AOF_Marcel_de_Coppet } }
+		AOF = {
+			promote_character = { character = DHGE_v302_AOF_Marcel_de_Coppet ideology = colonial_administration }
+			promote_character = { character = DHGE_v302_AOF_Marcel_de_Coppet ideology = social_liberalism }
+		}
+	}
+	if = {
+		limit = { LEB = { exists = yes is_subject_of = FRA has_character = DHGE_v420_LEB_Damien_de_Martel } }
+		LEB = {
+			DHGE_s38_world_colonial_rule_effect = yes
+			set_party_name = {
+				ideology = authoritarian
+				long_name = DHGE_s38_LEB_high_commission_long
+				name = DHGE_s38_LEB_high_commission
+			}
+			promote_character = { character = DHGE_v420_LEB_Damien_de_Martel ideology = colonial_administration }
+		}
+	}
+	if = {
+		limit = { ADN = { exists = yes is_subject_of = ENG has_character = DHGE_ADN_Bernard_Reilly } }
+		ADN = {
+			DHGE_s38_world_colonial_rule_effect = yes
+			promote_character = { character = DHGE_ADN_Bernard_Reilly ideology = colonial_administration }
+		}
+	}
+	if = {
+		limit = { PGR = { exists = yes is_subject_of = ENG has_character = DHGE_PGR_Trenchard_Fowle } }
+		PGR = {
+			DHGE_s38_world_colonial_rule_effect = yes
+			promote_character = { character = DHGE_PGR_Trenchard_Fowle ideology = colonial_administration }
+		}
+	}
+	if = {
+		limit = { RUN = { exists = yes is_subject_of = BEL has_character = DHGE_RUN_Eugene_Jungers } }
+		RUN = {
+			DHGE_s38_world_colonial_rule_effect = yes
+			promote_character = { character = DHGE_RUN_Eugene_Jungers ideology = colonial_administration }
+		}
+	}
+	# The next characters are ministers or generals of their colony: as leaders they must not be hired a second time.
+	if = {
+		limit = { BNB = { exists = yes is_subject_of = ENG has_character = DHGE_v260_BNB_Charles_Robert_Smith } }
+		BNB = {
+			DHGE_s38_world_colonial_rule_effect = yes
+			create_country_leader = {
+				name = DHGE_v260_BNB_Charles_Robert_Smith
+				picture = GFX_M_Generic_6
+				ideology = colonial_administration
+				traits = {
+					POSITION_Governor
+					SUBIDEOLOGY_Colonial_Administration
+				}
+			}
+			remove_advisor_role = { character = DHGE_v260_BNB_Charles_Robert_Smith slot = Chief_of_Army }
+		}
+	}
+	# The key says Koiso, the name it shows is Ueda, commander of the Kwantung Army from 1936 to 1939.
+	if = {
+		limit = { KWT = { exists = yes is_subject_of = JAP has_character = DHGE_v260_KWT_Kuniaki_Koiso_Kwt } }
+		KWT = {
+			create_country_leader = {
+				name = DHGE_v260_KWT_Kuniaki_Koiso_Kwt
+				picture = GFX_M_JAP_Kenkichi_Ueda_0
+				ideology = colonial_administration
+				traits = {
+					POSITION_Military_Governor
+					SUBIDEOLOGY_Colonial_Administration
+				}
+			}
+			remove_advisor_role = { character = DHGE_v260_KWT_Kuniaki_Koiso_Kwt slot = Chief_of_Staff }
+		}
+	}
+	if = {
+		limit = { NYO = { exists = yes is_subject_of = JAP has_character = DHGE_v260_NYO_Kenjiro_Kitajima } }
+		NYO = {
+			create_country_leader = {
+				name = DHGE_v260_NYO_Kenjiro_Kitajima
+				picture = GFX_P_East_Asia_11
+				ideology = colonial_administration
+				traits = {
+					POSITION_Governor
+					SUBIDEOLOGY_Colonial_Administration
+				}
+			}
+			remove_advisor_role = { character = DHGE_v260_NYO_Kenjiro_Kitajima slot = Chief_of_Army }
+		}
+	}
+	if = {
+		limit = { KOR = { exists = yes is_subject_of = JAP has_character = DHGE_KOR_Minami_Jiro } }
+		KOR = {
+			set_party_name = {
+				ideology = authoritarian
+				long_name = DHGE_s38_KOR_government_general_long
+				name = DHGE_s38_KOR_government_general
+			}
+			promote_character = { character = DHGE_KOR_Minami_Jiro ideology = colonial_administration }
+		}
+	}
+	# Italy keeps its own Balbo as minister and general.
+	if = {
+		limit = { LBA = { exists = yes is_subject_of = ITA } }
+		LBA = {
+			set_politics = { ruling_party = fascist elections_allowed = no }
+			set_popularities = { fascist = 55 authoritarian = 25 democratic = 15 socialist = 3 communist = 2 }
+			create_country_leader = {
+				name = ITA_Italo_Balbo
+				picture = GFX_P_ITA_Italo_Balbo_0
+				ideology = fascism
+				traits = {
+					POSITION_Governor_of_Libya
+					SUBIDEOLOGY_Fascism
+				}
+			}
+		}
+	}
+}
+
+DHGE_s38_world_colonial_rule_effect = {
+	set_politics = { ruling_party = authoritarian elections_allowed = no }
+	set_popularities = { authoritarian = 60 democratic = 22 socialist = 10 fascist = 3 communist = 5 }
+}

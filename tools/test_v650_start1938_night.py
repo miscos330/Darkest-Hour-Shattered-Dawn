@@ -18,7 +18,7 @@ from functools import cache
 from pathlib import Path
 
 from tools import build_start1938_night as night_builder
-from tools.pdx_parser import Node, first_scalar, get_nodes, parse_file, strip_quotes, walk_nodes
+from tools.pdx_parser import Node, first_scalar, get_nodes, parse_file, parse_text, strip_quotes, walk_nodes
 
 ROOT = Path(__file__).resolve().parent.parent
 MOD = ROOT / "mod"
@@ -187,6 +187,10 @@ class Story:
 
 # ---- the shipped script
 
+# More than any order of the night costs, so that both games count the same sum.
+POWER = 50
+
+
 def localisation(language: str) -> dict[str, str]:
     path = MOD / "localisation" / language / f"DHGE_s38_night_l_{language}.yml"
     text = path.read_bytes().decode("utf-8-sig")
@@ -280,6 +284,8 @@ class Script:
             return f"({V + 'coup_succeeded'!r} in w.globals)"
         if key == "has_idea":
             return f"({value!r} in w.ideas)"
+        if key == "has_political_power":
+            return f"(w.power {node.op} {int(value)})"
         if key == "check_variable":
             (test,) = value
             sign = {"=": "==", "<": "<", ">": ">"}[test.op]
@@ -335,7 +341,9 @@ class Script:
         if key in simple and isinstance(value, str):
             return f"{simple[key]}({value!r})"
         if key == "add_political_power":
-            return f"w.vars['pp'] += {int(value)}"
+            return f"w.power += {int(value)}"
+        if key == "set_political_power":
+            return f"w.power = {int(value)}"
         if key == "country_event":
             return f"w.book({first_scalar(value, 'id')!r}, {int(first_scalar(value, 'hours') or 0)})"
         if key in ("clamp_variable", "clamp_temp_variable"):
@@ -392,7 +400,8 @@ class World:
         self.flags: set[str] = set()
         self.globals: set[str] = set()
         self.ideas: set[str] = set()
-        self.vars: dict[str, float] = {"debt": 72, "pp": 0}
+        self.vars: dict[str, float] = {"debt": 72}
+        self.power: float = POWER
         self.temps: dict[str, float] = {}
         self.rolled: dict[str, list[float]] = {}
         self.calls: list[str] = []
@@ -500,7 +509,7 @@ EVENT_ID = {e["id"]: f"{V}ger.{ {'.5b': 105, '.11b': 111, '.16r': 116}.get(e['id
 # Asked by one window only. The page rolls them in every game, the script when that window opens.
 OWN_DICE = {"chase": ".13", "beck": ".15"}
 TEXTS = [n for n, v in DATA.start.items() if isinstance(v, str) and not re.fullmatch(r"r\d|f\d|halt", n)]
-NUMBERS = {n: n if n in ("debt", "pp") else V + n for n, v in DATA.start.items() if not isinstance(v, str)}
+NUMBERS = {n: n if n == "debt" else V + n for n, v in DATA.start.items() if not isinstance(v, str) and n != "pp"}
 RECEIPTS = {f"r{n}": f"{V}r{n}" for n in range(1, 10)}
 
 
@@ -538,6 +547,7 @@ class Game:
             if EVENT_ID[event] not in world.shown:
                 state[name] = ""
         self.same("numbers", {n: world.vars[key] for n, key in NUMBERS.items()}, {n: state[n] for n in NUMBERS})
+        self.same("political power", world.power - POWER, state["pp"])
         self.same("receipts", [world.vars[key] for key in RECEIPTS.values()], [RECEIPT[state[n]] for n in RECEIPTS])
         self.same("answers", world.flags & ALL_FLAGS,
                   {f"{V}{n}_{state[n]}" for n in TEXTS if state[n] and state[n] != DATA.start[n]})
@@ -814,6 +824,21 @@ class Queue(unittest.TestCase):
                         self.assertGreaterEqual(world.vars[V + "at"], due)
                     world.run(advance)
                     self.assertEqual(len(world.screen), shown)
+
+    def test_the_doctors_cost_no_more_than_there_is(self) -> None:
+        """The generator's own output, so this holds before the shipped file is written again too."""
+        body = parse_text(night_builder.expected()[MOD / "events/DHGE_s38_ger_night.txt"].decode())
+        event = next(n.value for n in body if n.key == "country_event" and first_scalar(n.value, "id") == "DHGE_s38_ger.20")
+        option = next(o.value for o in get_nodes(event, "option") if first_scalar(o.value, "name") == "DHGE_s38_ger.20.a")
+        inner = get_nodes(get_nodes(option, "hidden_effect")[0].value, "if")[0].value
+        cost = [n for n in inner if n.key in ("if", "else_if") and "political_power" in str(n.value)]
+        self.assertEqual(["if", "else_if"], [n.key for n in cost])
+        run = script().effect(cost)
+        for before, after in ((50, 35), (15, 0), (14.5, 0), (3, 0), (0, 0), (-8, -8)):
+            world = World({})
+            world.power = before
+            run(world)
+            self.assertEqual(after, world.power, before)
 
     def test_a_skipped_window_keeps_the_note_of_the_board(self) -> None:
         """Only a window that is answered may take the status line over from the last action on the board."""

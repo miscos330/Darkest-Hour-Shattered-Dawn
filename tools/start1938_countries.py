@@ -5,7 +5,8 @@
   startup_focuses()  TAG -> focuses that have to be marked on startup, because the startup split reloads the tree
 
 Germany, Czechoslovakia and Poland are set up in full. Every other country only gets its government, its last election
-and what would be plainly wrong in 1938; armies, industry and technology of those stay as in 1933.
+and what would be plainly wrong in 1938. The wars in China and Spain and the world outside Europe have modules of their
+own (NEW_PARTS); country_bodies() puts their lines behind the ones of this file.
 
 Focuses are only marked as done. What their rewards would have left behind is written out here, because the rewards
 also carry events, buildings and one-time bonuses. Buildings belong to start1938_states.py.
@@ -16,7 +17,24 @@ spirits are written out that later focuses and decisions ask for.
 """
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping, Sequence
+from importlib import import_module
+from types import ModuleType
+
+if __package__:
+    from .pdx_parser import Node, children_of, first_scalar, parse_text
+else:
+    from pdx_parser import Node, children_of, first_scalar, parse_text
+
+# The last one is a unit module; its lines are the technology and the laws that its armies need.
+NEW_PARTS = ("start1938_asia", "start1938_spain", "start1938_world", "start1938_oob_powers")
+# What a country has once. Two parts that both write it would silently overrule each other.
+ONCE = {
+    "set_politics", "set_popularities", "set_stability", "set_war_support", "set_capital", "set_cosmetic_tag", "set_research_slots",
+    "set_convoys", "set_manpower",
+}
+ONCE_PER = {"set_autonomy": "target", "set_party_name": "ideology", "set_portraits": "character"}
+SETS_LEADER = {"promote_character", "add_country_leader_role", "create_country_leader"}
 
 # Base values under the modifiers of ideas, laws, leader and unemployment.
 # Targets with everything counted: GER 0.50 / 0.30, CZE 0.55 / 0.85, POL 0.55 / 0.55 (test_v650_start1938_countries.py).
@@ -498,7 +516,8 @@ def _western_europe() -> dict[str, list[str]]:
             *autonomy("VIN", "Colony", 0.35),
         ],
         "BEL": [
-            *politics("democratic", last="1936.5.24", months=36, elections=True),
+            # Held on 24 May 1936. The date here makes the next one due on 2 April 1939, when it was held.
+            *politics("democratic", last="1936.4.2", months=36, elections=True),
             *party_name("democratic", "DHGE_s38_BEL_labour_party", "DHGE_s38_BEL_labour_party_long"),
             # The mod has no picture of Spaak; its own Spaak uses this one too.
             *created_leader("DHGE_BEL_Paul_Henri_Spaak", "GFX_P_BEL_Charles_de_Broqueville_0", "social_democracy",
@@ -515,7 +534,8 @@ def _western_europe() -> dict[str, list[str]]:
         # Dupong has governed since November 1937, but the mod has no such character: Bech stays.
         "LUX": politics("democratic", last="1937.6.6", months=36, elections=True),
         "SWI": [
-            *politics("democratic", last="1937.12.15", months=12, elections=True),
+            # Elected each December for the next year; due on 1 January, when the new president takes office.
+            *politics("democratic", last="1938.1.1", months=12, elections=True),
             *party_name("democratic", "SWI_democratic_party", "SWI_democratic_party_long"),
             *new_leader("SWI_Johannes_Baumann", "classical_liberalism",
                         "POSITION_President SUBIDEOLOGY_Classical_Liberalism"),
@@ -658,6 +678,7 @@ def _overseas() -> dict[str, list[str]]:
         ],
         "MEX": [
             *politics("authoritarian", last="1934.7.1", months=72, elections=True),
+            *party_name("authoritarian", "DHGE_s38_MEX_prm", "DHGE_s38_MEX_prm_long"),  # renamed in March 1938
             # The character file only gives the field marshal a portrait.
             *block(
                 "set_portraits",
@@ -715,7 +736,8 @@ def _overseas() -> dict[str, list[str]]:
             *retire("CAN_Vere_Ponsonby"),
         ],
         "NZL": [
-            *politics("democratic", last="1935.11.27", months=36, elections=True),
+            # Held on 27 November 1935. The date here makes the next one due on 15 October 1938, when it was held.
+            *politics("democratic", last="1935.10.15", months=36, elections=True),
             *party_name("democratic", "NZL_democratic_party_Labour", "NZL_democratic_party_Labour_long"),
             *new_leader("NZL_Michael_Joseph_Savage", "social_democracy",
                         "POSITION_Prime_Minister SUBIDEOLOGY_Social_Democracy"),
@@ -742,22 +764,14 @@ def _overseas() -> dict[str, list[str]]:
             *cabinet("RHD_Cecil_Hunter_Rodwell_Deputy", ""),
             *retire("RHD_Cecil_Hunter_Rodwell"),
         ],
-        # The next two mainly repeat subjects that their history files write for 1933 alone; these regions keep that year.
+        # The next two repeat subjects that their history files write for 1933 alone.
         "JAP": [
             *flags("anti_comintern_member"),
             *autonomy("MAN", "Imperial_Protectorate"),
         ],
         "CHI": [
-            *autonomy("NEA", "Autonomous_Army", 0.3),
-            *autonomy("SHD", "Province"),
-            *autonomy("HNN", "Province"),
-            *autonomy("GND", "Clique"),
             *autonomy("SHX", "Clique", 0.3),
-            *autonomy("GUZ", "Clique"),
-            *autonomy("YUL", "Clique"),
-            *autonomy("TNG", "Warlord"),
             *autonomy("XIK", "Warlord"),
-            *autonomy("SCP", "Warlord"),
             *autonomy("QIH", "Warlord", 0.3),
             *autonomy("NXA", "Warlord", 0.3),
             *autonomy("GXC", "Warlord", 0.4),
@@ -766,8 +780,65 @@ def _overseas() -> dict[str, list[str]]:
     }
 
 
-def country_bodies() -> dict[str, str]:
-    bodies = {
+class PartError(ValueError):
+    """A part of the 1938 start that is missing or contradicts another one."""
+
+
+def load_part(name: str) -> ModuleType:
+    module = f"{__package__}.{name}" if __package__ else name
+    try:
+        return import_module(module)
+    except ModuleNotFoundError as exc:
+        if exc.name != module:
+            raise
+        raise PartError(f"tools/{name}.py is missing; the 1938 start cannot be built without it") from exc
+
+
+def _settings(node: Node) -> Iterable[tuple]:
+    """What a statement settles, so that a second part settling the same can be found."""
+    key = node.key
+    if key in ONCE:
+        yield (key,)
+    elif key in ONCE_PER:
+        yield key, first_scalar(children_of(node), ONCE_PER[key])
+    elif key in SETS_LEADER:
+        yield ("the leader",)
+    elif key in ("add_ideas", "remove_ideas"):
+        ideas = [n.key or n.value for n in children_of(node)] if isinstance(node.value, list) else [node.value]
+        yield from ((key, idea) for idea in ideas)
+    else:
+        yield key, _plain(node.value)
+
+
+def _plain(value: object) -> object:
+    return tuple((n.key, n.op, _plain(n.value)) for n in value) if isinstance(value, list) else value
+
+
+def merged(parts: Iterable[tuple[str, Mapping[str, Sequence[str]]]]) -> dict[str, list[str]]:
+    """Lines of all parts for each country, in the order of the parts."""
+    bodies: dict[str, list[str]] = {}
+    settled: dict[tuple, str] = {}
+    problems: list[str] = []
+    for part, countries in parts:
+        for tag, lines in countries.items():
+            if isinstance(lines, str) or not all(isinstance(line, str) for line in lines):
+                raise PartError(f"{part}: the lines of {tag} are not a list of strings")
+            bodies.setdefault(tag, []).extend(lines)
+            for setting in {s for node in parse_text("\n".join(lines)) for s in _settings(node)}:
+                first = settled.setdefault((tag, *setting), part)
+                if first != part:
+                    what = " ".join(str(x) for x in setting if x is not None)
+                    problems.append(f"{tag}: {first} and {part} both write {what}")
+    if problems:
+        raise PartError("\n".join(sorted(problems)))
+    return bodies
+
+
+def country_bodies(new_parts: Mapping[str, Mapping[str, Sequence[str]]] | None = None) -> dict[str, str]:
+    """new_parts: module name -> its bodies, for tests; without it the modules of NEW_PARTS are loaded."""
+    if new_parts is None:
+        new_parts = {name: load_part(name).bodies() for name in NEW_PARTS}
+    own = {
         "GER": _germany(),
         "CZE": _czechoslovakia(),
         "POL": _poland(),
@@ -776,6 +847,7 @@ def country_bodies() -> dict[str, str]:
         **_southern_europe_and_ussr(),
         **_overseas(),
     }
+    bodies = merged([("start1938_countries", own), *new_parts.items()])
     return {tag: "\n".join(lines) + "\n" for tag, lines in bodies.items()}
 
 

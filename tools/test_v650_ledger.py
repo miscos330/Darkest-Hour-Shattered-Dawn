@@ -111,7 +111,7 @@ class TestGenerator(unittest.TestCase):
 
     def test_check_reproduces_the_effect_file(self):
         # A plain run makes its own output the reference, so a family that grew or shrank shows only here.
-        self.assertEqual(len(flags()), 126)
+        self.assertEqual(len(flags()), 186)
         with contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(out):
             self.assertEqual(gen._cli(["--check"]), 0, out.getvalue())
         self.assertIn("1 identical, 0 not reproduced", out.getvalue())

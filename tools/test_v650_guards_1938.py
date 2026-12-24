@@ -138,7 +138,7 @@ STARTUP = [
     (OA + "DHGE_v270_preset_on_actions.txt", "DHGE_act2.10", N38, 2, 1),
     (OA + "DHGE_v270_preset_on_actions.txt", "DHGE_act2.11", N38, 2, 1),
     (OA + "DH_on_startup.txt", "FIN_1932_Bunkers", RAW33, 1, 1),
-    (OA + "DHGE_china_on_actions.txt", "DHGE_chi.20", N38, 1, 1),
+    (OA + "DHGE_china_on_actions.txt", "DHGE_chi.20", N38, 3, 1),
     (OA + "DHGE_med_world_on_actions.txt", "DHGE_ita.20", N38, 1, 1),
     (OA + "DHGE_sov_on_actions.txt", "DHGE_sov.20", N38, 1, 1),
     (OA + "DHGE_west_on_actions.txt", "DHGE_fra.20", N38, 2, 1),
@@ -201,6 +201,9 @@ CHANGED_ONLY = [
     "events/GER_events.txt",
     FOC + "DHGE_cze_focus.txt",
     FOC + "DHGE_pol_focus.txt",
+    FOC + "DHGE_chi_focus.txt",
+    FOC + "DHGE_prc_focus.txt",
+    FOC + "DHGE_spa_focus.txt",
     DEC + "categories/DHGE_rt_categories.txt",
     OA + "DHGE_v3_core_on_actions.txt",
     "common/scripted_guis/DHGE_v630_save_notice_gui.txt",
@@ -389,9 +392,13 @@ class TestStartupLeakCheck(unittest.TestCase):
             (mod / "common/decisions/categories/c.txt").write_text("C = { visible = { always = yes } }\n", encoding="utf-8")
             (mod / "common/decisions/d.txt").write_text(
                 "C = {\n\tBAD = { visible = { NOT = { DHGE_start_1938 = yes } date > 1936.1.1 } }\n"
-                "\tGOOD = { visible = { DHGE_start_1938 = yes date > 1936.1.1 } }\n}\n", encoding="utf-8")
+                "\tGOOD = { visible = { DHGE_start_1938 = yes date > 1936.1.1 } }\n"
+                "\tLATER = { available = { if = { limit = { DHGE_start_1938 = yes } date > 1940.7.31 } } }\n"
+                "\tLATE = { visible = { date > 1939.6.1 if = { limit = { DHGE_start_1938 = yes } date > 1940.7.31 } } }\n"
+                "\tNOT38 = { visible = { if = { limit = { NOT = { DHGE_start_1938 = yes } } date > 1940.7.31 } } }\n}\n", encoding="utf-8")
             hits = check_v660_startup_leak(_V660Index(mod))
-        self.assertEqual([re.search(r"decision (\w+)", h)[1] for h in hits], ["BAD"])
+        self.assertEqual([re.search(r"decision (\w+)", h)[1] for h in hits], ["BAD", "LATE", "NOT38"])
+        self.assertIn("LATE opens in 1939", hits[1])
 
 
 class TestGuardsPresent(unittest.TestCase):
@@ -861,13 +868,17 @@ class TestTexts(unittest.TestCase):
         for language in ("simp_chinese", "english"):
             self.assertLessEqual({"DHGE_s38_focus_past_tt", "DHGE_s38_focus_unsettled_tt"}, set(self.texts(language)), language)
 
-    def test_the_texts_name_what_keeps_its_1933_state(self):
-        for language, spain, japan in (("simp_chinese", "西班牙和欧洲以外的版图仍是1933年的样子", "日本政府和亚洲版图仍是1933年的样子"),
-                                       ("english", "Spain and the map outside Europe are still as in 1933", "Japan's government and the map of Asia are still those of 1933")):
+    def test_no_text_leaves_asia_or_spain_in_1933(self):
+        """True until v6.5.0. The words are those of the texts that said so."""
+        for language, old, wars in (
+            ("simp_chinese", ("仍是1933年的样子", "中日战争没有开始"), ("武汉", "埃布罗河")),
+            ("english", ("still as in 1933", "still those of 1933", "1933 map", "has not begun"), ("Wuhan", "Ebro")),
+        ):
             texts = self.texts(language)
-            for key, words_ in (("DHGE_BOOKMARK_1938_DESC", spain), ("DHGE_s38_SW_BRIEF_OTHER", spain), ("DHGE_BM38_JAP_DESC", japan)):
-                with self.subTest(language=language, key=key):
-                    self.assertIn(words_, texts[key])
+            found = {key: words_ for key, text in texts.items() for words_ in old if words_ in text}
+            self.assertEqual(found, {}, language)
+            for war in wars:
+                self.assertIn(war, texts["DHGE_BOOKMARK_1938_DESC"], language)
 
     def test_witzleben_has_one_spelling(self):
         old = [p.name for p in (MOD / "localisation/simp_chinese").rglob("*.yml") if "维茨勒本" in p.read_text(encoding="utf-8-sig")]
@@ -879,6 +890,15 @@ class TestOldStartsUnchanged(unittest.TestCase):
     maxDiff = 2000
     # The balance is set for every start, so asking whether it exists changes nothing in the old ones.
     GIVEN = [("has_power_balance", "=", (("id", "=", "DHGE_bop_GER"),))]
+    # Colonies that the 1933 start splits off only while their overlord holds them, which in 1933 it does.
+    OWNERS_1933 = {"803": "FRA", "550": "ITA", "559": "ITA"}
+
+    def test_the_colonies_of_1933_have_their_owner(self):
+        folders = (MOD / "history/states", MOD.parent / "release_standalone/ShatteredDawn/history/states")
+        for state, owner in self.OWNERS_1933.items():
+            path = next(path for folder in folders for path in sorted(folder.glob(f"{state}-*.txt")))
+            # Later starts stand in dated blocks below the first owner.
+            self.assertEqual(re.search(r"\bowner = (\w+)", path.read_text(encoding="utf-8-sig"))[1], owner, state)
 
     def test_balance_is_always_set_on_startup(self):
         hook = startup_words(MOD, OA + "DHGE_v20_on_actions.txt", S33)
@@ -894,9 +914,12 @@ class TestOldStartsUnchanged(unittest.TestCase):
     def test_every_edited_file_reads_the_same(self):
         for rel in FILES:
             for start in OLD_STARTS:
+                given = list(self.GIVEN)
+                if start == S33:
+                    given += [(state, "=", (("is_owned_by", "=", owner),)) for state, owner in self.OWNERS_1933.items()]
                 with self.subTest(file=rel, start=start):
-                    old = fold(BASE, rel, start, given=self.GIVEN)
-                    new = fold(MOD, rel, start, given=self.GIVEN)
+                    old = fold(BASE, rel, start, given=given)
+                    new = fold(MOD, rel, start, given=given)
                     if rel.endswith("GER_focus.txt"):  # the cabinet card fix swaps f1 and f2; it has its own test
                         old, new = one_card(old), one_card(new)
                     if "/national_focus/" in rel:  # layout only; test_v650_continuous_focus_box.py checks it
@@ -905,6 +928,12 @@ class TestOldStartsUnchanged(unittest.TestCase):
                         old, new = plain_text(old), plain_text(new)
                     if rel in SAME_IN_OTHER_WORDS:
                         old, new = (renamed(nodes, SAME_IN_OTHER_WORDS[rel]) for nodes in (old, new))
+                    if rel.endswith("DHGE_chi_focus.txt"):  # Wang fled twice in every start; test_v660_start1938_oldevents.py checks it
+                        bypass = ("bypass", "=", ("OR", "=", (("has_country_flag", "=", "DHGE_CHI_wang_defected"),
+                                                              ("has_country_flag", "=", "DHGE_CHI_wang_detained"))))
+                        self.assertNotIn(repr(bypass), repr(old))
+                        self.assertEqual(repr(new).count(repr(bypass)), 1)
+                        new = without(new, bypass)
                     if rel == INLAY:  # an icon for a tree that only the 1938 plot loads
                         icon = ("GFX_idea_DHGE_idea_vanguard_05", "=", (("has_focus_tree", "=", "DHGE_GER_sep38"),))
                         self.assertNotIn(repr(icon), repr(old))

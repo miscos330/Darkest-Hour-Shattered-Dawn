@@ -1700,7 +1700,8 @@ def check_mod(
                 fp.suffix.lower() == ".lua" and rel_l.startswith("common/defines/")
             ):
                 raw_tp = fp.read_text(encoding="utf-8-sig", errors="replace")
-                if re.search(r"(kaiserredux|\bkaiserreich\b|\bkx\b|\bkr\b|\btno\b|kx)", raw_tp, re.IGNORECASE):
+                # "Kxng" is how the base package spells Thai division names.
+                if re.search(r"(kaiserredux|\bkaiserreich\b|\bkx\b|\bkr\b|\btno\b|kx(?!ng))", raw_tp, re.IGNORECASE):
                     errors.append(f"[third-party-mod-ref] Third-party mod reference found in {rel}")
             is_custom_tag_history = (
                 rel_l.startswith("history/countries/")
@@ -5023,6 +5024,8 @@ def check_puppet_conflict_guard(mod_dir: Path) -> list[str]:
             "events/jap_events.txt": 3,
             "common/scripted_effects/_un_scripted_effects.txt": 4,
             "common/scripted_effects/_war_room_events_scripted_effects.txt": 1,
+            # The Nationalists of the 1938 start: the same SPN alias the old civil war event founds.
+            "common/scripted_effects/dhge_s38_spain_effects.txt": 1,
         }
         cap = _base_dh_cdc_caps.get(rel.lower())
         if cap is not None:
@@ -5947,10 +5950,21 @@ def _v660_block(node: Node, key: str) -> list[Node]:
     return [c for c in children_of(node) if c.key == key and isinstance(c.value, list)]
 
 
+def _v660_only_1938(node: Node) -> bool:
+    """True for `if = { limit = { DHGE_start_1938 = yes } ... }`: what it asks for says nothing about the other starts."""
+    if node.key != "if" or not isinstance(node.value, list):
+        return False
+    limits = [c for c in children_of(node) if c.key == "limit"]
+    return len(limits) == 1 and [(c.key, c.value) for c in children_of(limits[0])] == [("DHGE_start_1938", "yes")]
+
+
 def _v660_years(nodes: list[Node]) -> tuple[list[int], list[int]]:
     lo: list[int] = []
     hi: list[int] = []
+    skipped = {id(n) for part in walk_nodes(nodes) if _v660_only_1938(part) for n in walk_nodes([part])}
     for n in walk_nodes(nodes):
+        if id(n) in skipped:
+            continue
         if n.key == "date" and isinstance(n.value, str) and re.match(r"\d{4}", n.value):
             (lo if n.op in (">", ">=") else hi).append(int(n.value[:4]))
     return lo, hi

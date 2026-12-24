@@ -6010,6 +6010,7 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
                     "events/JAP_events.txt": 3,
                     "common/scripted_effects/_UN_scripted_effects.txt": 4,
                     "common/scripted_effects/_War_Room_Events_scripted_effects.txt": 1,
+                    "common/scripted_effects/DHGE_s38_spain_effects.txt": 1,
                 }
                 cap = _cdc_caps.get(rel)
                 if cap is not None:
@@ -8562,10 +8563,11 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         alock = _json.loads((repo / "baseline/assets_base_lock.json").read_text(encoding="utf-8"))
         b1946 = _json.loads((repo / "baseline/bookmark_1946_states.json").read_text(encoding="utf-8"))
         b1950 = _json.loads((repo / "baseline/bookmark_1950_states.json").read_text(encoding="utf-8"))
+        b1938 = _json.loads((repo / "baseline/bookmark_1938_states.json").read_text(encoding="utf-8"))
         self.assertGreaterEqual(len(b1946["states"]), 200)
         self.assertGreaterEqual(len(b1950["states"]), 350)
-        promoted_states = set(b1946["states"]) | set(b1950["states"])
-        # 5 permanent NW states were already in mod/; remaining 1946/1950 states promoted out of assets_base_lock.json
+        promoted_states = set(b1938["states"]) | set(b1946["states"]) | set(b1950["states"])
+        # 5 permanent NW states were already in mod/; remaining 1938/1946/1950 states promoted out of assets_base_lock.json
         self.assertEqual(len(alock["files"]) + (len(promoted_states) - 5), 13367)
         fmap = _json.loads((repo / "tools/legacy_to_dhge_focus_map.json").read_text(encoding="utf-8"))
         self.assertGreaterEqual(len(fmap.get("semantic_focus_map", {})) + len(fmap.get("flag_folded_legacy_ids", [])), 250)

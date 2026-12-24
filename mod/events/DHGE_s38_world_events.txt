@@ -1,0 +1,157 @@
+add_namespace = DHGE_s38_world
+
+# The first hour of the 1938 start, after every startup script has run. Queued by DHGE_zz_s38_world_on_actions.txt.
+country_event = {
+	id = DHGE_s38_world.1
+	hidden = yes
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		tag = JAP
+		DHGE_start_1938 = yes
+	}
+	immediate = {
+		# Does nothing when it has run on startup. Should the game refuse to found a country there, taking the call out of
+		# DHGE_zz_s38_world_on_actions.txt is enough: then the war begins here.
+		SPA = { DHGE_s38_spain_start_effect = yes }
+		# The Nationalists are minutes old when the startup scripts end, and their tag is only an alias.
+		if = {
+			limit = { country_exists = SPN }
+			SPN = {
+				if = {
+					limit = { NOT = { has_focus_tree = DHGE_SPA_act1_cortes } }
+					DHGE_s38_world_tree_SPN_effect = yes
+				}
+			}
+		}
+		DHGE_s38_world_asia_first_hour_effect = yes
+		CHI = { country_event = { id = DHGE_s38_world.2 days = 26 } }
+		# on_declare_war (00_on_actions.txt) gives this to a computer that goes to war; the war in China is history.
+		# China's level 4 is a choice of its history block.
+		every_country = {
+			limit = {
+				is_ai = yes
+				has_war = yes
+			}
+			if = {
+				limit = {
+					NOT = { has_idea = army_spending_level_4 }
+					NOT = { has_idea = army_spending_level_5 }
+				}
+				add_ideas = army_spending_level_5
+			}
+			add_ai_war_time_buffs = yes
+			update_money_gui_effect = yes
+		}
+		# Reserve 30 holds the eleven divisions that Canada's opening file has already raised.
+		CAN = {
+			set_temp_variable = { reserve_or_militia_id = 30 }
+			remove_possible_reserve_or_militia_effect = yes
+		}
+		if = {
+			limit = {
+				country_exists = SPN
+				SPN = { NOT = { has_focus_tree = DHGE_SPA_act1_cortes } }
+			}
+			log = "DHGE_S38_WORLD_ERROR SPN keeps the interim tree"
+		}
+		log = "DHGE_S38_WORLD first_hour date=[GetDateText]"
+	}
+}
+
+# Wuhan was given up, not stormed: Canton had fallen on 21 October 1938, and on the 24th the order to withdraw went out.
+# The computer Japan spreads its divisions along the whole front and never takes the city by itself.
+# Looks every five days until the city is given up or held on purpose. A player of Japan has to take it.
+# For a player of China it ends when the city is lost: whoever wins it back is not asked again.
+country_event = {
+	id = DHGE_s38_world.2
+	hidden = yes
+	is_triggered_only = yes
+	trigger = {
+		tag = CHI
+		DHGE_start_1938 = yes
+		has_war_with = JAP
+		JAP = { is_ai = yes }
+		OR = {
+			controls_state = 620
+			is_ai = yes
+		}
+		date < 1939.6.1
+		NOT = { has_country_flag = DHGE_s38_wuhan_decided }
+	}
+	immediate = {
+		if = {
+			limit = {
+				controls_state = 620
+				# The Japanese have not been thrown out of Nanjing.
+				613 = { NOT = { is_controlled_by = CHI } }
+				OR = {
+					NOT = { controls_state = 592 }
+					date > 1938.11.15
+				}
+			}
+			country_event = { id = DHGE_s38_world.3 }
+		}
+		else = {
+			country_event = { id = DHGE_s38_world.2 days = 5 }
+		}
+	}
+}
+
+country_event = {
+	id = DHGE_s38_world.3
+	title = DHGE_s38_world.3.t
+	desc = { text = DHGE_s38_world.3.d trigger = { NOT = { controls_state = 592 } } }
+	desc = { text = DHGE_s38_world.3.d_canton trigger = { controls_state = 592 } }
+	picture = GFX_DHGE_rep_chi
+	is_triggered_only = yes
+	immediate = { set_country_flag = DHGE_s38_wuhan_decided }
+
+	# Withdraw to Hunan
+	option = {
+		name = DHGE_s38_world.3.a
+		ai_chance = { factor = 95 }
+		# The window can stay open while the city falls or peace is made.
+		if = {
+			limit = {
+				has_war_with = JAP
+				controls_state = 620
+			}
+			# Everybody but the Japanese side goes, volunteers too: a division left behind takes the provinces back.
+			if = {
+				limit = { controls_state = 602 }
+				620 = {
+					teleport_armies = {
+						limit = { NOT = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
+						to_state = 602
+					}
+				}
+			}
+			else = {
+				620 = {
+					teleport_armies = {
+						limit = { NOT = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } } }
+						to_state = 605
+					}
+				}
+			}
+			620 = { set_state_controller_to = JAP }
+			# common/ai_strategy/DHGE_s38_china.txt: nobody marches straight back into the empty city.
+			set_global_flag = { flag = DHGE_s38_wuhan_given_up days = 365 value = 1 }
+		}
+		add_stability = -0.03
+		add_command_power = 30
+		log = "DHGE_S38_WUHAN given_up date=[GetDateText]"
+	}
+	# Hold the city
+	option = {
+		name = DHGE_s38_world.3.b
+		ai_chance = {
+			factor = 5
+			modifier = { factor = 0 is_historical_focus_on = yes }
+		}
+		add_war_support = 0.03
+		add_command_power = -30
+		log = "DHGE_S38_WUHAN held date=[GetDateText]"
+	}
+}

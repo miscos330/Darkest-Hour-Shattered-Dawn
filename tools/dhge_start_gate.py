@@ -580,6 +580,7 @@ class Package:
     def __init__(self, files: dict[str, Path | bytes]):
         self.files = files
         self._folds: dict = {}
+        self._rules: dict = {}
 
     @classmethod
     def of(cls, *folders: Path) -> Package:
@@ -596,6 +597,7 @@ class Package:
         if not any(rel.startswith("common/scripted_") for rel in changes):
             other.defs, other.start_triggers = self.defs, self.start_triggers
             other._folds = {k: v for k, v in self._folds.items() if k[0] not in changes}
+            other._rules = {rule: v for rule, v in self._rules.items() if not any(rel.startswith(rule.folders) for rel in changes)}
         return other
 
     def read(self, rel: str) -> bytes:
@@ -1066,6 +1068,7 @@ def judge(rows: list[dict], approvals: list[dict]) -> tuple[list[dict], list[dic
 
 # ------------------------------------------------------------------------------------------------ rules
 
+START_1938 = (1938, 9, 28)
 START_TRIGGER = re.compile(r"DHGE_(start_\d{4}|s38_(plot|history)_line)")
 WINDOW_1938 = ((1938, 9, 1, 0), (1939, 1, 1, 0))
 
@@ -1160,8 +1163,265 @@ def inner_else(package: Package) -> list[str]:
     return bad
 
 
+def reads(*folders: str):
+    """For a rule that reads the whole map: packages with the same files in these folders share its result."""
+    def wrap(rule):
+        def shared(package: Package) -> list[str]:
+            if shared not in package._rules:
+                package._rules[shared] = rule(package)
+            return package._rules[shared]
+        shared.folders = tuple(f"{folder}/" for folder in folders)
+        return shared
+    return wrap
+
+
+# -- who owns what on the first day
+
+TAG_WORD = re.compile(r"(?!NOT|AND)[A-Z][A-Z0-9]{2}")
+
+
+def pieces(folded) -> tuple:
+    """The parts of a folded block; a condition that was reduced to one part comes without its list."""
+    if isinstance(folded, bool) or not folded:
+        return ()
+    single = len(folded) == 3 and (folded[0] is None or isinstance(folded[0], str))
+    return (folded,) if single else tuple(folded)
+
+
+def met(test, owners: dict[int, str], state=None, country="") -> bool | None:
+    """A folded condition, when who owns which state decides it; None when something else does."""
+    if isinstance(test, bool):
+        return test
+    results = []
+    for key, _op, value in pieces(test):
+        word, result = (key or "").lower(), None
+        if word in ("and", "or", "not"):
+            inner = [met((p,), owners, state, country) for p in pieces(value)]
+            if word == "and":
+                result = False if False in inner else None if None in inner else True
+            else:
+                result = True if True in inner else None if None in inner else False
+                result = (None if result is None else not result) if word == "not" else result
+        elif (key or "").isdigit():
+            result = value if isinstance(value, bool) else met(value, owners, int(key), country)
+        elif TAG_WORD.fullmatch(key or ""):
+            result = value if isinstance(value, bool) else met(value, owners, state, key)
+        elif word == "is_owned_by" and state in owners:
+            result = owners[state] == value if TAG_WORD.fullmatch(value or "") else None
+        elif word == "owns_state" and country and str(value).isdigit():
+            result = owners.get(int(value)) == country
+        results.append(result)
+    return False if False in results else None if None in results else True
+
+
+def running(nodes, owners, state=None, country=""):
+    """(country, state, key, value) of every folded effect that can run, in order.
+
+    Conditions on owners are worked out, any other counts as met.
+    """
+    for key, _op, value in nodes:
+        if key == "if_chain":
+            for _word, _is, (test, body) in value:
+                result = met(test, owners, state, country)
+                if result is not False:
+                    yield from running(body, owners, state, country)
+                if result is True:
+                    break
+            continue
+        word = (key or "").lower()
+        if word in CONDITIONS:
+            continue
+        yield country, state, key, value
+        if isinstance(value, tuple):
+            inner_state = int(key) if (key or "").isdigit() else state
+            yield from running(value, owners, inner_state, key if TAG_WORD.fullmatch(key or "") else country)
+
+
+def moves(nodes, owners: dict[int, str]):
+    """(state, new owner) for every handover in folded effects."""
+    for country, state, key, value in running(nodes, owners):
+        word = (key or "").lower()
+        if word == "transfer_state" and country:
+            sid = int(value) if str(value).isdigit() else state if value == "PREV" else None
+            if sid is not None:
+                yield sid, country
+        elif word in ("transfer_state_to", "set_state_owner_to") and state is not None and isinstance(value, str):
+            yield state, value
+        elif word == "annex_country" and country:
+            gone = value if isinstance(value, str) else field((key, "=", value), "target")
+            yield from ((sid, country) for sid, owner in owners.items() if owner == gone)
+        elif word.startswith("every_") and isinstance(value, tuple) and isinstance(new := field((key, "=", value), "transfer_state_to"), str):
+            limit = next((c[2] for c in value if c[0] == "limit"), ())
+            listed = [v for part in pieces(limit) for k, _is, v in ((part, *pieces(part[2])) if isinstance(part[2], tuple) else (part,)) if k == "state"]
+            yield from ((int(sid), new) for sid in listed if str(sid).isdigit())
+
+
+class StartMap(NamedTuple):
+    first: dict[int, str]    # owner without any dated block
+    owners: dict[int, str]   # owner when the start begins
+    held: dict[int, tuple[int, str]]  # province -> state, holder, where the history sets one
+    crashes: list[str]
+
+
+class StateHistory(NamedTuple):
+    rel: str
+    sid: int
+    nodes: tuple
+
+
+def state_histories(package: Package) -> list[StateHistory]:
+    """By number, the order in which the engine runs them. Empty for a package that holds only some of the states."""
+    found = []
+    for rel in package.under("history/states"):
+        for body in (n.value for n in package.nodes(rel) if n.key == "state" and is_block(n)):
+            sid = next((c.value for c in body if c.key == "id" and not is_block(c)), None)
+            if sid and sid.isdigit():
+                found.append(StateHistory(rel, int(sid), tuple(n for c in body if c.key == "history" and is_block(c) for n in c.value)))
+    found.sort(key=lambda s: s.sid)
+    return found if [s.sid for s in found] == list(range(1, len(found) + 1)) else []
+
+
+def start_map(package: Package, states: list[StateHistory], day) -> StartMap:
+    fold = Fold(day, package.defs)
+    first = {s.sid: next((unquote(n.value) for n in s.nodes if key_of(n) == "owner"), "") for s in states}
+    owners, left, held, crashes = dict(first), Counter(first.values()), {}, []
+
+    def give(sid, new, by_effect, rel):
+        old = owners[sid]
+        if new == old:
+            return
+        if by_effect and left[old] == 1:
+            crashes.append(f"{rel}: an effect takes the last state of {old} in the {day[0]} start; the game crashes")
+        left[old] -= 1
+        left[new] += 1
+        owners[sid] = new
+
+    for s in states:
+        for block in fold.effects(tuple(n for n in s.nodes if as_date(n.key)), dated=True):
+            for node in block[2]:
+                if node[0] == "owner":
+                    give(s.sid, node[2], False, s.rel)
+                    continue
+                for sid, new in moves(((str(s.sid), "=", (node,)),), owners):
+                    if sid in owners:
+                        give(sid, new, True, s.rel)
+                for country, _state, key, value in running((node,), owners, s.sid):
+                    if key == "set_province_controller" and country and str(value).isdigit():
+                        held[int(value)] = s.sid, country
+    return StartMap(first, owners, held, crashes)
+
+
+@reads("history/states")
+def ownership_problems(package: Package) -> list[str]:
+    """No start may crash on a handover, and 1938 may only use a bare owner line where an effect would crash."""
+    states = state_histories(package)
+    bad = [line for day in (*STARTS.values(), START_1938) for line in start_map(package, states, day).crashes]
+    if not states:
+        return bad
+    left = Counter(start_map(package, states, STARTS["1933"]).owners.values())
+    owners = start_map(package, states, START_1938).owners
+    for s in states:
+        old, new = next((n.value for n in s.nodes if key_of(n) == "owner"), ""), owners[s.sid]
+        bare = [n for n in s.nodes if is_block(n) and WINDOW_1938[0] <= (as_date(n.key) or (0,)) < WINDOW_1938[1]
+                and any(key_of(c) == "owner" for c in n.value)]
+        if bare and left[old] > 1:
+            bad.append(f"{s.rel}: a bare owner line in 1938, but {old} has {left[old] - 1} more states; use transfer_state in the guard")
+        left[old] -= 1
+        left[new] += 1
+    return bad
+
+
+def owner_differences(old: Package, new: Package) -> list[str]:
+    """The old starts must still begin with every state in the same hands as in v6.4.0."""
+    states = [state_histories(p) for p in (old, new)]
+    bad = []
+    for start, day in STARTS.items():
+        before, after = (start_map(p, s, day).owners for p, s in zip((old, new), states))
+        bad += [f"state {sid} belongs to {after.get(sid)} instead of {before.get(sid)} in the {start} start"
+                for sid in sorted(before.keys() | after.keys()) if before.get(sid) != after.get(sid)]
+    return bad
+
+
+@reads("history/states", "common/on_actions")
+def startup_conflicts(package: Package) -> list[str]:
+    """Startup scripts that take away a state whose owner the 1938 history has just changed."""
+    states = state_histories(package)
+    if not states:
+        return []
+    played = start_map(package, states, START_1938)
+    changed = {sid for sid, owner in played.owners.items() if owner != played.first[sid]}
+    fold, bad = Fold(START_1938, package.defs), []
+
+    def expanded(nodes, seen):
+        """Folded effects with the scripted effects they call written out."""
+        for key, op, value in nodes:
+            if key == "if_chain":
+                yield key, op, tuple((word, is_, (test, tuple(expanded(body, seen)))) for word, is_, (test, body) in value)
+            elif value == "yes" and key in package.defs.effects and key not in seen:
+                for body in package.defs.effects[key]:
+                    yield from expanded(fold.scoped(fold.effects, body), seen | {key})
+            elif isinstance(value, tuple) and (key or "").lower() not in CONDITIONS:
+                yield key, op, tuple(expanded(value, seen)) if all(isinstance(v, tuple) for v in value) else value
+            else:
+                yield key, op, value
+
+    for rel in package.under("common/on_actions"):
+        for top in fold.file(rel, package.nodes(rel)):
+            for hook in top[2] if isinstance(top[2], tuple) else ():
+                if (hook[0] or "").lower() != "on_startup" or not isinstance(hook[2], tuple):
+                    continue
+                for sid, new in moves(tuple(expanded(hook[2], frozenset())), played.owners):
+                    if sid in changed and new != played.owners[sid]:
+                        bad.append(f"{rel}: on_startup gives state {sid} to {new}; the 1938 history gives it to {played.owners[sid]}")
+    return list(dict.fromkeys(bad))
+
+
+# -- who is at war with whom in 1938
+
+@reads("history", "common/country_tags")
+def war_problems(package: Package) -> list[str]:
+    """Wars, subjects and alliances of the 1938 history name countries that exist, and occupied ground has a war behind it."""
+    states = state_histories(package)
+    if not states:
+        return []
+    played = start_map(package, states, START_1938)
+    alive, fold, bad = set(played.owners.values()), Fold(START_1938, package.defs), []
+    order = [n.key for rel in sorted(package.under("common/country_tags")) for n in package.nodes(rel) if n.key]
+    files = {Path(rel).name[:3]: rel for rel in package.under("history/countries")}
+    wars: dict[frozenset, str] = {}
+
+    def text(value, name):
+        return value if isinstance(value, str) else field(("", "=", value), name) or ""
+
+    for tag in dict.fromkeys((*(tag for tag in order if tag in files), *sorted(files))):
+        rel = files[tag]
+        for country, _state, key, value in running(fold.file(rel, package.nodes(rel)), played.owners, None, tag):
+            if key in ("declare_war_on", "add_to_war"):
+                enemy = text(value, "target" if key == "declare_war_on" else "enemy")
+                needed = [country, enemy, *([text(value, "targeted_alliance")] if key == "add_to_war" else [])]
+                wars[frozenset((country, enemy))] = rel
+            elif key in ("set_autonomy", "puppet"):
+                subject = text(value, "target")
+                needed = [subject]
+                at_war = next((pair for pair in wars if pair & {country, subject}), None)
+                if at_war and (key == "puppet" or text(value, "end_wars") != "no"):
+                    bad.append(f"{rel}: {key} for {subject} after the war of {' and '.join(sorted(at_war))} ends that war;"
+                               " write it before the war or add end_wars = no")
+            elif key == "add_to_faction":
+                needed = [value]
+            else:
+                continue
+            bad += [f"{rel}: {key} names {name}, which has no state in 1938" for name in needed if name not in alive]
+    for prov, (sid, holder) in sorted(played.held.items()):
+        owner = played.owners[sid]
+        if holder != owner and frozenset((holder, owner)) not in wars:
+            bad.append(f"state {sid}: {holder} holds province {prov} of {owner} without a war between them")
+    return bad
+
+
 def check_rules(package: Package) -> list[str]:
-    return wrong_start_triggers(package) + calls_without_country(package) + open_history_blocks(package) + inner_else(package)
+    return (wrong_start_triggers(package) + calls_without_country(package) + open_history_blocks(package) + inner_else(package)
+            + ownership_problems(package) + startup_conflicts(package) + war_problems(package))
 
 
 # ------------------------------------------------------------------------------------------------ command line
@@ -1248,7 +1508,7 @@ def compare_command(args) -> int:
     new = new.but({rel: None for rel in released if rel in new.files and not (args.new / rel).is_file()})
     result = Comparison(old, new, released, args.game, now.replace_paths, before.layer)
     open_rows, approved, stale = judge(summary(result.found + build_differences(before, now, args.new)), approvals)
-    broken = check_rules(new)
+    broken = check_rules(new) + owner_differences(old, new)
     files = result.files
     print(f"files: {len(files.changed)} changed, {len(files.new)} new, {len(files.removed)} removed"
           f" ({len(files.pictures)} new pictures or sounds, checked only for what they replace)")
@@ -1302,7 +1562,8 @@ def explain_command(args) -> int:
 
 
 def rules_command(args) -> int:
-    broken = check_rules(load(args.old, args.new)[1])
+    old, new = load(args.old, args.new)
+    broken = check_rules(new) + owner_differences(old, new)
     print("\n".join(broken) or "all rules kept")
     return 1 if broken else 0
 

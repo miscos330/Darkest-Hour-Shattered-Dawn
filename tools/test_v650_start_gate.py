@@ -590,6 +590,102 @@ class TestRules(unittest.TestCase):
             with self.subTest(b):
                 self.assertTrue(gate.check_rules(package(self.GOOD | {"common/scripted_triggers/t.txt": TRIGGERS.replace(a, b)})))
 
+    # A tiny world: Austria has states 1 and 3, Germany 2, Japan 4, China 5 and 6.
+    WORLD = {1: "AUS", 2: "GER", 3: "AUS", 4: "JAP", 5: "CHI", 6: "CHI"}
+    GUARD = "1938.9.28 = {{ if = {{ limit = {{ has_start_date < 1939.1.1 }} {} }} }}"
+    GIVEN = GUARD.format("GER = { transfer_state = PREV }")
+    LAST = "1938.9.28 = { owner = GER } 1939.1.1 = { owner = AUS }"
+
+    def world(self, blocks=None, files=None) -> Package:
+        states = {f"history/states/{sid}.txt": f"state = {{ id = {sid} history = {{ owner = {owner} {(blocks or {}).get(sid, '')} }} }}"
+                  for sid, owner in self.WORLD.items()}
+        return package(self.GOOD | states | (files or {}))
+
+    def test_history_follows_the_state_numbers(self):
+        first_effect_1950 = "1950.1.1 = { GER = { transfer_state = PREV } }"
+        for what, blocks, wanted in (
+            ("nothing changes", {}, []),
+            ("effect first, plain line last", {1: self.GIVEN, 3: self.LAST}, []),
+            ("effect on the last state", {1: self.GIVEN, 3: self.GIVEN}, ["takes the last state of AUS in the 1938 start"]),
+            ("plain line where an effect works", {1: self.LAST}, ["a bare owner line in 1938, but AUS has 1 more states"]),
+            # Germany gets state 1 before it loses state 2, so it never runs empty.
+            ("a country that gained before it loses", {1: self.GIVEN, 2: self.GUARD.format("JAP = { transfer_state = PREV }")}, []),
+            # Germany is empty after state 2, although it owns state 3 in the end.
+            ("empty half way", {2: self.GUARD.format("JAP = { transfer_state = PREV }"), 3: self.GIVEN},
+             ["takes the last state of GER in the 1938 start"]),
+            ("a later start", {1: first_effect_1950, 3: first_effect_1950}, ["takes the last state of AUS in the 1950 start"]),
+        ):
+            with self.subTest(what):
+                found = gate.check_rules(self.world(blocks))
+                self.assertEqual(len(found), len(wanted), found)
+                for line, text in zip(found, wanted):
+                    self.assertIn(text, line)
+
+    def test_a_package_with_some_states_only_is_not_simulated(self):
+        self.assertEqual(self.broken({"history/states/7.txt": "state = { id = 7 history = { owner = AUS " + self.LAST + " } }"}), [])
+
+    def test_old_starts_keep_their_owners(self):
+        old = self.world()
+        self.assertEqual(gate.owner_differences(old, self.world({1: self.GIVEN, 3: self.LAST})), [])
+        never_back = self.world({3: "1938.9.28 = { owner = GER }"})
+        self.assertEqual(gate.owner_differences(old, never_back), [
+            f"state 3 belongs to GER instead of AUS in the {start} start" for start in ("1946", "1950")])
+        self.assertEqual(len(gate.owner_differences(old, self.world({3: "1933.1.1 = { owner = GER }"}))), 3)
+
+    def test_startup_leaves_the_states_of_1938_alone(self):
+        blocks = {1: self.GIVEN, 3: self.LAST}
+        effects = {"common/scripted_effects/e.txt": "split_effect = { AUS = { transfer_state = 1 } }"}
+        for what, text, files, wanted in (
+            ("plain", "AUS = { transfer_state = 1 }", {}, 1),
+            ("both ways of a rule", "if = { limit = { has_game_rule = { rule = x option = y } } AUS = { transfer_state = 3 } } "
+             "else = { AUS = { transfer_state = 1 } }", {}, 2),
+            ("through a scripted effect", "GER = { split_effect = yes }", effects, 1),
+            ("by scope", "1 = { transfer_state_to = AUS }", {}, 1),
+            ("listed in a limit", "every_state = { limit = { OR = { state = 1 state = 3 } } transfer_state_to = AUS }", {}, 2),
+            ("a whole country", "JAP = { annex_country = { target = GER transfer_troops = yes } }", {}, 2),
+            ("state that 1938 does not change", "AUS = { transfer_state = 5 }", {}, 0),
+            ("same owner", "GER = { transfer_state = 1 }", {}, 0),
+            ("not in 1938", "if = { limit = { has_start_date < 1936.1.2 } AUS = { transfer_state = 1 } }", {}, 0),
+            ("only if Austria still has it", "if = { limit = { 1 = { is_owned_by = AUS } } AUS = { transfer_state = 1 } }", {}, 0),
+            ("only if Germany has it", "if = { limit = { 1 = { is_owned_by = GER } } AUS = { transfer_state = 1 } }", {}, 1),
+            ("not if Germany has it", "if = { limit = { NOT = { GER = { owns_state = 1 } } } AUS = { transfer_state = 1 } }", {}, 0),
+        ):
+            with self.subTest(what):
+                new = self.world(blocks, {"common/on_actions/a.txt": ON_STARTUP.format(text), **files})
+                self.assertEqual(len(found := gate.startup_conflicts(new)), wanted, found)
+
+    def test_wars_and_subjects_of_1938(self):
+        war = "declare_war_on = { target = CHI type = x }"
+        puppet = "set_autonomy = {{ target = GER autonomous_state = AUTONOMY_PUPPET {} }}"
+        held = {5: self.GUARD.format("JAP = { set_province_controller = 50 }")}
+        for what, blocks, jap, chi, wanted in (
+            ("war and occupied ground", held, war, "", []),
+            ("occupied ground without a war", held, "", "", ["JAP holds province 50 of CHI without a war"]),
+            ("war on nobody", {}, "declare_war_on = { target = ETH type = x }", "", ["declare_war_on names ETH"]),
+            ("war that 1933 alone declares", {}, "if = { limit = { has_start_date < 1936.1.2 } declare_war_on = { target = ETH type = x } }", "", []),
+            ("ally of nobody", {}, war + " GER = { add_to_war = { targeted_alliance = ETH enemy = CHI } }", "", ["add_to_war names ETH"]),
+            ("faction of nobody", {}, "", "add_to_faction = PRC", ["add_to_faction names PRC"]),
+            ("subject before the war", {}, puppet.format("") + war, "", []),
+            ("subject after the war", {}, war + puppet.format(""), "", ["set_autonomy for GER after the war of CHI and JAP"]),
+            ("subject after the war, kept", {}, war + puppet.format("end_wars = no"), "", []),
+            ("subject nobody owns a state of", {}, puppet.format("").replace("GER", "MEN"), "", ["set_autonomy names MEN"]),
+        ):
+            with self.subTest(what):
+                new = self.world(blocks, {"history/countries/JAP - Japan.txt": self.GUARD.format(jap),
+                                          "history/countries/CHI - China.txt": self.GUARD.format(chi),
+                                          "common/country_tags/00.txt": 'JAP = "x" CHI = "x"'})
+                found = gate.war_problems(new)
+                self.assertEqual(len(found), len(wanted), found)
+                for line, text in zip(found, wanted):
+                    self.assertIn(text, line)
+
+    def test_a_shared_result_ends_with_its_files(self):
+        first = self.world({1: self.GIVEN, 3: self.LAST})
+        self.assertEqual(gate.ownership_problems(first), [])
+        self.assertEqual(gate.ownership_problems(first.but({"events/e.txt": b"a"})), [])
+        broken = first.but({"history/states/3.txt": first.read("history/states/1.txt").replace(b"id = 1", b"id = 3")})
+        self.assertEqual(len(gate.ownership_problems(broken)), 1)
+
     def test_the_mod_keeps_the_rules_that_need_no_base(self):
         self.assertEqual(gate.check_rules(Package.of(gate.NEW)), [])
 
@@ -672,7 +768,11 @@ REPLACED = [
     ("1938 history block without a guard", "history/countries/POL - Poland.txt", "capital = 10", "capital = 10\n1938.9.28 = { set_stability = 0.5 }"),
     ("handed-over state not given back", "history/states/806-Saarland.txt", "1939.1.1 = {\n\t\t\towner = SAR", "1939.1.1 = {\n\t\t\towner = GER"),
     ("handed-over state given back too late", "history/states/806-Saarland.txt", "\t\t1939.1.1 = {", "\t\t1947.1.1 = {"),
-    ("effect beside the owner of a handed-over state", "history/states/806-Saarland.txt", "owner = GER\n\t\t\tif", "owner = GER\n\t\t\tadd_core_of = FRA\n\t\t\tif"),
+    ("last state taken by an effect", "history/states/806-Saarland.txt", "owner = GER\n\t\t\tif = {\n\t\t\t\tlimit = { has_start_date < 1939.1.1 }",
+     "if = {\n\t\t\t\tlimit = { has_start_date < 1939.1.1 }\n\t\t\t\tGER = { transfer_state = PREV }"),
+    ("startup script takes a state of 1938", OA + "DHGE_v220_colonial_on_actions.txt", "set_global_flag = DHGE_v220_colonial_split_done",
+     "set_global_flag = DHGE_v220_colonial_split_done\n\t\t\t\tif = { limit = { has_start_date > 1938.9.1 has_start_date < 1939.1.1 } AUS = { transfer_state = 806 } }"),
+    ("effect beside the owner of a handed-over state","history/states/806-Saarland.txt", "owner = GER\n\t\t\tif", "owner = GER\n\t\t\tadd_core_of = FRA\n\t\t\tif"),
     ("text changed", "localisation/english/BOL_l_english.yml", ': "Military', ': "Civil'),
     ("map list changed", "map/supply_nodes.txt", "1 ", "2 "),
     ("engine define changed", "common/defines/DHGE_ai_defines.lua", " = ", " = 1 + "),

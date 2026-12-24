@@ -1612,7 +1612,9 @@ SINGLE_PREPS: list[tuple] = [
       "NOT = { is_owned_by = NRG } }"],
      [], 10, 20, [], ["set_country_flag = DHGE_rt_handover_yangtze_ready"], 25, False),
     ("DHGE_rt_CHI_lsw_prep", "DHGE_v510_china_guerrilla_cat", "CHI",
-     ["DHGE_act1_live = yes", "NOT = { has_global_flag = DHGE_v510_lsw_formed }", "has_war_with = JAP"],
+     ["DHGE_act1_live = yes", "NOT = { has_global_flag = DHGE_v510_lsw_formed }",
+      "# DHGE_s38_world_asia_delays_effect holds this one back with a timed flag.",
+      "NOT = { AND = { DHGE_start_1938 = yes has_global_flag = DHGE_v510_lsw_queued } }", "has_war_with = JAP"],
      ["date > 1938.3.1", "has_manpower > 10000",
       "OR = { 597 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } "
       "613 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } }"],
@@ -1620,7 +1622,9 @@ SINGLE_PREPS: list[tuple] = [
      ["if = { limit = { has_war_with = JAP NOT = { has_global_flag = DHGE_v510_lsw_formed } } "
       "set_global_flag = DHGE_v510_lsw_formed country_event = { id = DHGE_v510_cres.1 } }"], 80, True),
     ("DHGE_rt_CHI_lpa_prep", "DHGE_v510_china_guerrilla_cat", "CHI",
-     ["DHGE_act1_live = yes", "NOT = { has_global_flag = DHGE_v510_lpa_formed }", "has_war_with = JAP"],
+     ["DHGE_act1_live = yes", "NOT = { has_global_flag = DHGE_v510_lpa_formed }",
+      "# DHGE_s38_world_asia_delays_effect holds this one back with a timed flag.",
+      "NOT = { AND = { DHGE_start_1938 = yes has_global_flag = DHGE_v510_lpa_queued } }", "has_war_with = JAP"],
      ["date > 1938.1.15", "has_manpower > 8000",
       "OR = { 868 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } "
       "613 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } } }"],

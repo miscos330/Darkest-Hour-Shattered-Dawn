@@ -1,0 +1,314 @@
+# East Asia at the 1938 start, scope JAP. What the history blocks (tools/start1938_asia.py) cannot hold: values that a
+# startup script writes for every start, ministers whose role is made on the spot, state modifiers, supply, flags with an
+# end date, and what depends on whether a player is there.
+# DHGE_zz_s38_world_on_actions.txt calls the first effect on startup, the event DHGE_s38_world.1 the last one.
+# The boards of the national focuses (patronage, currency, Mangyo and the like) belong to DHGE_s38_world_trees_effect.
+
+DHGE_s38_world_asia_start_effect = {
+	DHGE_s38_world_asia_wars_effect = yes
+	DHGE_s38_world_asia_people_effect = yes
+	DHGE_s38_world_asia_values_effect = yes
+	DHGE_s38_world_asia_land_effect = yes
+	DHGE_s38_world_asia_delays_effect = yes
+	DHGE_s38_world_asia_player_effect = yes
+	log = "DHGE_S38_WORLD asia date=[GetDateText]"
+}
+
+# The history blocks declare the war. Whoever is still missing joins here, or its divisions stand on foreign land.
+DHGE_s38_world_asia_wars_effect = {
+	JAP = {
+		if = {
+			limit = { NOT = { has_war_with = CHI } }
+			declare_war_on = { target = CHI type = puppet_wargoal_focus }
+			log = "DHGE_S38_WORLD_ERROR no war JAP-CHI in the history"
+		}
+		if = {
+			limit = { NOT = { has_war_with = PRC } }
+			declare_war_on = { target = PRC type = puppet_wargoal_focus }
+			log = "DHGE_S38_WORLD_ERROR no war JAP-PRC in the history"
+		}
+		every_subject_country = {
+			limit = {
+				OR = { tag = MAN tag = NCG tag = NRG tag = MEN tag = SCG tag = NSG }
+				OR = {
+					NOT = { has_war_with = CHI }
+					NOT = { has_war_with = PRC }
+				}
+			}
+			if = {
+				limit = { NOT = { has_war_with = CHI } }
+				add_to_war = { targeted_alliance = JAP enemy = CHI hostility_reason = asked_to_join }
+			}
+			if = {
+				limit = { NOT = { has_war_with = PRC } }
+				add_to_war = { targeted_alliance = JAP enemy = PRC hostility_reason = asked_to_join }
+			}
+			log = "DHGE_S38_WORLD_ERROR [THIS.GetTag] had to join the war of JAP"
+		}
+	}
+	every_country = {
+		limit = {
+			OR = { tag = N4A tag = SHX tag = GXC tag = YUN }
+			NOT = { has_war_with = JAP }
+		}
+		add_to_war = { targeted_alliance = CHI enemy = JAP hostility_reason = asked_to_join }
+		log = "DHGE_S38_WORLD_ERROR [THIS.GetTag] had to join the war of CHI"
+	}
+}
+
+# activate_advisor and add_ideas only find roles of the character files, so these roles are made and filled in one step.
+DHGE_s38_world_asia_people_effect = {
+	CHI = {
+		if = {
+			limit = { has_character = CHI_Chen_Shaokun }
+			CHI_Chen_Shaokun = {
+				add_advisor_role = {
+					advisor = {
+						slot = Chief_of_Navy
+						idea_token = DHGE_CHI_chen_shaokun_conavy
+						traits = { CoNavy_Base_Control_Doctrine }
+					}
+					activate = yes
+				}
+			}
+		}
+		# Minister of Military Administration from 1930 to 1944
+		if = {
+			limit = { has_character = CHI_He_Yingqin }
+			set_portraits = { character = CHI_He_Yingqin civilian = { small = "GFX_DHGE_idea_CHI_He_Yingqin" } }
+			CHI_He_Yingqin = {
+				add_advisor_role = {
+					advisor = {
+						slot = Chief_of_Army
+						idea_token = DHGE_s38_CHI_he_yingqin_coarmy
+						traits = { CoArmy_Static_Defence_Doctrine }
+					}
+					activate = yes
+				}
+			}
+		}
+		# Foreign Minister from March 1937 to April 1941
+		if = {
+			limit = { has_character = DHGE_v250_CHI_Wang_Chonghui }
+			DHGE_v250_CHI_Wang_Chonghui = {
+				add_advisor_role = {
+					advisor = {
+						slot = Foreign_Minister
+						idea_token = DHGE_s38_CHI_wang_chonghui_fm
+						traits = { FM_Biased_Intellectual }
+					}
+					activate = yes
+				}
+			}
+		}
+		# The focus DHGE_CHI_nanjing_crossroads counts as done without its reward; he stays a candidate.
+		if = {
+			limit = { has_character = CHI_Chen_Cheng }
+			set_portraits = { character = CHI_Chen_Cheng civilian = { small = "GFX_DHGE_idea_CHI_Chen_Cheng" } }
+			CHI_Chen_Cheng = {
+				add_advisor_role = {
+					advisor = {
+						slot = Chief_of_Staff
+						idea_token = DHGE_CHI_chen_cheng_costaff
+						traits = { CoStaff_School_Of_Defence }
+					}
+				}
+			}
+		}
+	}
+	# Kishi ran the industry of Manchukuo until October 1939.
+	MAN = {
+		if = {
+			limit = { has_character = MAN_Nobusuke_Kishi }
+			MAN_Nobusuke_Kishi = {
+				add_advisor_role = {
+					advisor = {
+						slot = Armaments_Minister
+						idea_token = DHGE_MAN_kishi_am
+						traits = { POSITION_Economic_Manager AM_Planned_Economy_Proponent }
+					}
+					activate = yes
+				}
+			}
+		}
+	}
+	# The hooks that give these two end them as soon as a player takes the country.
+	PRC = {
+		if = {
+			limit = {
+				is_ai = yes
+				NOT = { has_idea = DHGE_v301_PRC_yanan_guerrilla_base }
+			}
+			add_ideas = DHGE_v301_PRC_yanan_guerrilla_base
+		}
+	}
+	GXC = {
+		if = {
+			limit = {
+				is_ai = yes
+				NOT = { has_idea = DHGE_v301_GXC_guangxi_mountain_defense }
+			}
+			add_ideas = DHGE_v301_GXC_guangxi_mountain_defense
+		}
+	}
+}
+
+# Design values, except the strength of the New Fourth Army, the sum of DHGE_v302_n4a.2 and .3.
+DHGE_s38_world_asia_values_effect = {
+	JAP = {
+		set_variable = { DHGE_jap_china_coop = 45 }
+		set_variable = { DHGE_jap_china_resistance_lvl = 28 }
+	}
+	PRC = {
+		set_variable = { DHGE_n4a_strength = 43 }
+		set_variable = { DHGE_n4a_bases = 5 }
+	}
+	# DHGE_v403_axis_puppets_on_actions.txt gives this in its first pulse; until then the decisions of
+	# DHGE_annexations_decisions.txt would let Japan annex the five.
+	every_country = {
+		limit = {
+			OR = { tag = NCG tag = NRG tag = MEN tag = SCG tag = NSG }
+			is_subject_of = JAP
+		}
+		set_country_flag = DHGE_managed_puppet
+	}
+	# The front of 1937 still holds; at a friction of 75 the New Fourth Army incident comes.
+	set_variable = { global.DHGE_uf_cooperation = 55 }
+	set_variable = { global.DHGE_uf_friction = 35 }
+	# The warlords fight under Chiang's command: 1933 plus 22.
+	SHX = {
+		set_variable = { DHGE_wl_chi = 70 }
+		set_variable = { DHGE_wl_gui_dirty = 1 }
+	}
+	GXC = {
+		set_variable = { DHGE_wl_chi = 60 }
+		set_variable = { DHGE_wl_gui_dirty = 1 }
+	}
+	YUN = {
+		set_variable = { DHGE_wl_chi = 64 }
+		set_variable = { DHGE_wl_gui_dirty = 1 }
+	}
+}
+
+DHGE_s38_world_asia_land_effect = {
+	# Shanghai: the settlements are an island in occupied land.
+	868 = {
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = DHGE_state_shanghai_isolated_island } } }
+			add_dynamic_modifier = { modifier = DHGE_state_shanghai_isolated_island }
+		}
+	}
+	every_state = {
+		limit = {
+			OR = {
+				state = 868 state = 611 state = 825 state = 613
+				state = 608 state = 1559 state = 615 state = 1002
+			}
+			CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } }
+			NOT = { has_dynamic_modifier = { modifier = DHGE_pmc_admin_mod } }
+		}
+		add_dynamic_modifier = { modifier = DHGE_pmc_admin_mod }
+	}
+	every_state = {
+		limit = {
+			OR = { state = 613 state = 1620 state = 606 }
+			CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } }
+			NOT = { has_dynamic_modifier = { modifier = DHGE_n4a_guerrilla_base_mod } }
+		}
+		add_dynamic_modifier = { modifier = DHGE_n4a_guerrilla_base_mod }
+	}
+
+	# Yan'an, as DHGE_v301_asia_on_actions.txt fortifies it when the war starts in a game from 1933.
+	622 = {
+		add_building_construction = { type = bunker level = 4 province = 12356 instant_build = yes }
+		add_building_construction = { type = bunker level = 3 province = 1458 instant_build = yes }
+		add_building_construction = { type = bunker level = 3 province = 4939 instant_build = yes }
+		add_building_construction = { type = bunker level = 3 province = 5125 instant_build = yes }
+		add_building_construction = { type = bunker level = 3 province = 7314 instant_build = yes }
+		add_building_construction = { type = bunker level = 3 province = 8049 instant_build = yes }
+		add_building_construction = { type = bunker level = 3 province = 8152 instant_build = yes }
+		add_building_construction = { type = bunker level = 3 province = 10979 instant_build = yes }
+	}
+	# Yansi, headquarters of the New Fourth Army
+	749 = { add_building_construction = { type = bunker level = 3 province = 1125 instant_build = yes } }
+	1621 = { add_core_of = N4A }
+
+	# The map has no hub between Xuzhou and Nanjing and no line south of Taiyuan. Without them the Japanese armies in
+	# Anhui and southern Shanxi starve. The Huainan railway ran from 1936, the Tongpu railway from 1935.
+	606 = { add_building_construction = { type = supply_node level = 1 province = 7222 instant_build = yes } }
+	build_railway = { level = 1 fallback = yes path = { 11916 7094 7222 } }
+	build_railway = { level = 1 fallback = yes path = { 4174 4634 1034 1575 } }
+}
+
+# When these run out, the old systems go on by themselves.
+DHGE_s38_world_asia_delays_effect = {
+	# Until late August 1939: the united government of Mengjiang was founded on 1 September.
+	set_global_flag = { flag = DHGE_mengjiang_joint_cd days = 330 value = 1 }
+	# January 1939: the war zone of Shandong and northern Jiangsu.
+	set_global_flag = { flag = DHGE_v510_lsw_queued days = 95 value = 1 }
+	# The Loyal and Patriotic Army takes the whole state 1620 and cuts the railway from Shanghai to Nanjing.
+	set_global_flag = { flag = DHGE_v510_lpa_queued days = 180 value = 1 }
+	# The landing at Canton came on 12 October; without the flag DHGE_jap_land.4 lands in the first days.
+	JAP = { set_country_flag = { flag = DHGE_jap_landing_busy days = 14 value = 1 } }
+}
+
+# For a computer Japan the landing at Canton (DHGE_jap_land.4) creates the 18th and the 104th Division. A player gets
+# them where they waited for their ships. Experience and equipment are design values.
+DHGE_s38_world_asia_player_effect = {
+	JAP = {
+		if = {
+			limit = {
+				is_ai = no
+				has_template = "Hohei Shidan"
+			}
+			868 = {
+				create_unit = {
+					division = "name = \"Dai 18 Shidan (Kiku)\" division_template = \"Hohei Shidan\" start_experience_factor = 0.35 start_equipment_factor = 0.90"
+					owner = JAP
+					prioritize_location = 7014
+				}
+			}
+			745 = {
+				create_unit = {
+					division = "name = \"Dai 104 Shidan (Otori)\" division_template = \"Hohei Shidan\" start_experience_factor = 0.15 start_equipment_factor = 0.85"
+					owner = JAP
+					prioritize_location = 1150
+				}
+			}
+			log = "DHGE_S38_WORLD asia player_divisions=2"
+		}
+	}
+}
+
+# In the first hour, after DH_on_startup.txt has written the factions of 1933. Influence adds up to 100; the shares are
+# design values: the Control Faction rules since 1936, the Imperial Way is broken, the parties only assent.
+DHGE_s38_world_asia_first_hour_effect = {
+	JAP = {
+		# Imperial Way
+		set_variable = { faction_influence_7 = 3 }
+		set_variable = { faction_loyalty_7 = 20 }
+		# Control Faction
+		set_variable = { faction_influence_8 = 40 }
+		set_variable = { faction_loyalty_8 = 60 }
+		# Fleet Faction
+		set_variable = { faction_influence_9 = 20 }
+		set_variable = { faction_loyalty_9 = 62 }
+		# Treaty Faction
+		set_variable = { faction_influence_10 = 5 }
+		set_variable = { faction_loyalty_10 = 40 }
+		# party politicians
+		set_variable = { faction_influence_25 = 8 }
+		set_variable = { faction_loyalty_25 = 35 }
+		# zaibatsu
+		set_variable = { faction_influence_26 = 24 }
+		set_variable = { faction_loyalty_26 = 55 }
+		# add_faction_idea puts the spirit of the new rung in place of the old one.
+		for_each_loop = {
+			array = active_factions_array
+			value = v
+			set_temp_variable = { faction_id = v }
+			add_faction_idea = yes
+		}
+		log = "DHGE_S38_WORLD asia factions control=[?faction_influence_8] date=[GetDateText]"
+	}
+}

@@ -459,6 +459,14 @@ def when(condition: str) -> tuple:
     return simplify(parse(condition)) if condition else TRUE
 
 
+def political_power(change: int) -> list:
+    """A cost takes what is there: the player cannot see it coming, so it must not leave him in debt."""
+    if change >= 0:
+        return [f"add_political_power = {change}"]
+    return [("if", [("limit", [("NOT", [f"has_political_power < {-change}"])]), f"add_political_power = {change}"]),
+            ("else_if", [("limit", ["has_political_power > 0"]), "set_political_power = 0"])]
+
+
 def choice_lines(night: Night, event: dict, option: dict) -> list:
     """What the text gives an option: flags, numbers and the sentence for the status line."""
     flags, numbers = [], []
@@ -470,7 +478,7 @@ def choice_lines(night: Night, event: dict, option: dict) -> list:
                 numbers += [f"set_temp_variable = {{ {V}debt_change = {tree[1]} }}",
                             f"set_temp_variable = {{ {V}debt_reason = {DEBT_REASON_ORDERS} }}", f"{V}debt_effect = yes"]
             elif name == "pp":
-                numbers.append(f"add_political_power = {tree[1]}")
+                numbers += political_power(tree[1])
             elif name == "credit" and tree[1] > 0:
                 numbers += [f"set_temp_variable = {{ {V}credit_change = {tree[1]} }}", f"{V}credit_up_effect = yes"]
             else:

@@ -58,6 +58,7 @@ class World:
     """Just enough of the game: scopes, flags, variables, dated events. Anything it does not know is an error."""
 
     # Effects of other owners that do not touch the clock or the border.
+    POWER = 50  # enough for every order of the night, so nothing is refused for its price
     FOREIGN = {"log", "custom_effect_tooltip", "add_political_power", "add_stability", "load_focus_tree",
                "complete_national_focus", "mark_focus_tree_layout_dirty"}
 
@@ -126,6 +127,8 @@ class World:
             return {"<": a < b, ">": a > b, "=": a == b}[c.op]
         if k in ("tag", "original_tag"):
             return scope == v
+        if k == "has_political_power":
+            return {"<": self.POWER < float(v), ">": self.POWER > float(v)}[n.op]
         if k == "is_ai":
             return (scope != "GER") == (v == "yes")
         if k == "has_war_with":
