@@ -25,7 +25,8 @@ MOD = ROOT / "mod"
 STORY = Path(__file__).resolve().parent / "data/s38_first_night.json"
 V = "DHGE_s38_"
 EVENTS = ("DHGE_s38_ger_night.txt", "DHGE_s38_ger_clock.txt")
-EFFECTS = ("DHGE_s38_night_effects.txt", "DHGE_s38_state_effects.txt")
+EFFECTS = ("DHGE_s38_night_effects.txt", "DHGE_s38_state_effects.txt", "DHGE_s38_cg_effects.txt",
+           "_Narratives_scripted_effects.txt")
 FROM_BORDER = ("DHGE_s38_raise_due_effect",)
 # Owned by others and without influence on the first night; World only counts the calls.
 RECORDED = {V + x for x in (
@@ -327,7 +328,7 @@ class Script:
             elif node.key == "hidden_effect":
                 lines += self.block(node.value, depth)
                 chain = False
-            elif node.key not in ("log", "custom_effect_tooltip"):
+            elif node.key not in ("log", "custom_effect_tooltip", "scoped_play_song"):
                 lines.append("\t" * depth + self.command(node))
                 chain = False
         return lines

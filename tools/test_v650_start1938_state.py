@@ -20,6 +20,8 @@ from tools.test_v650_guards_1938 import BASE, MOD, OLD_STARTS, S38, STARTS, defi
 
 STATE = "common/scripted_effects/DHGE_s38_state_effects.txt"
 DEBT = "common/scripted_effects/DHGE_s38_debt_effects.txt"
+OPENING = "common/scripted_effects/DHGE_s38_cg_effects.txt"
+TOPBAR = "common/scripted_effects/_Narratives_scripted_effects.txt"
 HOOK = "common/on_actions/DHGE_zz_s38_night_on_actions.txt"
 IDEAS = "common/ideas/DHGE_s38_plot_ideas.txt"
 PEOPLE = "common/characters/GER.txt"
@@ -79,13 +81,14 @@ class World:
         self.global_flags: set[str] = set()
         self.booked: list[tuple[str, int]] = []
         self.calls: list[tuple] = []
+        self.songs: list[str] = []
         self.balance = True
         self.party, self.leader, self.support = "fascist", "GER_Adolf_Hitler", {}
         self.tree, self.people, self.portrait = "GER_fascist", {"GER_Adolf_Hitler", "GER_Erwin_von_Witzleben"}, {}
         block = start_of_1938()
         self.ideas = {n.value or n.key for added in get_nodes(block, "add_ideas") for n in added.value}
         self.done = {scalar(n) for n in get_nodes(block, "unlock_national_focus")}
-        self.effects = blocks(STATE) | blocks(DEBT)
+        self.effects = blocks(STATE) | blocks(DEBT) | blocks(OPENING) | blocks(TOPBAR)
         self.triggers = {n.key: n.value for rel in ("common/scripted_triggers/DHGE_scenario_triggers.txt",
                                                     "common/scripted_triggers/_General_scripted_triggers.txt")
                          for n in tree(MOD, rel) if n.key and isinstance(n.value, list)}
@@ -181,6 +184,8 @@ class World:
     def do_clr_country_flag(self, v): self.flags.discard(v)
     def do_set_global_flag(self, v): self.global_flags.add(v)
 
+    def do_scoped_play_song(self, v): self.songs.append(strip_quotes(v))
+
     def do_country_event(self, v):
         self.booked.append((first_scalar(v, "id"), int(first_scalar(v, "hours", "0"))))
 
@@ -249,7 +254,7 @@ class TestStart(unittest.TestCase):
         self.assertTrue(self.hook().booked)
         for start, ai in [(S38, True), *((s, ai) for s in OLD_STARTS for ai in (True, False))]:
             w = self.hook(start=start, ai=ai)
-            self.assertEqual((w.vars, w.booked, w.calls), ({}, [], []), (start, ai))
+            self.assertEqual((w.vars, w.booked, w.calls, w.flags, w.songs), ({}, [], [], set(), []), (start, ai))
 
     def test_clock(self):
         w = self.hook()
@@ -263,6 +268,8 @@ class TestStart(unittest.TestCase):
 
     def test_the_first_window_opens_last(self):
         w = self.hook()
+        self.assertEqual(w.calls, [])  # it waits for the end of the opening
+        w.call("DHGE_s38_cg_close_effect")
         self.assertEqual([c[0] for c in w.calls], ["DHGE_s38_advance_effect"])
         self.assertEqual([w.vars["DHGE_s38_" + k] for k in ("due", "at", "open")], [9, 0, 0])
         self.assertFalse(w.global_flags)

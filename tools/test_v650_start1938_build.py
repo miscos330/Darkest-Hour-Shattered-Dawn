@@ -6,6 +6,7 @@ modules that hold the other parts of the start: small stand-ins take their place
 from collections import Counter, defaultdict
 from contextlib import redirect_stderr, redirect_stdout
 from importlib.util import find_spec
+from functools import cache
 from io import StringIO
 import json
 import os
@@ -67,14 +68,27 @@ def build38(bodies=STUB_BODIES, units=STUB_UNITS, factories=None):
     gen38.write_files(gen38.compose({**CAPITALS, **bodies}, units, factories))
 
 
-def without_1938():
-    """Overlay in which the files of this start were never generated, whatever the disk holds."""
-    overlay = Overlay()
+@cache
+def files_without_1938():
+    """Every state and country file that carries this start, with its block taken out."""
+    found = []
     for folder in (gen38.STATES, gen38.COUNTRIES):
         for path in (gen38.MOD_DIR / folder).glob("*.txt"):
             if MARK38_START.encode() in path.read_bytes():
                 text = gen38.read_file(path)
-                overlay.put(path, gen38.encode(strip_1938_block(gen38.to_lf(text)), text))
+                found.append((path, gen38.encode(strip_1938_block(gen38.to_lf(text)), text)))
+    return tuple(found)
+
+
+def without_1938():
+    """Overlay in which the files of this start were never generated, whatever the disk holds.
+
+    A build with only some of the parts has to begin here. On the real files it would drop hundreds of
+    states, and the generator refuses that once a release build has copied the 1938 blocks into the base.
+    """
+    overlay = Overlay()
+    for path, data in files_without_1938():
+        overlay.put(path, data)
     for path in (gen38.MOD_DIR / gen38.UNITS).glob("DHGE_1938_*.txt"):
         overlay.delete(path)
     return overlay
@@ -472,7 +486,7 @@ class Start1938(unittest.TestCase):
             with patch.object(data, name, value):
                 build38()
         with self.assertRaisesRegex(ValueError, "unknown state 99999"):
-            run(Overlay(), lambda: with_data("ZONES_LIFTED", (99999,)))
+            run(without_1938(), lambda: with_data("ZONES_LIFTED", (99999,)))
         self.assertRefused("unknown tag QQQ", with_data, "NEW_CLAIMS", {69: ("QQQ",)})
         plain = data.PLAIN_HANDOVERS
         self.assertRefused("state 1732: AUS has no other state left, so PLAIN_HANDOVERS must list it",
@@ -510,7 +524,7 @@ class Start1938(unittest.TestCase):
                 self.assertRefused(message, build38)
         modifier = min(self.world.dynamic_modifiers)
         with patch.object(data, "STATE_MODIFIERS", {69: (modifier,)}):
-            text = text_of(run(Overlay(), build38), gen38.MOD_DIR / self.states[69].rel)
+            text = text_of(run(without_1938(), build38), gen38.MOD_DIR / self.states[69].rel)
         self.assertEqual([[(n.key, n.value) for n in children_of(node)] for node in get_nodes(guarded_effects(text), "add_dynamic_modifier")],
                          [[("modifier", modifier)]])
 
@@ -529,7 +543,7 @@ class Start1938(unittest.TestCase):
         ):
             with self.subTest(message), patch.object(data, "PROVINCE_CONTROL", control):
                 with self.assertRaisesRegex(ValueError, message):
-                    run(Overlay(), build38)
+                    run(without_1938(), build38)
 
     def test_factory_tables_of_other_parts(self):
         def tables(tag, change=None):
@@ -540,14 +554,14 @@ class Start1938(unittest.TestCase):
         hungary = tables("HUN")
         total = tuple(map(sum, zip(*hungary["HUN"].values())))
         with patch.object(data, "FACTORY_TOTALS", {**data.FACTORY_TOTALS, "HUN": total}):
-            run(Overlay(), lambda: build38(STUB_BODIES, STUB_UNITS, hungary))
+            run(without_1938(), lambda: build38(STUB_BODIES, STUB_UNITS, hungary))
             rich = max(hungary["HUN"], key=lambda sid: sum(hungary["HUN"][sid]))
             self.assertRefused(f"state {rich}: HUN would lose .* of 1933", build38, {}, {}, tables("HUN", {rich: None}))
             self.assertRefused("buildings in", build38, {}, {}, tables("HUN", {rich: (90, 0, 0)}))
         given_up = {**hungary, "HUN": {**hungary["HUN"], rich: (0, 0, 0)}}
         rest = tuple(map(sum, zip(*given_up["HUN"].values())))
         with patch.object(data, "FACTORY_TOTALS", {**data.FACTORY_TOTALS, "HUN": rest}):
-            text = text_of(run(Overlay(), lambda: build38({}, {}, given_up)), gen38.MOD_DIR / self.states[rich].rel)
+            text = text_of(run(without_1938(), lambda: build38({}, {}, given_up)), gen38.MOD_DIR / self.states[rich].rel)
         self.assertIn("level = 0", BLOCK_RE.findall(text)[0])
         self.assertRefused("LUX: no target in FACTORY_TOTALS", build38, {}, {}, tables("LUX"))
 
@@ -569,7 +583,7 @@ class Start1938(unittest.TestCase):
                 self.assertRefused(message, build38, {"CZE": body}, {})
         self.assertRefused("unknown tag QQQ", build38, {"QQQ": "set_stability = 0.5"}, {})
         weights = "random_list = {\n\t99999 = { set_country_flag = DHGE_s38_test }\n}"
-        self.assertIn(MARK38_START, text_of(run(Overlay(), lambda: build38({"CZE": weights}, {})),
+        self.assertIn(MARK38_START, text_of(run(without_1938(), lambda: build38({"CZE": weights}, {})),
                                             gen38.MOD_DIR / self.world.country_files["CZE"]))
 
     def test_bad_unit_files_are_refused(self):
@@ -611,13 +625,13 @@ class Start1938(unittest.TestCase):
                 if wanted:
                     self.assertRefused(wanted, build38, bodies, units(tag, prov))
                 else:
-                    run(Overlay(), lambda: build38(bodies, units(tag, prov)))
+                    run(without_1938(), lambda: build38(bodies, units(tag, prov)))
 
     def test_ships_need_a_naval_base(self):
         port, state = next((p, s) for s in self.states.values() if s.owner == "POL" for p in s.naval_bases)
         dry = next(p for p in state.provinces if p not in state.naval_bases and self.world.provinces[p][0] == "land")
         text = STUB_UNITS["DHGE_1938_POL"].replace("units = {", "units = {\n\tfleet = {\n\t\tname = x\n\t\tnaval_base = %d\n\t}")
-        run(Overlay(), lambda: build38({}, {"DHGE_1938_POL": text % port}))
+        run(without_1938(), lambda: build38({}, {"DHGE_1938_POL": text % port}))
         self.assertRefused(f"province {dry} has no naval base", build38, {}, {"DHGE_1938_POL": text % dry})
 
     def test_unit_files_with_other_names_are_loaded_by_a_script(self):
@@ -625,7 +639,7 @@ class Start1938(unittest.TestCase):
         east = good[good.index("units = {"):]  # uses the templates of the main file
         both = {"DHGE_1938_POL": good, "DHGE_1938_POL_east": east}
         self.assertRefused("DHGE_1938_POL_east: nothing loads it", build38, {}, both)
-        files = run(Overlay(), lambda: build38({"POL": 'load_oob = "DHGE_1938_POL_east"'}, both))
+        files = run(without_1938(), lambda: build38({"POL": 'load_oob = "DHGE_1938_POL_east"'}, both))
         poland = guarded_effects(text_of(files, gen38.MOD_DIR / self.world.country_files["POL"]))
         self.assertEqual([(n.key, n.value) for n in poland], [("load_oob", '"DHGE_1938_POL_east"'), ("set_oob", '"DHGE_1938_POL"')])
         # KMT is another name of China: it has no history file that could take a set_oob.
@@ -634,7 +648,7 @@ class Start1938(unittest.TestCase):
     def test_a_fleet_of_1933_is_replaced(self):
         army = STUB_UNITS["DHGE_1938_POL"].replace("13219", str(data.PROVINCE_CONTROL[607]["JAP"][0])).replace("88 = {\n\t}", "")
         self.assertRefused("JAP: its history loads the fleet .?JAP_1933_navy.* only a DHGE_1938_JAP_navy replaces", build38, {}, {"DHGE_1938_JAP": army})
-        files = run(Overlay(), lambda: build38({}, {"DHGE_1938_JAP": army, "DHGE_1938_JAP_navy": "units = {\n}\n"}))
+        files = run(without_1938(), lambda: build38({}, {"DHGE_1938_JAP": army, "DHGE_1938_JAP_navy": "units = {\n}\n"}))
         japan = guarded_effects(text_of(files, gen38.MOD_DIR / self.world.country_files["JAP"]))
         self.assertEqual([(n.key, n.value) for n in japan], [("set_oob", '"DHGE_1938_JAP"'), ("set_naval_oob", '"DHGE_1938_JAP_navy"')])
         self.assertRefused("set_naval_oob is written by the builder", build38, {"JAP": 'set_naval_oob = "x"'}, {})

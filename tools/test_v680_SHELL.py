@@ -908,7 +908,8 @@ class ShellLiveTree(unittest.TestCase):
         others = [p.name for p in (MOD / "interface").glob("DHGE*.gui")
                   if p.name != Path(GUI_REL).name
                   and 'shortcut = "ESCAPE"' in re.sub(r"#[^\n]*", "", p.read_text(encoding="utf-8-sig", errors="replace"))]
-        self.assertEqual(others, [])
+        # The opening film of the 1938 start is open only while its flag is set (test_v670_start1938_cg).
+        self.assertEqual(others, ["DHGE_s38_cg.gui"])
 
     def test_script_files_keep_house_format(self):
         for rel in (SGUI_REL, GUI_REL, EFF_REL, TRG_REL, EVT_REL):
