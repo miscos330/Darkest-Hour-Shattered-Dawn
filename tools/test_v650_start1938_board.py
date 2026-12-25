@@ -680,6 +680,15 @@ class TestTree(unittest.TestCase):
             self.assertEqual({key for key in loc(lang) if key.startswith("DHGE_GER_s38_") and not key.endswith("_tt")},
                              {f"DHGE_GER_s38_{name}{end}" for name in self.focuses for end in ("", "_desc")} & loc(lang).keys())
 
+    def test_the_generals_have_the_names_of_the_list_of_commanders(self):
+        for path in (MOD / "localisation/simp_chinese").glob("DHGE_s38_*.yml"):
+            if path.name.split("_")[2] in ("board", "crisis", "ending", "table"):  # night, week and border follow their own data
+                self.assertNotRegex(path.read_text(encoding="utf-8-sig"), "莱布|李斯特", path.name)
+
+    def test_the_lists_belong_to_those_who_wrote_them(self):
+        for lang, names in (("simp_chinese", "哈尔德、沙赫特、格德勒"), ("english", "Halder, Schacht and Goerdeler")):
+            self.assertIn(names, loc(lang)["DHGE_GER_s38_cabinet_desc"])
+
     def test_layout_rules(self):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "mod" / TREE

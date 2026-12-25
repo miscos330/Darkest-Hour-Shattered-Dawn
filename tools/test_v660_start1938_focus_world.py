@@ -33,6 +33,10 @@ GATES = [
     ("chi", "DHGE_CHI_v23_renovate_kiangnan_dockyard", {"states": set()}, {"states": {"868"}}),
     ("chi", "DHGE_CHI_act2_british_stabilization", {"today": (1940, 9, 30)}, {"today": (1940, 10, 1)}),
     ("chi", "DHGE_CHI_act2_flying_tigers_avg", {"today": (1941, 10, 31)}, {"today": (1941, 11, 1)}),
+    ("chi", "DHGE_CHI_act2_xue_yue_changsha", {"today": (1939, 9, 13)}, {"today": (1939, 9, 14), "states": set()}),
+    ("chi", "DHGE_CHI_act2_zaoyi_winter_off", {"today": (1940, 4, 3)}, {"today": (1940, 4, 4)}),
+    ("chi", "DHGE_CHI_act2_second_changsha_iron", {"today": (1941, 9, 6)}, {"today": (1941, 9, 7)}),
+    ("chi", "DHGE_CHI_act2_united_front_friction", {"today": (1940, 10, 18)}, {"today": (1940, 10, 19)}),
     ("prc", "DHGE_PRC_hundred_regiments", {"today": (1940, 7, 31)}, {"today": (1940, 8, 1)}),
     ("prc", "DHGE_PRC_huangqiao_jiangbei_expansion", {"today": (1940, 8, 31)}, {"today": (1940, 9, 1)}),
     ("spa", "DHGE_SPA_catalonia_final_offensive", {"today": (1938, 11, 15)}, {"today": (1938, 11, 16)}),
@@ -48,6 +52,8 @@ GATES = [
     ("spa", "DHGE_SPA_v290_cnt_barcelona_collectives", {"nationalist": True}, {"nationalist": False}),
     ("spa", "DHGE_SPA_v290_cnt_aragon_communes", {"nationalist": True}, {"nationalist": False}),
 ]
+# What the older starts ask as well.
+IN_EVERY_START = {"DHGE_CHI_act2_zaoyi_winter_off": ("date", ">", "1938.12.31")}
 
 
 @contextmanager
@@ -427,7 +433,7 @@ class TestGates(unittest.TestCase):
             with self.subTest(focus):
                 self.assertIsNot(self.available(name, focus, S38), True)
                 for start in OLD_STARTS:
-                    self.assertIn(self.available(name, focus, start), (True, ()))
+                    self.assertIn(self.available(name, focus, start), (True, (), IN_EVERY_START.get(focus, True)))
 
     def test_gate_opens_with_the_event(self):
         for name, focus, before, after in GATES:
@@ -461,6 +467,8 @@ def opened(nodes, today=(1938, 9, 28), states=frozenset(), war=True, nationalist
             result = today > limit if node.op == ">" else today < limit
         elif node.key == "controls_state":
             result = node.value in states
+        elif [(n.key, n.value) for n in children_of(node)] == [("is_controlled_by_ROOT_or_ally", "yes")]:
+            result = node.key in states
         elif node.key == "RIF" and [(n.key, n.value) for n in children_of(node)] == [("is_subject_of", "ROOT")]:
             result = rif
         elif node.key == "has_war":

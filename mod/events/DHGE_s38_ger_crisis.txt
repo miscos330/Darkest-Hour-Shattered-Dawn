@@ -240,11 +240,21 @@ country_event = {
 	option = {
 		name = DHGE_s38_ger.69.c
 		trigger = { check_variable = { DHGE_s38_open = 1069 } }
-		custom_effect_tooltip = DHGE_s38_ger.69.c_tt
+		# A focus may have dissolved the SS while this window was open.
+		if = {
+			limit = { check_variable = { DHGE_s38_ss_stage > 0 } }
+			custom_effect_tooltip = DHGE_s38_ger.69.c_tt
+		}
+		else = {
+			custom_effect_tooltip = DHGE_s38_ger.69.c_gone_tt
+		}
 		hidden_effect = {
 			set_variable = { DHGE_s38_a_69 = 3 }
-			set_variable = { DHGE_s38_ss_stage = 4 }
-			add_stability = -0.05
+			if = {
+				limit = { check_variable = { DHGE_s38_ss_stage > 0 } }
+				set_variable = { DHGE_s38_ss_stage = 4 }
+				add_stability = -0.05
+			}
 			DHGE_s38_table_close_effect = yes
 		}
 	}
@@ -319,6 +329,10 @@ country_event = {
 		if = {
 			limit = { has_idea = DHGE_s38_works_council }
 			custom_effect_tooltip = DHGE_s38_ger.73.a_council_tt
+		}
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_no_strikes }
+			custom_effect_tooltip = DHGE_s38_ger.73.a_no_strike_tt
 		}
 		else = {
 			custom_effect_tooltip = DHGE_s38_ger.73.a_tt
@@ -420,8 +434,14 @@ country_event = {
 			DHGE_s38_can_talk_goring_trigger = yes
 		}
 		custom_effect_tooltip = DHGE_s38_ger.89.b_tt
+		if = {
+			limit = { check_variable = { DHGE_s38_hunt_due > 0 } }
+			custom_effect_tooltip = DHGE_s38_ger.89.b_recall_tt
+		}
 		hidden_effect = {
 			set_variable = { DHGE_s38_a_89 = 2 }
+			# Men already on the way would break the promise of these 14 days.
+			set_variable = { DHGE_s38_hunt_due = 0 }
 			set_country_flag = DHGE_s38_gor_answered
 			set_country_flag = DHGE_s38_gor_talked
 			set_country_flag = { flag = DHGE_s38_gor_frozen days = 14 value = 1 }

@@ -56,7 +56,7 @@ def field(nodes: list[Node], key: str) -> str:
 def loc(lang: str, name: str) -> dict[str, str]:
     raw = (MOD / f"localisation/{lang}/DHGE_s38_{name}_l_{lang}.yml").read_bytes()
     assert raw.startswith(b"\xef\xbb\xbf"), f"{lang}: no BOM"
-    rows = re.findall(r'^ ([\w.]+):0 "(.*)"$', raw.decode("utf-8-sig"), re.M)
+    rows = re.findall(r'^ ([\w.]+):0 "(.*)"$', raw.decode("utf-8-sig").replace("\r\n", "\n"), re.M)
     assert len(dict(rows)) == len(rows), f"{lang}: duplicate key"
     return dict(rows)
 
@@ -306,6 +306,7 @@ def states(event: str):
             g.world.add(P + "cze_signed")
         if event == "190":
             g.flags.add(P + rng.choice(("end_civil_war", "end_reichenau", "end_goring", "end_hitler_free", "end_war")))
+            g.flags.add(P + rng.choice(("m2_split", "m2_waiting", "m2_success")))
         if event == "156":
             g.flags.discard(P + "had_156")
             g.open("56")
@@ -616,6 +617,22 @@ class TestTexts(unittest.TestCase):
                             g.render(tip, lang, used)
             wanted = {(name, field(t, "localization_key")) for name, texts in OWN_TEXT.items() if "_ft_" not in name for t in texts}
             self.assertEqual(wanted - used, set())
+
+    def test_a_barred_republic_on_the_last_day(self):
+        """The civilians' seat still gives a cabinet by decree, so only the election is called off, and only for now: .56.f puts it off for a year."""
+        for bar, reason in ((dict(flags={"godesberg_once"}), "godesberg"), (dict(a_41=1), "expelled"), (dict(flags={"m7_lost"}), "bill")):
+            for civ, suffix in ((60, "_150"), (40, "")):
+                g = late(seat_civ=civ, **bar).open("56")
+                self.assertEqual(g.pick(P + "e56_shut"), f"{P}e56_shut_{reason}{suffix}")
+                self.assertEqual(E + "56.f" in g.options("56"), civ == 60)
+                if suffix:
+                    self.assertIn("No election can be held for now", g.render(P + f"e56_shut_{reason}_150", "english", set()))
+                    self.assertIn("选举现在办不成", g.render(P + f"e56_shut_{reason}_150", "simp_chinese", set()))
+            self.assertEqual(rep(**bar).pick(P + "e56_shut"), f"{P}e56_shut_{reason}")
+
+    def test_the_reason_fits_the_receipts(self):
+        for flags, key in (({"m2_split"}, "civil_war"), ({"m2_waiting", "outcome_escaped"}, "civil_war_few")):
+            self.assertEqual(Game({"end_civil_war"} | flags).pick(P + "n_reason"), f"{P}n_reason_{key}")
 
     def test_last_page_at_its_longest(self):
         """Every sentence at its longest at once: still inside the frame of 19 lines."""

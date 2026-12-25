@@ -299,7 +299,10 @@ class TestLedger(unittest.TestCase):
             "global": """CHI_Sino_Japanese_War DHGE_se_fired_19 DHGE_NCG_established DHGE_NRG_established DHGE_xian_settled
                 DHGE_prc_act2_started DHGE_v302_n4a_formed DHGE_v480_cres_8ra_fired DHGE_v220_burma_split_done
                 DHGE_SKEL_fra_hatay_fired ITA_Won_Against_Ethiopia DHGE_v221_aoi_formed_logged
-                DHGE_v260_flv_60_elec_nzl_1938 DHGE_v260_flv_62_elec_bel_1939""",
+                DHGE_v260_flv_60_elec_nzl_1938 DHGE_v260_flv_62_elec_bel_1939
+                DHGE_v280_flv_115_elec_can_1940 DHGE_v280_flv_116_elec_ast_1940 DHGE_v280_flv_127_elec_saf_1943
+                DHGE_v280_flv_128_elec_ast_1943 DHGE_v280_flv_129_elec_nzl_1943""",
+            "IRQ": "DHGE_SKEL_irq_ghazi_crash_fired",
             "CHI": "DHGE_chi_moved_to_wuhan DHGE_CHI_fought_japan CHI_NAP_with_Soviets DHGE_CHI_inflation_started",
             "JAP": "DHGE_JAP_china_war_started", "PRC": "DHGE_prc_act2_loaded DHGE_prc_act2_prompted",
             "NCG": "DHGE_v241_NCG_garrison_init", "MEN": "DHGE_v241_MEN_garrison_init",

@@ -20,6 +20,7 @@ MOD_DIR = Path(__file__).resolve().parent.parent / "mod"
 EFFECTS = "common/scripted_effects/DHGE_s38_spain_effects.txt"
 EVENTS = "events/DHGE_s38_spain_events.txt"
 IDEAS = "common/ideas/DHGE_s38_spain_ideas.txt"
+OLD_EVENTS = "events/SPA_events.txt"
 STRATEGY = "common/ai_strategy/DHGE_s38_spain.txt"
 LOC = {lang: f"localisation/{lang}/DHGE_s38_spain_l_{lang}.yml" for lang in ("simp_chinese", "english")}
 CATEGORIES = "common/decisions/categories/03_military_decision_categories.txt"
@@ -262,8 +263,11 @@ class Armies(unittest.TestCase):
         army = oob.armies()["DHGE_1938_SPN"]
         self.assertEqual(1, sum(u.template == oob.WITHDRAWN for u in army.units))
         self.assertEqual(4, sum(u.template in (oob.WITHDRAWN, oob.MOTORIZED, oob.ARROWS) for u in army.units))
-        block, = every(tree(EVENTS), "delete_unit_template_and_units")
-        self.assertEqual(oob.WITHDRAWN, strip_quotes(first_scalar(children_of(block), "division_template")))
+        events = {first_scalar(children_of(n), "id"): n for n in get_nodes(tree(EVENTS), "country_event")}
+        gone = {name: [strip_quotes(first_scalar(children_of(b), "division_template")) for b in every([node], "delete_unit_template_and_units")]
+                for name, node in events.items()}
+        # The Littorio goes after the victory; the Arrows are Spaniards for the most part and stay.
+        self.assertEqual({"DHGE_s38_spain.3": [oob.WITHDRAWN], "DHGE_s38_spain.8": [oob.MOTORIZED]}, {k: v for k, v in gone.items() if v})
 
     def test_production_fits_the_factories(self):
         for stem in ("DHGE_1938_SPA", "DHGE_1938_SPN"):
@@ -297,6 +301,16 @@ class StartEffect(unittest.TestCase):
                  "DHGE_s38_spain.1", "DHGE_S38_SPAIN_START"]
         places = [text.index(step) for step in steps]
         self.assertEqual(sorted(places), places)
+
+    def test_the_legion_comes_after_the_war_and_ends_with_it(self):
+        text = (MOD_DIR / EFFECTS).read_text(encoding="utf-8")
+        start, setup = text.split("\nDHGE_s38_spain_nationalist_setup_effect = {")
+        self.assertGreater(start.index("SPN = { add_ideas = DHGE_s38_SPN_condor }"), start.index("declare_war_on"))
+        self.assertNotIn("DHGE_s38_SPN_condor", setup)
+        cancel = block_after(tree(IDEAS), "DHGE_s38_SPN_condor", "cancel")
+        for war, enemy, ends in ((True, True, False), (False, False, True), (True, False, True)):
+            facts = {"has_war no": not war, "any_enemy_country": enemy}
+            self.assertEqual(ends, holds(cancel, START, START, facts), (war, enemy))
 
     def test_states(self):
         spanish = {sid for sid, state in world().states.items() if state.owner == "SPA"}
@@ -404,6 +418,37 @@ class Events(unittest.TestCase):
         first, second = get_nodes(self.events()["DHGE_s38_spain.1"], "option")
         self.assertFalse(every([first], "change_tag_from"))
         self.assertEqual(["SPA"], words([second], "change_tag_from"))
+
+    def test_a_player_in_burgos_gives_the_computer_bonus_back(self):
+        """All that the difficulty level hands out at war leaves Burgos before the switch and comes to the Republic after it."""
+        rel = "common/scripted_effects/_Difficulty_System_scripted_effects.txt"
+        bonus, = get_nodes(parse_file(MOD_DIR / rel), "add_ai_war_time_buffs")
+        _stay, go = get_nodes(self.events()["DHGE_s38_spain.1"], "option")
+        steps = [(who.key, node) for who in children_of(get_nodes(children_of(go), "hidden_effect")[0]) if isinstance(who.value, list)
+                 for node in children_of(who)]
+        switch = next(i for i, (_who, node) in enumerate(steps) if node.key == "change_tag_from")
+        taken = {idea for who, node in steps[:switch] if who == "SPN" for idea in words([node], "remove_ideas")}
+        self.assertEqual(set(words([bonus], "add_ideas")), taken)
+        self.assertIn(("SPA", "add_ai_war_time_buffs"), [(who, node.key) for who, node in steps[switch:]])
+
+    def after_the_war(self, name: str) -> list[Node]:
+        event, = (n for n in get_nodes(tree(OLD_EVENTS), "country_event") if first_scalar(children_of(n), "id") == name)
+        hidden, = every([event], "hidden_effect")
+        return [n for n in get_nodes(children_of(hidden), "if")
+                if first_scalar(children_of(get_nodes(children_of(n), "limit")[0]), "DHGE_start_1938") == "yes"]
+
+    def test_the_volunteers_go_home_after_the_victory(self):
+        call, = every(self.after_the_war("SPN_PostWar.1"), "country_event")
+        self.assertEqual(("DHGE_s38_spain.8", "90"), (first_scalar(children_of(call), "id"), first_scalar(children_of(call), "days")))
+        option, = get_nodes(self.events()["DHGE_s38_spain.8"], "option")
+        self.assertEqual(["DHGE_SPA_ctv_expedition_aid"], words([option], "remove_ideas"))
+
+    def test_the_republic_votes_again_after_the_war(self):
+        politics, = every(self.after_the_war("SPA_PostWar.1"), "set_politics")
+        fields = children_of(politics)
+        self.assertEqual("yes", first_scalar(fields, "elections_allowed"))
+        last, months = date(first_scalar(fields, "last_election")), int(first_scalar(fields, "election_frequency"))
+        self.assertGreater((last[0] + months // 12, *last[1:]), (1940, 1, 1), "no election may be overdue at once")
 
     def test_the_weekly_look_can_run_again(self):
         self.assertIsNone(first_scalar(self.events()["DHGE_s38_spain.5"], "fire_only_once"))

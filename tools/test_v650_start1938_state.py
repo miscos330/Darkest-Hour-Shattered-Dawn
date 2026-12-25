@@ -81,6 +81,7 @@ class World:
         self.global_flags: set[str] = set()
         self.booked: list[tuple[str, int]] = []
         self.calls: list[tuple] = []
+        self.damaged: list[dict] = []
         self.songs: list[str] = []
         self.balance = True
         self.party, self.leader, self.support = "fascist", "GER_Adolf_Hitler", {}
@@ -198,6 +199,12 @@ class World:
         self.ideas.remove(v)
 
     do_activate_advisor, do_deactivate_advisor = do_add_ideas, do_remove_ideas
+
+    def do_delete_units(self, v): self.damaged.append({n.key: strip_quotes(scalar(n)) for n in v})
+
+    def do_create_unit(self, v): self.damaged.append({n.key: strip_quotes(scalar(n)) for n in v})
+
+    def do_capital_scope(self, v): self.run(v)
 
     def do_set_politics(self, v):
         self.party, self.leader = first_scalar(v, "ruling_party"), None
@@ -379,6 +386,35 @@ class TestGovernment(unittest.TestCase):
             w.call("DHGE_s38_coup_settle_effect")
             self.assertEqual((w.ideas, w.tree, w.party, w.global_flags, w.calls), (before, "GER_fascist", "fascist", set(), []))
 
+    def test_the_failed_chase_costs_the_division_of_potsdam(self):
+        """.13.a says so. The template is that of the order of battle, and it is paid once, wherever the division stands."""
+        self.assertEqual(after_coup("escaped").damaged, [])
+        w = after_coup("escaped", "div23_hurt")
+        w.call("DHGE_s38_coup_settle_effect")
+        gone, back = w.damaged
+        self.assertEqual(gone["disband"], "no")  # its men and rifles do not go back to the stockpile
+        orders = tree(MOD, "history/units/DHGE_1938_GER.txt")
+        old = [n.value for top in orders for n in walk_nodes([top]) if n.key == "division"
+               and strip_quotes(first_scalar(n.value, "division_template") or "") == gone["division_template"]]
+        (old,) = old  # one division has this template, so nothing else leaves the map
+        self.assertEqual((back["owner"], back["prioritize_location"]), ("GER", first_scalar(old, "location")))
+        said = back["division"].replace('\\"', '"')
+        self.assertIn(f'division_template = "{gone["division_template"]}"', said)
+        left = float(re.search(r"start_equipment_factor = ([\d.]+)", said).group(1))
+        self.assertTrue(0 < left < float(first_scalar(old, "start_equipment_factor")))
+        men = float(re.search(r"start_manpower_factor = ([\d.]+)", said).group(1))
+        self.assertTrue(0 < men < 1)  # the strength bar counts men, not rifles
+
+    def test_no_damage_filter_the_engine_drops(self):
+        """HOI4 1.20 documents `template` for damage_units, but reports it as an unexpected token and hits every unit."""
+        for path in sorted((MOD / "common").rglob("*.txt")) + sorted((MOD / "events").glob("*.txt")):
+            if "damage_units" not in path.read_text("utf-8-sig", errors="replace"):
+                continue
+            for top in tree(MOD, path.relative_to(MOD).as_posix()):
+                for n in walk_nodes([top]):
+                    if n.key == "damage_units" and isinstance(n.value, list):
+                        self.assertNotIn("template", [x.key for x in n.value], path.name)
+
     def test_a_secret_death_ends_later(self):
         w = after_coup("killed", "after_silent")
         w.call("DHGE_s38_hitler_dead_effect")
@@ -520,7 +556,7 @@ class TestTextsAndPictures(unittest.TestCase):
         for language in ("simp_chinese", "english"):
             raw = (MOD / f"localisation/{language}/DHGE_s38_state_l_{language}.yml").read_bytes()
             self.assertTrue(raw.startswith(b"\xef\xbb\xbf"))
-            entries = dict(re.findall(r'^ (\w+):0 "(.+)"$', raw.decode("utf-8-sig"), re.M))
+            entries = dict(re.findall(r'^ (\w+):0 "(.+)"$', raw.decode("utf-8-sig").replace("\r\n", "\n"), re.M))
             self.assertEqual(set(entries), wanted)
             if language == "english":
                 self.assertFalse(re.search(r"[\u3000-\u9fff]", "".join(entries.values())))

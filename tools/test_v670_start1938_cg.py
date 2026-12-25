@@ -30,6 +30,7 @@ TEXTURES = MOD / "gfx/interface/DHGE_s38_cg"
 MUSIC = MOD / "music"
 
 FLAG, DIRTY, SONG, CUT = P + "on", P + "dirty", P + "song", P + "out"
+LATE = P + "late"  # the clock closed it, not the player: the first window says that time is running
 BOOK = "show_dh_open_narratives_window"  # the book button of the top bar looks again when this changes
 BUTTONS = (P + "catch", P + "esc")
 LAYERS = [P + n for n in ("base", "p1", "p2", "p3", "p4", "p5", "p6", "text")]  # drawn in this order
@@ -71,6 +72,10 @@ class WhoSeesIt(unittest.TestCase):
                 seen = start == state.S38 and not ai
                 self.assertEqual((FLAG in w.flags, w.songs), (seen, [SONG] if seen else []), (start, ai))
 
+    @staticmethod
+    def flags_set(path: Path) -> list[str]:
+        return [n.value for n in walk_nodes(parse_file(path)) if n.key == "set_country_flag" and P in str(n.value)]
+
     def test_nothing_else_starts_it(self):
         users: dict[str, set[str]] = {}
         for folder in ("common", "events", "history"):
@@ -84,7 +89,10 @@ class WhoSeesIt(unittest.TestCase):
                         if P in value or n.key == P + "open_effect":
                             users.setdefault(n.key, set()).add(path.name)
         hook = "DHGE_zz_s38_night_on_actions.txt"
-        self.assertEqual(users, {"set_country_flag": {EFFECTS.name}, "scoped_play_song": {EFFECTS.name},
+        clock = "DHGE_s38_ger_clock.txt"
+        self.assertEqual(self.flags_set(MOD / "events" / clock), [LATE])
+        self.assertEqual(self.flags_set(EFFECTS), [FLAG])
+        self.assertEqual(users, {"set_country_flag": {EFFECTS.name, clock}, "scoped_play_song": {EFFECTS.name},
                                  P + "open_effect": {EFFECTS.name, hook}})
 
     def test_the_windows_ask_for_the_flag_and_a_human(self):
@@ -161,6 +169,26 @@ class TheNightBehindIt(unittest.TestCase):
         self.assertIn("DHGE_s38_call_missed", w.globals)
         self.assertEqual(w.screen, ["DHGE_s38_ger.2"])
 
+    def test_the_first_window_warns_only_when_the_clock_closed_it(self):
+        def page(w: night.World) -> str:
+            return w.text(w.script.events["DHGE_s38_ger.1"]["desc"])
+
+        hour, warning, *body = [night.DATA.events[0]["time"], *(x["text"] for x in night.DATA.events[0]["body"])]
+        late = self.with_opening(1)
+        late.tick()
+        self.assertEqual((LATE in late.flags, page(late)), (True, "\n".join([hour, warning, *body])))
+        closed = self.with_opening(1)
+        self.close(closed)
+        plain = night.World(self.luck(1))
+        for w in (closed, plain):
+            self.assertEqual(page(w), "\n".join([hour, *body]))
+            w.tick()  # 11:00 with the first window still open
+            self.assertEqual((w.hour, LATE in w.flags, page(w)), (3, False, "\n".join([hour, *body])))
+        self.assertTrue(all(part in warning for part in ("先暂停", "9月29日四点以前", "中午十二点")))
+        english = night.localisation("english")
+        self.assertIn("[This.DHGE_s38_1_p1]", english["DHGE_s38_ger.1.d"])
+        self.assertTrue(all(part in english["DHGE_s38_ger.1.p1"] for part in ("pause now", "before 4:00 on 29 September", "by noon")))
+
     def test_a_player_who_never_clicks_gets_the_same_night(self):
         for seed in range(300):
             plain, w = night.World(self.luck(seed)), self.with_opening(seed)
@@ -168,7 +196,7 @@ class TheNightBehindIt(unittest.TestCase):
                 x.until(night.END)
             self.assertEqual((w.vars.pop(DIRTY), w.vars.pop(BOOK)), (2, 2))
             self.assertEqual((w.vars, w.flags, w.globals, w.settled),
-                             (plain.vars, plain.flags, plain.globals, plain.settled), seed)
+                             (plain.vars, plain.flags | {LATE}, plain.globals, plain.settled), seed)
             self.assertNotIn(FLAG, w.flags)
 
     def test_no_way_of_playing_gets_stuck(self):

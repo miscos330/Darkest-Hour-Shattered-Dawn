@@ -52,7 +52,7 @@ def field(nodes: list[Node], key: str):
 def loc(lang: str) -> dict[str, str]:
     raw = (MOD / f"localisation/{lang}/DHGE_s38_crisis_l_{lang}.yml").read_bytes()
     assert raw.startswith(b"\xef\xbb\xbf"), f"{lang}: no BOM"
-    lines = [x for x in raw.decode("utf-8-sig").split("\n")[1:] if x.strip()]
+    lines = [x for x in raw.decode("utf-8-sig").splitlines()[1:] if x.strip()]
     rows = [re.fullmatch(r' ([\w.]+):0 "([^"]*)"', x) for x in lines]
     assert all(rows), f"{lang}: {[x for x, r in zip(lines, rows) if not r][:2]}"
     out = {r[1]: r[2] for r in rows}
@@ -309,16 +309,19 @@ def cases() -> list[tuple[int, callable]]:
     for scene in (1, 2, 3, 5):
         add(68, bleed_n=scene, border=75)
     add(69, ss_stage=3)
+    add(69, ss_stage=0)  # a focus has dissolved the SS while the window was open
     for place in ("hide", "photo", "doctor"):
         add(70, ["outcome_alive", "after_" + place], ss_stage=2, rescue=1)
     add(70, ["outcome_alive", "after_hide"], ss_stage=2, agenda=0)
     add(73, ["m7_lost", "cabinet_schacht"])
     add(73, ["m7_lost"])
+    add(73, ["m7_lost", "no_strikes"])
     add(81, m10_result=1)
     add(81, ["m10_lost", *(f"stand_{n}" for n in COMMANDS)], m10_result=2, m10_count=8)
     add(81, ["m10_lost", "stand_4"], m10_result=2, m10_count=1, day=100)
     add(81, ["m10_lost", "stand_3"], m10_result=2, m10_count=1)
     add(89, gor_stage=3, r8=2)
+    add(89, gor_stage=3, r8=2, hunt_due=33)
     add(89, ["gor_talked"], gor_stage=3, agenda=0)
     add(93, gor_stage=2, day=86)
     for a_73 in (1, 2):
@@ -620,7 +623,7 @@ class TestAusterity(unittest.TestCase):
         def loss(name, what="industrial_capacity_factory"):
             return round(float(field(field(ideas[P + name], "modifier"), what)) * 100)
 
-        want = {"73.a": [loss("unpaid_wages")], "73.a_council": [], "73.b": [-15], "95.a": [-10]}
+        want = {"73.a": [loss("unpaid_wages")], "73.a_council": [], "73.a_no_strike": [], "73.b": [-15], "95.a": [-10]}
         for key, numbers in want.items():
             for lang, word in (("simp_chinese", "军工产出"), ("english", "[Mm]ilitary factory output")):
                 self.assertEqual([int(x) for x in re.findall(word + r" (-\d+)%", LOC[lang][f"{E}{key}_tt"])], numbers, key)
@@ -718,6 +721,31 @@ class TestRequests(unittest.TestCase):
         self.assertFalse(g.ok("can_hunt"))
         self.assertFalse(Game(gor_stage=2, day=79).ok("can_hunt"))
 
+    def test_talks_call_the_hunters_back(self):
+        """.89b promises 14 days without a further step, so a hunt already under way cannot fail inside them."""
+        g = window(89, gor_stage=3, day=20, hunt_due=23).answer(89, "b")
+        self.assertIn(E + "89.b_recall_tt", g.tips)
+        for day in range(21, 34):
+            g.day(day)
+        self.assertEqual((g["gor_stage"], g["hunts"], g.weights), (3, 0, []))
+        self.assertNotIn(E + "89.b_recall_tt", window(89, gor_stage=3, day=20).answer(89, "b").tips)
+        # one that is ordered later keeps the risk the decision names
+        g = window(89, hits=[False], gor_stage=3, day=20).answer(89, "b").do("d_hunt")
+        for day in range(31, 34):
+            g.day(day)
+        self.assertEqual(g["gor_stage"], 4)
+
+    def test_no_strike_after_the_focus(self):
+        g = window(73, ["m7_lost", "no_strikes"]).answer(73, "a")
+        self.assertEqual((g.tips, g.ideas), ([E + "73.a_no_strike_tt"], {P + "austerity"}))
+        self.assertIn(P + "unpaid_wages", window(73, ["m7_lost"]).answer(73, "a").ideas)
+
+    def test_a_dissolved_ss_does_not_come_back(self):
+        g = window(69, ss_stage=0).answer(69, "c")
+        self.assertEqual((g["ss_stage"], g.stability, g.tips), (0, 0, [E + "69.c_gone_tt"]))
+        g = window(69, ss_stage=3).answer(69, "c")
+        self.assertEqual((g["ss_stage"], g.stability, g.tips), (4, -5, [E + "69.c_tt"]))
+
     def test_nothing_new_once_the_end_is_named(self):
         for flag in ("table_closed", "want_190", "had_190", "end_war", "end_reichenau"):
             g = Game([flag, "outcome_alive"], obey=10, border=99, gor_stage=4, ss_stage=3)
@@ -786,7 +814,16 @@ class TestTexts(unittest.TestCase):
             self.assertEqual(parts[0], parts[1], key)
         for lang in LANGS:
             names = {m for text in LOC[lang].values() for m in re.findall(r"\[This\.(\w+)\]", text)}
-            self.assertLessEqual(names - {P + "ost_gone", P + "gs_gone"}, set(TEXT))  # these two belong to the table
+            self.assertLessEqual(names - {P + "ost_gone", P + "gs_gone", P + "e56_head"}, set(TEXT))  # of the table and the ending
+
+    def test_no_line_promises_what_the_handover_does_not_do(self):
+        """Every way out leads to the army's government under Beck or Witzleben; there is no war to play."""
+        for key in ("58.end_tt", "64.a_tt", "64.a_only_tt", "65.a_tt", "65.b_tt"):
+            self.assertIn("由军队接管政府", LOC["simp_chinese"][E + key])
+            self.assertIn("the army takes over the government", LOC["english"][E + key])
+        for lang, words in (("simp_chinese", "接着是内战|赖歇瑙接管|政府归他"), ("english", "civil war follows|Reichenau takes over|government is his")):
+            for key, text in LOC[lang].items():
+                self.assertNotRegex(text, words, key)
 
     def test_words(self):
         for key, text in LOC["simp_chinese"].items():

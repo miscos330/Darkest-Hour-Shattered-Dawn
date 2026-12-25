@@ -439,6 +439,9 @@ def load(source: dict) -> Night:
             for name, value in option["flags"].items():
                 if isinstance(START[name], str):
                     VALUES[name][value] = None
+    # Flags that a hand-written script sets, not a die or an answer.
+    for name, values in source.get("set_by_script", {}).items():
+        VALUES[name].update(dict.fromkeys(values))
     night = Night({e["id"]: e for e in source["events"]}, source["random"])
     # The abort ends the night, so its place in the text does not matter.
     order = [x for window in NIGHT_WINDOWS.values() for x in window if x != ".14"]

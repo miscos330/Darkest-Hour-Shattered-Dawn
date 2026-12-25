@@ -276,126 +276,181 @@ country_event = {
 	picture = GFX_DHGE_rep_prc
 	fire_only_once = yes
 	is_triggered_only = yes
+	trigger = {
+		OR = {
+			NOT = { DHGE_start_1938 = yes }
+			AND = {
+				591 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+				592 = { CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+			}
+		}
+	}
 
 	option = {
 		name = DHGE_v510_cres.3.a
 		ai_chance = { factor = 100 }
 		set_global_flag = DHGE_v510_djz_formed
-		hidden_effect = {
-			591 = {
-				add_core_of = DJZ
-				transfer_state_to = DJZ
-				add_building_construction = { type = bunker level = 3 province = 1070 instant_build = yes }
-				add_building_construction = { type = bunker level = 2 province = 994 instant_build = yes }
-			}
-			593 = { add_core_of = DJZ }
-			DJZ = {
-				set_capital = { state = 591 }
-				if = { limit = { PRC = { exists = yes } } inherit_technology = PRC }
-				else = { inherit_technology = CHI }
-				set_politics = { ruling_party = communist elections_allowed = no }
-				set_popularities = { fascist = 0 authoritarian = 6 democratic = 10 socialist = 12 communist = 72 }
-				if = { limit = { has_character = DHGE_v510_DJZ_Zeng_Sheng } promote_character = { character = DHGE_v510_DJZ_Zeng_Sheng ideology = marxism_leninism } }
-				add_ideas = DHGE_v510_djz_south_china_guerrilla
-				add_manpower = 32000
-				add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 3000 producer = DJZ }
-				add_equipment_to_stockpile = { type = Support_equipment_1 amount = 140 producer = DJZ }
-			}
+		# Before the hidden part, which moves the state this asks about.
+		if = {
+			limit = { DHGE_start_1938 = yes }
 			if = {
-				limit = { PRC = { exists = yes has_war_with = JAP } }
-				PRC = { give_military_access = DJZ }
-				DJZ = { give_military_access = PRC }
+				limit = { DHGE_s38_djz_mainland_base = yes }
+				custom_effect_tooltip = DHGE_s38_djz_mainland_tt
 			}
-			if = {
-				limit = { CHI = { exists = yes has_war_with = JAP } }
-				CHI = { give_military_access = DJZ }
-				DJZ = {
-					give_military_access = CHI
-					if = {
-						limit = { CHI = { is_in_faction = yes } NOT = { has_war_with = JAP } }
-						add_to_war = { targeted_alliance = CHI enemy = JAP hostility_reason = asked_to_join }
-					}
-					else_if = {
-						limit = { NOT = { has_war_with = JAP } }
-						declare_war_on = { target = JAP type = annex_everything }
-					}
-				}
-			}
-			DJZ = {
-				if = {
-					limit = { NOT = { has_template = "华南抗日游击纵队" } }
-					division_template = {
-						name = "华南抗日游击纵队"
-						regiments = {
-							infantry = { x = 0 y = 0 }
-							infantry = { x = 0 y = 1 }
-							infantry = { x = 0 y = 2 }
-							light_infantry = { x = 1 y = 0 }
-							light_infantry = { x = 1 y = 1 }
-							light_infantry = { x = 1 y = 2 }
-						}
-						regimental_support = { field_guns = { x = 0 y = 0 } }
-					}
-				}
-				591 = {
-					create_unit = { division = "name = \"广东人民抗日游击队东江纵队\" division_template = \"华南抗日游击纵队\" start_experience_factor = 0.36 start_equipment_factor = 0.88" owner = DJZ prioritize_location = 1070 }
-					create_unit = { division = "name = \"琼崖人民抗日独立纵队\" division_template = \"华南抗日游击纵队\" start_experience_factor = 0.38 start_equipment_factor = 0.88" owner = DJZ prioritize_location = 994 }
-				}
-			}
-			every_state = {
-				limit = { OR = { state = 592 state = 593 } CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
-				if = { limit = { has_resistance = yes } add_resistance = 16 }
+			else = {
+				custom_effect_tooltip = DHGE_s38_djz_underground_tt
+				add_manpower = 6000
+				army_experience = 5
 			}
 		}
-		custom_effect_tooltip = DHGE_v510_djz_formed_tt
-		log = "DHGE_CN_RESISTANCE type=djz_formed tag=DJZ hq=591 divs=[?DJZ.num_divisions|0] date=[GetDateText]"
+		hidden_effect = {
+			if = {
+				limit = { DHGE_start_1938 = yes }
+				DHGE_s38_djz_rise_effect = yes
+			}
+			else = {
+				591 = {
+					add_core_of = DJZ
+					transfer_state_to = DJZ
+					add_building_construction = { type = bunker level = 3 province = 1070 instant_build = yes }
+					add_building_construction = { type = bunker level = 2 province = 994 instant_build = yes }
+				}
+				593 = { add_core_of = DJZ }
+				DJZ = {
+					set_capital = { state = 591 }
+					if = { limit = { PRC = { exists = yes } } inherit_technology = PRC }
+					else = { inherit_technology = CHI }
+					set_politics = { ruling_party = communist elections_allowed = no }
+					set_popularities = { fascist = 0 authoritarian = 6 democratic = 10 socialist = 12 communist = 72 }
+					if = { limit = { has_character = DHGE_v510_DJZ_Zeng_Sheng } promote_character = { character = DHGE_v510_DJZ_Zeng_Sheng ideology = marxism_leninism } }
+					add_ideas = DHGE_v510_djz_south_china_guerrilla
+					add_manpower = 32000
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 3000 producer = DJZ }
+					add_equipment_to_stockpile = { type = Support_equipment_1 amount = 140 producer = DJZ }
+				}
+				if = {
+					limit = { PRC = { exists = yes has_war_with = JAP } }
+					PRC = { give_military_access = DJZ }
+					DJZ = { give_military_access = PRC }
+				}
+				if = {
+					limit = { CHI = { exists = yes has_war_with = JAP } }
+					CHI = { give_military_access = DJZ }
+					DJZ = {
+						give_military_access = CHI
+						if = {
+							limit = { CHI = { is_in_faction = yes } NOT = { has_war_with = JAP } }
+							add_to_war = { targeted_alliance = CHI enemy = JAP hostility_reason = asked_to_join }
+						}
+						else_if = {
+							limit = { NOT = { has_war_with = JAP } }
+							declare_war_on = { target = JAP type = annex_everything }
+						}
+					}
+				}
+				DJZ = {
+					if = {
+						limit = { NOT = { has_template = "华南抗日游击纵队" } }
+						division_template = {
+							name = "华南抗日游击纵队"
+							regiments = {
+								infantry = { x = 0 y = 0 }
+								infantry = { x = 0 y = 1 }
+								infantry = { x = 0 y = 2 }
+								light_infantry = { x = 1 y = 0 }
+								light_infantry = { x = 1 y = 1 }
+								light_infantry = { x = 1 y = 2 }
+							}
+							regimental_support = { field_guns = { x = 0 y = 0 } }
+						}
+					}
+					591 = {
+						create_unit = { division = "name = \"广东人民抗日游击队东江纵队\" division_template = \"华南抗日游击纵队\" start_experience_factor = 0.36 start_equipment_factor = 0.88" owner = DJZ prioritize_location = 1070 }
+						create_unit = { division = "name = \"琼崖人民抗日独立纵队\" division_template = \"华南抗日游击纵队\" start_experience_factor = 0.38 start_equipment_factor = 0.88" owner = DJZ prioritize_location = 994 }
+					}
+				}
+				every_state = {
+					limit = { OR = { state = 592 state = 593 } CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+					if = { limit = { has_resistance = yes } add_resistance = 16 }
+				}
+			}
+		}
+		if = {
+			limit = { NOT = { DHGE_start_1938 = yes } }
+			custom_effect_tooltip = DHGE_v510_djz_formed_tt
+			log = "DHGE_CN_RESISTANCE type=djz_formed tag=DJZ hq=591 divs=[?DJZ.num_divisions|0] date=[GetDateText]"
+		}
 	}
 
 	option = {
 		name = DHGE_v510_cres.3.b
+		# Without a base there is no country to take over.
+		trigger = {
+			OR = {
+				NOT = { DHGE_start_1938 = yes }
+				DHGE_s38_djz_mainland_base = yes
+			}
+		}
 		ai_chance = { factor = 0 }
 		set_global_flag = DHGE_v510_djz_formed
 		hidden_effect = {
-			591 = {
-				add_core_of = DJZ
-				transfer_state_to = DJZ
-				add_building_construction = { type = bunker level = 3 province = 1070 instant_build = yes }
+			if = {
+				limit = { DHGE_start_1938 = yes }
+				DHGE_s38_djz_rise_effect = yes
 			}
-			593 = { add_core_of = DJZ }
-			DJZ = {
-				set_capital = { state = 591 }
-				inherit_technology = ROOT
-				set_politics = { ruling_party = communist elections_allowed = no }
-				if = { limit = { has_character = DHGE_v510_DJZ_Zeng_Sheng } promote_character = { character = DHGE_v510_DJZ_Zeng_Sheng ideology = marxism_leninism } }
-				add_ideas = DHGE_v510_djz_south_china_guerrilla
-				add_manpower = 36000
-				add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 3400 producer = DJZ }
-				add_equipment_to_stockpile = { type = Support_equipment_1 amount = 180 producer = DJZ }
-				if = { limit = { CHI = { is_in_faction = yes has_war_with = JAP } NOT = { has_war_with = JAP } } add_to_war = { targeted_alliance = CHI enemy = JAP hostility_reason = asked_to_join } }
-				else_if = { limit = { NOT = { has_war_with = JAP } } declare_war_on = { target = JAP type = annex_everything } }
-				if = {
-					limit = { NOT = { has_template = "华南抗日游击纵队" } }
-					division_template = {
-						name = "华南抗日游击纵队"
-						regiments = {
-							infantry = { x = 0 y = 0 }
-							infantry = { x = 0 y = 1 }
-							infantry = { x = 0 y = 2 }
-							light_infantry = { x = 1 y = 0 }
-							light_infantry = { x = 1 y = 1 }
-							light_infantry = { x = 1 y = 2 }
-						}
-						regimental_support = { field_guns = { x = 0 y = 0 } }
-					}
-				}
+			else = {
 				591 = {
-					create_unit = { division = "name = \"广东人民抗日游击队东江纵队\" division_template = \"华南抗日游击纵队\" start_experience_factor = 0.36 start_equipment_factor = 0.88" owner = DJZ prioritize_location = 1070 }
-					create_unit = { division = "name = \"琼崖人民抗日独立纵队\" division_template = \"华南抗日游击纵队\" start_experience_factor = 0.38 start_equipment_factor = 0.88" owner = DJZ prioritize_location = 994 }
+					add_core_of = DJZ
+					transfer_state_to = DJZ
+					add_building_construction = { type = bunker level = 3 province = 1070 instant_build = yes }
+				}
+				593 = { add_core_of = DJZ }
+				DJZ = {
+					set_capital = { state = 591 }
+					inherit_technology = ROOT
+					set_politics = { ruling_party = communist elections_allowed = no }
+					if = { limit = { has_character = DHGE_v510_DJZ_Zeng_Sheng } promote_character = { character = DHGE_v510_DJZ_Zeng_Sheng ideology = marxism_leninism } }
+					add_ideas = DHGE_v510_djz_south_china_guerrilla
+					add_manpower = 36000
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 3400 producer = DJZ }
+					add_equipment_to_stockpile = { type = Support_equipment_1 amount = 180 producer = DJZ }
+					if = { limit = { CHI = { is_in_faction = yes has_war_with = JAP } NOT = { has_war_with = JAP } } add_to_war = { targeted_alliance = CHI enemy = JAP hostility_reason = asked_to_join } }
+					else_if = { limit = { NOT = { has_war_with = JAP } } declare_war_on = { target = JAP type = annex_everything } }
+					if = {
+						limit = { NOT = { has_template = "华南抗日游击纵队" } }
+						division_template = {
+							name = "华南抗日游击纵队"
+							regiments = {
+								infantry = { x = 0 y = 0 }
+								infantry = { x = 0 y = 1 }
+								infantry = { x = 0 y = 2 }
+								light_infantry = { x = 1 y = 0 }
+								light_infantry = { x = 1 y = 1 }
+								light_infantry = { x = 1 y = 2 }
+							}
+							regimental_support = { field_guns = { x = 0 y = 0 } }
+						}
+					}
+					591 = {
+						create_unit = { division = "name = \"广东人民抗日游击队东江纵队\" division_template = \"华南抗日游击纵队\" start_experience_factor = 0.36 start_equipment_factor = 0.88" owner = DJZ prioritize_location = 1070 }
+						create_unit = { division = "name = \"琼崖人民抗日独立纵队\" division_template = \"华南抗日游击纵队\" start_experience_factor = 0.38 start_equipment_factor = 0.88" owner = DJZ prioritize_location = 994 }
+					}
 				}
 			}
 		}
-		DJZ = { change_tag_from = ROOT }
-		log = "DHGE_CN_RESISTANCE type=djz_formed_switch tag=DJZ hq=591 date=[GetDateText]"
+		if = {
+			limit = {
+				OR = {
+					NOT = { DHGE_start_1938 = yes }
+					DJZ = { exists = yes }
+				}
+			}
+			DJZ = { change_tag_from = ROOT }
+		}
+		if = {
+			limit = { NOT = { DHGE_start_1938 = yes } }
+			log = "DHGE_CN_RESISTANCE type=djz_formed_switch tag=DJZ hq=591 date=[GetDateText]"
+		}
 	}
 }
 

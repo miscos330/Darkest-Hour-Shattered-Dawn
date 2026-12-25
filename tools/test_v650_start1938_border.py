@@ -60,7 +60,8 @@ class World:
     # Effects of other owners that do not touch the clock or the border.
     POWER = 50  # enough for every order of the night, so nothing is refused for its price
     FOREIGN = {"log", "custom_effect_tooltip", "add_political_power", "add_stability", "load_focus_tree",
-               "complete_national_focus", "mark_focus_tree_layout_dirty"}
+               "complete_national_focus", "mark_focus_tree_layout_dirty", "delete_units",
+               "capital_scope"}  # only the losses of the 23rd Division stand in there
 
     def __init__(self, effects: dict, clock=None, roll=None):
         self.effects = {**named(BORDER), **effects}

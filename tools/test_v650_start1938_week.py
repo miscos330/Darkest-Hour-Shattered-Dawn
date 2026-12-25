@@ -47,7 +47,7 @@ def scalar(node: Node) -> str:
 def loc(lang: str) -> dict[str, str]:
     raw = (MOD / f"localisation/{lang}/DHGE_s38_week_l_{lang}.yml").read_bytes()
     assert raw.startswith(b"\xef\xbb\xbf"), f"{lang}: no BOM"
-    rows = re.findall(r'^ ([\w.]+):0 "(.*)"$', raw.decode("utf-8-sig"), re.M)
+    rows = re.findall(r'^ ([\w.]+):0 "(.*)"$', raw.decode("utf-8-sig").replace("\r\n", "\n"), re.M)
     out = dict(rows)
     assert len(out) == len(rows), f"{lang}: duplicate key"
     return out
@@ -207,7 +207,8 @@ def states(event: str):
             flags |= {"gor_trap_caught"} if goring else {"gor_trap_failed"}
         weights = rng.choice(((1, 1, 1, 1), (0, 1, 8, 1), (0, 1, 2, 4), (0, 5, 1, 0)))
         r = {f"r{i}": rng.choices(range(4), weights)[0] for i in range(2, 10)}
-        g = Game(flags, r1=2, **r, obey=50, credit=45, border=60, seat_gs=50, seat_wk3=60, seat_ost=60, debt=72, gor_stage=1)
+        grave = {"a_26": rng.randint(1, 3)} if outcome == "killed" else {}
+        g = Game(flags, r1=2, **r, **grave, obey=50, credit=45, border=60, seat_gs=50, seat_wk3=60, seat_ost=60, debt=72, gor_stage=1)
         if COMES[event](g):
             if WINDOW[event] > 24:
                 g.run(EFFECT[P + "count_receipts_effect"])
@@ -279,6 +280,25 @@ class TestEffects(unittest.TestCase):
                     seen.update(g.tips)
         tips = {k for k in LOC["english"] if k.endswith("_tt") and k != TOO_LATE + "_tt"}
         self.assertEqual(seen, tips)
+
+    def test_the_fritsch_file_is_only_promised_where_the_focus_can_open(self):
+        tree = parse_file(MOD / "common/national_focus/DHGE_GER_sep38_focus.txt")
+        focus = next(n.value for n in walk_nodes(tree) if n.key == "focus" and isinstance(n.value, list)
+                     and any(c.key == "id" and c.value == "DHGE_GER_s38_fritsch_file" for c in n.value))
+        branch = next(n.value for n in focus if n.key == "allow_branch")
+        for flag, r8 in itertools.product(("gestapo_yes", "phone_yes"), (0, 1, 3)):
+            opens = Game({flag}).true(branch)
+            for letter in "ab":
+                g = Game({flag, "goring_yes"}, open=20, r8=r8)
+                g.run(g.options("22")[f"{E}22.{letter}"])
+                for lang, words in (("simp_chinese", ("以后",)), ("english", ("later",))):
+                    said_later = any(w in LOC[lang][t] for t in g.tips for w in words)
+                    self.assertEqual(said_later, opens, (flag, letter, r8, lang))
+
+    def test_the_question_of_the_receipts_knows_the_funeral(self):
+        for answer, words in ((1, "guard at the grave"), (2, "where will he be buried"), (3, "where are the ashes")):
+            g = Game({"m2_success", "outcome_killed"}, a_26=answer)
+            self.assertIn(words, LOC["english"][g.pick(P + "w24_who")])
 
     def test_goering_comes_to_berlin_or_not(self):
         g0 = Game({"outcome_escaped"}, open=20, gor_stage=1)
@@ -367,13 +387,27 @@ class TestTexts(unittest.TestCase):
                 self.assertEqual(LOC[lang][Game(**{f"r{i}": card}).pick(f"{P}w190_r{i}")], words[card])
 
     def test_mission_names_every_result_of_the_count(self):
-        for lang, parts in (("simp_chinese", ("服从 +10；", "拒绝的不超过两部、服从的又不够六部，服从 -10；", "三部以上拒绝，内战一触即发")),
+        for lang, parts in (("simp_chinese", ("服从 +10；", "拒绝的不超过两部、服从的又不够六部，服从 -10；", "三部以上拒绝，内战一触即发",
+                                              "希特勒在逃时，服从不够六部，也由军队接管政府。")),
                             ("english", ("obedience +10.", "No more than two refuse, but fewer than six obey: obedience -10.",
-                                         "Three or more refuse: civil war is about to break out"))):
+                                         "Three or more refuse: civil war is about to break out",
+                                         "While Hitler is at large, fewer than six obeying also means that the army takes over"))):
             text = (MOD / f"localisation/{lang}/DHGE_s38_border_l_{lang}.yml").read_text(encoding="utf-8-sig")
             line = re.search(r'^ DHGE_s38_m_nine_receipts_desc:0 "(.*)"$', text, re.M)[1]
             for part in parts:
                 self.assertIn(part, line)
+
+    def test_a_free_hitler_makes_five_commands_too_few(self):
+        """The rule itself, and the page about his speech that has to name it before the count."""
+        for flags, ends in (({"outcome_escaped"}, True), ({"outcome_escaped", "rescued"}, False), ({"outcome_alive"}, False)):
+            g = Game({*flags, "m2_waiting"})
+            g.run(EFFECT[P + "crisis_split_effect"])
+            self.assertEqual(P + "end_civil_war" in g.flags, ends, flags)
+        for word in ("ill", "ss"):
+            g = Game({"outcome_escaped", "word_" + word}, open=23)
+            g.run(g.options("27")[E + "27.a"])
+            for lang, part in (("simp_chinese", "就由军队接管政府"), ("english", "fewer than six commands obey, the army takes over")):
+                self.assertIn(part, "".join(LOC[lang][t] for t in g.tips))
 
     def test_super_event_81_has_its_own_words_only_after_the_coup_of_1938(self):
         def row(name, number, coup):

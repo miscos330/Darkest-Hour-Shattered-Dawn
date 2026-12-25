@@ -84,7 +84,7 @@ REVIEWED = {
         DHGE_chi_exp.62 DHGE_chi_exp.70 DHGE_chi_exp.72 DHGE_chi_exp.74 DHGE_chi_exp.78 DHGE_chi_exp.79
         DHGE_chi_exp.81 DHGE_chi_exp.82 DHGE_chi_exp.83 DHGE_chi_exp.84 DHGE_chi_exp.92 DHGE_chi_exp.93
         DHGE_chi_exp.94 DHGE_chi_exp.95 DHGE_chi_exp.98 DHGE_chi_news.12 DHGE_chi_news.6 DHGE_chi_news.7
-        DHGE_chi_news.8 DHGE_v220_crisis.95 DHGE_v230_cps.4 DHGE_v290_maj.39 DHGE_v290_maj.63 DHGE_v510_pup.11""",
+        DHGE_chi_news.8 DHGE_v220_crisis.95 DHGE_s38_chi.1 DHGE_v230_cps.4 DHGE_v290_maj.39 DHGE_v290_maj.63 DHGE_v510_pup.11""",
     "PRC": """DHGE_prc_cw.44 DHGE_prc_cw.48 DHGE_prc_cw.49 DHGE_prc_cw.50 DHGE_prc_cw.51 DHGE_prc_cw.52 DHGE_prc_cw.53
         DHGE_prc_cw.54 DHGE_prc_cw.56 DHGE_prc_cw.57 DHGE_prc_cw.58 DHGE_prc_cw.59 DHGE_prc_cw.62 DHGE_prc_cw.63
         DHGE_prc_cw.64 DHGE_prc_cw.65 DHGE_prc_cw.67 DHGE_prc_cw.68 DHGE_prc_cw.72 DHGE_prc_cw.73 DHGE_prc_cw.74
@@ -694,7 +694,7 @@ class PeopleTest(unittest.TestCase):
             "HUN": ("HUN_Gyula_Gombos_Deputy",),
             "FRA": ("FRA_Multitude_of_Aircraft_Manufacturers",),
             "ITA": ("ITA_Guido_Jung_AM",),
-            "USA": ("USA_the_Noble_Experiment", "USA_The_Lochner_Era"),
+            "USA": ("USA_the_Noble_Experiment", "USA_The_Lochner_Era", "USA_The_Great_Depression"),
         }
         for tag, ideas in relics.items():
             self.assertFalse(set(ideas) & set(ideas_in_1938(tag)), tag)

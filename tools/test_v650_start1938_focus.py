@@ -386,6 +386,8 @@ class TestRewards(unittest.TestCase):
         self.assertEqual(Germany("trial_open", a_25=2).finish("officers_testify")["credit"], 44)
         self.assertEqual(Germany(a_25=2).finish("officers_testify")["credit"], 48)
         self.assertEqual(Germany("cabinet_schacht").finish("workers_in")["seat_civ"], 52)
+        for a_32, civ in ((0, 55), (1, 50), (2, 55), (3, 55)):  # .32a has released the politicals already
+            self.assertEqual(Germany(a_32=a_32).finish("open_gate")["seat_civ"], civ, a_32)
         self.assertEqual(Germany(credit_gain=38).finish("repeal")["credit"], 42)
         for name, suffix, number in (("open_trial", "no_lawyer", "+3"), ("officers_testify", "no_lawyer", "+4"), ("workers_in", "schacht", "+2")):
             for lang in LANGS:

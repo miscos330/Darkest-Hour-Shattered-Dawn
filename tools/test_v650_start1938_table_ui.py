@@ -290,6 +290,9 @@ class TestDecisions(unittest.TestCase):
         self.assertFalse(table(obey=49, a_26=3).offered("close_gau"))
         self.assertTrue(table(obey=50, a_26=3).offered("close_gau"))
         self.assertFalse(table(obey=60, day=42).visible("close_gau"))
+        for flags, said in (((), False), (("after_seal",), True)):
+            for lang, words in (("simp_chinese", "查封一处就够"), ("english", "one office is enough")):
+                self.assertEqual(words in page(lang).chosen(table(flags), loc(lang)[P + "d_close_gau_tt"]), said)
 
     def test_five_officials(self):
         ger = table(seat_ost=100)
@@ -562,6 +565,16 @@ class TestTexts(unittest.TestCase):
         for lang in LANGS:
             others = [read_loc(f).keys() for f in (MOD / f"localisation/{lang}").glob("*.yml") if f.name != LOC.format(lang).split("/")[-1]]
             self.assertEqual([k for k in own_loc(lang) if any(k in o for o in others)], [])
+
+    def test_red_lines_name_both_causes(self):
+        for lang, marks in (("simp_chinese", "、|，"), ("english", ", ")):
+            for seat in (2, 3):
+                self.assertRegex(own_loc(lang)[f"{P}t_seat{seat}_red"], marks)
+
+    def test_reichenau_never_takes_the_office_himself(self):
+        for lang, words in (("simp_chinese", "赖歇瑙(会)?来?接管"), ("english", "Reichenau (takes over|comes to take over|below 50)")):
+            for key, text in own_loc(lang).items():
+                self.assertNotRegex(text, words, key)
 
     def test_words_that_do_not_belong_here(self):
         for text in own_loc("simp_chinese").values():

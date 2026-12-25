@@ -1,0 +1,82 @@
+# The war in China in the 1938 start.
+
+# DHGE_v510_cres.3: the East River and Qiongya columns. Hainan stays with the garrison that holds it; the fight there is a
+# rising behind its lines. With a base on the mainland the columns become a country, otherwise they stay underground.
+DHGE_s38_djz_rise_effect = {
+	591 = { if = { limit = { has_resistance = yes } add_resistance = 25 } }
+	every_state = {
+		limit = { OR = { state = 592 state = 593 } CONTROLLER = { OR = { tag = JAP is_subject_of = JAP } } }
+		if = { limit = { has_resistance = yes } add_resistance = 16 }
+	}
+	if = {
+		limit = { DHGE_s38_djz_mainland_base = yes }
+		591 = { add_core_of = DJZ }
+		593 = {
+			add_core_of = DJZ
+			transfer_state_to = DJZ
+			add_building_construction = { type = bunker level = 3 province = 1162 instant_build = yes }
+		}
+		DJZ = {
+			set_capital = { state = 593 }
+			if = { limit = { PRC = { exists = yes } } inherit_technology = PRC }
+			else = { inherit_technology = CHI }
+			set_politics = { ruling_party = communist elections_allowed = no }
+			set_popularities = { fascist = 0 authoritarian = 6 democratic = 10 socialist = 12 communist = 72 }
+			if = { limit = { has_character = DHGE_v510_DJZ_Zeng_Sheng } promote_character = { character = DHGE_v510_DJZ_Zeng_Sheng ideology = marxism_leninism } }
+			add_ideas = DHGE_v510_djz_south_china_guerrilla
+			add_manpower = 32000
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1916 amount = 3000 producer = DJZ }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 140 producer = DJZ }
+			give_military_access = CHI
+		}
+		CHI = { give_military_access = DJZ }
+		if = {
+			limit = { PRC = { exists = yes has_war_with = JAP } }
+			PRC = { give_military_access = DJZ }
+			DJZ = { give_military_access = PRC }
+		}
+		DJZ = {
+			if = {
+				limit = { CHI = { is_in_faction = yes } NOT = { has_war_with = JAP } }
+				add_to_war = { targeted_alliance = CHI enemy = JAP hostility_reason = asked_to_join }
+			}
+			else_if = {
+				limit = { NOT = { has_war_with = JAP } }
+				declare_war_on = { target = JAP type = annex_everything }
+			}
+			if = {
+				limit = { NOT = { has_template = "华南抗日游击纵队" } }
+				division_template = {
+					name = "华南抗日游击纵队"
+					regiments = {
+						infantry = { x = 0 y = 0 }
+						infantry = { x = 0 y = 1 }
+						infantry = { x = 0 y = 2 }
+						light_infantry = { x = 1 y = 0 }
+						light_infantry = { x = 1 y = 1 }
+						light_infantry = { x = 1 y = 2 }
+					}
+					regimental_support = { field_guns = { x = 0 y = 0 } }
+				}
+			}
+			593 = {
+				create_unit = { division = "name = \"广东人民抗日游击队东江纵队\" division_template = \"华南抗日游击纵队\" start_experience_factor = 0.36 start_equipment_factor = 0.88" owner = DJZ prioritize_location = 1162 }
+				create_unit = { division = "name = \"琼崖人民抗日独立纵队\" division_template = \"华南抗日游击纵队\" start_experience_factor = 0.38 start_equipment_factor = 0.88" owner = DJZ prioritize_location = 1162 }
+			}
+		}
+		log = "DHGE_CN_RESISTANCE type=djz_formed tag=DJZ hq=593 divs=[?DJZ.num_divisions|0] date=[GetDateText]"
+	}
+	else = { log = "DHGE_CN_RESISTANCE type=djz_underground hq=none date=[GetDateText]" }
+}
+
+# Scope: a regime of the occupied zone that the Wang Jingwei government (WJW) is about to annex. Its player would lose the
+# game with it, so he goes along. WJW owns a state at every place that calls this.
+DHGE_s38_player_joins_wjw_effect = {
+	if = {
+		limit = { DHGE_start_1938 = yes is_ai = no }
+		WJW = {
+			change_tag_from = PREV
+			country_event = { id = DHGE_s38_chi.4 }
+		}
+	}
+}

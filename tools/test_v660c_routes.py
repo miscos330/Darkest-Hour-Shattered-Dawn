@@ -52,6 +52,21 @@ class TimedRoutes(unittest.TestCase):
                        r["support_var"]: 75}
         return key
 
+    def test_no_preparation_for_a_council_that_is_already_there(self):
+        """Both events that found the Wang Jingwei government turn the north into the council in the same step."""
+        def asks(prep, wanted):
+            return any((n.key, n.value) == wanted for line in prep[3] for n in walk_nodes(parse_text(line)))
+        for prep in rt.SINGLE_PREPS:
+            with self.subTest(prep[0]):
+                self.assertFalse(asks(prep, ("country_exists", "WJW"))
+                                 and asks(prep, ("has_global_flag", "DHGE_NCG_reorganized_ncpc")))
+        self.assertNotIn("DHGE_rt_JAP_ncpc_prep", rt.emit_prep_decisions() + rt.emit_loc("cn") + rt.emit_loc("en"))
+        for name, number in (("DHGE_china_collab_events", "DHGE_china_collab.19"), ("DHGE_china_detail_events", "DHGE_chi_detail.22")):
+            event = next(n for n in parse_file(MOD / f"events/{name}.txt") if isinstance(n.value, list)
+                         and first_scalar(children_of(n), "id") == number)
+            flags = {n.value for n in walk_nodes([event]) if n.key == "set_global_flag"}
+            self.assertLessEqual({"DHGE_WJW_established", "DHGE_NCG_reorganized_ncpc"}, flags)
+
     def test_live_step_timing_and_costs(self):
         for r in rt.ALL_ROUTES:
             for step in r["steps"]:

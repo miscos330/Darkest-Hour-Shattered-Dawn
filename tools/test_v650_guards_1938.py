@@ -179,6 +179,9 @@ BATCH5 = [
     (FOC + "DHGE_ita_focus.txt", "DHGE_ITA_pact_of_steel_cavallero", "available", None, "ITA", WAIT_COUP, AFTER, {}),
     (DEC + "DHGE_v20_crises_decisions.txt", "DHGE_act1_crisis_6_danzig_dec", "visible", None, "POL", NCO, AFTER, {}),
     (DEC + "DHGE_v270_conferences_decisions.txt", "DHGE_v270_dec_conf_03_pact_steel", "visible", None, "ITA", NCO, AFTER, {}),
+    # Molotov's pact and the award of Vienna: a Germany without Hitler convenes neither.
+    (DEC + "DHGE_v320_cabinet_puppets_decisions.txt", "DHGE_v320_conf_mr_pact", "visible", None, "GER", NCO, AFTER, {}),
+    (DEC + "DHGE_v320_cabinet_puppets_decisions.txt", "DHGE_v320_conf_vienna", "visible", None, "GER", NCO, AFTER, {}),
     (DEC + "_Political_Decisions_decisions.txt", "join_anti_comintern_pact", "visible", None, "HUN", NPA, UNTIL_ABORT, {}),
     (DEC + "_Political_Decisions_decisions.txt", "anti_fascist_raids", "visible", None, "GER", NTREE, AFTER, SEP38),
     (DEC + "categories/DHGE_v401_axis_puppets_cat.txt", "DHGE_v401_axis_puppets_cat", "visible", None, "GER", NTREE, AFTER, SEP38),
@@ -430,7 +433,8 @@ class TestGuardsPresent(unittest.TestCase):
         from tools import build_v670_routes as gen
         for rel, text in gen.outputs().items():
             if rel.startswith("common/decisions"):
-                self.assertEqual((MOD / rel).read_bytes(), text.encode("utf-8"), rel)
+                # A checkout may carry Windows line endings.
+                self.assertEqual((MOD / rel).read_bytes().replace(b"\r\n", b"\n"), text.encode("utf-8"), rel)
 
     def test_no_scripted_start_trigger_without_a_country(self):
         """In the outermost on_startup scope a trigger with several conditions fails and spoils the limits after it."""
@@ -938,6 +942,17 @@ class TestOldStartsUnchanged(unittest.TestCase):
                         icon = ("GFX_idea_DHGE_idea_vanguard_05", "=", (("has_focus_tree", "=", "DHGE_GER_sep38"),))
                         self.assertNotIn(repr(icon), repr(old))
                         new = without(new, icon)
+                    if rel == OA + "DH_on_startup.txt":  # the engine logs an error when the template it adds to is unlocked
+                        locks = [("set_division_template_lock", "=", (("division_template", "=", "Infantry Division"), ("is_locked", "=", state)))
+                                 for state in ("yes", "no")]
+                        before, after = template_block(old), template_block(new)
+                        self.assertFalse([n for n in before if n[0] == "set_division_template_lock"])
+                        self.assertEqual([n for n in after if n[0] == "set_division_template_lock"], locks)
+                        self.assertEqual([n[0] for n in after],
+                                         ["set_division_template_lock", "add_units_to_division_template", "set_division_template_lock"])
+                        for lock in locks:
+                            self.assertEqual(repr(new).count(repr(lock)), 1)
+                            new = without(new, lock)
                     if rel == "common/ai_strategy/FRA.txt":  # shut in 1946 and 1950 since v6.5; test_v650_old_start_bugs.py checks it
                         old, new = ([n for n in nodes if n[0] != "FRA_Germany_Took_Rhineland"] for nodes in (old, new))
                     if old != new:
@@ -973,6 +988,18 @@ def one_card(node):
     return "DHGE_fc" if node in ("DHGE_fc_f1", "DHGE_fc_f2") else node
 
 
+def template_block(node) -> tuple:
+    """The one block that adds battalions to the British "Infantry Division"."""
+    def blocks(part):
+        if isinstance(part, tuple):
+            if any(isinstance(n, tuple) and n[:1] == ("add_units_to_division_template",) for n in part):
+                yield part
+            for inner in part:
+                yield from blocks(inner)
+    (block,) = blocks(node)
+    return block
+
+
 def without(node, part):
     return tuple(without(inner, part) for inner in node if inner != part) if isinstance(node, tuple) else node
 
@@ -992,13 +1019,13 @@ def renamed(node, names):
 
 
 def plain_text(node):
-    """A second text for 1938 turns `desc = X` into `desc = { text = X }` beside one that is never shown: the same in the old starts."""
+    """A second text for 1938 turns `desc = X` (or a title) into `desc = { text = X }` beside one that is never shown: the same in the old starts."""
     if not isinstance(node, tuple):
         return node
-    if len(node) == 3 and node[0] in ("desc", "name") and isinstance(node[2], tuple) and len(node[2]) == 1 and node[2][0][:2] == ("text", "="):
+    if len(node) == 3 and node[0] in ("desc", "title", "name") and isinstance(node[2], tuple) and len(node[2]) == 1 and node[2][0][:2] == ("text", "="):
         return (*node[:2], node[2][0][2])
     return tuple(plain_text(part) for part in node if not (
-        isinstance(part, tuple) and part[:1] in (("desc",), ("name",)) and isinstance(part[-1], tuple) and ("trigger", "=", False) in part[-1]))
+        isinstance(part, tuple) and part[:1] in (("desc",), ("title",), ("name",)) and isinstance(part[-1], tuple) and ("trigger", "=", False) in part[-1]))
 
 
 def without_box(nodes):

@@ -309,10 +309,13 @@ class V660DScienceTests(unittest.TestCase):
 
         guard_re = re.compile(
             r'ENG\s*=\s*\{\s*is_ai\s*=\s*no\s+has_template\s*=\s*"Infantry Division"\s*\}\s*\}\s*'
-            r'ENG\s*=\s*\{\s*add_units_to_division_template\s*=\s*\{\s*template_name\s*=\s*"Infantry Division"',
+            r'ENG\s*=\s*\{\s*set_division_template_lock\s*=\s*\{\s*division_template\s*=\s*"Infantry Division"\s+is_locked\s*=\s*yes\s*\}\s*'
+            r'add_units_to_division_template\s*=\s*\{\s*template_name\s*=\s*"Infantry Division"\s*regiments\s*=\s*\{[^{}]*\}\s*\}\s*'
+            r'set_division_template_lock\s*=\s*\{\s*division_template\s*=\s*"Infantry Division"\s+is_locked\s*=\s*no\s*\}\s*\}',
             re.S,
         )
-        self.assertRegex(startup_txt, guard_re)
+        startup_code = re.sub(r'#[^\n]*', '', startup_txt)
+        self.assertRegex(startup_code, guard_re, 'the engine refuses an unlocked template, and the player must get it back unlocked')
         all_calls = re.findall(r'add_units_to_division_template\s*=\s*\{', startup_txt)
         self.assertEqual(len(all_calls), 1, f'Unexpected extra add_units_to_division_template calls: {len(all_calls)}')
 

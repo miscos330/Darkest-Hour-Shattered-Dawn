@@ -662,11 +662,11 @@ def _overseas() -> dict[str, list[str]]:
             *cabinet(
                 """USA_Charles_Curtis_Deputy USA_Henry_L_Stimson_FM USA_Ogden_L_Mills_AM USA_Ray_Lymon_Wilbur_MoS
                 USA_Douglas_MacArthur_CoArmy USA_William_V_Pratt_CoNavy USA_Benjamin_Foulois_CoAir
-                USA_the_Noble_Experiment USA_The_Lochner_Era""",
+                USA_the_Noble_Experiment USA_The_Lochner_Era USA_The_Great_Depression""",
                 # Arnold led the Air Corps from 22 September 1938, the day after Westover's death; appointed on the 29th.
                 """USA_John_Nance_Garner_Deputy USA_Cordell_Hull_FM USA_Henry_Morgenthau_AM USA_Harold_Ickes_MoS
                 USA_Malin_Craig_CoArmy USA_William_D_Leahy_CoNavy USA_Henry_H_Arnold_CoAir
-                DHGE_USA_v13_neutrality_tier2_cash_carry""",
+                DHGE_USA_v13_neutrality_tier2_cash_carry DHGE_USA_v13_social_security_compact""",
             ),
             # act2_active closes the decisions that prepare the election of 1936. The last three finish the mission of the
             # good neighbour policy at once, which would otherwise cost relations with all of Latin America.
@@ -675,6 +675,10 @@ def _overseas() -> dict[str, list[str]]:
             USA_Withdrawed_From_Haiti USA_Ended_the_Platt_Amendment USA_Montevideo_Convention"""),
             # Otherwise the business plot of 1933 gets its super event in the first month (DHGE_v380_superevents_on_actions).
             "set_global_flag = DHGE_se_87_fired",
+            # The generals that USA_Generals_Promotions.1 to .4 retire. DHGE_zz_s38_world_on_actions.txt unlocks the ones they
+            # promote who still served; Fiske, Lytle Brown and Butner were promoted and gone again.
+            *retire("""USA_Edwin_B_Winans USA_Briant_H_Wells USA_Harold_Benjamin_Fiske USA_Preston_Brown USA_Dennis_E_Nolan
+            USA_Frank_Parker USA_Johnson_Hagood USA_Lytle_Brown USA_Henry_W_Butner"""),
         ],
         "MEX": [
             *politics("authoritarian", last="1934.7.1", months=72, elections=True),
@@ -728,7 +732,8 @@ def _overseas() -> dict[str, list[str]]:
         # The governors of 1933 had left the dominions by 1937. The mod only has the new one of South Africa; the other
         # seats stay empty.
         "CAN": [
-            *politics("democratic", last="1935.10.14", months=60, elections=True),
+            # Held on 14 October 1935. The date here makes the next one due on 26 March 1940, when it was held.
+            *politics("democratic", last="1935.3.26", months=60, elections=True),
             *party_name("democratic", "DHGE_s38_CAN_liberal_party", "DHGE_s38_CAN_liberal_party_long"),
             *recruit("DHGE_CAN_William_Lyon_Mackenzie_King"),
             *promote("DHGE_CAN_William_Lyon_Mackenzie_King", "social_liberalism"),

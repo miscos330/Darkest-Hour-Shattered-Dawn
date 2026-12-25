@@ -575,6 +575,28 @@ class TestMonday(unittest.TestCase):
         g = self.monday(obey=30, flags=("gor_skip",))
         self.assertEqual((g["gor_stage"], g.has("gor_skip")), (1, False))
 
+    def test_a_failed_hunt_does_not_skip_the_answer(self):
+        """The hunt comes back on a Monday or the day after it: he stands at stage 3 and .89 is asked for."""
+        for start in (12, 13):
+            g = Game(flags=("table_open",), wait=lambda n: 99, day=start, next_monday=19, next_drift=19, m7_day=85,
+                     gor_stage=2, obey=40, credit=50, ss_stage=0)
+            g.random.choices = lambda choices, weights: [choices[-1]]  # every throw misses
+            g.call("d_hunt")
+            self.assertEqual(g["hunt_due"], start + 7)
+            for day in range(start + 1, start + 8):
+                g.vars[P + "day"] = day
+                g.call("conditions")
+                if day == 19:  # as in DHGE_s38_table_day_effect: the hunt first, then the settlement
+                    g.vars[P + "next_monday"] = 26
+                    g.call("monday")
+            self.assertEqual((g["gor_stage"], g["hunts"], g["hunt_note"]), (3, 1, 2 if start == 12 else 3), start)
+            self.assertTrue(g.has("want_89") and g.met(TRIGGERS[P + "ok_89_trigger"].value))
+            self.assertFalse(g.has("want_65") or g.has("gor_skip"))
+        # The decision says so in both languages.
+        for lang, said in (("english", "unless he is still waiting for an answer to his letter"), ("simp_chinese", "他的信还没答复时不进")):
+            text = (MOD / f"localisation/{lang}/DHGE_s38_table_ui_l_{lang}.yml").read_text(encoding="utf-8-sig")
+            self.assertRegex(text, rf'(?m)^ DHGE_s38_d_hunt_goring_tt:0 ".*{said}"$')
+
     def test_ss(self):
         for stage, flags, wanted in ((1, (), 2), (3, (), 4), (4, (), 4), (0, (), 0), (2, ("barracks_isolated",), 2)):
             g = self.monday(ss_stage=stage, flags=flags)
@@ -647,6 +669,19 @@ class TestMissions(unittest.TestCase):
             self.assertEqual((g.has("m6_won"), g.has("m6_lost")), (bool(won), not won))
             self.assertEqual(g["obey"], obey + 5 * won)
             self.assertEqual(P + "martial_law" in g.ideas, not won)
+
+    def test_a_sealed_berlin_counts_as_one_office(self):
+        for flags, gau, won in ((("after_seal",), 1, True), (("after_seal",), 0, False), ((), 1, False), ((), 2, True)):
+            g = Game(flags=("table_open", *flags), obey=45, ss_stage=2, gau_shut=gau)
+            self.assertEqual(g.met(TRIGGERS[P + "m6_ready_trigger"].value), won, (flags, gau))
+        # The seal helps the mission only: a quiet night takes two offices, and the texts say so.
+        for gau, quiet in ((1, False), (2, True)):
+            g = Game(flags=("table_open", "after_seal", "m6_won"), gau_shut=gau)
+            self.assertEqual(g.met(TRIGGERS[P + "ok_47_trigger"].value), not quiet, gau)
+        for lang, words in (("simp_chinese", "不到两处"), ("english", "fewer than two")):
+            self.assertIn(words, texts(lang)[P + "m6_sealed_yes"])
+        for lang in LOC:
+            self.assertIn(f"[This.{P}m6_sealed]", texts(lang)[P + "m_november_nine_tt"])
 
     def bill(self, debt, day=85, **kw) -> Game:
         g = Game(flags=("table_open", *kw.pop("flags", ())), day=day, m7_day=85, **kw)

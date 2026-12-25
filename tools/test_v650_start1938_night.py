@@ -194,7 +194,7 @@ POWER = 50
 
 def localisation(language: str) -> dict[str, str]:
     path = MOD / "localisation" / language / f"DHGE_s38_night_l_{language}.yml"
-    text = path.read_bytes().decode("utf-8-sig")
+    text = path.read_bytes().decode("utf-8-sig").replace("\r\n", "\n")
     return {m[1]: m[2].replace("\\n", "\n") for m in re.finditer(r'^ ([\w.]+):0 "(.*)"$', text, re.M)}
 
 
@@ -642,6 +642,77 @@ class StoryRules(unittest.TestCase):
         self.assertEqual([round(x * 110, 6) for x in story.rolled["outcome"]], [50, 10, 50])
 
 
+class ApprovedText(unittest.TestCase):
+    """What the lines of the approved text promise, held against its own numbers."""
+
+    CALLS = {"勒布": "f5", "利斯特": "f6", "伦德施泰特": "f3", "赖歇瑙": "f4", "米尔希": "r8", "亚当": "r2",
+             "屈希勒尔": "r7", "雷德尔": "r9"}
+
+    def option(self, event: str, key: str) -> dict:
+        return next(o for o in DATA.events[DATA.index[event]]["options"] if o["key"] == key)
+
+    def test_without_the_exchange_the_first_three_calls_suffer(self) -> None:
+        self.assertIn("头三个电话 -20%", self.option(".6", "c")["effects"])
+        weights = dict(DATA.dice[".16r"])
+        orders = {"front": ["f3", "f4", "f5", "f6"]}
+        for key, plan in (("b", "wide"), ("c", "hard")):
+            option = self.option(".16", key)
+            self.assertEqual(option["flags"]["plan"], plan)
+            line = option["effects"].split("各一次")[0]
+            orders[plan] = sorted((c for n, c in self.CALLS.items() if n in line),
+                                  key=lambda c: next(line.index(n) for n, x in self.CALLS.items() if x == c))
+            self.assertEqual(len(orders[plan]), 6)
+        for plan, calls in orders.items():
+            chance = {phone: {c: dict(weights[c])["obey"](DATA.start | {"plan": plan, "phone": phone, "call": 0, "front": 0})
+                              for c in calls} for phone in ("yes", "no")}
+            lost = {c: chance["yes"][c] > chance["no"][c] for c in calls}
+            # Plan a names no order; Reichenau, the hard one, is the fourth call there.
+            hit = {"f3", "f5", "f6"} if plan == "front" else set(calls[:3])
+            self.assertEqual(lost, {c: c in hit for c in calls}, plan)
+
+    def test_the_player_is_told_that_the_clock_starts(self) -> None:
+        english = localisation("english")
+        for option in DATA.events[DATA.index[".8"]]["options"]:
+            self.assertIn("先暂停再读。9月29日四点以前的事，到当天中午十二点", option["effects"])
+            self.assertIn("其余的等到9月30日五点", option["effects"])
+            for part in ("pause whenever a page opens", "before 4:00 on 29 September", "by noon that day, the rest at 5:00 on 30 September"):
+                self.assertIn(part, english[f"{V}ger.8.{option['key']}_tt"])
+
+    def test_the_two_deadlines_are_those_of_the_clock(self) -> None:
+        """At noon every window up to .9 is closed and none after it; those of four o'clock last until 5:00 the next day."""
+        luck = {name: 0.0 for dice in DATA.dice.values() for name, _ in dice}
+        world = World(luck)
+        for number, side in ((1, 0), (2, 0), (3, 1), (4, 0), (5, 0), (105, 1), (6, 0), (7, 0), (8, 0)):  # .105.b: one more column
+            name = f"{V}ger.{number}"
+            self.assertEqual(world.live(), [name])
+            world.choose(name, world.allowed(name)[side])
+        self.assertIn(V + "focus_column", world.flags)
+        world.until(NOON)
+        self.assertEqual(world.live(), [f"{V}ger.9"])
+        world.tick()
+        self.assertEqual((world.hour, V + "b3_none" in world.flags, world.open), (NOON, True, 11))
+        world.until(DAWN)
+        self.assertEqual(world.open, 11)
+        world.tick()
+        self.assertGreater(world.vars[V + "at"], 11)
+
+    def test_the_commanders_have_the_names_of_the_general_list(self) -> None:
+        people = (MOD / "localisation/simp_chinese/replace/_DH_Characters_l_simp_chinese.yml").read_text(encoding="utf-8-sig")
+        said = STORY.read_text(encoding="utf-8")
+        for person, name, other in (("GER_Wilhelm_List", "利斯特", "李斯特"), ("GER_Wilhelm_Ritter_von_Leeb", "勒布", "莱布")):
+            self.assertIn(name, re.search(rf'^ {person}:\d* "(.*?)"', people, re.M)[1])
+            self.assertIn(name, said)
+            self.assertNotIn(other, said)
+
+    def test_no_promise_without_a_rule(self) -> None:
+        """The Leibstandarte comes back in no rule, and nobody asks who signed; the cheaper next decree is real."""
+        self.assertEqual(self.option(".5b", "c")["effects"], "脱逃 -5。边境紧张 +5")
+        self.assertNotIn("三天内", self.option(".20", "a")["effects"])
+        lines = (MOD / "localisation/simp_chinese/DHGE_s38_autumn_l_simp_chinese.yml").read_text(encoding="utf-8-sig")
+        less, more = (int(re.search(rf"ger\.35\.{k}_tt:0 \"政治点 -(\d+)", lines)[1]) for k in ("a", "a_ignored"))
+        self.assertLess(less, more)
+
+
 class SameGame(unittest.TestCase):
     def test_random_games(self) -> None:
         """Every window, text, option, number and chance of many games; and all of them were seen."""
@@ -662,7 +733,8 @@ class SameGame(unittest.TestCase):
             self.assertEqual((world.open, [n for n in world.screen if n not in WEEK]), (0, []))
             end = "abort" if aborted else state["halt"]
             ends[end] = ends.get(end, 0) + 1
-        everything = {(e["id"], "text", part["text"]) for e in DATA.events for part in e["body"]}
+        # The line about the running clock needs the opening film: test_v670_start1938_cg.
+        everything = {(e["id"], "text", part["text"]) for e in DATA.events for part in e["body"] if part["if"] != "cg=='late'"}
         everything |= {(e["id"], "option", o["text"], o.get("effects", "")) for e in DATA.events for o in e["options"]
                        if not o.get("disabled")}
         self.assertEqual(everything - seen, set())
@@ -871,7 +943,9 @@ class Queue(unittest.TestCase):
 class Files(unittest.TestCase):
     def test_generated_files_are_current(self) -> None:
         for path, text in night_builder.expected().items():
-            self.assertEqual(Path(path).read_bytes(), text if isinstance(text, bytes) else text.encode(), path)
+            # A checkout may carry Windows line endings.
+            shipped = Path(path).read_bytes().replace(b"\r\n", b"\n")
+            self.assertEqual(shipped, text if isinstance(text, bytes) else text.encode(), path)
 
     def test_translation(self) -> None:
         """Both languages have the same keys, and the English one asks for the same parts of the text."""
