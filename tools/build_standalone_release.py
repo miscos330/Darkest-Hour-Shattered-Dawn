@@ -289,6 +289,8 @@ is built upon the 1933 grand-strategy foundation created by the following commun
 
 5. **Artwork**
    - The focus medallions and interface panels of the expansion layer were made for this mod. Most medallions follow the subjects of the Darkest Hour focus icons they replace.
+   - The opening film of the 1938 start (pictures, lettering and sound) was made for this mod.
+   - `gfx/fonts/DHGE_latin_ext_*` are drawn from Liberation Sans (SIL Open Font License 1.1; the licence is in the same folder).
    - The 1933 base pictures come from Darkest Hour. Some event pictures, decision banners and super-event posters are crops or sepia prints of Darkest Hour or Hearts of Iron IV pictures.
    - Sources of historical photographs, and the pictures whose original source is not known, are listed in `docs/HISTORICAL_PHOTO_CREDITS.txt` in the project's GitHub repository.
 """

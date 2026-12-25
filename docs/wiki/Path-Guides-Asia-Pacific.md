@@ -1,4 +1,4 @@
-# 亚太、美洲与中东非洲路线指南（v6.6.0）
+# 亚太、美洲与中东非洲路线指南（v6.6.1）
 
 > 全部 **436** 个国家都有国策。26 页路线指南在开局欢迎窗和顶栏「破碎黎明」按钮的「资料」页里都能打开，会自动跳到你所在国家的章节。
 
@@ -38,10 +38,11 @@
   - 「保住军队，撤往湖南」：部队撤出湖北，武汉交给日军，稳定度减 3%，指挥点数加 30。
   - 「守住武汉」：战争支持度加 3%，指挥点数减 30。
   - 史实模式下，电脑控制的国民政府会撤退。玩家选日本时没有这个事件，武汉要自己打下来。
-- **后续**：迁都重庆，武汉和广州成立维持会，汪精卫出走，日军在 1939 年初登陆海南岛。
+- **后续**：迁都重庆，武汉和广州成立维持会，汪精卫出走，日军在 1939 年初登陆海南岛。皖南事变不早于 1941 年 1 月。
+- **华南**：日军同时占领广州和海南后，海南仍归日军。这时如果中国由电脑控制，并且完全控制潮汕，华南的游击队就在那里（东江一带）建立根据地；否则只在敌后活动，没有自己的地盘。
 - 日本、国民政府、中共和满洲国用自己的国策树，1938 年 9 月以前的国策已标为完成。
 
-**English: China and Japan in the 1938 start (v6.6.0)** — The game opens during the battle for Wuhan. The Japanese land in Guangdong in October. Once Canton has fallen, or from mid-November, the Nationalist government chooses: withdraw to Hunan (Hubei goes to Japan, −3% stability, +30 command power) or hold the city (+3% war support, −30 command power). With historical AI, a computer-controlled China withdraws. If you play Japan, this event does not come and you have to take the city. The move to Chongqing, the peace maintenance committees, Wang Jingwei's defection and the landing on Hainan follow.
+**English: China and Japan in the 1938 start (v6.6.0)** — The game opens during the battle for Wuhan. The Japanese land in Guangdong in October. Once Canton has fallen, or from mid-November, the Nationalist government chooses: withdraw to Hunan (Hubei goes to Japan, −3% stability, +30 command power) or hold the city (+3% war support, −30 command power). With historical AI, a computer-controlled China withdraws. If you play Japan, this event does not come and you have to take the city. The move to Chongqing, the peace maintenance committees, Wang Jingwei's defection and the landing on Hainan follow. The Southern Anhui Incident does not come before January 1941. Once Japan holds both Canton and Hainan, the island stays Japanese. If China is computer-controlled and holds all of Chaoshan, the South China guerrillas set up a base there, in the East River country; otherwise they go underground and hold no territory.
 
 ## 其他地区的次强与区域国策
 

@@ -2,9 +2,9 @@
 
 > A standalone total conversion for Hearts of Iron IV 1.20.*, from 1933 all the way to 1980. Act I is the Second World War. The war ends; the world doesn't — Act II is the Cold War after Yalta, and Act III carries it to the endings of 1980. You can also start straight from the 1938 "September Conspiracy" scenario, the 1946 "Yalta Cold War" scenario or the alternate-history 1950 "Shattered Order" scenario. One subscription, English and Simplified Chinese built in, playable without NSB/BBA.
 
-[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [v6.6.0 Release Notes](./docs/release/GITHUB_RELEASE_v6.6.0.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
+[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [v6.6.1 Release Notes](./docs/release/GITHUB_RELEASE_v6.6.1.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
 
-Current version: **v6.6.0**
+Current version: **v6.6.1**
 
 ---
 
@@ -59,7 +59,7 @@ In Custom Game Settings, pick a **Master Campaign Preset** first — Historical 
 
 ## Notes
 
-- **Old saves are not compatible: saves from v6.4.0 or earlier are not supported, and the new 1938 map only applies to newly started games. Please start a new game.**
+- **Old saves: saves from v6.4.0 or earlier are not supported, and loading one shows a notice. The opening film and some of the 1938 fixes only apply to newly started games, so a new game is recommended.**
 - The game is still slow from 1939 onwards. This version does not solve that, and we are continuing to work on it. The late game also slows down as the number of divisions grows; the "Late-Game Performance Mode" game rule helps. Some windows cannot be used in observer mode.
 - If you jump to the Cold War from a 1933 game with the "Start Directly: Historical Cold War of 1946" rule, the top bar keeps showing the 1933 date because of an engine limit. For a real 1946 calendar, pick the 1946 "Yalta Cold War" start instead.
 - This is a complete standalone total conversion; do not load it with other large map or total-conversion mods or the old base mod.
@@ -69,6 +69,16 @@ In Custom Game Settings, pick a **Master Campaign Preset** first — Historical 
 ## Version history
 
 Full details for every version are in [CHANGELOG.md](./CHANGELOG.md).
+
+### v6.6.1
+
+Fixes 75 problems in v6.6.0, most of them in the 1938 start.
+
+- **Opening film**: a new 1938 game as Germany begins with a short film that you can skip at any time.
+- **Germany**: the first night states its deadlines, the failed chase really costs the 23rd Division, and many later focuses, missions and texts now fit the 1938 story.
+- **China and Japan**: Hainan stays with whoever holds it, the battles no longer come one or two years early, the Southern Anhui Incident happens once, and the Reformed Government's player no longer loses the game in 1940.
+- **Other countries**: the Italian volunteers go home after a Nationalist victory in Spain, Britain and France bring Poland into the Entente, the Iraqi coup happens once, and the Dominions no longer repeat elections.
+- **All starts**: two-line English focus names no longer cover the icon, and accented letters display correctly in story windows.
 
 ### v6.6.0
 

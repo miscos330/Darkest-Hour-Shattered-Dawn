@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-VERSION = "6.6.0"
+VERSION = "6.6.1"
 
 ROOT = Path(__file__).resolve().parent.parent
 _SEMVER_RE = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
