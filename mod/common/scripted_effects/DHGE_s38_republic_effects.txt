@@ -1,0 +1,106 @@
+# What the new state still owes after the handover: the election (.180, .181) and the racial laws (DHGE_s38_law_cat).
+
+# The day that was printed is 17 September, 204 days after 25 February 1939. The cabinet that rules by decree put the vote off
+# for a year. A republic that has named no day sets one after nine months. .973 looks whether the republic still stands.
+DHGE_s38_book_vote_effect = {
+	if = {
+		limit = { check_variable = { DHGE_s38_end_steps > 0 } }
+		country_event = { id = DHGE_s38_ger.973 days = 365 }
+	}
+	else_if = {
+		limit = {
+			has_country_flag = DHGE_s38_named_vote_day
+			NOT = { has_country_flag = DHGE_s38_broke_vote }
+		}
+		country_event = { id = DHGE_s38_ger.973 days = 204 }
+	}
+	else = { country_event = { id = DHGE_s38_ger.973 days = 270 } }
+}
+
+# Coalition support less extremism. Voters who are still struck off the rolls cost ten,
+# more than the anger that the repeal brings.
+DHGE_s38_vote_score_effect = {
+	set_variable = { DHGE_s38_vote_score = DHGE_wei_coalition_support }
+	subtract_from_variable = { DHGE_s38_vote_score = DHGE_wei_extremism }
+	if = {
+		limit = { DHGE_s38_racial_laws_on_the_books = yes }
+		add_to_variable = { DHGE_s38_vote_score = -10 }
+	}
+	round_variable = DHGE_s38_vote_score
+}
+
+# The seats come from the popularities, so they have to say what the page says. A coalition that is stronger than the majority
+# below keeps its lead.
+DHGE_s38_vote_majority_effect = {
+	set_temp_variable = { DHGE_s38_vote_share = party_popularity@democratic }
+	add_to_temp_variable = { DHGE_s38_vote_share = party_popularity@socialist }
+	if = {
+		limit = { check_variable = { DHGE_s38_vote_share > 0.54 } }
+		add_popularity = { ideology = democratic popularity = 0.05 }
+	}
+	else = { set_popularities = { democratic = 40 socialist = 14 authoritarian = 16 fascist = 26 communist = 4 } }
+}
+
+# After the count: the chamber gets its seats, the parties of the ballot get their names, and texts about a missing Reichstag end.
+DHGE_s38_vote_seats_effect = {
+	set_country_flag = DHGE_s38_reichstag_elected
+	set_party_name = {
+		ideology = fascist
+		long_name = DHGE_s38_party_national_long
+		name = DHGE_s38_party_national
+	}
+	set_party_name = {
+		ideology = authoritarian
+		long_name = GER_authoritarian_party_DNVP_long
+		name = GER_authoritarian_party_DNVP
+	}
+	set_party_name = {
+		ideology = democratic
+		long_name = DHGE_s38_party_centre_long
+		name = DHGE_s38_party_centre
+	}
+	set_party_name = {
+		ideology = socialist
+		long_name = DHGE_s38_party_soc_long
+		name = DHGE_s38_party_soc
+	}
+	DHGE_parl_sync_from_popularity_effect = yes
+	DHGE_refresh_coalition_strip_effect = yes
+}
+
+DHGE_s38_vote_partner_effect = {
+	set_country_flag = DHGE_coalition_partner_soc
+	clr_country_flag = DHGE_coalition_partner_auth
+}
+
+# Obedience, table seats and foreign credit count no longer, so the backlash hits what the two later trees use.
+DHGE_s38_repeal_after_handover_effect = {
+	set_country_flag = DHGE_s38_law_repealed
+	if = {
+		limit = { has_idea = DHGE_s38_racial_laws }
+		remove_ideas = DHGE_s38_racial_laws
+	}
+	if = {
+		limit = { has_idea = DHGE_s38_laws_suspended }
+		remove_ideas = DHGE_s38_laws_suspended
+	}
+	add_ideas = DHGE_s38_laws_repealed
+	add_stability = -0.03
+	if = {
+		limit = { has_country_flag = DHGE_s38_ending_republic }
+		custom_effect_tooltip = DHGE_s38_repeal_rep_tt
+		hidden_effect = {
+			add_to_variable = { DHGE_wei_extremism = 6 }
+			DHGE_wei_clamp_coalition_effect = yes
+		}
+	}
+	else = {
+		custom_effect_tooltip = DHGE_s38_repeal_mil_tt
+		hidden_effect = {
+			add_to_variable = { DHGE_mil_bal_okh = -6 }
+			add_to_variable = { DHGE_mil_bal_junker = -4 }
+			DHGE_mil_clamp_balance_effect = yes
+		}
+	}
+	log = "DHGE_S38_REPEAL date=[GetDateText]"
+}

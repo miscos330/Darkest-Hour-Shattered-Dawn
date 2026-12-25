@@ -1,0 +1,150 @@
+# Scope: a regime of the occupied zone that is about to be annexed by the North China (NCG), Reformed (NRG) or Mengjiang
+# (MEN) government. Its player would lose the game with it, so he goes along. For the Wang Jingwei government see
+# DHGE_s38_player_joins_wjw_effect. The window is for the one who moves; a player who already leads the other government gets none.
+# change_tag_from ends the scope it stands in: every effect after it in the same block is lost, so the window has a block of its own.
+DHGE_collab_player_joins_ncg_effect = {
+	if = {
+		limit = { is_ai = no NCG = { exists = yes } }
+		if = {
+			limit = { NCG = { is_ai = yes } }
+			NCG = { change_tag_from = PREV }
+			NCG = { country_event = { id = DHGE_china_collab.31 hours = 1 } }
+		}
+		else = { NCG = { change_tag_from = PREV } }
+	}
+}
+
+DHGE_collab_player_joins_nrg_effect = {
+	if = {
+		limit = { is_ai = no NRG = { exists = yes } }
+		if = {
+			limit = { NRG = { is_ai = yes } }
+			NRG = { change_tag_from = PREV }
+			NRG = { country_event = { id = DHGE_china_collab.31 hours = 1 } }
+		}
+		else = { NRG = { change_tag_from = PREV } }
+	}
+}
+
+DHGE_collab_player_joins_men_effect = {
+	if = {
+		limit = { is_ai = no MEN = { exists = yes } }
+		if = {
+			limit = { MEN = { is_ai = yes } }
+			MEN = { change_tag_from = PREV }
+			MEN = { country_event = { id = DHGE_china_collab.31 hours = 1 } }
+		}
+		else = { MEN = { change_tag_from = PREV } }
+	}
+}
+
+# A government is about to be founded on land that these regimes hold, often their only state. Runs before the land of that
+# regime is moved, and only for a player: the new government gets a home, first from Japan, else from the regime itself; the player moves
+# over, and what is left of his regime is annexed with its troops. Regimes of the AI go the old way.
+DHGE_collab_player_joins_new_nrg_effect = {
+	if = {
+		limit = { is_ai = no is_subject_of = JAP check_variable = { num_owned_states > 0 } }
+		if = {
+			limit = { NOT = { NRG = { check_variable = { num_owned_states > 0 } } } }
+			random_state = {
+				limit = {
+					OR = { state = 598 state = 596 state = 1620 state = 1621 state = 606 state = 749 state = 1525 state = 1622 state = 600 state = 620 }
+					is_fully_controlled_by = JAP
+					NOT = { is_owned_by = NAC is_owned_by = SDG is_owned_by = NRG is_owned_by = NCG is_owned_by = EHB is_owned_by = GWS is_owned_by = MEN is_owned_by = SCG is_owned_by = NSG is_owned_by = MAN is_owned_by = N4A is_owned_by = PRC is_owned_by = NAJ is_owned_by = LSW is_owned_by = LPA is_owned_by = DJZ }
+				}
+				add_core_of = NRG
+				transfer_state_to = NRG
+			}
+		}
+		if = {
+			limit = { NOT = { NRG = { check_variable = { num_owned_states > 0 } } } }
+			random_owned_state = {
+				add_core_of = NRG
+				transfer_state_to = NRG
+			}
+		}
+		if = {
+			limit = { NRG = { is_ai = yes } }
+			NRG = { change_tag_from = PREV }
+			NRG = { country_event = { id = DHGE_china_collab.31 hours = 1 } }
+		}
+		else = { NRG = { change_tag_from = PREV } }
+		if = {
+			limit = { check_variable = { num_owned_states > 0 } }
+			NRG = { annex_country = { target = PREV transfer_troops = yes } }
+		}
+	}
+}
+
+DHGE_collab_player_joins_new_wjw_effect = {
+	if = {
+		limit = { is_ai = no is_subject_of = JAP check_variable = { num_owned_states > 0 } }
+		# Nanjing first, as without a player, unless a player's regime holds it.
+		if = {
+			limit = {
+				NOT = { WJW = { check_variable = { num_owned_states > 0 } } }
+				613 = {
+					OR = { is_controlled_by = JAP owner = { is_subject_of = JAP } }
+					NOT = { owner = { is_ai = no is_subject_of = JAP } }
+				}
+			}
+			613 = {
+				add_core_of = WJW
+				transfer_state_to = WJW
+			}
+		}
+		if = {
+			limit = { NOT = { WJW = { check_variable = { num_owned_states > 0 } } } }
+			random_state = {
+				limit = {
+					OR = { state = 598 state = 596 state = 1620 state = 1621 state = 606 state = 749 state = 1525 state = 1622 state = 600 state = 620 state = 592 state = 593 state = 595 state = 1002 }
+					is_fully_controlled_by = JAP
+					NOT = { is_owned_by = NAC is_owned_by = SDG is_owned_by = NRG is_owned_by = NCG is_owned_by = EHB is_owned_by = GWS is_owned_by = MEN is_owned_by = SCG is_owned_by = NSG is_owned_by = MAN is_owned_by = N4A is_owned_by = PRC is_owned_by = NAJ is_owned_by = LSW is_owned_by = LPA is_owned_by = DJZ }
+				}
+				add_core_of = WJW
+				transfer_state_to = WJW
+			}
+		}
+		if = {
+			limit = { NOT = { WJW = { check_variable = { num_owned_states > 0 } } } }
+			random_owned_state = {
+				add_core_of = WJW
+				transfer_state_to = WJW
+			}
+		}
+		# A subject from the start: what follows at each founding asks for land of Japan and its subjects.
+		JAP = { set_autonomy = { target = WJW autonomy_state = DHGE_AUTONOMY_Collaborator_State end_wars = no } }
+		if = {
+			limit = { NOT = { original_tag = NRG } }
+			every_owned_state = { add_core_of = WJW }
+		}
+		if = {
+			limit = { WJW = { is_ai = yes } }
+			WJW = { change_tag_from = PREV }
+			WJW = { country_event = { id = DHGE_s38_chi.4 hours = 1 } }
+		}
+		else = { WJW = { change_tag_from = PREV } }
+		if = {
+			limit = { check_variable = { num_owned_states > 0 } }
+			WJW = { annex_country = { target = PREV transfer_troops = yes } }
+		}
+	}
+}
+
+DHGE_collab_players_join_new_wjw_effect = {
+	NRG = { DHGE_collab_player_joins_new_wjw_effect = yes }
+	SDG = { DHGE_collab_player_joins_new_wjw_effect = yes }
+	NAC = { DHGE_collab_player_joins_new_wjw_effect = yes }
+}
+
+# Where Japan releases WJW itself, Shanghai is taken only if Nanjing cannot be had. Then a player of GWS goes along too.
+DHGE_collab_players_join_released_wjw_effect = {
+	DHGE_collab_players_join_new_wjw_effect = yes
+	if = {
+		limit = {
+			868 = { is_owned_by = GWS }
+			NOT = { 613 = { OR = { is_controlled_by = JAP is_owned_by = JAP controller = { is_subject_of = JAP } owner = { is_subject_of = JAP } } } }
+		}
+		GWS = { DHGE_collab_player_joins_new_wjw_effect = yes }
+	}
+}

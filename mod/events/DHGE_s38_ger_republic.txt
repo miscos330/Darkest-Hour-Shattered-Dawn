@@ -1,0 +1,147 @@
+add_namespace = DHGE_s38_ger
+
+# The election the republic owes. DHGE_s38_book_vote_effect sets the day.
+country_event = {
+	id = DHGE_s38_ger.973
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				has_country_flag = DHGE_s38_ending_republic
+				has_country_flag = DHGE_wei_republic_active
+				has_government = democratic
+			}
+			if = {
+				limit = { has_country_flag = DHGE_s38_vote_waits has_war = yes }
+				country_event = { id = DHGE_s38_ger.973 days = 60 }
+			}
+			else = {
+				DHGE_s38_vote_score_effect = yes
+				country_event = { id = DHGE_s38_ger.180 }
+			}
+		}
+	}
+}
+
+country_event = {
+	id = DHGE_s38_ger.180
+	title = DHGE_s38_ger.180.t
+	desc = {
+		text = DHGE_s38_ger.180.d_war
+		trigger = { has_war = yes }
+	}
+	desc = {
+		text = DHGE_s38_ger.180.d
+		trigger = { has_war = no NOT = { has_country_flag = DHGE_s38_vote_waits } has_country_flag = DHGE_s38_named_vote_day check_variable = { DHGE_s38_end_steps < 1 } }
+	}
+	desc = {
+		text = DHGE_s38_ger.180.d_plain
+		trigger = { has_war = no NOT = { has_country_flag = DHGE_s38_vote_waits } NOT = { has_country_flag = DHGE_s38_named_vote_day } check_variable = { DHGE_s38_end_steps < 1 } }
+	}
+	desc = {
+		text = DHGE_s38_ger.180.d_late
+		trigger = { has_war = no NOT = { has_country_flag = DHGE_s38_vote_waits } check_variable = { DHGE_s38_end_steps > 0 } }
+	}
+	desc = {
+		text = DHGE_s38_ger.180.d_after
+		trigger = { has_war = no has_country_flag = DHGE_s38_vote_waits }
+	}
+	picture = GFX_report_event_election_vote
+	is_triggered_only = yes
+	option = {
+		name = DHGE_s38_ger.180.a
+		trigger = { has_war = no }
+		custom_effect_tooltip = DHGE_s38_ger.180.a_tt
+		hidden_effect = {
+			country_event = { id = DHGE_s38_ger.181 days = 3 }
+		}
+	}
+	option = {
+		name = DHGE_s38_ger.180.b
+		trigger = { has_war = no }
+		add_stability = -0.05
+		custom_effect_tooltip = DHGE_s38_ger.180.b_tt
+		hidden_effect = {
+			add_to_variable = { DHGE_wei_coalition_support = -10 }
+			add_to_variable = { DHGE_wei_extremism = 8 }
+			DHGE_wei_clamp_coalition_effect = yes
+		}
+	}
+	option = {
+		name = DHGE_s38_ger.180.c
+		trigger = { has_war = yes }
+		custom_effect_tooltip = DHGE_s38_ger.180.c_tt
+		hidden_effect = {
+			set_country_flag = DHGE_s38_vote_waits
+			add_to_variable = { DHGE_wei_coalition_support = -3 }
+			DHGE_wei_clamp_coalition_effect = yes
+			country_event = { id = DHGE_s38_ger.973 days = 60 }
+		}
+	}
+}
+
+# The count. The score was fixed on election day.
+country_event = {
+	id = DHGE_s38_ger.181
+	title = DHGE_s38_ger.181.t
+	desc = {
+		text = DHGE_s38_ger.181.d_majority
+		trigger = { check_variable = { DHGE_s38_vote_score > 39 } }
+	}
+	desc = {
+		text = DHGE_s38_ger.181.d_minority
+		trigger = { check_variable = { DHGE_s38_vote_score > 9 } check_variable = { DHGE_s38_vote_score < 40 } }
+	}
+	desc = {
+		text = DHGE_s38_ger.181.d_lost
+		trigger = { check_variable = { DHGE_s38_vote_score < 10 } }
+	}
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	option = {
+		name = DHGE_s38_ger.181.a
+		trigger = { check_variable = { DHGE_s38_vote_score > 39 } }
+		add_stability = 0.05
+		DHGE_s38_vote_majority_effect = yes
+		custom_effect_tooltip = DHGE_s38_ger.181.a_tt
+		hidden_effect = {
+			add_to_variable = { DHGE_wei_coalition_support = 10 }
+			add_to_variable = { DHGE_wei_extremism = -12 }
+			DHGE_wei_clamp_coalition_effect = yes
+			DHGE_s38_vote_partner_effect = yes
+			DHGE_s38_vote_seats_effect = yes
+			log = "DHGE_S38_VOTE majority score=[?DHGE_s38_vote_score] date=[GetDateText]"
+		}
+	}
+	option = {
+		name = DHGE_s38_ger.181.b
+		trigger = { check_variable = { DHGE_s38_vote_score > 9 } check_variable = { DHGE_s38_vote_score < 40 } }
+		add_stability = 0.02
+		set_popularities = { democratic = 31 socialist = 15 authoritarian = 20 fascist = 30 communist = 4 }
+		custom_effect_tooltip = DHGE_s38_ger.181.b_tt
+		hidden_effect = {
+			add_to_variable = { DHGE_wei_coalition_support = 2 }
+			DHGE_wei_clamp_coalition_effect = yes
+			DHGE_s38_vote_partner_effect = yes
+			DHGE_s38_vote_seats_effect = yes
+			log = "DHGE_S38_VOTE minority score=[?DHGE_s38_vote_score] date=[GetDateText]"
+		}
+	}
+	option = {
+		name = DHGE_s38_ger.181.c
+		trigger = { check_variable = { DHGE_s38_vote_score < 10 } }
+		add_stability = -0.06
+		set_popularities = { democratic = 26 socialist = 14 authoritarian = 18 fascist = 38 communist = 4 }
+		custom_effect_tooltip = DHGE_s38_ger.181.c_tt
+		hidden_effect = {
+			add_to_variable = { DHGE_wei_coalition_support = -12 }
+			add_to_variable = { DHGE_wei_extremism = 10 }
+			DHGE_wei_clamp_coalition_effect = yes
+			clr_country_flag = DHGE_coalition_partner_soc
+			clr_country_flag = DHGE_coalition_partner_auth
+			DHGE_s38_vote_seats_effect = yes
+			log = "DHGE_S38_VOTE lost score=[?DHGE_s38_vote_score] date=[GetDateText]"
+		}
+	}
+}

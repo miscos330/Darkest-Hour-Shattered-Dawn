@@ -494,7 +494,10 @@ class TestHandover(unittest.TestCase):
                 self.assertEqual(g.leader, "GER_Erwin_von_Witzleben" if military else "GER_Carl_Friedrich_Goerdeler")
                 self.assertEqual("DHGE_mil_coup_active" in g.flags, military)
                 self.assertEqual("DHGE_wei_republic_active" in g.flags, not military)
-                self.assertEqual(len(g.names("country_event")), 0 if letter == "1" else 1)
+                events = g.names("country_event")
+                votes = [v for v in events if isinstance(v, list) and field(v, "id") == E + "973"]
+                self.assertEqual(len(events) - len(votes), 0 if letter == "1" else 1)
+                self.assertEqual([field(v, "days") for v in votes], {"b": ["270"], "f": ["365"]}.get(letter, []))
                 again = g.copy()
                 again.run(EFFECT[P + "handover_military_effect"])
                 again.run(EFFECT[P + "handover_republic_effect"])

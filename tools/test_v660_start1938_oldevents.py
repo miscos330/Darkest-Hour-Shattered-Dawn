@@ -16,7 +16,8 @@ from tools import build_start1938_ledger as ledger
 from tools import build_start1938_night as night
 from tools.pdx_parser import first_scalar, get_nodes, parse_text
 from tools.test_v650_guards_1938 import (
-    BASE, DEC, MOD, N38, OA, OLD_STARTS, S33, S38, Country, closed, field, find, fold, node_of, tree, without_guard, words)
+    BASE, DEC, MOD, N38, OA, OLD_STARTS, S33, S38, Country, closed, field, find, fold, node_of, tree, without_guard,
+    without_player_follow, words)
 
 EV = "events/"
 # file, object, field
@@ -94,7 +95,7 @@ class TestGuards(unittest.TestCase):
         for rel in FILES:
             for start in OLD_STARTS:
                 with self.subTest(rel, start=start):
-                    self.assertEqual(fold(BASE, rel, start), fold(MOD, rel, start))
+                    self.assertEqual(fold(BASE, rel, start), without_player_follow(fold(MOD, rel, start)))
             with self.subTest(rel, start=S38):
                 self.assertNotEqual(fold(BASE, rel, S38), fold(MOD, rel, S38), "no change in 1938 either")
 

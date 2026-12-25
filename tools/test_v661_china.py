@@ -10,7 +10,8 @@ import unittest
 from functools import lru_cache
 
 from tools.pdx_parser import children_of, first_scalar, get_nodes, strip_quotes, walk_nodes
-from tools.test_v650_guards_1938 import (BASE, DEC, FOC, MOD, OA, OLD_STARTS, S33, S38, definitions, find, fold, node_of, tree)
+from tools.test_v650_guards_1938 import (BASE, DEC, FOC, MOD, OA, OLD_STARTS, S33, S38, definitions, find, fold, node_of, tree,
+                                          without_player_follow)
 
 EV, AI, EFF = "events/", "common/ai_strategy/", "common/scripted_effects/"
 COLUMNS = EV + "DHGE_v510_china_resistance_events.txt"
@@ -243,7 +244,7 @@ class OldStarts(unittest.TestCase):
                 with self.subTest(rel=rel, name=name, start=start):
                     old, new = (fold(root, rel, start) if name is None else find(fold(root, rel, start), name) for root in (BASE, MOD))
                     self.assertTrue(new or start != S33)
-                    self.assertEqual(old, new)
+                    self.assertEqual(old, without_player_follow(new))
 
 
 class Hainan(unittest.TestCase):

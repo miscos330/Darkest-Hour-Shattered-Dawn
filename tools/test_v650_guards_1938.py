@@ -923,7 +923,7 @@ class TestOldStartsUnchanged(unittest.TestCase):
                     given += [(state, "=", (("is_owned_by", "=", owner),)) for state, owner in self.OWNERS_1933.items()]
                 with self.subTest(file=rel, start=start):
                     old = fold(BASE, rel, start, given=given)
-                    new = fold(MOD, rel, start, given=given)
+                    new = without_player_follow(fold(MOD, rel, start, given=given))
                     if rel.endswith("GER_focus.txt"):  # the cabinet card fix swaps f1 and f2; it has its own test
                         old, new = one_card(old), one_card(new)
                     if "/national_focus/" in rel:  # layout only; test_v650_continuous_focus_box.py checks it
@@ -1002,6 +1002,21 @@ def template_block(node) -> tuple:
 
 def without(node, part):
     return tuple(without(inner, part) for inner in node if inner != part) if isinstance(node, tuple) else node
+
+
+def without_player_follow(nodes):
+    """Without the calls that move the player of a merged regime along, and without the clauses about them: is_ai = no."""
+    if not isinstance(nodes, tuple):
+        return nodes
+    players = [("NOT", "=", ((who, "=", facts),)) for who, facts in (
+        ("AND", (("original_tag", "=", "NRG"), ("is_ai", "=", "no"), ("is_subject", "=", "no"))),
+        ("NRG", ("AND", "=", (("is_ai", "=", "no"), ("is_subject", "=", "no")))),
+        ("owner", ("AND", "=", (("is_ai", "=", "no"), ("is_subject_of", "=", "JAP")))))]
+    players += [(f"DHGE_collab_players_join_{which}_wjw_effect", "=", "yes") for which in ("new", "released")]
+    nodes = tuple(n for n in nodes if n not in players)
+    return tuple(without_player_follow(n) for n in nodes if not (
+        isinstance(n, tuple) and len(n) == 3 and isinstance(n[2], tuple) and len(n[2]) == 1
+        and re.fullmatch(r"DHGE_(s38|collab)_player_joins_\w+_effect", str(n[2][0][0]))))
 
 
 # Values that changed on purpose: the save generation of v6.5.0, and option names that now go through a text with the old
