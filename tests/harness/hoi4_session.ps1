@@ -203,6 +203,15 @@ switch ($Mode) {
             }
             $plan += "use     $m"; continue
         }
+        # Local builds bring their own stub. It lives in the user's mod folder only during the session: the launcher
+        # rewrites every local stub to the name in the package's descriptor.mod, which is the Workshop item's name,
+        # and the game then ignores the Workshop item.
+        $stubFile = if ($P.PSObject.Properties['local_stubs']) { $P.local_stubs.$m } else { $null }
+        if ($stubFile) {
+            if (-not (Test-Path -LiteralPath $stubFile)) { throw "local stub not found: $stubFile (build the package first)" }
+            $create[$f] = [IO.File]::ReadAllText($stubFile); $plan += "create  $m (from local stub $stubFile)"
+            continue
+        }
         $localDir = $null
         if ($P.PSObject.Properties['local_mods']) { $localDir = $P.local_mods.$m }
         if ($localDir) {
@@ -354,6 +363,11 @@ switch ($Mode) {
             if (-not $line.Trim()) { continue }
             $h, $f = $line -split '  ', 2
             if ((Test-Path $f) -and (Sha $f) -eq $h) { Remove-Item -LiteralPath $f; $report += "removed descriptor $f" }
+            elseif ((Test-Path $f) -and (Split-Path $f -Leaf) -notlike 'ugc_*') {
+                New-Item -ItemType Directory -Force "$Out\changed_mod_files" | Out-Null
+                Move-Item -LiteralPath $f -Destination "$Out\changed_mod_files" -Force
+                $report += "moved out descriptor $f (rewritten since the session created it)"
+            }
             elseif (Test-Path $f) { $report += "KEPT descriptor $f (changed since the session created it)" }
         }
     }
