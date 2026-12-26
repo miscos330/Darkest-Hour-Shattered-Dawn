@@ -767,6 +767,14 @@ def update_country_histories() -> None:
 }}""",
         "FRA - France.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945_FRA}
+	# The 1933 order of battle with the Hanoi division and the Haiphong ships at Saigon; the French commissioner's
+	# government there lets them stay. 1946 start only.
+	if = {{
+		limit = {{ has_start_date < 1949.1.1 }}
+		set_oob = "DHGE_1946_FRA"
+		VNS = {{ give_military_access = FRA }}
+		diplomatic_relation = {{ country = VNS relation = docking_rights active = yes }} # the scope country gets the rights
+	}}
 	set_research_slots = 4
 	set_stability = 0.56
 	set_war_support = 0.36
@@ -1570,6 +1578,7 @@ MOVED_UNITS_1946: dict[str, dict[int, tuple[int, str]]] = {
     "ITA": {6626: (14578, "Treviso"), 11595: (3657, "Pordenone"), 11735: (14577, "Padua"), 7003: (11998, "Brindisi")},
     "ROM": {9548: (6584, "Moldavia, northern border"), 3704: (687, "Tulcea"), 6600: (11534, "Moldavia, north of Iasi"), 13679: (723, "Moldavia, south of Iasi")},
     "CZE": {13634: (6586, "Michalovce")},
+    "FRA": {4075: (4401, "Saigon"), 4119: (4401, "Saigon")},
 }
 # The Aegean command has no base left in 1946.
 RENAMED_UNITS_1946: dict[str, dict[str, str]] = {"ITA": {"Comando Navale Egeo": "Comando Marina Brindisi"}}

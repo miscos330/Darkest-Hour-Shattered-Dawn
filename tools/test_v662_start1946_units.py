@@ -72,6 +72,14 @@ class Start1946Units(unittest.TestCase):
             with self.subTest(tag):
                 self.assertEqual({y: order_of_battle(nodes, s) for y, s in STARTS.items()}, EXPECTED[tag])
 
+    def test_france_holds_the_rights_in_saigon(self):
+        """give_military_access names the guest; in diplomatic_relation the scope country is the guest (seen in the game)."""
+        block = next(n for n in parse_text(read(gen46.MOD_COUNTRIES_DIR / FILES["FRA"])) if n.key == "1946.1.1")
+        guest = next(children_of(n) for n in get_nodes(children_of(block), "if") if any(c.value.strip('"') == "DHGE_1946_FRA" for c in get_nodes(children_of(n), "set_oob")))
+        self.assertEqual([c.value for h in get_nodes(guest, "VNS") for c in children_of(h)], ["FRA"])
+        self.assertEqual([[(c.key, c.value) for c in children_of(r)] for r in get_nodes(guest, "diplomatic_relation")],
+                         [[("country", "VNS"), ("relation", "docking_rights"), ("active", "yes")]])
+
     def test_nothing_but_places_and_one_name_changed(self):
         def lines(name):
             return [re.sub(r"\s*#.*", "", line).rstrip() for line in read(gen46.MOD_UNITS_DIR / name).splitlines()]
