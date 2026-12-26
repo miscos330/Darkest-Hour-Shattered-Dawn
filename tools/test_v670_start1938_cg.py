@@ -213,7 +213,8 @@ class TheNightBehindIt(unittest.TestCase):
                     w.tick()
             aborted = "DHGE_s38_plot_aborted" in w.globals or "DHGE_s38_outcome_abort" in w.flags
             self.assertEqual(w.settled, 0 if aborted else 1, seed)
-            self.assertEqual(w.calls.count("DHGE_s38_border_effect"), 1, seed)
+            # The history line has no war over Czechoslovakia, so the borders are not drawn for it.
+            self.assertEqual(w.calls.count("DHGE_s38_border_effect"), int("DHGE_s38_call_arrived" not in w.globals), seed)
             self.assertNotIn(FLAG, w.flags)
 
 

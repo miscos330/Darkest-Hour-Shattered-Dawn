@@ -63,6 +63,17 @@ DHGE_crisis_shift_escalation_effect = {
 			log = "DHGE_CRISIS_STAGE id=[?global.DHGE_crisis_active_id] stage=[?global.DHGE_crisis_stage] esc=[?global.DHGE_crisis_escalation] cause=escalation date=[GetDateText]"
 			DHGE_crisis_broadcast_stage_events_effect = yes
 		}
+		# On the history line the ultimatum over Danzig waits for August.
+		else_if = {
+			limit = {
+				DHGE_s38_history_line = yes
+				check_variable = { global.DHGE_crisis_active_id = 6 }
+				check_variable = { global.DHGE_crisis_stage = 2 }
+				check_variable = { global.DHGE_crisis_escalation > 6 }
+				NOT = { date > 1939.7.31 }
+			}
+			DHGE_s38_history_hold_danzig_effect = yes
+		}
 		else_if = {
 			limit = {
 				check_variable = { global.DHGE_crisis_stage = 2 }
@@ -158,6 +169,16 @@ DHGE_crisis_advance_stage_effect = {
 			DHGE_crisis_broadcast_stage_events_effect = yes
 			DHGE_crisis_mark_dirty_effect = yes
 		}
+		# On the history line the ultimatum over Danzig waits for August.
+		else_if = {
+			limit = {
+				DHGE_s38_history_line = yes
+				check_variable = { global.DHGE_crisis_active_id = 6 }
+				check_variable = { global.DHGE_crisis_stage = 2 }
+				NOT = { date > 1939.7.31 }
+			}
+			DHGE_s38_history_hold_danzig_effect = yes
+		}
 		else_if = {
 			limit = { check_variable = { global.DHGE_crisis_stage = 2 } }
 			set_variable = { global.DHGE_crisis_stage = 3 }
@@ -239,7 +260,8 @@ DHGE_crisis_resolve_compromise_effect = {
 		set_global_flag = DHGE_crisis_6_resolved
 		POL = { add_political_power = 35 add_stability = 0.03 }
 		if = {
-			limit = { GER = { exists = yes NOT = { has_non_aggression_pact_with = SOV } } SOV = { exists = yes NOT = { has_war_with = GER } } }
+			# On the history line only the pact of August is one.
+			limit = { NOT = { DHGE_s38_history_line = yes } GER = { exists = yes NOT = { has_non_aggression_pact_with = SOV } } SOV = { exists = yes NOT = { has_war_with = GER } } }
 			GER = { diplomatic_relation = { country = SOV relation = non_aggression_pact active = yes } }
 		}
 		add_named_threat = { threat = 1 name = DHGE_crisis_6_compromise_threat }
@@ -561,6 +583,11 @@ DHGE_crisis_start_6_danzig_effect = {
 			check_variable = { global.DHGE_crisis_active_id = 0 }
 			NOT = { has_global_flag = DHGE_crisis_6_resolved }
 			date > 1939.3.1
+			# The history line opens the quarrel over Danzig only after Prague.
+			OR = {
+				NOT = { DHGE_s38_history_line = yes }
+				date > 1939.3.25
+			}
 			POL = { exists = yes }
 			GER = { exists = yes }
 		}
@@ -578,6 +605,12 @@ DHGE_crisis_start_6_danzig_effect = {
 		DHGE_crisis_mark_dirty_effect = yes
 		log = "DHGE_CRISIS_START id=[?global.DHGE_crisis_active_id] stage=[?global.DHGE_crisis_stage] esc=[?global.DHGE_crisis_escalation] actor=[ROOT.GetTag] date=[GetDateText]"
 		DHGE_crisis_broadcast_stage_events_effect = yes
+		if = {
+			limit = { DHGE_s38_history_line = yes }
+			hidden_effect = {
+				GER = { country_event = { id = DHGE_s38_ger.836 days = 3 } }
+			}
+		}
 	}
 }
 

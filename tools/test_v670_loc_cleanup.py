@@ -43,6 +43,19 @@ MODIFIED_FILES = [
     "mod/localisation/simp_chinese/GER_l_simp_chinese.yml",
 ]
 
+# The file under the vanilla name only blocks vanilla's file since 26 December 2026; its texts stand in replace/.
+MOVED_FILES = {
+    "mod/localisation/simp_chinese/countries_l_simp_chinese.yml": "mod/localisation/simp_chinese/replace/countries_l_simp_chinese.yml",
+}
+
+# Texts written later for windows of these files.
+NEW_KEYS = {
+    "mod/localisation/simp_chinese/GER_l_simp_chinese.yml": {"GER_Molotov_Ribbentrop.4.d_sov"},
+}
+
+# Sentences that were written anew and name the country once instead of twice.
+DROPPED_BRACKETS = {"GER_Danzig_or_War.1.d": {"[GER.GetNameDef]"}}
+
 # Required blacklist terms (regex patterns). Note: "教团领(?!袖)" excludes historical
 # vanilla English event term "塞努西教团领袖" (Senussi Order leader).
 BLACKLIST_PATTERNS: list[tuple[str, str]] = [
@@ -124,7 +137,7 @@ def check_modified_files() -> None:
 
     for rel in MODIFIED_FILES:
         assert "DHGE_v670b_sov_if_" not in rel, f"Forbidden file touched: {rel}"
-        curr_path = MOD_DIR / rel.removeprefix("mod/")
+        curr_path = MOD_DIR / MOVED_FILES.get(rel, rel).removeprefix("mod/")
         bak_path = BACKUP_ROOT / rel
         assert curr_path.exists(), f"Missing modified file: {curr_path}"
         assert bak_path.exists(), f"Missing backup file: {bak_path}"
@@ -132,7 +145,13 @@ def check_modified_files() -> None:
         curr_entries = parse_paradox_yml(curr_path)
         bak_entries = parse_paradox_yml(bak_path)
 
-        assert set(curr_entries.keys()) == set(bak_entries.keys()), (
+        if rel in MOVED_FILES:
+            # replace/ holds more names, and some of the old ones stand in another file by now: none may be lost.
+            elsewhere = {m[1] for path in SIMP_DIR.rglob("*.yml") for m in map(ENTRY_RE.match, path.read_text(encoding="utf-8-sig").splitlines()) if m}
+            assert set(bak_entries) <= elsewhere, f"Lost names of {rel}: {set(bak_entries) - elsewhere}"
+            bak_entries = {key: value for key, value in bak_entries.items() if key in curr_entries}
+            curr_entries = {key: curr_entries[key] for key in bak_entries}
+        assert set(curr_entries) - NEW_KEYS.get(rel, set()) == set(bak_entries), (
             f"Key set mismatch in {rel}: "
             f"added={set(curr_entries) - set(bak_entries)}, "
             f"removed={set(bak_entries) - set(curr_entries)}"
@@ -150,7 +169,7 @@ def check_modified_files() -> None:
                 )
             old_brackets = set(BRACKET_RE.findall(old_val))
             new_brackets = set(BRACKET_RE.findall(new_val))
-            assert old_brackets.issubset(new_brackets), (
+            assert old_brackets - DROPPED_BRACKETS.get(key, set()) <= new_brackets, (
                 f"[...] scope placeholder lost in {rel} [{key}]: "
                 f"lost={old_brackets - new_brackets}"
             )
@@ -160,7 +179,7 @@ def check_blacklist_zero() -> None:
     compiled = [(label, re.compile(pat)) for label, pat in BLACKLIST_PATTERNS]
     hits: list[str] = []
 
-    for yml_path in sorted(SIMP_DIR.glob("*.yml")):
+    for yml_path in sorted(SIMP_DIR.rglob("*.yml")):
         if yml_path.name.startswith("DHGE_v670b_sov_if_"):
             continue
         text = yml_path.read_text(encoding="utf-8-sig")

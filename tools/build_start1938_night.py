@@ -33,6 +33,8 @@ RECEIPT = {"blank": 0, "wait": 1, "obey": 2, "refuse": 3}
 SECOND_CALLS = ("r3", "r4", "r5", "r6")
 RECEIPT_VARS = {*(f"r{n}" for n in range(1, 10)), "f3", "f4", "f5", "f6"}
 DEBT_REASON_ORDERS = 14
+# Not a flag of the game but the rule chosen before the start (common/game_rules/DHGE_s38_game_rules.txt).
+RULE_VAR, RULE = "rule", "DHGE_S38_CALL"
 
 # Window queue: position = index. Windows 20-25 belong to days 3-8; only their order and condition are kept here.
 NIGHT_WINDOWS = {
@@ -301,9 +303,15 @@ def trigger(tree: tuple) -> list:
     raise NightError(f"no trigger for {tree}")
 
 
+def rule_is(option: str) -> tuple:
+    return "has_game_rule", [f"rule = {RULE}", f"option = {option}"]
+
+
 def is_value(name: str, value: str) -> list:
     if value not in VALUES.get(name, ()):
         raise NightError(f"{name} never becomes {value!r}")
+    if name == RULE_VAR:
+        return [rule_is(value.upper())]
     if name in RECEIPT_VARS:
         return [var_check(name, "=", RECEIPT[value])]
     if START[name] == "no" and value == "no":
@@ -439,7 +447,7 @@ def load(source: dict) -> Night:
             for name, value in option["flags"].items():
                 if isinstance(START[name], str):
                     VALUES[name][value] = None
-    # Flags that a hand-written script sets, not a die or an answer.
+    # What a hand-written script or a game rule sets, not a die or an answer.
     for name, values in source.get("set_by_script", {}).items():
         VALUES[name].update(dict.fromkeys(values))
     night = Night({e["id"]: e for e in source["events"]}, source["random"])
@@ -508,10 +516,16 @@ def close(index: int) -> list:
 def closing(night: Night, event: dict, option: dict) -> list:
     """Everything one answer does except opening the next window. The defaults at the deadlines use it too."""
     own = {
-        ".1": [f"set_global_flag = {V}call_missed"], ".14": [f"{V}abort_effect = yes"],
-        ".16": [f"{V}start_m2_effect = yes"],
+        ".1a": [f"set_global_flag = {V}call_missed"], ".1b": [f"{V}history_start_effect = yes"],
+        ".14": [f"{V}abort_effect = yes"], ".16": [f"{V}start_m2_effect = yes"],
     }
-    return close(index_of(event["id"])) + choice_lines(night, event, option) + own.get(event["id"], [])
+    return (close(index_of(event["id"])) + choice_lines(night, event, option)
+            + (own.get(event["id"] + option["key"]) or own.get(event["id"], [])))
+
+
+def ends_night(event: dict, option: dict) -> bool:
+    """The Gestapo came, or the ambassador was in time: the queue is shut for good and nothing follows."""
+    return event["id"] == ".14" or event["id"] + option["key"] == ".1b"
 
 
 def settles(event: dict, option: dict) -> bool:
@@ -542,11 +556,10 @@ def event_block(night: Night, event: dict) -> tuple:
                   f"picture = {PICTURES[event['id']]}", "is_triggered_only = yes", "timeout_days = 2"]
     is_open = var_check("open", "=", index_of(event["id"])) if queued else ""
     for option in event["options"]:
-        if option.get("disabled"):
-            continue
         key = f"{name}.{option['key']}"
         lines: list = [f"name = {night.text(key, option['text'])}"]
-        tooltip = f"custom_effect_tooltip = {night.text(key, option['effects'], '_tt')}"
+        effects_text = option["effects"].replace("\n", "\\n")  # the localisation spells a line end out
+        tooltip = f"custom_effect_tooltip = {night.text(key, effects_text, '_tt')}"
         if not queued:
             lines += [tooltip, ("hidden_effect", [set_var("due", CLOSED), *close(CLOSED)])]
         else:
@@ -556,10 +569,16 @@ def event_block(night: Night, event: dict) -> tuple:
             effects += [f"{V}refresh_effect = yes",
                         f'log = "DHGE_S38_NIGHT chose {key} leak=[?{V}leak] obey=[?{V}obey] credit=[?{V}credit] '
                         f'border=[?{V}border]"']
-            if event["id"] != ".14":
+            if not ends_night(event, option):
                 effects += [f"set_temp_variable = {{ {V}from_option = 1 }}", f"{V}advance_effect = yes"]
-            lines += [("trigger", [is_open, *trigger(when(option["when"]))]), tooltip,
+            gate = trigger(when(option["when"]))
+            if option.get("ai"):
+                # The game rule binds a player only; an AI Germany always takes the history line.
+                gate = [("OR", ["is_ai = yes", ("AND", gate)])]
+            lines += [("trigger", [is_open, *gate]), tooltip,
                       ("hidden_effect", [("if", [("limit", [is_open]), *effects])])]
+            if option.get("ai"):
+                lines.append(("ai_chance", [f"base = {option['ai']}"]))
         body.append(("option", lines))
     if queued:
         body.append(("option", [f"name = {V}ger.late", ("trigger", negate([is_open]))]))
@@ -662,8 +681,17 @@ def advance_step(night: Night, index: int) -> tuple:
     return "if", body + branches(cases)
 
 
+def in_time_by_rule(night: Night) -> tuple:
+    """The rule has answered the first window: the same as its option b, before the window would open."""
+    event = night.events[".1"]
+    option = next(o for o in event["options"] if o["key"] == "b")
+    return "if", [("limit", [f"NOT = {{ has_global_flag = {V}plot_aborted }}", var_check("at", "=", 0),
+                             var_check("open", "=", 0), rule_is("ARRIVED")]),
+                  *closing(night, event, option)]
+
+
 def advance_effect(night: Night) -> tuple:
-    return f"{V}advance_effect", [("if", [
+    return f"{V}advance_effect", [in_time_by_rule(night), ("if", [
         ("limit", [f"NOT = {{ has_global_flag = {V}plot_aborted }}"]),
         *(advance_step(night, n) for n in (*NIGHT_WINDOWS, *WEEK_WINDOWS)),
         # Its last page may close after 7 October, when the conference table already waits.
@@ -740,7 +768,8 @@ def effects_file(night: Night) -> str:
         out.extend([*(f"# {line}" for line in comment), *show([block]), ""])
 
     add(["Opens the next window whose hour has come and whose condition holds. Every step moves the queue by one place",
-         "and none is repeated, so this always ends; a step that opens a window stops all later steps."],
+         "and none is repeated, so this always ends; a step that opens a window stops all later steps.",
+         "The first block: the game rule sent the ambassador in time, so the queue is shut before its first window."],
         advance_effect(night))
     for die in night.dice:
         if die["var"] != "halt":

@@ -961,6 +961,7 @@ def _regrade_structural_hud(
     kill_red: bool = True,
     add_brass_edge: bool = True,
     frame_tints: list[tuple[tuple[float, float, float], tuple[float, float, float]]] | None = None,
+    rim_from_first_frame: bool = False,
 ) -> Image.Image:
     """Re-grade complex shaped HUD sprites (pol_view_bg, topbar, stateview, theater, army bar)
     into Direction A Obsidian-Slate + Brushed Antique Brass while preserving 100% of original
@@ -1011,7 +1012,8 @@ def _regrade_structural_hud(
 
         # Crisp 1px antique-brass accent along the outer opaque silhouette boundary
         if add_brass_edge:
-            op = a >= 200
+            # A frame whose alpha fades through 200 would get a rim line across its middle.
+            op = (src[:, :fw, 3] if rim_from_first_frame else a) >= 200
             eroded = (
                 op
                 & np.roll(op, 1, axis=0)
@@ -1626,6 +1628,7 @@ def generate_hud() -> None:
                 ((15.0, 19.0, 26.0), (144.0, 116.0, 64.0)),   # f0 unselected
                 ((26.0, 33.0, 44.0), (228.0, 192.0, 112.0)),  # f1 selected
             ],
+            rim_from_first_frame=True,
         ),
     )
     ulh_src = np.asarray(_load_src_hud("gfx/interface/unitcontrol/unit_list_header.dds"))

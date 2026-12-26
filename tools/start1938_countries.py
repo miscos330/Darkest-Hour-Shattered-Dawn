@@ -219,7 +219,7 @@ fair_labor_standards_1938 embargo_tier1_moral_ban hatch_poll_tax_debate
 
 # History by September 1938, but their prerequisite was not: marked alone, or their old events would still run.
 MARKED_WITHOUT_PREREQUISITE = {
-    "DHGE_hist_neutral_trade_agreements",  # New Plan of 1934; follows the Berlin Pact or a road Germany did not take
+    "DHGE_hist_neutral_trade_agreements",  # New Plan of 1934; follows the deals of the Foreign Office, a road Germany did not take
     "DHGE_FRA_plan_v_air_recovery",  # March 1938; follows the D.520, first flown on 2 October 1938
     "DHGE_SOV_v220_transpolar_aviation_heroism",  # flights of 1937; follow Smushkevich as air chief, 1939
 }

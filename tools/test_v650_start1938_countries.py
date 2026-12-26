@@ -54,17 +54,17 @@ REVIEWED = {
         GER_Karl_Donitz_CoNavy""",
     "CZE": """DHGE_cze.19 DHGE_cze.20 DHGE_cze.32 DHGE_cze.51 DHGE_cze.52 DHGE_cze.56 DHGE_v250_danube.31
         DHGE_v250_danube.32 DHGE_v290_maj.63 DHGE_v510_pup.12""",
-    "POL": """DHGE_pol_ev.8 DHGE_pol_ev.38 DHGE_pol_ev.46 DHGE_pol_ev.48 DHGE_pol_ev.64 DHGE_pol_ev.70 DHGE_pol_ev.79
+    "POL": """DHGE_s38_ger.807 DHGE_pol_ev.8 DHGE_pol_ev.38 DHGE_pol_ev.46 DHGE_pol_ev.48 DHGE_pol_ev.64 DHGE_pol_ev.70 DHGE_pol_ev.79
         DHGE_pol_ev.80 DHGE_pol_ev.81 DHGE_pol_ev.82 DHGE_pol_ev.83 DHGE_pol_ev.84 DHGE_pol_ev.88 DHGE_pol_ev.89
         DHGE_pol_ev.90 DHGE_pol_ev.91 DHGE_pol_ev.99 DHGE_pol_ev.100 DHGE_pol_ev.101 DHGE_v230_cps.16 DHGE_v230_cps.17
         DHGE_v290_maj.21 DHGE_v290_maj.23 DHGE_v290_maj.63 DHGE_v660c_pol.3 POL_Ignacy_Matuszewski_HoI
         POL_Stanislaw_Kopanski_CoStaff POL_Jozef_Zajac_CoAir POL_August_Zaleski_FM POL_Wladyslaw_Raczkiewicz_Deputy
         POL_Wladyslaw_Sikorski_CoArmy POL_Kazimierz_Sosnkowski_CoArmy""",
-    "ENG": """DHGE_eng_v12.55 DHGE_eng_v12.56 DHGE_eng_v12.57 DHGE_eng_v12.58 DHGE_eng_v12.67 DHGE_eng_v12.71
+    "ENG": """DHGE_s38_ger.806 DHGE_s38_ger.820 DHGE_eng_v12.55 DHGE_eng_v12.56 DHGE_eng_v12.57 DHGE_eng_v12.58 DHGE_eng_v12.67 DHGE_eng_v12.71
         DHGE_eng_v12.78 DHGE_eng_v12.79 DHGE_eng_v12.80 DHGE_eng_v12.115 DHGE_v220_crisis.95 DHGE_v220_fe.14
         DHGE_v290_maj.63 DHGE_v470_council.11 UN_News.1 UN_News.2 UN_UNSC.1 ENG_Kingsley_Wood_AM
         ENG_Lord_John_Gort_CoStaff ENG_Stewart_Menzies_HoI ENG_Lord_Halifax_FM ENG_Anthony_Eden_FM""",
-    "FRA": """DHGE_fra_v12.41 DHGE_fra_v12.47 DHGE_fra_v12.49 DHGE_fra_v12.52 DHGE_fra_v12.54 DHGE_fra_v12.65
+    "FRA": """DHGE_s38_ger.805 DHGE_fra_v12.41 DHGE_fra_v12.47 DHGE_fra_v12.49 DHGE_fra_v12.52 DHGE_fra_v12.54 DHGE_fra_v12.65
         DHGE_fra_v12.66 DHGE_fra_v12.67 DHGE_fra_v12.77 DHGE_fra_v12.81 DHGE_fra_v12.82 DHGE_v220_fe.4 DHGE_v260_cw.39
         DHGE_v260_cw.41 DHGE_v290_maj.63 DHGE_v470_council.11 DHGE_v510_wave2.16 UN_News.1 UN_News.2 UN_UNSC.1
         FRA_Paul_Reynaud_AM""",

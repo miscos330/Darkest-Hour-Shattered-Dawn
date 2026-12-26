@@ -4,15 +4,18 @@ Every start-date condition is worked out for one start on both sides, then what 
 object. Only rewrites that keep the game's behaviour are used. Whatever the tool does not understand stays as text,
 so it turns up as a difference and never disappears.
 
+Three things are compared as the player meets them: a text by what is shown for its key, wherever it is written;
+the places of the focuses of one file as one difference; and the picture each country sees for each equipment type.
+
     python -X utf8 tools/dhge_start_gate.py compare [--old DIR] [--new DIR] [--json OUT] [--approved FILE]
     python -X utf8 tools/dhge_start_gate.py explain FILE [OBJECT] --start 1933
     python -X utf8 tools/dhge_start_gate.py rules
 
 Exit codes: 0 clean, 1 unapproved difference or broken rule, 2 the check could not run.
 
-Not covered: new pictures and sounds that replace nothing are only counted; pictures and texts the game finds under
-names of its own making are known only for the forms names_if_inert and compare_localisation list; a start condition
-that is always met may still show as a line in a tooltip; the release builder's own code is not compared.
+Not covered: new sounds and meshes that replace nothing, and new pictures that v6.4.0 does not name with their full path,
+are only counted; pictures and texts the game finds under names of its own making are known only for the forms names_if_inert and loc_names list; a
+start condition that is always met may still show as a line in a tooltip; the release builder's own code is not compared.
 """
 
 from __future__ import annotations
@@ -581,6 +584,9 @@ class Package:
         self.files = files
         self._folds: dict = {}
         self._rules: dict = {}
+        self._texts: dict[str, list] = {}
+        self._text_rows: dict = {}
+        self._pictures: dict = {}
 
     @classmethod
     def of(cls, *folders: Path) -> Package:
@@ -598,6 +604,11 @@ class Package:
             other.defs, other.start_triggers = self.defs, self.start_triggers
             other._folds = {k: v for k, v in self._folds.items() if k[0] not in changes}
             other._rules = {rule: v for rule, v in self._rules.items() if not any(rel.startswith(rule.folders) for rel in changes)}
+        if not any(map(is_text_file, changes)):
+            other.texts, other._text_rows = self.texts, self._text_rows
+        other._texts = {rel: v for rel, v in self._texts.items() if rel not in changes}
+        if not any(rel.startswith(PICTURE_SOURCES) for rel in changes):
+            other._pictures = self._pictures
         return other
 
     def read(self, rel: str) -> bytes:
@@ -623,6 +634,34 @@ class Package:
         while more := {name for name, used in words.items() if name not in found and used & found}:
             found |= more
         return found
+
+    def texts_of(self, rel: str) -> list[tuple[Slot, str]]:
+        if rel not in self._texts:
+            self._texts[rel] = texts_in(rel, self.read(rel))
+        return self._texts[rel]
+
+    @cached_property
+    def texts(self) -> dict[Slot, list[tuple[str, str]]]:
+        """Language and key -> every (file, text) for it."""
+        found = defaultdict(list)
+        for rel in filter(is_text_file, self.files):
+            for slot, value in self.texts_of(rel):
+                found[slot].append((rel, value))
+        return dict(found)
+
+    @cached_property
+    def named_pictures(self) -> set[str]:
+        """Every picture that a script or an interface file writes with its path."""
+        found = set()
+        for rel in self.files:
+            if in_folders(rel) and Path(rel).suffix in SCRIPTS:
+                found |= {picture_path(hit[1] or hit[2]) for hit in PICTURE_PATH.finditer(decode(self.read(rel)))}
+        return found
+
+    def pictures(self, game: Path | None) -> Pictures:
+        if game not in self._pictures:
+            self._pictures[game] = Pictures.of(self, game)
+        return self._pictures[game]
 
     def holding(self, word: bytes, *folders: str) -> list[str]:
         return [rel for rel in self.under(*folders) if holds(self.files[rel], word)]
@@ -743,10 +782,179 @@ def names_if_inert(rel: str, name: str, node) -> tuple[str, ...] | None:
     return None
 
 
+# ------------------------------------------------------------------------------------------------ focus places
+
+FOCUSES = frozenset(("focus", "shared_focus", "joint_focus"))
+PLACE = frozenset(("x", "y", "relative_position_id", "offset"))  # where a focus stands in its tree, and nothing else
+
+
+def is_place(child) -> bool:
+    return isinstance(child, tuple) and len(child) == 3 and child[0] in PLACE
+
+
+def places(rel: str, node) -> tuple:
+    """What a focus says about its place in the tree."""
+    if (rel.startswith("common/national_focus/") and isinstance(node, tuple) and str(node[0]).lower() in FOCUSES
+            and isinstance(node[2], tuple)):
+        return tuple(filter(is_place, node[2]))
+    return ()
+
+
+def with_places(node, model: tuple):
+    """The same focus at the places of another one, so that what is left are the differences in its content.
+    model: the children of that other focus; a place this focus does not have goes where the other one has it."""
+    left, children = list(filter(is_place, model)), []
+    for child in node[2]:
+        if is_place(child):
+            child = next((w for w in left if w[0] == child[0]), None)
+            if child is None:
+                continue
+            left.remove(child)
+        children.append(child)
+    for child in left:
+        children.insert(model.index(child), child)
+    return node[0], node[1], tuple(children)
+
+
+def same_content(a, b) -> bool:
+    """Two focuses that differ at most in their places."""
+    return with_places(a, ()) == with_places(b, ())
+
+
+def places_text(moved, side: int) -> str:
+    """One line for each focus that moved; first the ones whose parent or offset changed, not only x or y."""
+    def deep(entry):
+        return [c for c in entry[1] if c[0] in ("relative_position_id", "offset")] != [c for c in entry[2] if c[0] in ("relative_position_id", "offset")]
+    return "\n".join(f"{m[0]}: " + " ".join(line.strip() for line in render(m[side])) for m in sorted(moved, key=lambda m: not deep(m)))
+
+
+# ------------------------------------------------------------------------------------------------ equipment pictures
+
+PICTURE_SOURCES = ("interface/", "common/units/equipment/", "common/technologies/", "common/country_tags/", "common/countries/")
+OTHERS = "(all others)"
+PICTURE_PATH = re.compile(r'"([^"\n]+\.(?:dds|tga|png|jpg))"|([^\s"={}]+\.(?:dds|tga|png|jpg))', re.I)
+
+
+def picture_path(rel: str) -> str:
+    """The game does not mind upper case, the kind of slash, or .tga where the file is .dds."""
+    return re.sub(r"[\\/]+", "/", rel).lower().rpartition(".")[0]
+
+
+def sprites_in(nodes) -> list[tuple[str, str]]:
+    """The equipment-sized pictures a .gfx file names: name -> texture, and whatever else the sprite says."""
+    found = []
+    for group in filter(is_block, nodes):
+        for sprite in filter(is_block, group.value):
+            fields = {key_of(c): unquote(c.value) for c in sprite.value if isinstance(c.value, str)}
+            name = fields.get("name", "")
+            if name.startswith("GFX_") and name.endswith("_medium"):
+                texture = re.sub(r"[\\/]+", "/", fields.get("texturefile", "(no texture)"))
+                more = [] if key_of(sprite) == "spritetype" else [key_of(sprite)]
+                more += [" ".join(" ".join(render(raw(c))).split()) for c in sprite.value if key_of(c) not in ("name", "texturefile")]
+                found.append((name, f"{texture} ({'; '.join(more)})" if more else texture))
+    return found
+
+
+@lru_cache(maxsize=None)
+def game_sprites(game: Path) -> dict[str, list[tuple[str, str]]]:
+    files = {p.relative_to(game).as_posix(): p for p in sorted((game / "interface").rglob("*.gfx"))}
+    return {rel: sprites_in(parse(decode(path.read_bytes()))) for rel, path in files.items()}
+
+
+class Pictures(NamedTuple):
+    """Which picture the designer, production and logistics lists show for an equipment type."""
+    sprites: dict[str, set[str]]
+    types: dict[str, dict[str, str]]     # equipment type -> archetype, parent, is_archetype
+    unlocks: dict[str, set[str]]         # equipment type -> technologies
+    parents: dict[str, str]              # technology listed under sub_technologies -> the one that lists it
+    countries: dict[str, str]            # tag -> its graphical_culture_2d
+    known: dict                          # answers of shown()
+
+    @classmethod
+    def of(cls, package: Package, game: Path | None) -> Pictures:
+        sprites, types, unlocks, parents, countries = defaultdict(set), {}, defaultdict(set), {}, {}
+        covered = {rel.lower() for rel in package.files}
+        named = [sprite for rel in package.files if rel.startswith("interface/") and rel.endswith(".gfx")
+                 for sprite in sprites_in(package.nodes(rel))]
+        if game:
+            named += [s for rel, found in game_sprites(game).items() if rel.lower() not in covered for s in found]
+        for name, texture in named:
+            sprites[name].add(texture)
+        for rel in package.under("common/units/equipment"):
+            for group in (n for n in package.nodes(rel) if key_of(n) == "equipments" and is_block(n)):
+                for node in filter(is_block, group.value):
+                    fields = types[node.key] = {key_of(c): unquote(c.value) for c in node.value if isinstance(c.value, str)}
+                    for listed in (c for c in node.value if key_of(c) == "type" and is_block(c)):
+                        fields["type"] = " ".join(unquote(entry.key) for entry in listed.value if entry.key)
+        for rel in package.under("common/technologies"):
+            for group in filter(is_block, package.nodes(rel)):
+                for tech in filter(is_block, group.value):
+                    for listed in filter(is_block, tech.value):
+                        for entry in listed.value if key_of(listed) == "enable_equipments" else ():
+                            unlocks[unquote(entry.key)].add(tech.key)
+                        for entry in listed.value if key_of(listed) == "sub_technologies" else ():
+                            parents.setdefault(unquote(entry.key), tech.key)
+        folder = {rel.lower(): rel for rel in package.under("common/countries")}
+        for rel in package.under("common/country_tags"):
+            for node in package.nodes(rel):
+                if re.fullmatch("[A-Z][A-Z0-9]{2}", node.key or "") and isinstance(node.value, str):
+                    home = folder.get(f"common/{unquote(node.value)}".lower())
+                    culture = (unquote(n.value) for n in (package.nodes(home) if home else ()) if key_of(n) == "graphical_culture_2d")
+                    countries.setdefault(node.key, next(culture, "") or "")
+        return cls(dict(sprites), types, dict(unlocks), parents, countries, {})
+
+    def shown(self, kind: str, tag: str) -> str:
+        slot = kind, tag, self.countries.get(tag, "")
+        if slot not in self.known:
+            self.known[slot] = self.look_up(*slot)
+        return self.known[slot]
+
+    def look_up(self, kind: str, tag: str, culture: str) -> str:
+        """As read from hoi4.exe 1.20.2: the type and its archetype; for each of them, if exactly one technology unlocks it,
+        that technology and the one it is a sub-technology of; then the same for the parent type. Only pictures of
+        technologies are also looked for by culture. A type without a picture keeps the one the list row showed before.
+        For capital ships each name is first tried with _capital."""
+        seen = set()
+        own = self.types.get(kind, {})
+        capital = any("capital_ship" in fields.get("type", "").split() for fields in (own, self.types.get(own.get("archetype"), {})))
+        endings = ("_capital_medium", "_medium") if capital else ("_medium",)
+        while kind in self.types and kind not in seen:
+            seen.add(kind)
+            names = [n for n in (kind, self.types[kind].get("archetype")) if n]
+            techs = [next(iter(t)) for t in (self.unlocks.get(n, ()) for n in names) if len(t) == 1]
+            tries = [(name + end, (tag, "")) for end in endings for name in names]
+            tries += [(name + end, (tag, culture, "")) for tech in techs for name in (tech, self.parents.get(tech)) if name for end in endings]
+            for name, owners in tries:
+                for sprite in (f"GFX_{owner}_{name}" if owner else f"GFX_{name}" for owner in owners):
+                    if sprite in self.sprites:
+                        return " or ".join(sorted(self.sprites[sprite]))
+            kind = self.types[kind].get("parent")
+        return "(none)"
+
+
+def picture_differences(old: Pictures, new: Pictures):
+    """(equipment type, old pictures, new pictures) with the countries that see each of them.
+    A country that is not named sees the same as all others, or nothing changed for it."""
+    for kind, fields in old.types.items():
+        if fields.get("is_archetype") == "yes" or kind not in new.types:  # a type that is gone shows up in the scripts
+            continue
+        before, after = defaultdict(list), defaultdict(list)
+        rest = old.shown(kind, OTHERS), new.shown(kind, OTHERS)
+        for tag in (*sorted(old.countries), OTHERS):
+            a, b = pair = old.shown(kind, tag), new.shown(kind, tag)
+            if a != b and pair != rest or rest[0] != rest[1] and (pair != rest or tag == OTHERS):
+                before[a].append(tag)
+                after[b].append(tag)
+        if before:
+            yield kind, *("\n".join(f"{texture}: {' '.join(seen)}" for texture, seen in sorted(side.items())) for side in (before, after))
+
+
 # ------------------------------------------------------------------------------------------------ comparing
 
+Slot = tuple[str, str]  # language and key of a text
 LOC_LINE = re.compile(r'\s*([^\s:#"]+):\d*\s*(".*)')
 LANGUAGE = re.compile(r"\s*(l_\w+):\s*(#.*)?")
+TEXT_CALLS = re.compile(r"\[[^\]]*\]|\$[^$]*\$")  # what a text takes from scripts or from another text
 
 
 def language(text: str) -> str | None:
@@ -756,17 +964,54 @@ def language(text: str) -> str | None:
     return header and header[1]
 
 
-def localisation(text: str) -> dict[str, str]:
-    found: dict = {}
+def is_text_file(rel: str) -> bool:
+    return rel.startswith("localisation/") and rel.endswith(".yml")
+
+
+def texts_in(rel: str, data: bytes) -> list[tuple[Slot, str]]:
+    """Every text of a file, for the language line above it. A line that cannot be read is a key without a text.
+    Where the game may not read a text, that is said behind it, so that no approval of the file's fault covers it."""
+    text = decode(data)
+    header = language(text)
+    spoken = header or "l_" + rel.split("/")[1]
+    good = header and data.startswith(BOM) and is_utf8(data)
+    found = []
     for line in text.splitlines():
         if not line.strip() or line.lstrip().startswith("#"):
             continue
-        hit = LOC_LINE.fullmatch(line.rstrip())
-        name, value = (hit[1], hit[2]) if hit else (line.strip(), "")
-        while name in found:
-            name += " (again)"
-        found[name] = value
+        if other := LANGUAGE.fullmatch(line):
+            spoken = other[1]
+        elif hit := LOC_LINE.fullmatch(line.rstrip()):
+            fits_name = good and rel.endswith(f"_{spoken}.yml")
+            found.append(((spoken, hit[1]), hit[2] + ("" if fits_name else " (in a file whose BOM, UTF-8, language line or name is wrong)")))
+        else:
+            found.append(((spoken, line.strip()), ""))
     return found
+
+
+@lru_cache(maxsize=None)
+def game_texts(game: Path) -> dict[str, list[tuple[Slot, str]]]:
+    """The game's own texts in the languages of the mod: path in lower case -> its texts."""
+    files = {p.relative_to(game).as_posix(): p for folder in ("english", "simp_chinese")
+             for p in sorted((game / "localisation" / folder).rglob("*.yml"))}
+    return {rel.lower(): texts_in(rel, path.read_bytes()) for rel, path in files.items()}
+
+
+@lru_cache(maxsize=None)
+def game_text_index(game: Path) -> dict[Slot, list[tuple[str, str]]]:
+    found = defaultdict(list)
+    for rel, texts in game_texts(game).items():
+        for slot, value in texts:
+            found[slot].append((rel, value))
+    return dict(found)
+
+
+def shown_text(written: list[tuple[str, str]]) -> str | None:
+    """Files in a replace folder win. If the texts that count do not agree, all of them are named instead of guessing."""
+    counting = [w for w in written if "/replace/" in w[0]] or written
+    if len({value for _rel, value in counting}) > 1:
+        return "\n".join(f"{rel}: {value}" for rel, value in sorted(counting, key=lambda w: w[0]))
+    return counting[0][1] if counting else None
 
 
 def loc_names(key: str) -> set[str]:
@@ -795,6 +1040,11 @@ def render(node, depth=0) -> list[str]:
 
 
 def text_diff(old, new, context=2) -> list[str]:
+    if isinstance(old, str) and isinstance(new, str):  # one line for each name on both sides: old and new in pairs
+        pairs = list(zip(old.splitlines(), new.splitlines()))
+        if len(pairs) == len(old.splitlines()) == len(new.splitlines()) > 1 and all(
+                ": " in a and a.partition(": ")[0] == b.partition(": ")[0] for a, b in pairs):
+            return ["@@ line by line @@", *(sign + line for a, b in pairs if a != b for sign, line in (("-", a), ("+", b)))]
     return list(difflib.unified_diff(render(old), render(new), "v6.4.0", "now", lineterm="", n=context))[2:]
 
 
@@ -871,6 +1121,7 @@ class Comparison:
         self.files = inventory(old, new, released or {})
         self.found: list[Difference] = []
         self.inert: dict[str, int] = {}
+        self.live: list[Names] = []  # for each start the names in everything that is new or changed there
         self.scripts = [rel for rel in (*self.files.changed, *self.files.new)
                         if in_folders(rel) and not rel.startswith("map/") and Path(rel).suffix in SCRIPTS]
         for start in STARTS:
@@ -885,11 +1136,17 @@ class Comparison:
                 self.everywhere(rel, WHOLE, "replaces a file of the base layer", before, after)
             elif game and (game / rel).is_file() and rel.rpartition("/")[0] not in self.replace_paths:
                 self.everywhere(rel, WHOLE, "replaces a file of the game", None, after)
+            elif rel in self.files.pictures and picture_path(rel) in old.named_pictures:
+                self.everywhere(rel, WHOLE, "fills a missing picture", None, after)
         for rel in (*self.files.changed, *self.files.new):
             if rel not in moved:
                 self.compare_file(rel)
         for rel in self.files.removed:
-            self.everywhere(rel, WHOLE, "removed file", "(present)", None)
+            if not is_text_file(rel):  # its texts are looked for in all files
+                self.everywhere(rel, WHOLE, "removed file", "(present)", None)
+        self.compare_texts()
+        for kind, before, after in picture_differences(old.pictures(game), new.pictures(game)):
+            self.everywhere("interface", f"picture of {kind}", "picture", before, after)
 
     def everywhere(self, *difference):
         file, name, kind, old, new = difference
@@ -908,8 +1165,8 @@ class Comparison:
                 self.everywhere(rel, "(BOM, braces, UTF-8)", "form", str(old_form), str(new_form))
             if is_new and rel.startswith("history/countries/"):  # it may stand in for another file of the same country
                 self.everywhere(rel, WHOLE, "new file", None, digest(after))
-        elif rel.startswith("localisation/") and rel.endswith(".yml"):
-            self.compare_localisation(rel, b"" if is_new else self.old.read(rel), after)
+        elif is_text_file(rel):
+            self.check_text_file(rel, b"" if is_new else self.old.read(rel), after)
         elif is_new or rel not in self.old.files:
             self.everywhere(rel, WHOLE, "new file" if is_new else "changed file", None, digest(after))
         else:
@@ -917,7 +1174,7 @@ class Comparison:
             if before.replace(b"\r\n", b"\n") != after.replace(b"\r\n", b"\n"):
                 self.everywhere(rel, WHOLE, "changed file", digest(before), digest(after))
 
-    def compare_localisation(self, rel, before, after):
+    def check_text_file(self, rel, before, after):
         if not after.startswith(BOM):
             self.everywhere(rel, "(BOM)", "localisation", "yes", "no")
         if not is_utf8(after):
@@ -925,17 +1182,53 @@ class Comparison:
         header = language(decode(after))
         if header is None or (rel in self.old.files and header != language(decode(before))):
             self.everywhere(rel, "(language line)", "localisation", language(decode(before)), header)
-        old, new = localisation(decode(before)), localisation(decode(after))
-        fresh = [k for k in new if k not in old]
-        for key in old:
-            if old[key] != new.get(key):
-                self.everywhere(rel, key, "localisation", old[key], new.get(key))
-        for key in fresh:
-            if LANGUAGE.fullmatch(key):
+        elif not rel.endswith(f"_{header}.yml"):  # the game goes by the name
+            self.everywhere(rel, "(file name)", "localisation", None, rel)
+
+    @cached_property
+    def text_rows(self) -> list[tuple]:
+        known = self.new._text_rows
+        if (self.old, self.game) not in known:
+            known[self.old, self.game] = list(self.text_differences())
+        return known[self.old, self.game]
+
+    def compare_texts(self):
+        of_new_names = defaultdict(list)
+        for rel, name, old, new, key in self.text_rows:
+            if key is None:
+                self.everywhere(rel, name, "localisation", old, new)
+            # A text only new scripts name waits like them until something that runs in an old start does.
+            elif any(called(key, live) for live in self.live):
+                of_new_names[rel].append(f"{name}: {new}")
+        for rel, texts in of_new_names.items():
+            self.everywhere(rel, "(texts of new names)", "localisation", None, "\n".join(sorted(texts)))
+
+    def text_differences(self):
+        """By what the player reads: file, name, old and new text, and the key if v6.4.0 did not use it yet.
+        A text belongs to the file that held it in v6.4.0, or to its new one. A file of the mod takes the place of the
+        game's file of the same path: runs of v6.4.0 showed the mod's names from such files."""
+        files = [rel for rel in (*self.files.changed, *self.files.new, *self.files.removed) if is_text_file(rel)]
+        of_game, game_index = (game_texts(self.game), game_text_index(self.game)) if self.game else ({}, {})
+        slots = dict.fromkeys(slot for rel in files for texts in (
+            self.old.texts_of(rel) if rel in self.old.files else (), self.new.texts_of(rel) if rel in self.new.files else (),
+            of_game.get(rel.lower(), ())) for slot, _value in texts)
+        covered = [{rel.lower() for rel in side.files if is_text_file(rel)} for side in (self.old, self.new)]
+        for slot in slots:
+            (spoken, key), own = slot, [side.texts.get(slot, []) for side in (self.old, self.new)]
+            before, after = (texts + [w for w in game_index.get(slot, ()) if w[0] not in taken]
+                             for texts, taken in zip(own, covered))
+            old, new = shown_text(before), shown_text(after)
+            if old == new:
                 continue
+            if own[1] and not own[0]:  # v6.4.0 left it to the game, or to nobody
+                old = None
+            homes = [w[0] for texts in own for w in sorted(texts, key=lambda w: "/replace/" not in w[0])]
+            rel = homes[0] if homes else next(w[0] for w in (*before, *after))
+            name = key if spoken == "l_" + rel.split("/")[1] else f"{key} ({spoken})"
             # The game itself asks for the name of every victory point, and shows none when there is no text.
-            if key.startswith("VICTORY_POINTS_") or any(self.used_before(name, rel) for name in loc_names(key)):
-                self.everywhere(rel, key, "localisation", None, new[key])
+            used = (before or key.startswith("VICTORY_POINTS_") or any(not value for _rel, value in own[1])
+                    or any(self.used_before(n, rel) for n in loc_names(key)))
+            yield rel, name, old, new, None if used else key
 
     def used_before(self, name, rel) -> bool:
         """v6.4.0, or a part of the game it does not replace, already uses this name."""
@@ -955,6 +1248,7 @@ class Comparison:
             dead |= now_dead
         self.found += differences
         self.inert[start] = idle
+        self.live.append(live)
 
     @cached_property
     def new_flags(self) -> set[str]:
@@ -963,11 +1257,14 @@ class Comparison:
         return {f for f in found if re.fullmatch(r"\w+", f) and not self.old.names.has(f)}
 
     def script_pass(self, start, dead):
-        differences, waiting = [], []
+        differences, of_places, waiting, live = [], [], [], Names()
+        for rel in (*self.files.changed, *self.files.new):
+            if rel.startswith(("map/", "common/", "music/", "sound/")) and rel not in self.scripts:
+                live.add(self.new.read(rel))
         for rel in self.scripts:
             before = objects(rel, self.old.folded(rel, start, frozenset())) if rel in self.old.files else {}
             after = objects(rel, self.new.folded(rel, start, dead))
-            fresh = []
+            fresh, moved = [], []
             kind = "interface" if rel.startswith("interface/") else "script"
             for name in (*before, *(n for n in after if n not in before)):
                 if name not in before:
@@ -976,25 +1273,40 @@ class Comparison:
                         waiting.append((Difference(rel, name, kind, start, None, after[name]), keys))
                         fresh.append(name)
                         continue
-                if before.get(name) != after.get(name):
-                    differences.append(Difference(rel, name, kind, start, before.get(name), after.get(name)))
+                was, now = before.get(name), after.get(name)
+                if was is not None and now is not None and places(rel, was) != places(rel, now):
+                    moved.append((name, places(rel, was), places(rel, now)))
+                    now = was if same_content(was, now) else with_places(now, was[2])
+                if was != now:
+                    differences.append(Difference(rel, name, kind, start, was, now))
+            if moved:
+                live.add("\n".join(strings_written(tuple(m[2] for m in moved))).encode("utf-8"))
+                of_places.append(Difference(rel, "(places)", kind, start, places_text(moved, 1), places_text(moved, 2)))
             old_order, new_order = [n for n in before if n in after], [n for n in after if n in before]
             if old_order != new_order:
                 differences.append(Difference(rel, "(order)", kind, start, "\n".join(old_order), "\n".join(new_order)))
-        # A new object that only acts when called stays out until something that does run names it.
-        live = Names()
-        called = differences
-        while called:
-            for difference in called:
+        # A new object that only acts when called stays out until something that does run names it, a text included.
+        running, shown = differences, [new for *_row, new, key in self.text_rows if new and key is None]
+        unseen = [(key, new) for *_row, new, key in self.text_rows if new and key is not None]
+        while running or shown:
+            for difference in running:
                 live.add("\n".join(strings_written(difference.new)).encode("utf-8"))
-            called = [d for d, keys in waiting if any(live.has(k, anything) for k in keys)]
-            waiting = [w for w in waiting if w[0] not in called]
-            differences = differences + called
-        return differences, len(waiting), live
+            live.add("\n".join(call for text in shown for call in TEXT_CALLS.findall(text)).encode("utf-8"))
+            running = [d for d, keys in waiting if any(live.has(k, anything) for k in keys)]
+            waiting = [w for w in waiting if w[0] not in running]
+            differences = differences + running
+            seen = [(key, new) for key, new in unseen if called(key, live)]
+            unseen, shown = [t for t in unseen if t not in seen], [new for _key, new in seen]
+        return differences + of_places, len(waiting), live
 
 
 def anything(_part: bytes) -> bool:
     return True
+
+
+def called(key: str, live: Names) -> bool:
+    """Whether one of these names calls the text."""
+    return any(live.has(n, anything) for n in loc_names(key))
 
 
 @lru_cache(maxsize=None)
@@ -1526,7 +1838,7 @@ def compare_command(args) -> int:
         print(f"  {row['file']} | {row['object']} | {row['kind']} | {'/'.join(row['starts'])}")
         print("\n".join("      " + line for line in row["diff"][:args.lines]))
         if len(row["diff"]) > args.lines:
-            print(f"      ... {len(row['diff']) - args.lines} more lines")
+            print(f"      ... {len(row['diff']) - args.lines} more lines (all of them with --json or a larger --lines)")
     for entry in stale:
         print(f"\nAPPROVAL FITS NOTHING: {entry['file']} | {entry['object']} | {'/'.join(entry['starts'])}")
     for line in broken:
@@ -1548,6 +1860,10 @@ def explain_command(args) -> int:
     if rel not in new.files and rel not in old.files:
         raise CannotRun(f"{rel} is in neither tree")
     sides = [objects(rel, p.folded(rel, args.start, frozenset())) if rel in p.files else {} for p in (old, new)]
+    moved = [(n, *(places(rel, side[n]) for side in sides)) for n in sides[0] if n in sides[1]]
+    if args.object == "(places)" and (moved := [m for m in moved if m[1] != m[2]]):
+        print("\n".join(text_diff(places_text(moved, 1), places_text(moved, 2))))
+        return 0
     names = [n for n in dict.fromkeys((*sides[0], *sides[1])) if args.object in n]
     if not names:
         raise CannotRun(f"no object {args.object!r} in {rel}")

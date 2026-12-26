@@ -273,6 +273,19 @@ class V660DScienceTests(unittest.TestCase):
                 errs = style_linter.style_violations(v, kind)
                 self.assertEqual(errs, [], f'{zh_p.name} {k} ({kind}): {errs} -> {v!r}')
 
+    def test_every_mission_token_in_scripts_is_synchronized(self):
+        used = {}
+        for folder in ('common', 'events'):
+            for path in (MOD / folder).rglob('*.txt'):
+                text = re.sub(r'#.*', '', path.read_text(encoding='utf-8-sig', errors='replace'))
+                for tok in re.findall(r'\bdays_mission_timeout@(\w+)', text):
+                    used.setdefault(tok, path.name)
+        known = set()
+        for path in (MOD / 'common/synchronized_dynamic_tokens').glob('*.txt'):
+            known |= set(re.sub(r'#.*', '', path.read_text(encoding='utf-8-sig')).split())
+        self.assertIn('DHGE_crisis_stage_timer', used)
+        self.assertEqual({k: v for k, v in used.items() if k not in known}, {})
+
     def test_texticons_and_mission_sync_tokens(self):
         gfx_path = MOD / 'interface/DHGE_v660d_texticons.gfx'
         self.assertTrue(gfx_path.is_file(), f'Missing {gfx_path}')

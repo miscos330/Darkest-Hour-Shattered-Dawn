@@ -60,7 +60,7 @@ CONTINENT_NAMES = {
 
 # Explicit capital overrides for zero-core tags with broken/placeholder history capitals
 # Chinese names for tags that have no country name in any simp_chinese file.
-CN_NAME_FALLBACK: dict[str, str] = {"PRY": "也门人民民主共和国"}
+CN_NAME_FALLBACK: dict[str, str] = {"PRY": "也门民主人民共和国"}
 
 ZERO_CORE_CAP_OVERRIDES: dict[str, int] = {
     "FWI": 694,  # Guadeloupe (history/countries had placeholder 310 Cayenne)
@@ -991,13 +991,13 @@ def sanitize_loc(val: str) -> str:
 
 
 def load_base_loc(lang: str) -> dict[str, str]:
-    """Load base TAG:0 names from standalone + mod localisation trees."""
+    """TAG names from mod/, then from the built package, which still holds the names of the last build."""
     out: dict[str, str] = {}
     key_re = re.compile(r'^\s*([A-Z0-9]{3})(?:_(?:authoritarian|democratic|fascist|communist|socialist|neutrality))?:\d*\s*"((?:[^"\\]|\\.)*)"')
-    roots = [SA / "localisation" / lang, MOD / "localisation" / lang]
-    for root in roots:
+    for root in (MOD / "localisation" / lang, SA / "localisation" / lang):
         if not root.is_dir():
             continue
+        named = set(out)
         files = sorted(root.rglob("*.yml"))
         # Prefer countries_l_* first, then everything else
         files.sort(key=lambda p: (0 if "countries" in p.name.lower() else 1, p.name.lower()))
@@ -1011,7 +1011,7 @@ def load_base_loc(lang: str) -> dict[str, str]:
                 if not m:
                     continue
                 tag, val = m.group(1), m.group(2)
-                if not val or "$" in val or "[" in val:
+                if tag in named or not val or "$" in val or "[" in val:
                     continue
                 if tag not in out or ("_" not in ln.split(":", 1)[0].strip() and "DHGE" in fp.name):
                     out[tag] = sanitize_loc(val)

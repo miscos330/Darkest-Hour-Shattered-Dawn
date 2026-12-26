@@ -79,7 +79,7 @@ class ScannerFixtures(unittest.TestCase):
 
     def test_latin_in_chinese(self):
         self.assertTrue(latin_in_chinese("扶植People's Democratic Republic of Yemen"))
-        self.assertFalse(latin_in_chinese("扶植也门人民民主共和国，政体与[ROOT.GetNameDef]相同。§Y3§!"))
+        self.assertFalse(latin_in_chinese("扶植也门民主人民共和国，政体与[ROOT.GetNameDef]相同。§Y3§!"))
 
     def test_doubled_word(self):
         self.assertTrue(doubled_word("The The Long Telegram arrives"))
@@ -139,11 +139,11 @@ class LivePuppets(unittest.TestCase):
     def test_no_english_names_in_chinese_puppet_text(self):
         zh = read_loc(ZH / "DHGE_v410_global_puppets_l_simp_chinese.yml")
         self.assertEqual([k for k, v in zh.items() if latin_in_chinese(v)], [])
-        self.assertEqual(zh["DHGE_v410_univ_rel_PRY"], "扶植也门人民民主共和国")
+        self.assertEqual(zh["DHGE_v410_univ_rel_PRY"], "扶植也门民主人民共和国")
 
     def test_generator_carries_the_same_fixes(self):
         src = (ROOT / "tools" / "generate_global_puppets.py").read_text(encoding="utf-8")
-        self.assertIn('CN_NAME_FALLBACK: dict[str, str] = {"PRY": "也门人民民主共和国"}', src)
+        self.assertIn('CN_NAME_FALLBACK: dict[str, str] = {"PRY": "也门民主人民共和国"}', src)
         self.assertIn("CN_NAME_FALLBACK.get(tag, en_nm)", src)
         zh = read_loc(ZH / "DHGE_v410_global_puppets_l_simp_chinese.yml")
         for key in ("DHGE_v410_universal_puppets_cat", "DHGE_v410_universal_puppets_cat_desc",

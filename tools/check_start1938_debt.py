@@ -86,7 +86,7 @@ HANDOVER: dict[tuple[str, str], tuple[int, str]] = {
 # Object that calls DHGE_s38_debt_return_effect, as "file:name" -> why it may.
 RETURN_CALLERS: dict[str, str] = {
     "common/scripted_effects/DHGE_s38_state_effects.txt:DHGE_s38_abort_effect":
-        "the plot was called off: Hitler, the old tree and the old debt system stay",
+        "the plot was called off, or a player chose the history line: Hitler, the old tree and the old debt system stay",
 }
 
 # Number for DHGE_s38_debt_reason -> (what it stands for, changes the design book allows).

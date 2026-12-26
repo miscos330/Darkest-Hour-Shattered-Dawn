@@ -133,6 +133,7 @@
 | `Suiyan_Campaign` | global_flag | DH 绥远战役已发生旗标（v6.5.0 晚于战役的开局由台账预设，避免重演） | `common/decisions/MEN_decisions.txt:105,128` | 已启用（v6.5.0） |
 | `GER_flag_Reichstag_Fire` | country_flag | DH 国会纵火案已发生旗标（v6.5.0 晚于事件的开局由台账预设，避免重演） | `events/GER_events.txt:495,540` | 已启用（v6.5.0） |
 | `ITA_Won_Against_Ethiopia` | global_flag | DH 意大利已征服埃塞俄比亚旗标（1938 开局由台账预设，避免重演战争） | `common/scripted_effects/DHGE_s38_ledger_effects.txt` | 离线检查通过，未实机 |
+| `End_of_Czechoslovakia` | global_flag | DH 捷克斯洛伐克灭亡旗标（1938 历史线由定日事件 `DHGE_s38_ger.823` 在 1939-03-15 替 AI 德国设，代替决议 `GER_End_of_Czechoslovakia`） | `common/decisions/GER_decisions.txt`、`events/DHGE_s38_history.txt` | 离线检查通过，未实机 |
 | `CHI_Sino_Japanese_War` | global_flag | DH 全面抗战已爆发旗标（1938 开局由台账预设，避免重演卢沟桥） | `common/scripted_effects/DHGE_s38_ledger_effects.txt` | 离线检查通过，未实机 |
 | `CHI_NAP_with_Soviets` | country_flag | DH 中苏互不侵犯条约已签旗标（1938 开局由台账预设） | `common/scripted_effects/DHGE_s38_ledger_effects.txt` | 离线检查通过，未实机 |
 | `Allows_Socialists_Ministers` | country_flag | DH 社会主义阁员许可旗标（1938 开局共和国保留，国民军建国时清除） | `common/scripted_effects/DHGE_s38_spain_effects.txt` | 离线检查通过，未实机 |

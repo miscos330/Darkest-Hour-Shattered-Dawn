@@ -1,0 +1,122 @@
+# The history line of the 1938 start: the ambassador was in time, Munich meets, no plot. Scope of every effect here: GER.
+
+# The only place that sets DHGE_s38_call_arrived. Called at the start for an AI Germany and from the first window (or the
+# game rule) for a player; .900 and .909 call it for a player who left Germany to the AI before he answered. The dated
+# events check at their hour who governs; .822 is booked by GER_Czechoslovakia.10.
+DHGE_s38_history_start_effect = {
+	if = {
+		limit = {
+			original_tag = GER
+			is_Nazi_Germany = yes
+			DHGE_start_1938 = yes
+			NOT = { has_global_flag = DHGE_s38_call_missed }
+			NOT = { has_global_flag = DHGE_s38_call_arrived }
+		}
+		set_global_flag = DHGE_s38_call_arrived
+		# The border quarrel of Teschen would hand state 72 over a second time, perhaps before Munich.
+		set_global_flag = DHGE_v520_zaolzie_fired
+		# Stop the clock of the night, where it runs: for a player, or a player who left Germany to the AI before he answered.
+		# This also opens the old debt system again.
+		if = {
+			limit = {
+				OR = {
+					is_ai = no
+					has_variable = DHGE_s38_due
+				}
+			}
+			DHGE_s38_abort_effect = yes
+		}
+		if = {
+			limit = { is_ai = no }
+			country_event = { id = DHGE_s38_ger.801 hours = 1 }
+			country_event = { id = DHGE_s38_ger.803 days = 5 }
+			log = "DHGE_S38_HIST step=start ai=no date=[GetDateText]"
+		}
+		else = {
+			log = "DHGE_S38_HIST step=start ai=yes date=[GetDateText]"
+		}
+		if = {
+			limit = { is_historical_focus_on = yes }
+			log = "DHGE_S38_HIST step=mode historical=yes"
+		}
+		else = {
+			log = "DHGE_S38_HIST step=mode historical=no"
+		}
+		DHGE_s38_history_ger_state_effect = yes
+		country_event = { id = DHGE_s38_ger.821 hours = 42 }
+		country_event = { id = DHGE_s38_ger.823 days = 168 }
+		country_event = { id = DHGE_s38_ger.824 days = 295 }
+		country_event = { id = DHGE_s38_ger.825 days = 329 }
+		country_event = { id = DHGE_s38_ger.826 days = 342 }
+		country_event = { id = DHGE_s38_ger.827 days = 354 }
+		country_event = { id = DHGE_s38_ger.828 days = 590 }
+	}
+}
+
+# The crisis over Danzig was ready for its ultimatum before August 1939: .836, which runs since the crisis began, opens it then.
+DHGE_s38_history_hold_danzig_effect = {
+	set_global_flag = DHGE_s38_hist_danzig_held
+}
+
+# What the focuses marked as done on the first day would have left behind: unlock_national_focus gives no reward.
+# The 8 points of debt of the Goering focus are already in the 72 of the start.
+DHGE_s38_history_ger_state_effect = {
+	if = {
+		limit = {
+			original_tag = GER
+			DHGE_s38_history_line = yes
+			NOT = { has_country_flag = DHGE_s38_ger_state_given }
+		}
+		set_country_flag = DHGE_s38_ger_state_given
+		# DHGE_hist_organisation_todt
+		if = {
+			limit = { NOT = { has_idea = DHGE_hist_org_todt } }
+			add_ideas = DHGE_hist_org_todt
+		}
+		# DHGE_hist_goring_four_year_command
+		if = {
+			limit = { NOT = { has_idea = DHGE_ger_goring_autarky_drive } }
+			add_ideas = DHGE_ger_goring_autarky_drive
+		}
+		# DHGE_hist_neutral_trade_agreements
+		if = {
+			limit = { NOT = { has_idea = DHGE_hist_neutral_ore } }
+			add_ideas = DHGE_hist_neutral_ore
+		}
+		# DHGE_hist_stosstruppen_doctrine
+		if = {
+			limit = { NOT = { has_idea = DHGE_hist_stosstruppen } }
+			add_ideas = DHGE_hist_stosstruppen
+		}
+		# GER_Coal_Liquefaction
+		if = {
+			limit = { owns_state = 62 }
+			62 = {
+				add_extra_state_shared_building_slots = 2
+				add_building_construction = {
+					type = synthetic_refinery
+					level = 2
+					instant_build = yes
+				}
+			}
+		}
+		modify_building_resources = {
+			building = synthetic_refinery
+			resource = oil
+			amount = 1
+		}
+		# GER_Luftwaffe and GER_Fallschirmtruppen: without the flag these three can never be appointed
+		GER_Albert_Kesselring = { set_character_flag = corps_commander_unlocked }
+		GER_Kurt_Student = { set_character_flag = corps_commander_unlocked }
+		GER_Eugen_Meindl = { set_character_flag = corps_commander_unlocked }
+		# GER_Walk_in_the_Backyard gave this for 1825 days in March 1936; 890 are left.
+		if = {
+			limit = { is_ai = yes }
+			add_timed_idea = {
+				idea = GER_AI_Equipment_Bonus
+				days = 890
+			}
+		}
+		log = "DHGE_S38_HIST step=ger_state date=[GetDateText]"
+	}
+}

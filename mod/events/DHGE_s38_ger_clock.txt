@@ -4,7 +4,8 @@ add_namespace = DHGE_s38_ger
 # first .901 are booked by the night events. A tick only raises DHGE_s38_due and lets the queue move; the deadlines
 # (.900 .909 .917 .919) also decide what was left open. Nothing here waits for a window.
 
-# 28 September 11:00. No answer in Rome: the call is missed all the same.
+# 28 September 11:00. An open first window waits for its answer until .909, because the player chooses the line of the game
+# there. Only if the game rule has left him nothing to choose, the call is missed now.
 # If the opening is still on screen (the game was started from the keyboard, or no click reached it), it ends here and the
 # first window comes now. Its answer settles the call, at the latest .909 does. The flag puts a line on that window: the
 # player has not seen that the clock runs, and nothing in the script can stop it for him.
@@ -13,6 +14,11 @@ country_event = {
 	hidden = yes
 	is_triggered_only = yes
 	immediate = {
+		# Germany was picked and then left to the AI: it always takes the history line. The effect does nothing twice.
+		if = {
+			limit = { is_ai = yes }
+			DHGE_s38_history_start_effect = yes
+		}
 		if = {
 			limit = { has_country_flag = DHGE_s38_cg_on }
 			set_country_flag = DHGE_s38_cg_late
@@ -20,6 +26,7 @@ country_event = {
 		}
 		else_if = {
 			limit = {
+				has_game_rule = { rule = DHGE_S38_CALL option = MISSED }
 				NOT = { has_global_flag = DHGE_s38_call_missed }
 				NOT = { has_global_flag = DHGE_s38_call_arrived }
 			}
@@ -134,6 +141,10 @@ country_event = {
 	trigger = { NOT = { has_global_flag = DHGE_s38_plot_aborted } }
 	immediate = {
 		if = {
+			limit = { is_ai = yes }
+			DHGE_s38_history_start_effect = yes
+		}
+		if = {
 			limit = {
 				check_variable = { DHGE_s38_at < 11 }
 				check_variable = { DHGE_s38_open < 11 }
@@ -214,20 +225,24 @@ country_event = {
 	}
 }
 
-# 30 September 6:00, the border. An aborted plot has the war too, and its last page at once.
+# 30 September 6:00, the border. An aborted plot has the war too, and its last page at once. The history line stops the
+# clock with the same flag, but it has neither: its Munich is an event of its own.
 country_event = {
 	id = DHGE_s38_ger.919
 	hidden = yes
 	is_triggered_only = yes
 	immediate = {
-		DHGE_s38_border_effect = yes
 		if = {
-			limit = { has_global_flag = DHGE_s38_plot_aborted }
-			country_event = { id = DHGE_s38_ger.90 }
-		}
-		else = {
-			set_temp_variable = { DHGE_s38_due_new = 18 }
-			DHGE_s38_raise_due_effect = yes
+			limit = { NOT = { DHGE_s38_history_line = yes } }
+			DHGE_s38_border_effect = yes
+			if = {
+				limit = { has_global_flag = DHGE_s38_plot_aborted }
+				country_event = { id = DHGE_s38_ger.90 }
+			}
+			else = {
+				set_temp_variable = { DHGE_s38_due_new = 18 }
+				DHGE_s38_raise_due_effect = yes
+			}
 		}
 	}
 }

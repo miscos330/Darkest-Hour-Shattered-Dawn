@@ -71,11 +71,18 @@ class TestWarOverPoland(unittest.TestCase):
                 self.assertEqual(got.count("add_to_faction"), 1)
 
     def test_a_human_poland_decides_on_zaolzie(self):
+        """On the history line Warsaw is asked before Prague, a player there only when its focus raised its hand."""
         event = node_of(tree(MOD, GER), "GER_Czechoslovakia.10")
-        for start, human, given in ((S38, True, False), (S38, False, True), (S33, True, True)):
-            with self.subTest(start=start, human=human):
-                got = words(Country("GER", start, False, {("is_ai", "=", "no"): human}).effects(get_nodes(event.value, "option")))
+        for start, human, waiting, given, asked in (
+                (S38, True, False, False, False), (S38, True, True, False, True), (S38, False, False, False, True),
+                (S33, True, False, True, False), (S33, False, False, True, False)):
+            with self.subTest(start=start, human=human, waiting=waiting):
+                facts = {("is_ai", "=", "no"): human, ("is_ai", "=", "yes"): not human, ("exists", "=", "yes"): True,
+                         ("owns_state", "=", "72"): True}
+                berlin = Country("GER", start, False, facts, {ZAOLZIE_WAITING: waiting})
+                got = words(berlin.effects(get_nodes(event.value, "option")))
                 self.assertEqual("GER_Czechoslovakia.12" in got, given)
+                self.assertEqual("DHGE_s38_ger.807" in got, asked)
 
 
 class TestFocusesOf1939(unittest.TestCase):
@@ -121,7 +128,7 @@ class TestFocusesOf1939(unittest.TestCase):
             with self.subTest(start=start, sudeten=sudeten, teschen=teschen):
                 facts = {("exists", "=", "yes"): True, ("owns_state", "=", "69"): sudeten, ("owns_state", "=", "72"): teschen}
                 got = words(Country("POL", start, False, facts).effects(body))
-                self.assertEqual("DHGE_pol_ev.64" in got, asked)
+                self.assertEqual(("DHGE_s38_ger.807" if start == S38 else "DHGE_pol_ev.64") in got, asked)
                 self.assertEqual("add_political_power" in got, not asked)
                 self.assertEqual(ZAOLZIE_WAITING in got, not asked)
 

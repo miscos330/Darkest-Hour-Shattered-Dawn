@@ -1,0 +1,667 @@
+add_namespace = DHGE_s38_ger
+
+# The dated steps of the 1938 history line, all hidden, scope GER. Booked by DHGE_s38_history_start_effect, .822 by
+# GER_Czechoslovakia.10. Every event asks again at its hour whether the step is still open and logs one line:
+# "DHGE_S38_HIST step=<name>" when it acted, with skip=<why> or wait=<why> when it did not.
+# .821 and .822 serve a player Germany too; .823 to .828 stand in for the AI only, a player takes his own decisions.
+# .832 (scope POL or ENG), .833 (FRA), .834 (POL) and .835 (ITA) hold back a window until its day, or drop one that has been
+# told already. .836 lets the crisis over Danzig go on in August.
+
+# 30 September 1938. In place of the decision GER_Demand_Sudetenland, which this start hides.
+country_event = {
+	id = DHGE_s38_ger.821
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				OR = {
+					NOT = { DHGE_s38_history_line = yes }
+					NOT = { is_Nazi_Germany = yes }
+				}
+			}
+			log = "DHGE_S38_HIST step=ultimatum skip=gate date=[GetDateText]"
+		}
+		else_if = {
+			limit = {
+				OR = {
+					has_global_flag = Sudetenland_Ceded_to_Germany
+					has_global_flag = CZE_Refused_Sudetenland
+					has_war_with = CZE
+					NOT = { country_exists = CZE }
+					CZE = { is_subject = yes }
+					NOT = { CZE = { owns_state = 69 } }
+				}
+			}
+			log = "DHGE_S38_HIST step=ultimatum skip=settled date=[GetDateText]"
+		}
+		else = {
+			ENG = { country_event = { id = GER_Czechoslovakia.1 } }
+			add_named_threat = {
+				threat = 5
+				name = threat_Sudetenland_Ultimatum
+			}
+			log = "DHGE_S38_HIST step=ultimatum date=[GetDateText]"
+		}
+	}
+}
+
+# 33 days after Munich, 2 November 1938: the First Vienna Award. The decision of that name is closed to this start.
+# The states move here and only here; .804 tells it to a player in Budapest or Prague, .813 to the world.
+country_event = {
+	id = DHGE_s38_ger.822
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				OR = {
+					NOT = { DHGE_s38_history_line = yes }
+					NOT = { is_Nazi_Germany = yes }
+				}
+			}
+			log = "DHGE_S38_HIST step=vienna skip=gate date=[GetDateText]"
+		}
+		else_if = {
+			limit = {
+				OR = {
+					NOT = { country_exists = CZE }
+					NOT = { country_exists = HUN }
+					HUN = { is_subject = yes }
+					HUN = { has_war_with = CZE }
+				}
+			}
+			log = "DHGE_S38_HIST step=vienna skip=no_talks date=[GetDateText]"
+		}
+		else_if = {
+			limit = {
+				NOT = { CZE = { owns_state = 664 } }
+			}
+			log = "DHGE_S38_HIST step=vienna skip=settled date=[GetDateText]"
+		}
+		else = {
+			HUN = { transfer_state = 664 }
+			if = {
+				limit = { CZE = { owns_state = 1106 } }
+				HUN = { transfer_state = 1106 }
+				log = "DHGE_S38_HIST step=vienna s1106=yes date=[GetDateText]"
+			}
+			else = {
+				log = "DHGE_S38_HIST step=vienna s1106=no date=[GetDateText]"
+			}
+			HUN = {
+				add_opinion_modifier = {
+					target = GER
+					modifier = GER_first_vienna_award_GER
+				}
+				if = {
+					limit = { is_ai = no }
+					country_event = { id = DHGE_s38_ger.804 }
+				}
+			}
+			CZE = {
+				if = {
+					limit = { is_ai = no }
+					country_event = { id = DHGE_s38_ger.804 }
+				}
+			}
+			news_event = {
+				id = DHGE_s38_ger.813
+				hours = 6
+			}
+			news_event = {
+				id = DHGE_s38_ger.814
+				days = 3
+			}
+		}
+	}
+}
+
+# 15 March 1939: the end of Czechoslovakia, without the 75 political power of the decision. State 664 may still be Czech:
+# GER_Czechoslovakia.15 deals with it. GER_Heim_ins_Reich_Selected stays unset, or it would hold up Memel for 40 days.
+country_event = {
+	id = DHGE_s38_ger.823
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				OR = {
+					NOT = { DHGE_s38_history_line = yes }
+					NOT = { is_Nazi_Germany = yes }
+					is_ai = no
+					has_country_flag = DHGE_ai_override
+				}
+			}
+			log = "DHGE_S38_HIST step=prague skip=gate date=[GetDateText]"
+		}
+		else_if = {
+			limit = {
+				OR = {
+					has_global_flag = End_of_Czechoslovakia
+					NOT = { country_exists = CZE }
+				}
+			}
+			log = "DHGE_S38_HIST step=prague skip=settled date=[GetDateText]"
+		}
+		else_if = {
+			limit = {
+				OR = {
+					has_war_with = CZE
+					CZE = { is_subject = yes }
+					NOT = { owns_state = 69 }
+				}
+			}
+			log = "DHGE_S38_HIST step=prague skip=no_munich date=[GetDateText]"
+		}
+		else = {
+			set_global_flag = End_of_Czechoslovakia
+			CZE = { country_event = { id = GER_Czechoslovakia.13 } }
+			add_named_threat = {
+				threat = 10
+				name = threat_End_of_Czechoslovakia
+			}
+			ENG = { mark_focus_tree_layout_dirty = yes }
+			log = "DHGE_S38_HIST step=prague date=[GetDateText]"
+		}
+	}
+}
+
+# 20 July 1939. Danzig, the north, the Danube, the west and the east all wait for this focus.
+country_event = {
+	id = DHGE_s38_ger.824
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				OR = {
+					NOT = { DHGE_s38_history_line = yes }
+					NOT = { is_Nazi_Germany = yes }
+					is_ai = no
+					has_country_flag = DHGE_ai_override
+				}
+			}
+			log = "DHGE_S38_HIST step=versailles skip=gate date=[GetDateText]"
+		}
+		else_if = {
+			limit = {
+				has_completed_focus = GER_End_of_Versailles
+			}
+			log = "DHGE_S38_HIST step=versailles skip=done date=[GetDateText]"
+		}
+		else_if = {
+			limit = {
+				focus_progress = {
+					focus = GER_End_of_Versailles
+					progress > 0
+				}
+			}
+			log = "DHGE_S38_HIST step=versailles skip=running date=[GetDateText]"
+		}
+		else = {
+			complete_national_focus = GER_End_of_Versailles
+			log = "DHGE_S38_HIST step=versailles date=[GetDateText]"
+		}
+	}
+}
+
+# 23 August 1939: the pact. After the focus the talks need 17 days; if they may still be on, this looks again when they
+# must be over, so that Moscow does not sign twice.
+country_event = {
+	id = DHGE_s38_ger.825
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				OR = {
+					NOT = { DHGE_s38_history_line = yes }
+					NOT = { is_Nazi_Germany = yes }
+					is_ai = no
+					has_country_flag = DHGE_ai_override
+				}
+			}
+			log = "DHGE_S38_HIST step=pact skip=gate date=[GetDateText]"
+		}
+		else_if = {
+			limit = {
+				has_global_flag = Molotov_Ribbentrop_Signed
+			}
+			log = "DHGE_S38_HIST step=pact skip=done date=[GetDateText]"
+		}
+		else_if = {
+			limit = {
+				OR = {
+					NOT = { country_exists = SOV }
+					has_war_with = SOV
+					SOV = {
+						OR = {
+							is_ai = no
+							NOT = { has_government = communist }
+						}
+					}
+				}
+			}
+			log = "DHGE_S38_HIST step=pact skip=moscow date=[GetDateText]"
+		}
+		else_if = {
+			limit = {
+				has_completed_focus = GER_Soviet_Pact
+				NOT = { has_country_flag = DHGE_s38_hist_pact_waited }
+			}
+			set_country_flag = DHGE_s38_hist_pact_waited
+			country_event = { id = DHGE_s38_ger.825 days = 18 }
+			log = "DHGE_S38_HIST step=pact wait=talks date=[GetDateText]"
+		}
+		else = {
+			SOV = { country_event = { id = GER_Molotov_Ribbentrop.4 } }
+			log = "DHGE_S38_HIST step=pact date=[GetDateText]"
+		}
+	}
+}
+
+# 5 September 1939: Danzig or war. While the decision runs, or its answer from Warsaw may still be on the way, this looks
+# again later: a second demand would be a second declaration of war. The decision fires once, so the waiting ends.
+country_event = {
+	id = DHGE_s38_ger.826
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				OR = {
+					NOT = { DHGE_s38_history_line = yes }
+					NOT = { is_Nazi_Germany = yes }
+					is_ai = no
+					has_country_flag = DHGE_ai_override
+				}
+			}
+			log = "DHGE_S38_HIST step=danzig skip=gate date=[GetDateText]"
+		}
+		else_if = {
+			limit = {
+				OR = {
+					has_global_flag = Invasion_of_Poland
+					has_war_with = POL
+				}
+			}
+			log = "DHGE_S38_HIST step=danzig skip=war date=[GetDateText]"
+		}
+		else_if = {
+			limit = {
+				OR = {
+					NOT = { country_exists = POL }
+					POL = { is_subject = yes }
+					NOT = { 798 = { is_controlled_by = POL } }
+				}
+			}
+			log = "DHGE_S38_HIST step=danzig skip=settled date=[GetDateText]"
+		}
+		else_if = {
+			limit = {
+				has_decision = GER_Danzig_or_War
+			}
+			country_event = { id = DHGE_s38_ger.826 days = 11 }
+			log = "DHGE_S38_HIST step=danzig wait=decision date=[GetDateText]"
+		}
+		else_if = {
+			limit = {
+				has_completed_focus = GER_End_of_Versailles
+				NOT = { has_country_flag = DHGE_s38_hist_danzig_waited }
+			}
+			set_country_flag = DHGE_s38_hist_danzig_waited
+			if = {
+				limit = { POL = { is_ai = no } }
+				# A window left open answers itself after 13 days.
+				country_event = { id = DHGE_s38_ger.826 days = 15 }
+			}
+			else = {
+				country_event = { id = DHGE_s38_ger.826 days = 2 }
+			}
+			log = "DHGE_S38_HIST step=danzig wait=answer date=[GetDateText]"
+		}
+		else = {
+			if = {
+				limit = { NOT = { has_completed_focus = GER_End_of_Versailles } }
+				complete_national_focus = GER_End_of_Versailles
+			}
+			add_named_threat = {
+				threat = 20
+				name = threat_Danzig_or_War
+			}
+			POL = { country_event = { id = GER_Danzig_or_War.1 } }
+			log = "DHGE_S38_HIST step=danzig date=[GetDateText]"
+		}
+	}
+}
+
+# 17 September 1939: the Red Army enters Poland. The event has a trigger of its own and comes by itself, but the engine
+# looks for it so rarely that Poland was often gone first.
+country_event = {
+	id = DHGE_s38_ger.827
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				OR = {
+					NOT = { DHGE_s38_history_line = yes }
+					NOT = { is_Nazi_Germany = yes }
+					is_ai = no
+					has_country_flag = DHGE_ai_override
+				}
+			}
+			log = "DHGE_S38_HIST step=soviet_poland skip=gate date=[GetDateText]"
+		}
+		else_if = {
+			limit = {
+				NOT = { has_global_flag = Molotov_Ribbentrop_Signed }
+			}
+			log = "DHGE_S38_HIST step=soviet_poland skip=no_pact date=[GetDateText]"
+		}
+		else_if = {
+			limit = {
+				OR = {
+					NOT = { country_exists = SOV }
+					SOV = { is_ai = no }
+					NOT = { country_exists = POL }
+					POL = {
+						OR = {
+							has_capitulated = yes
+							has_war_with = SOV
+						}
+					}
+				}
+			}
+			log = "DHGE_S38_HIST step=soviet_poland skip=settled date=[GetDateText]"
+		}
+		# .826 may still be waiting for Warsaw. Not close to 15 October: DHGE_p2_west_window ends a Soviet war that late.
+		else_if = {
+			limit = {
+				NOT = { has_war_with = POL }
+				date < 1939.10.10
+			}
+			country_event = { id = DHGE_s38_ger.827 days = 3 }
+			log = "DHGE_S38_HIST step=soviet_poland wait=war date=[GetDateText]"
+		}
+		else_if = {
+			limit = { NOT = { has_war_with = POL } }
+			log = "DHGE_S38_HIST step=soviet_poland skip=no_war date=[GetDateText]"
+		}
+		else = {
+			SOV = { country_event = { id = SOV_Molotov_Ribbentrop.1 } }
+			log = "DHGE_S38_HIST step=soviet_poland date=[GetDateText]"
+		}
+	}
+}
+
+# 10 May 1940: the attack in the west.
+country_event = {
+	id = DHGE_s38_ger.828
+	hidden = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				OR = {
+					NOT = { DHGE_s38_history_line = yes }
+					NOT = { is_Nazi_Germany = yes }
+					is_ai = no
+					has_country_flag = DHGE_ai_override
+				}
+			}
+			log = "DHGE_S38_HIST step=west skip=gate date=[GetDateText]"
+		}
+		else_if = {
+			limit = {
+				OR = {
+					NOT = { has_war_with = ENG }
+					NOT = { has_war_with = FRA }
+					FRA = { has_capitulated = yes }
+					has_war_with = BEL
+				}
+			}
+			log = "DHGE_S38_HIST step=west skip=settled date=[GetDateText]"
+		}
+		else_if = {
+			limit = {
+				has_completed_focus = GER_Around_the_Maginot
+			}
+			log = "DHGE_S38_HIST step=west skip=done date=[GetDateText]"
+		}
+		else_if = {
+			limit = {
+				focus_progress = {
+					focus = GER_Around_the_Maginot
+					progress > 0
+				}
+			}
+			log = "DHGE_S38_HIST step=west skip=running date=[GetDateText]"
+		}
+		else = {
+			complete_national_focus = GER_Around_the_Maginot
+			log = "DHGE_S38_HIST step=west date=[GetDateText]"
+		}
+	}
+}
+
+# 25 July 1939, Pyry: Poland gives the Enigma machines to its allies. The Polish and the British focus both book this and
+# can be done months earlier. Whoever comes second finds that London has been told, and only the grants of DHGE_pol_ev.66 or
+# DHGE_eng_v12.61 are left to give.
+country_event = {
+	id = DHGE_s38_ger.832
+	hidden = yes
+	is_triggered_only = yes
+	trigger = {
+		DHGE_s38_history_line = yes
+		OR = {
+			tag = POL
+			tag = ENG
+		}
+	}
+	immediate = {
+		if = {
+			limit = {
+				NOT = { date > 1939.7.24 }
+				NOT = { GER = { has_war_with = POL } }
+			}
+			country_event = { id = DHGE_s38_ger.832 days = 3 }
+		}
+		# The decision DHGE_POL_dec_share_enigma_sheets has told both allies and given them everything.
+		else_if = {
+			limit = { has_country_flag = DHGE_s38_hist_enigma_by_decision }
+			log = "DHGE_S38_PYRY skip=decision date=[GetDateText]"
+		}
+		else_if = {
+			limit = { tag = POL }
+			if = {
+				limit = {
+					country_exists = ENG
+					NOT = { has_war_with = ENG }
+				}
+				ENG = {
+					if = {
+						limit = { has_country_flag = DHGE_s38_hist_enigma_in_london }
+						add_ideas = DHGE_POL_v13_enigma_allied_gift
+						add_tech_bonus = { name = DHGE_ENG_polish_enigma bonus = 1.0 uses = 1 category = decryption_tech }
+						add_opinion_modifier = { target = POL modifier = offered_support }
+					}
+					else = {
+						set_country_flag = DHGE_s38_hist_enigma_in_london
+						country_event = { id = DHGE_pol_ev.66 days = 1 }
+					}
+				}
+			}
+			if = {
+				limit = {
+					country_exists = FRA
+					NOT = { has_war_with = FRA }
+				}
+				FRA = { country_event = { id = DHGE_pol_ev.67 days = 1 } }
+			}
+			log = "DHGE_S38_PYRY from=POL date=[GetDateText]"
+		}
+		else_if = {
+			limit = {
+				OR = {
+					has_country_flag = DHGE_s38_hist_enigma_in_london
+					POL = { has_country_flag = DHGE_POL_enigma_shared_allies }
+				}
+			}
+			add_political_power = 30
+		}
+		else = {
+			set_country_flag = DHGE_s38_hist_enigma_in_london
+			country_event = { id = DHGE_eng_v12.61 days = 1 }
+			log = "DHGE_S38_PYRY from=ENG date=[GetDateText]"
+		}
+	}
+}
+
+# October 1939, 103 days after Hatay: the treaty of Ankara. If a focus has told it, only what it grants is left to do; the
+# grants are those of FRA_Hatay.4.
+country_event = {
+	id = DHGE_s38_ger.833
+	hidden = yes
+	is_triggered_only = yes
+	trigger = {
+		tag = FRA
+		DHGE_s38_history_line = yes
+		country_exists = TUR
+		NOT = { has_war_with = TUR }
+	}
+	immediate = {
+		if = {
+			limit = { NOT = { has_global_flag = DHGE_s38_hist_ankara_treaty } }
+			set_global_flag = DHGE_s38_hist_ankara_treaty
+			country_event = { id = FRA_Hatay.4 }
+		}
+		else = {
+			give_guarantee = TUR
+			if = {
+				limit = { NOT = { has_non_aggression_pact_with = TUR } }
+				diplomatic_relation = {
+					country = TUR
+					relation = non_aggression_pact
+					active = yes
+				}
+			}
+			ENG = {
+				give_guarantee = TUR
+				if = {
+					limit = { NOT = { has_non_aggression_pact_with = TUR } }
+					diplomatic_relation = {
+						country = TUR
+						relation = non_aggression_pact
+						active = yes
+					}
+				}
+			}
+		}
+	}
+}
+
+# 25 August 1939: Britain and Poland sign in London. The Polish focus can be done two months earlier.
+country_event = {
+	id = DHGE_s38_ger.834
+	hidden = yes
+	is_triggered_only = yes
+	trigger = {
+		tag = POL
+		DHGE_s38_history_line = yes
+	}
+	immediate = {
+		if = {
+			limit = {
+				NOT = { date > 1939.8.24 }
+				NOT = { has_war_with = GER }
+			}
+			country_event = { id = DHGE_s38_ger.834 days = 3 }
+		}
+		else_if = {
+			limit = {
+				country_exists = ENG
+				NOT = { has_war_with = ENG }
+			}
+			country_event = { id = DHGE_pol_ev.77 days = 1 }
+		}
+	}
+}
+
+# May 1939, the memorandum of Cavallero. Only GER_Stahlpakt signs the pact, and it can come after the Italian focus, or never.
+country_event = {
+	id = DHGE_s38_ger.835
+	hidden = yes
+	is_triggered_only = yes
+	trigger = {
+		tag = ITA
+		DHGE_s38_history_line = yes
+	}
+	immediate = {
+		if = {
+			limit = { is_in_faction_with = GER }
+			country_event = { id = DHGE_ita_v13.55 days = 1 }
+			GER = { country_event = { id = DHGE_s38_ger.831 days = 2 } }
+		}
+		else_if = {
+			limit = {
+				country_exists = GER
+				NOT = { has_war_with = GER }
+				date < 1940.6.1
+			}
+			country_event = { id = DHGE_s38_ger.835 days = 3 }
+		}
+	}
+}
+
+# Looks after the crisis over Danzig from its first days up to its ultimatum: ends it when there is nothing left to quarrel over,
+# and opens in August 1939 the ultimatum that DHGE_s38_history_hold_danzig_effect has kept back.
+country_event = {
+	id = DHGE_s38_ger.836
+	hidden = yes
+	is_triggered_only = yes
+	trigger = {
+		tag = GER
+		DHGE_s38_history_line = yes
+		check_variable = { global.DHGE_crisis_active_id = 6 }
+		check_variable = { global.DHGE_crisis_stage < 3 }
+	}
+	immediate = {
+		if = {
+			limit = {
+				OR = {
+					has_war_with = POL
+					NOT = { country_exists = POL }
+					798 = { is_owned_by = GER }
+				}
+			}
+			set_global_flag = DHGE_crisis_6_resolved
+			log = "DHGE_CRISIS_END id=[?global.DHGE_crisis_active_id] outcome=settled esc=[?global.DHGE_crisis_escalation] date=[GetDateText]"
+			DHGE_crisis_clear_effect = yes
+		}
+		else_if = {
+			limit = {
+				OR = {
+					NOT = { date > 1939.7.31 }
+					NOT = { has_global_flag = DHGE_s38_hist_danzig_held }
+				}
+			}
+			country_event = { id = DHGE_s38_ger.836 days = 3 }
+		}
+		else = {
+			# The window of the third stage comes after 14 days: the timer of the stage must not end the crisis before it.
+			for_each_scope_loop = {
+				array = global.DHGE_crisis_members
+				if = {
+					limit = {
+						has_active_mission = DHGE_crisis_stage_timer
+						check_variable = { days_mission_timeout@DHGE_crisis_stage_timer < 30 }
+					}
+					add_days_mission_timeout = { mission = DHGE_crisis_stage_timer days = 30 }
+				}
+			}
+			DHGE_crisis_advance_stage_effect = yes
+		}
+	}
+}

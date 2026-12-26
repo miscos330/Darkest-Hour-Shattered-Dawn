@@ -46,8 +46,8 @@ NAT = ("NOT = { AND = { DHGE_s38_off_history_line = yes NOT = { DHGE_s38_plot_fa
 RAW33 = "has_start_date < 1936.1.2"
 PAST = "limit = { DHGE_start_1938 = yes } custom_trigger_tooltip = { tooltip = DHGE_s38_focus_past_tt always = no }"
 UNSETTLED = "limit = { DHGE_s38_off_history_line = yes } custom_trigger_tooltip = { tooltip = DHGE_s38_focus_unsettled_tt always = no }"
-# States of a 1938 game besides True (the plot runs) and False (the history line): no line chosen yet, and AI Germany;
-# after the coup; after the plot was called off.
+# States of a 1938 game besides True (the plot runs) and False (the history line, always taken by an AI Germany):
+# no line chosen yet; after the coup; after the plot was called off.
 UNSET, COUP, ABORT = "unset", "coup", "abort"
 
 # file, object, field that must be impossible in 1938, guard, "start" (every 1938 game), "plot" (open on the
@@ -85,7 +85,7 @@ OBJECTS = [
     (DEC + "DHGE_v380_regional_if_decisions.txt", "DHGE_v380_reg_dec_munich_stand", "visible", N38, "start"),
     (DEC + "categories/DHGE_v20_dilemmas_categories.txt", "DHGE_v20_dilemmas_cat", "visible", N38, "start"),
     (DEC + "DHGE_v360_four_majors_decisions.txt", "DHGE_v360_dec_fra_feb6_crisis", "visible", N38, "start"),
-    (DEC + "DHGE_cze_decisions.txt", "DHGE_CZE_mission_sudeten_agitation", "activation", NHL, "plot"),
+    (DEC + "DHGE_cze_decisions.txt", "DHGE_CZE_mission_sudeten_agitation", "activation", NHL, "start"),
     (DEC + "categories/00_political_decision_categories.txt", "ITA_Stresa_Front_category", "visible", N38, "start"),
     (DEC + "categories/01_economic_decision_categories.txt", "ENG_Getting_Out_of_the_Slump", "visible", N38, "start"),
     (DEC + "categories/01_economic_decision_categories.txt", "FRA_Plan_Marquet_category", "visible", N38, "start"),
@@ -151,12 +151,15 @@ STARTUP = [
     (OA + "DHGE_v250_subideo_on_actions.txt", "market_liberalism", RAW33, 57, 3),
     (OA + "DHGE_v250_subideo_on_actions.txt", "leninism_orthodox", RAW33, 57, 1),
 ]
-# Batch 5, 7 October 1938 to 28 February 1939. All of it follows the plot flags, so an AI Germany keeps the old content.
+# Batch 5, 7 October 1938 to 28 February 1939. All of it follows the plot flags, so the history line keeps the old content.
 WAIT = ("if = { limit = { DHGE_s38_plot_line = yes } "
         "custom_trigger_tooltip = { tooltip = DHGE_s38_focus_unsettled_tt always = no } }")
 WAIT_COUP = WAIT.replace("DHGE_s38_plot_line", "DHGE_s38_coup_done")
 NPL = "NOT = { DHGE_s38_plot_line = yes }"
 NCO = "NOT = { DHGE_s38_coup_done = yes }"
+# The pacts with Rome and Moscow: on the history line the focuses GER_Stahlpakt and GER_Soviet_Pact sign them, so the
+# conferences are shut there too.
+NCH = NCO + " NOT = { DHGE_s38_history_line = yes }"
 NPA = "NOT = { AND = { DHGE_s38_plot_line = yes NOT = { DHGE_s38_plot_failed = yes } } }"
 NTREE = "NOT = { AND = { original_tag = GER DHGE_s38_coup_done = yes has_focus_tree = DHGE_GER_sep38 } }"
 SIGNED = "NOT = { AND = { DHGE_s38_plot_line = yes has_global_flag = DHGE_s38_cze_signed } }"
@@ -178,9 +181,9 @@ BATCH5 = [
     (FOC + "DHGE_hun_focus.txt", "DHGE_HUN_carpatho_ruthenia_drive", "available", None, "HUN", WAIT, WHOLE, {}),
     (FOC + "DHGE_ita_focus.txt", "DHGE_ITA_pact_of_steel_cavallero", "available", None, "ITA", WAIT_COUP, AFTER, {}),
     (DEC + "DHGE_v20_crises_decisions.txt", "DHGE_act1_crisis_6_danzig_dec", "visible", None, "POL", NCO, AFTER, {}),
-    (DEC + "DHGE_v270_conferences_decisions.txt", "DHGE_v270_dec_conf_03_pact_steel", "visible", None, "ITA", NCO, AFTER, {}),
+    (DEC + "DHGE_v270_conferences_decisions.txt", "DHGE_v270_dec_conf_03_pact_steel", "visible", None, "ITA", NCH, (False, COUP), {}),
     # Molotov's pact and the award of Vienna: a Germany without Hitler convenes neither.
-    (DEC + "DHGE_v320_cabinet_puppets_decisions.txt", "DHGE_v320_conf_mr_pact", "visible", None, "GER", NCO, AFTER, {}),
+    (DEC + "DHGE_v320_cabinet_puppets_decisions.txt", "DHGE_v320_conf_mr_pact", "visible", None, "GER", NCH, (False, COUP), {}),
     (DEC + "DHGE_v320_cabinet_puppets_decisions.txt", "DHGE_v320_conf_vienna", "visible", None, "GER", NCO, AFTER, {}),
     (DEC + "_Political_Decisions_decisions.txt", "join_anti_comintern_pact", "visible", None, "HUN", NPA, UNTIL_ABORT, {}),
     (DEC + "_Political_Decisions_decisions.txt", "anti_fascist_raids", "visible", None, "GER", NTREE, AFTER, SEP38),
@@ -190,7 +193,7 @@ BATCH5 = [
     ("events/GER_events.txt", "GER_Flavor.4", "trigger", None, "GER", NCO, AFTER, {}),
     ("events/_Misc_Flavor_events.txt", "AtrocityEvents.12", "trigger", None, "GER", NCO, AFTER, {}),
     ("common/scripted_effects/DHGE_crisis_engine.txt", "DHGE_crisis_start_6_danzig_effect", None, "DHGE_crisis_lead_power", "POL", NCO, AFTER, {}),
-    (OA + "DHGE_v270_conf_on_actions.txt", "on_monthly", None, "DHGE_v270_conf.21", "GER", NCO, AFTER, {}),
+    (OA + "DHGE_v270_conf_on_actions.txt", "on_monthly", None, "DHGE_v270_conf.21", "GER", NCH, (False, COUP), {}),
     (OA + "DHGE_v660d_talent_on_actions.txt", "on_monthly_CZE", None, "DHGE_v660d_tal.3", "CZE", NCO, AFTER, {}),
     (OA + "DHGE_v660d_talent_on_actions.txt", "on_capitulation", None, "DHGE_v660d_tal.4", "CZE", NCO, AFTER, {}),
     (OA + "DHGE_v3_med_on_actions.txt", "on_actions", None, "DHGE_v3_med_ev.185", "POL", NCO, AFTER, {}),
@@ -202,6 +205,8 @@ INLAY = "common/focus_inlay_windows/DHGE_majors_inlay.txt"
 CHANGED_ONLY = [
     "events/CZE_events.txt",
     "events/GER_events.txt",
+    "events/DHGE_pol_events.txt",
+    "common/ai_strategy_plans/GER.txt",
     FOC + "DHGE_cze_focus.txt",
     FOC + "DHGE_pol_focus.txt",
     FOC + "DHGE_chi_focus.txt",
@@ -461,7 +466,7 @@ class Test1938(unittest.TestCase):
 
     def test_objects_are_closed(self):
         for rel, name, where, _guard, line in OBJECTS:
-            for plot in (True, UNSET, COUP) + ((ABORT,) if line != "debt" else ()):
+            for plot in (True, UNSET, COUP) + ((ABORT,) if line != "debt" else ()) + ((False,) if line == "start" else ()):
                 with self.subTest(name, plot=plot):
                     self.assertTrue(closed(field(find(fold(self.ROOT, rel, S38, plot=plot), name), where)))
 
@@ -717,7 +722,7 @@ class TestPlotOutcomes(unittest.TestCase):
         self.assertEqual(shut(), [])
 
     def test_guards_change_nothing_while_no_flag_is_set(self):
-        """AI Germany never gets a flag, so its 1938 game must read the scripts as if these guards were not there."""
+        """Until the first window is answered a 1938 game must read the scripts as if these guards were not there."""
         coup = "NOT = { AND = { original_tag = GER DHGE_s38_coup_done = yes } }"
         wait = ("if = { limit = { DHGE_s38_plot_line = yes } "
                 "custom_trigger_tooltip = { tooltip = DHGE_s38_focus_unsettled_tt always = no } }")
@@ -786,7 +791,7 @@ class TestBatch5(unittest.TestCase):
                 self.assertEqual([plot for plot in self.ALL if self.shut(row, plot, nodes)], [])
 
     def test_no_flag_means_no_change(self):
-        """AI Germany never gets a flag: with the guards of a file taken out, its 1938 game reads the same."""
+        """Before a line is chosen: with the guards of a file taken out, a 1938 game reads the same."""
         for rel in sorted({row[0] for row in BATCH5}):
             text = (MOD / rel).read_bytes().decode("utf-8-sig")
             for guard in {row[5] for row in BATCH5 if row[0] == rel}:
@@ -926,8 +931,10 @@ class TestOldStartsUnchanged(unittest.TestCase):
                     new = without_player_follow(fold(MOD, rel, start, given=given))
                     if rel.endswith("GER_focus.txt"):  # the cabinet card fix swaps f1 and f2; it has its own test
                         old, new = one_card(old), one_card(new)
-                    if "/national_focus/" in rel:  # layout only; test_v650_continuous_focus_box.py checks it
-                        old, new = without_box(old), without_box(new)
+                    if "/national_focus/" in rel:
+                        # Places on the screen only; test_v650_continuous_focus_box.py and test_v662_player_feedback.py check them.
+                        old, new = (without_layout(without_box(nodes)) for nodes in (old, new))
+                        old, new = without_accepted(self, rel, old, new)
                     if rel.startswith("events/"):
                         old, new = plain_text(old), plain_text(new)
                     if rel in SAME_IN_OTHER_WORDS:
@@ -938,6 +945,11 @@ class TestOldStartsUnchanged(unittest.TestCase):
                         self.assertNotIn(repr(bypass), repr(old))
                         self.assertEqual(repr(new).count(repr(bypass)), 1)
                         new = without(new, bypass)
+                    if rel == "events/GER_events.txt":  # what Moscow reads instead, see SAME_IN_OTHER_WORDS
+                        moscow = ("desc", "=", (("text", "=", "GER_Molotov_Ribbentrop.4.d_sov"), ("trigger", "=", ("tag", "=", "SOV"))))
+                        self.assertNotIn(repr(moscow), repr(old))
+                        self.assertEqual(repr(new).count(repr(moscow)), 1)
+                        new = without(new, moscow)
                     if rel == INLAY:  # an icon for a tree that only the 1938 plot loads
                         icon = ("GFX_idea_DHGE_idea_vanguard_05", "=", (("has_focus_tree", "=", "DHGE_GER_sep38"),))
                         self.assertNotIn(repr(icon), repr(old))
@@ -1024,6 +1036,14 @@ def without_player_follow(nodes):
 SAME_IN_OTHER_WORDS = {
     "common/scripted_guis/DHGE_v630_save_notice_gui.txt": {("value", "=", "3"): ("value", "=", "2")},
     "events/DHGE_mil_events.txt": {("name", "=", "DHGE_s38_ft_mil12_a_opt"): ("name", "=", "DHGE_mil.12.a")},
+    # The party name of the SA government is a text key now, so that it shows in Chinese too.
+    # Wrong in every start: a bystander cheered for Germany, and Moscow read Berlin's words. test_v670_start1938_history.py checks both.
+    "events/GER_events.txt": {
+        ("long_name", "=", "DHGE_party_GER_sa_long"): ("long_name", "=", "Sturmabteilung"),
+        ("name", "=", "DHGE_party_GER_sa"): ("name", "=", "SA"),
+        ("name", "=", "GER_Stahlpakt.2.B"): ("name", "=", "GER_Stahlpakt.2.A"),
+        ("desc", "=", (("text", "=", "GER_Molotov_Ribbentrop.4.d"), ("trigger", "=", ("NOT", "=", (("tag", "=", "SOV"),))))):
+            ("desc", "=", "GER_Molotov_Ribbentrop.4.d")},
 }
 
 
@@ -1041,6 +1061,70 @@ def plain_text(node):
         return (*node[:2], node[2][0][2])
     return tuple(plain_text(part) for part in node if not (
         isinstance(part, tuple) and part[:1] in (("desc",), ("title",), ("name",)) and isinstance(part[-1], tuple) and ("trigger", "=", False) in part[-1]))
+
+
+LAYOUT = ("x", "y", "relative_position_id", "offset")
+FOCUS_KEYS = ("focus", "shared_focus", "joint_focus")
+
+
+def is_focus(node) -> bool:
+    return isinstance(node, tuple) and len(node) == 3 and node[0] in FOCUS_KEYS and isinstance(node[2], tuple)
+
+
+def without_layout(node):
+    """Without the place of each focus on the screen. Nothing else is dropped, and only directly inside the focus."""
+    if is_focus(node):
+        return (*node[:2], tuple(part for part in node[2] if part[0] not in LAYOUT))
+    return tuple(without_layout(part) for part in node) if isinstance(node, tuple) else node
+
+
+def needs(*names: str) -> tuple:
+    return ("prerequisite", "=", tuple(("focus", "=", name) for name in names))
+
+
+# Player feedback of 26 December 2026: these focuses stood far from a prerequisite, so it was dropped or replaced by a near
+# one; dates hold back what would otherwise open earlier. file -> focus -> (what v6.4.0 had, what stands there now)
+ACCEPTED_FOCUS_CHANGES = {
+    FOC + "DHGE_hist_focus.txt": {
+        "DHGE_hist_neutral_trade_agreements": (
+            [needs("GER_The_Foreign_Offices_Deals", "GER_Formalize_the_Berlin_Pact")], [needs("GER_The_Foreign_Offices_Deals")]),
+        "DHGE_hist_wasserfall_sam": ([needs("DHGE_hist_fw190_wurger")], []),
+        "DHGE_hist_kammhuber_night_defense": (
+            [needs("DHGE_hist_he177_greif", "DHGE_hist_wasserfall_sam")], [needs("DHGE_hist_fw190_wurger", "DHGE_hist_wasserfall_sam")]),
+        "DHGE_hist_osttruppen_auxiliaries": (
+            [needs("DHGE_hist_nebelwerfer_corps"), ("available", "=", ("has_war_with", "=", "SOV"))],
+            [needs("DHGE_hist_brandenburgers"),
+             ("available", "=", ("AND", "=", (("date", ">", "1939.3.24"), ("has_war_with", "=", "SOV"))))]),
+        "DHGE_hist_siegfried_line_westwall": (
+            [needs("DHGE_hist_stosstruppen_doctrine", "DHGE_hist_afrika_korps")], [needs("DHGE_hist_stosstruppen_doctrine")]),
+        "DHGE_hist_v290_km_channel_radar_net": (
+            [needs("DHGE_hist_v290_km_tactical_cas_school")], [("available", "=", ("date", ">", "1936.8.24"))]),
+    },
+    FOC + "DHGE_pol_focus.txt": {
+        "DHGE_POL_a2_radio_broadcast_preparedness": ([needs("DHGE_POL_a2_baltic_intermarium_talks")], []),
+        "DHGE_POL_v290_intm_warsaw_congress": (
+            [needs("DHGE_POL_a2_baltic_intermarium_talks", "DHGE_POL_v23_intermarium_bloc")], [needs("DHGE_POL_a2_baltic_intermarium_talks")]),
+        "DHGE_POL_v290_ak_underground_state": (
+            [needs("DHGE_POL_a3_home_army_armia_krajowa", "DHGE_POL_a3_government_in_exile")], [needs("DHGE_POL_a3_polish_underground_state")]),
+        "DHGE_POL_v290_ak_london_delegature": (
+            [needs("DHGE_POL_a3_government_in_exile")], [needs("DHGE_POL_a3_polish_underground_state")]),
+    },
+}
+
+
+def without_accepted(test, rel: str, old, new):
+    """Both sides without the parts listed above; each part must be there exactly once, so no other change can hide."""
+    for name, sides in ACCEPTED_FOCUS_CHANGES.get(rel, {}).items():
+        def drop(node, parts):
+            if is_focus(node):
+                if ("id", "=", name) not in node[2]:
+                    return node
+                for part in parts:
+                    test.assertEqual(node[2].count(part), 1, f"{name}: {part}")
+                return (*node[:2], tuple(inner for inner in node[2] if inner not in parts))
+            return tuple(drop(inner, parts) for inner in node) if isinstance(node, tuple) else node
+        old, new = (drop(nodes, parts) for nodes, parts in zip((old, new), sides))
+    return old, new
 
 
 def without_box(nodes):

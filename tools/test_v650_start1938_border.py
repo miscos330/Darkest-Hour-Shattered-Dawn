@@ -144,6 +144,8 @@ class World:
             return v in self.ideas
         if k == "has_dynamic_modifier":
             return (scope, get(n, "modifier")) in self.dynamic
+        if k == "has_game_rule":
+            return get(n, "option") == "MISSED"  # these games start on the plot line
         if k == "has_start_date":
             return {">": S38 > date(v), "<": S38 < date(v)}[n.op]
         if k in self.triggers:

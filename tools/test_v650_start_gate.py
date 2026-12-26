@@ -257,8 +257,8 @@ MINI = {
     "history/countries/GER.txt": "capital = 1\n1946.1.1 = { capital = 2 }",
     "history/units/GER_1933.txt": "units = { }",
     "interface/s.gfx": 'spriteTypes = { spriteType = { name = "GFX_old" texturefile = "a.dds" } }',
-    "localisation/english/l.yml": '\ufeffl_english:\n OLD_IDEA:0 "Old" # note\n',
-    "localisation/english/m.yml": '\ufeffl_english:\n OLD-KEY_X-2:0 "Müller"\n',
+    "localisation/english/l_l_english.yml": '\ufeffl_english:\n OLD_IDEA:0 "Old" # note\n',
+    "localisation/english/m_l_english.yml": '\ufeffl_english:\n OLD-KEY_X-2:0 "Müller"\n',
     "common/on_actions/b.txt": "on_actions = { on_monthly = { effect = { set_state_flag = OLD_OWNER_@PREV } } }",
     "map/x.csv": "1;2\n",
 }
@@ -282,7 +282,7 @@ class TestPackages(unittest.TestCase):
 
     def test_comments_and_spacing(self):
         self.assertEqual(self.found({"common/ideas/i.txt": "# note\n" + MINI["common/ideas/i.txt"].replace(" ", "\n"),
-                                     "localisation/english/l.yml": '\ufeffl_english:\n\n# note\n OLD_IDEA:1 "Old" # note\n'}), [])
+                                     "localisation/english/l_l_english.yml": '\ufeffl_english:\n\n# note\n OLD_IDEA:1 "Old" # note\n'}), [])
 
     def test_changed_pieces_are_named(self):
         for rel, a, b, name, starts in (
@@ -295,7 +295,7 @@ class TestPackages(unittest.TestCase):
             ("common/defines/d.lua", "1", "2", "(file)", self.ALL),
             ("map/x.csv", "2", "3", "(file)", self.ALL),
             ("interface/s.gfx", "a.dds", "b.dds", "spriteTypes/GFX_old", self.ALL),
-            ("localisation/english/l.yml", '"Old"', '"New"', "OLD_IDEA", self.ALL),
+            ("localisation/english/l_l_english.yml", '"Old"', '"New"', "OLD_IDEA", self.ALL),
             ("events/e.txt", "old.1.a } }", "old.1.a }", "(BOM, braces, UTF-8)", self.ALL),
         ):
             with self.subTest(rel=rel, name=name):
@@ -337,7 +337,7 @@ class TestPackages(unittest.TestCase):
             "common/ai_strategy/n.txt": "NEW_PLAN = { enable = { has_start_date > 1938.9.1 has_start_date < 1939.1.1 } }",
             "history/units/GER_1938.txt": "units = { division = { name = x } }",
             "interface/n.gfx": 'spriteTypes = { spriteType = { name = "GFX_new" texturefile = "a.dds" } }',
-            "localisation/english/n.yml": '\ufeffl_english:\n NEW_IDEA:0 "New"\n',
+            "localisation/english/n_l_english.yml": '\ufeffl_english:\n NEW_IDEA:0 "New"\n',
         }
         for rel, text in silent.items():
             with self.subTest(rel):
@@ -351,7 +351,7 @@ class TestPackages(unittest.TestCase):
             "common/ai_strategy/n.txt": "NEW_PLAN = { enable = { has_war = yes } }",
             "history/countries/N.txt": "capital = 3",
             "interface/n.gfx": 'spriteTypes = { spriteType = { name = "GFX_OLD_IDEA" texturefile = "a.dds" } }',
-            "localisation/english/n.yml": '\ufeffl_english:\n OLD_IDEA_desc:0 "Text"\n',
+            "localisation/english/n_l_english.yml": '\ufeffl_english:\n OLD_IDEA_desc:0 "Text"\n',
             "common/game_rules/n.txt": "rule = { name = x }",
             "common/defines/n.lua": "NDefines.X = 2",
             "common/countries/n.xyz": "?",
@@ -366,10 +366,10 @@ class TestPackages(unittest.TestCase):
             ("common/scripted_triggers/n.txt", "OLD_TRIGGER = { always = no }"),
             ("common/ideas/n.txt", "ideas = { country = { old_idea = { x = 2 } } }"),
             ("events/n.txt", "country_event = { id = old.1 is_triggered_only = yes }"),
-            ("localisation/english/n.yml", '\ufeffl_english:\n OLD_IDEA:0 "Other"\n'),
+            ("localisation/english/n_l_english.yml", '\ufeffl_english:\n OLD_IDEA:0 "Other"\n'),
             ("common/scripted_effects/n.txt", "DHGE_part_GER = { add_stability = 1 }"),  # named by BUILDER at run time
-            ("localisation/english/n.yml", '\ufeffl_english:\n OLD-KEY_X-2:0 "Other"\n'),
-            ("localisation/english/n.yml", '\ufeffl_english:\n VICTORY_POINTS_9:0 "Name"\n'),  # the game asks by number
+            ("localisation/english/n_l_english.yml", '\ufeffl_english:\n OLD-KEY_X-2:0 "Other"\n'),
+            ("localisation/english/n_l_english.yml", '\ufeffl_english:\n VICTORY_POINTS_9:0 "Name"\n'),  # the game asks by number
             ("interface/n.gfx", 'spriteTypes = { spriteType = { name = "GFX_GER_old" texturefile = "b.dds" } }'),
         ):
             with self.subTest(rel):
@@ -427,7 +427,7 @@ class TestPackages(unittest.TestCase):
                 self.assertEqual([f for f, _o, _s in found], [] if closed else [rel])
 
     def test_text_that_is_not_utf8(self):
-        rel, new_rel = "localisation/english/m.yml", "localisation/english/n.yml"
+        rel, new_rel = "localisation/english/m_l_english.yml", "localisation/english/n_l_english.yml"
         old = package(MINI)
         for changes in ({rel: MINI[rel].encode("utf-8").replace("ü".encode(), b"\xfc")},
                         {new_rel: '\ufeffl_english:\n NEW_KEY:0 "'.encode() + b'\xfc"\n'},
@@ -438,11 +438,11 @@ class TestPackages(unittest.TestCase):
                 self.assertTrue(Comparison(old, old.but(changes)).found)
 
     def test_the_language_line_comes_first(self):
-        rel = "localisation/english/l.yml"
+        rel = "localisation/english/l_l_english.yml"
         moved = "\ufeff" + MINI[rel].partition("\n")[2] + "l_english:\n"
-        self.assertEqual(self.found({rel: moved}), [(rel, "(language line)", self.ALL)])
+        self.assertEqual(self.found({rel: moved}), [(rel, "(language line)", self.ALL), (rel, "OLD_IDEA", self.ALL)])
         self.assertEqual(self.found({rel: '\ufeff# note\n\n' + MINI[rel].lstrip("\ufeff")}), [])
-        new = {"localisation/english/n.yml": '\ufeff NEW_KEY:0 "New"\n'}
+        new = {"localisation/english/n_l_english.yml": '\ufeff NEW_KEY:0 "New"\n'}
         self.assertEqual([name for _f, name, _s in self.found(new)], ["(language line)"])
 
     def test_files_of_the_base_layer(self):
@@ -479,13 +479,13 @@ class TestPackages(unittest.TestCase):
                 (game / rel).parent.mkdir(parents=True)
                 (game / rel).write_text("", encoding="utf-8")
             (game / "localisation/english").mkdir(parents=True)
-            (game / "localisation/english/v.yml").write_text(' VANILLA_KEY:0 "x"\n', encoding="utf-8")
+            (game / "localisation/english/v_l_english.yml").write_text(' VANILLA_KEY:0 "x"\n', encoding="utf-8")
             new = {"common/scripted_effects/game.txt": "NEW_EFFECT = { a = 1 }"}
             self.assertEqual(len(self.found(new, game=game)), 1)
             self.assertEqual(self.found(new, game=game, replace_paths=["common/scripted_effects"]), [])
             self.assertEqual(len(self.found({"gfx/a.dds": "x"}, game=game)), 1)
             self.assertEqual(self.found({"gfx/b.dds": "x"}, game=game), [])
-            text = {"localisation/english/n.yml": '\ufeffl_english:\n VANILLA_KEY:0 "y"\n'}
+            text = {"localisation/english/n_l_english.yml": '\ufeffl_english:\n VANILLA_KEY:0 "y"\n'}
             self.assertEqual(len(self.found(text, game=game)), 1)
             self.assertEqual(self.found(text), [])
 
@@ -496,6 +496,414 @@ class TestPackages(unittest.TestCase):
             new = old.but({"gfx/a.dds": data, "gfx/x.asset": b"two\n"})
             self.assertEqual(len(summary(Comparison(old, new, sha).found)), wanted)
         self.assertEqual(len(summary(Comparison(old, old.but({"gfx/a.dds": b"one\n"}), sha).found)), 1)
+
+    def test_a_text_counts_by_what_is_shown(self):
+        rel, new, extra = "localisation/english/l_l_english.yml", "localisation/english/n_l_english.yml", "localisation/english/replace/r_l_english.yml"
+        head = "\ufeffl_english:\n"
+        def text(value, language="l_english"):
+            return f'\ufeff{language}:\n OLD_IDEA:0 "{value}"\n'
+        plain = {rel: text("Old")}
+        for what, before, after, wanted in (
+            ("moved", plain, {rel: head, new: text("Old")}, []),
+            ("moved and the file removed", plain, {rel: None, new: text("Old")}, []),
+            ("moved into replace", plain, {rel: head, extra: text("Old")}, []),
+            ("written twice, the same", plain, {new: text("Old")}, []),
+            ("moved and changed", plain, {rel: head, new: text("Other")}, [rel]),
+            ("a replace file wins", plain, {extra: text("Other")}, [rel]),
+            ("two files that disagree", plain, {new: text("Other")}, [rel]),
+            ("lost", plain, {rel: head}, [rel]),
+            ("lost with its file", plain, {rel: None}, [rel]),
+            ("moved into another language", plain, {rel: head, "localisation/simp_chinese/n_l_simp_chinese.yml": text("Old", "l_simp_chinese")},
+             [rel, "localisation/simp_chinese/n_l_simp_chinese.yml"]),
+            ("changed below a replace file", plain | {extra: text("Shown")}, {rel: text("Other")}, []),
+            ("the replace file is gone", plain | {extra: text("Shown")}, {extra: None}, [extra]),
+            ("one of two that disagreed is gone", plain | {new: text("Other")}, {new: None}, [rel]),
+        ):
+            with self.subTest(what):
+                base = package(MINI | before)
+                changed = base.but({k: v if v is None else v.encode("utf-8") for k, v in after.items()})
+                rows = summary(Comparison(base, changed).found)
+                self.assertEqual([r["file"] for r in rows], wanted)
+                self.assertTrue(all(r["object"] == "OLD_IDEA" and r["starts"] == ["1933", "1946", "1950"] for r in rows))
+
+    def test_texts_and_the_files_of_the_game(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            game, rel = Path(tmp), "localisation/english/l_l_english.yml"
+            for name, key, value in (("l", "OLD_IDEA", "Vanilla"), ("v", "GAME_KEY", "Vanilla"), ("w", "OTHER_KEY", "Vanilla")):
+                path = game / "localisation/english" / f"{name}_l_english.yml"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(f'\ufeffl_english:\n {key}:0 "{value}"\n', encoding="utf-8")
+            def found(changes, files=MINI):
+                old = package(files)
+                new = old.but({k: v if v is None else v.encode("utf-8") for k, v in changes.items()})
+                return {(r["object"], r["diff"][-1]) for r in summary(Comparison(old, new, game=game).found) if r["kind"] == "localisation"}
+            self.assertEqual(found({}), set())
+            # Without the mod's file of that path the game's own one is read again.
+            self.assertEqual(found({rel: None}), {("OLD_IDEA", '+"Vanilla"')})
+            text = '\ufeffl_english:\n OLD_IDEA:0 "Old" # note\n'
+            self.assertEqual(found({rel: None, "localisation/english/replace/n_l_english.yml": text}), set())
+            # An emptied file still stands in for the game's; without it both texts are there.
+            self.assertEqual(found({rel: "\ufeffl_english:\n", "localisation/english/n_l_english.yml": text}), set())
+            self.assertEqual({name for name, _line in found({rel: None, "localisation/english/n_l_english.yml": text})}, {"OLD_IDEA"})
+            # A new file that stands in for one of the game takes its texts away.
+            self.assertEqual({name for name, _line in found({"localisation/english/w_l_english.yml": "\ufeffl_english:\n"})}, {"OTHER_KEY"})
+
+    def test_places_of_focuses_are_one_difference(self):
+        rel = "common/national_focus/f.txt"
+        tree = "focus_tree = {{ id = T continuous_focus_position = {{ x = 1 y = 2 }} focus = {{ id = F1 {} }} focus = {{ id = F2 {} }} }}"
+        a, b = "cost = 1 x = 1 y = 2", "x = 3 y = 4 cost = 2 offset = { x = 1 trigger = { has_war = yes } }"
+        old = package(MINI | {rel: tree.format(a, b)})
+        def found(first, second, text=tree):
+            new = old.but({rel: text.format(first, second).encode()})
+            return {r["object"]: r for r in summary(Comparison(old, new).found)}
+        self.assertEqual(found(a, b), {})
+        moved = a.replace("x = 1", "x = 5")
+        for first, second in ((moved, b), (a, b.replace("y = 4", "y = 5")), (moved, b.replace("x = 3", "x = 4")), (a + " relative_position_id = F2", b),
+                              (a, b.replace("has_war = yes", "has_war = no")), (a.replace("y = 2", ""), b)):
+            with self.subTest(first=first, second=second):
+                self.assertEqual(list(found(first, second)), ["(places)"])
+        both = found(moved, b.replace("x = 3", "x = 4"))["(places)"]
+        self.assertEqual(sorted(line[:16] for line in both["diff"][1:]), ["+T/F1: x = 5 y =", "+T/F2: x = 4 y =", "-T/F1: x = 1 y =", "-T/F2: x = 3 y ="])
+        # what is more than a number comes first
+        deep = found(moved, b.replace("has_war = yes", "has_war = no"))["(places)"]["diff"]
+        self.assertTrue(deep[1].startswith("-T/F2: ") and "has_war = yes" in deep[1], deep)
+        self.assertNotEqual(both["new"], found(moved, b)["(places)"]["new"])
+        # The content keeps its own row, and the same one wherever the focus stands, so an approval stays good.
+        for change in (lambda s: s.replace("cost = 1", "cost = 9"), lambda s: s + " prerequisite = { focus = F2 }"):
+            still, away = found(change(a), b), found(change(moved), b)
+            self.assertEqual(set(still), {"T/F1"})
+            self.assertEqual(set(away), {"T/F1", "(places)"})
+            self.assertEqual(still["T/F1"]["new"], away["T/F1"]["new"])
+        # A place that is gone does not touch the row of the content either, unless something new stands before it.
+        self.assertEqual(found("cost = 9 y = 2", b)["T/F1"]["new"], found("cost = 9 x = 1 y = 2", b)["T/F1"]["new"])
+        for kind in ("shared_focus", "joint_focus"):
+            text = kind + " = {{ id = S x = {} cost = {} }}"
+            rows = summary(Comparison(package(MINI | {rel: text.format(1, 1)}), package(MINI | {rel: text.format(2, 1)})).found)
+            self.assertEqual([(r["object"], r["starts"]) for r in rows], [("(places)", ["1933", "1946", "1950"])])
+        effect = "common/scripted_effects/e.txt"
+        rows = summary(Comparison(package(MINI | {effect: "focus = { x = 1 }"}), package(MINI | {effect: "focus = { x = 2 }"})).found)
+        self.assertEqual([r["object"] for r in rows], ["focus"])
+        self.assertEqual(set(found(a, b, tree.replace("y = 2 }} focus", "y = 3 }} focus"))), {"T/continuous_focus_position"})
+        # x and y mean something else elsewhere
+        self.assertEqual(self.found({"common/ideas/i.txt": MINI["common/ideas/i.txt"].replace("x = 1", "x = 2")}),
+                         [("common/ideas/i.txt", "ideas/country/OLD_IDEA", self.ALL)])
+
+    def test_pictures_of_equipment(self):
+        def gfx(**sprites):
+            return "spriteTypes = { " + " ".join(f'SpriteType = {{ name = "GFX_{n}_medium" textureFile = "{f}" }}' for n, f in sprites.items()) + " }"
+        files = MINI | {
+            "common/country_tags/t.txt": 'GER = "a" FRA = "b" SOV = "c"',
+            "common/units/equipment/e.txt": "equipments = { arch = { is_archetype = yes } one = { archetype = arch } two = { archetype = arch parent = one }"
+                                            " far = { archetype = other parent = far } }",
+            "common/technologies/t.txt": "technologies = { tech_one = { enable_equipments = { one } } tech_two = { enable_equipments = { two } } }",
+            "interface/p.gfx": gfx(tech_one="t1.dds", GER_one="g1.dds"),
+        }
+        old = package(files)
+        def found(changes):
+            rows = summary(Comparison(old, old.but({k: v.encode() for k, v in changes.items()})).found)
+            return {r["object"].removeprefix("picture of "): sorted(r["diff"][1:], key=lambda line: "-+ ".index(line[0])) for r in rows if r["kind"] == "picture"}
+        shown = old.pictures(None)
+        self.assertEqual([shown.shown(k, t) for k, t in (("one", "GER"), ("one", "FRA"), ("two", "GER"), ("two", "FRA"), ("far", "GER"))],
+                         ["g1.dds", "t1.dds", "g1.dds", "t1.dds", "(none)"])
+        rest = gate.OTHERS
+        for what, changes, wanted in (
+            ("nothing", {}, {}),
+            ("a new name for an old type", {"interface/n.gfx": gfx(two="n.dds")},
+             {"two": ["-g1.dds: GER", f"-t1.dds: {rest}", f"+n.dds: GER {rest}"]}),
+            ("one country only", {"interface/n.gfx": gfx(FRA_two="n.dds")}, {"two": ["-t1.dds: FRA", "+n.dds: FRA"]}),
+            ("another texture", {"interface/p.gfx": gfx(tech_one="t1.dds", GER_one="g2.dds")},
+             {"one": ["-g1.dds: GER", "+g2.dds: GER"], "two": ["-g1.dds: GER", "+g2.dds: GER"]}),
+            ("two files that disagree", {"interface/n.gfx": gfx(GER_one="g2.dds")},
+             {"one": ["-g1.dds: GER", "+g1.dds or g2.dds: GER"], "two": ["-g1.dds: GER", "+g1.dds or g2.dds: GER"]}),
+            ("a second technology", {"common/technologies/n.txt": "technologies = { tech_three = { enable_equipments = { one } } }",
+                                    "interface/n.gfx": gfx(tech_three="t1.dds")},
+             {"one": [f"-t1.dds: {rest}", f"+(none): {rest}", " g1.dds: GER"], "two": [f"-t1.dds: {rest}", f"+(none): {rest}", " g1.dds: GER"]}),
+            ("picture of the archetype", {"interface/n.gfx": gfx(arch="a.dds")},
+             {"one": [f"-t1.dds: {rest}", f"+a.dds: {rest}", " g1.dds: GER"], "two": ["-g1.dds: GER", f"-t1.dds: {rest}", f"+a.dds: GER {rest}"]}),
+            ("a type nobody has yet", {"common/units/equipment/n.txt": "equipments = { new = { archetype = arch } }", "interface/n.gfx": gfx(new="n.dds")}, {}),
+            ("the same picture under another name", {"interface/n.gfx": gfx(FRA_one="t1.dds")}, {}),
+            ("the same picture cut in two", {"interface/n.gfx": gfx(two="t1.dds").replace(" }", " noOfFrames = 2 }", 1)},
+             {"two": ["-g1.dds: GER", f"-t1.dds: {rest}", f"+t1.dds (noOfFrames = 2): GER {rest}"]}),
+            ("the same picture animated", {"interface/n.gfx": gfx(two="t1.dds").replace("SpriteType", "frameAnimatedSpriteType").replace(" }", " animation = { x = 1 } }", 1)},
+             {"two": ["-g1.dds: GER", f"-t1.dds: {rest}", f"+t1.dds (frameanimatedspritetype; animation = {{ x = 1 }}): GER {rest}"]}),
+            ("a sprite without a picture", {"interface/n.gfx": gfx(FRA_two="").replace(' textureFile = ""', "")}, {"two": ["-t1.dds: FRA", "+(no texture): FRA"]}),
+            ("a sprite no type uses", {"interface/n.gfx": gfx(FRA_nothing="n.dds")}, {}),
+        ):
+            with self.subTest(what):
+                self.assertEqual(found(changes), wanted)
+        # An unrelated sprite of a country leaves the rows of other types, and their approvals, as they are.
+        one_row = found({"interface/n.gfx": gfx(two="n.dds")})
+        self.assertEqual(found({"interface/n.gfx": gfx(two="n.dds"), "interface/o.gfx": gfx(FRA_nothing="n.dds")}), one_row)
+        with tempfile.TemporaryDirectory() as tmp:  # the game's own pictures count where no file of the mod covers them
+            (Path(tmp) / "interface").mkdir()
+            for name in ("p.gfx", "v.gfx"):
+                (Path(tmp) / "interface" / name).write_text(gfx(**{f"{name[0]}ar": "v.dds"}).replace("GFX_var", "GFX_far"), encoding="utf-8")
+            self.assertEqual(old.pictures(Path(tmp)).shown("far", "GER"), "v.dds")
+            self.assertEqual(old.but({"interface/v.gfx": b""}).pictures(Path(tmp)).shown("far", "GER"), "(none)")
+
+    def test_pictures_of_technologies(self):
+        def gfx(**sprites):
+            return "spriteTypes = { " + " ".join(f'SpriteType = {{ name = "GFX_{n}_medium" textureFile = "{f}" }}' for n, f in sprites.items()) + " }"
+        files = MINI | {
+            "common/country_tags/t.txt": 'GER = "countries/G.txt" AST = "countries/a.txt" D01 = "countries/a.txt"',
+            "common/countries/A.txt": "graphical_culture_2d = commonwealth_2d",
+            "common/countries/G.txt": 'graphical_culture_2d = "german_2d"',
+            "common/units/equipment/e.txt": "equipments = { arch = { is_archetype = yes } one = { archetype = arch } two = { archetype = arch parent = one } }",
+            "common/technologies/t.txt": "technologies = { big = { sub_technologies = { small } } small = { enable_equipments = { one } }"
+                                         " general = { enable_equipments = { arch } } }",
+        }
+        def shown(kind, tag, **sprites):
+            return package(files | {"interface/p.gfx": gfx(**sprites)}).pictures(None).shown(kind, tag)
+        self.assertEqual(shown("one", "GER", big="b"), "b")
+        self.assertEqual(shown("one", "GER", big="b", small="s"), "s")
+        self.assertEqual(shown("one", "GER", big="b", general="g"), "b")
+        self.assertEqual(shown("two", "GER", big="b", general="g"), "g")
+        self.assertEqual(shown("two", "GER", big="b"), "b")
+        culture = {"commonwealth_2d_big": "c", "big": "b"}
+        self.assertEqual([shown("one", tag, **culture) for tag in ("AST", "D01", "GER", gate.OTHERS)], ["c", "c", "b", "b"])
+        self.assertEqual(shown("one", "AST", AST_big="a", **culture), "a")
+        self.assertEqual(shown("one", "AST", small="s", **culture), "s")
+        self.assertEqual(shown("one", "AST", commonwealth_2d_one="c", one="o"), "o")  # a type is not looked for by culture
+        self.assertEqual(shown("one", "AST", AST_one="a", one="o"), "a")
+        old = package(files | {"interface/p.gfx": gfx(**culture)})
+        old.pictures(None)
+        def found(rel, text):
+            rows = summary(Comparison(old, old.but({rel: text.encode()})).found)
+            return {r["object"]: r["diff"][1:] for r in rows if r["kind"] == "picture"}
+        change = ["-c: AST D01", "+n: AST D01"]
+        self.assertEqual(found("interface/p.gfx", gfx(**culture | {"commonwealth_2d_big": "n"})), {"picture of one": change, "picture of two": change})
+        self.assertEqual(found("common/countries/A.txt", "graphical_culture_2d = german_2d"),
+                         {f"picture of {kind}": ["-c: AST D01", "+b: AST D01"] for kind in ("one", "two")})
+        self.assertEqual(found("common/technologies/t.txt", files["common/technologies/t.txt"].replace("{ small }", "{ }"))["picture of one"],
+                         [f"-b: {gate.OTHERS}", "-c: AST D01", f"+(none): AST D01 {gate.OTHERS}"])
+
+    def test_a_picture_that_was_missing(self):
+        old = package(MINI | {"interface/s.gfx": 'spriteTypes = { spriteType = { name = "GFX_old" texturefile = "gfx//interface\\\\a b.tga" } }',
+                              "events/p.txt": "country_event = { id = p.1 is_triggered_only = yes picture = gfx/P.png }"})
+        for rel, wanted in (("gfx/interface/A b.dds", 1), ("gfx/p.png", 1), ("gfx/interface/c.dds", 0)):
+            with self.subTest(rel):
+                rows = summary(Comparison(old, old.but({rel: b"x"})).found)
+                self.assertEqual([(r["file"], r["kind"]) for r in rows], [(rel, "fills a missing picture")] * wanted)
+
+    def test_texts_the_game_would_not_read(self):
+        head, rel, new = "\ufeffl_english:\n", "localisation/english/l_l_english.yml", "localisation/english/n_l_english.yml"
+        text = ' OLD_IDEA:0 "Old" # note\n'
+        for name in ("n.yml", "n_l_german.yml"):
+            with self.subTest(name):
+                self.assertEqual(self.found({rel: None, f"localisation/english/{name}": head + text}),
+                                 [(f"localisation/english/{name}", "(file name)", self.ALL), (rel, "OLD_IDEA", self.ALL)])
+        for line in (' OLD_IDEA: 0 "Zzz"', " OLD_IDEA :0 Zzz", " qqq"):
+            with self.subTest(line):
+                self.assertEqual(self.found({new: head + line + "\n"}), [(new, line.strip(), self.ALL)])
+        # every language line counts from where it stands
+        below = head + "l_simp_chinese:\n" + text
+        self.assertEqual({name for _f, name, _s in self.found({rel: below})}, {"OLD_IDEA", "OLD_IDEA (l_simp_chinese)"})
+        self.assertEqual({name for _f, name, _s in self.found({rel: head, new: "\ufeffl_simp_chinese:\n" + text})},
+                         {"OLD_IDEA", "OLD_IDEA (l_simp_chinese)", "(file name)"})
+        # the same key twice in one file, also below a replace file that agrees with one of them
+        self.assertEqual(self.found({rel: head + text + ' OLD_IDEA:0 "Other"\n'}), [(rel, "OLD_IDEA", self.ALL)])
+        old = package(MINI | {rel: head + text + ' OLD_IDEA:0 "Other"\n'})
+        after = old.but({"localisation/english/replace/r_l_english.yml": (head + text).encode()})
+        self.assertEqual(len(summary(Comparison(old, after).found)), 1)
+        # An approved fault of a file does not cover the texts that move into it later.
+        for fault, new, broken in (("no BOM", new, "l_english:\n{}"), ("no language line", new, "\ufeff{}"),
+                                   ("wrong name", "localisation/english/n.yml", head + "{}")):
+            first = package(MINI).but({new: broken.format(' NEW_KEY:0 "x"\n').encode()})
+            later = first.but({new: broken.format(' NEW_KEY:0 "x"\n' + text).encode(), rel: head.encode()})
+            rows, more = (summary(Comparison(package(MINI), side).found) for side in (first, later))
+            self.assertEqual((len(rows), rows[0]["file"]), (1, new), fault)
+            self.assertIn((rel, "OLD_IDEA"), {(r["file"], r["object"]) for r in more})
+
+    def test_both_sides_of_a_changed_text(self):
+        rel, new = "localisation/english/l_l_english.yml", "localisation/english/n_l_english.yml"
+        def text(value):
+            return f'\ufeffl_english:\n OLD_IDEA:0 "{value}"\n'
+        base = package(MINI | {rel: text("a")})
+        def rows(old, changes):
+            return summary(Comparison(old, old.but({k: v.encode() for k, v in changes.items()})).found)
+        self.assertEqual(rows(base, {rel: text("b")})[0]["diff"][1:], ['-"a"', '+"b"'])
+        two = package(MINI | {rel: text("a"), new: text("b")})
+        self.assertEqual(len(rows(two, {rel: text("b"), new: text("a")})), 1)
+
+    def test_texts_of_new_names(self):
+        """A new text is news for an old start as soon as something that runs there names it."""
+        new = {"localisation/english/n_l_english.yml": '\ufeffl_english:\n NEWNAME:0 "x"\n'}
+        idea = MINI["common/ideas/i.txt"]
+        old = package(MINI)
+        with_text = old.but({k: v.encode() for k, v in new.items()})
+        self.assertEqual(Comparison(old, with_text).found, [])
+        def names(text):
+            return {r["object"] for r in summary(Comparison(old, with_text.but({"common/ideas/i.txt": text.encode()})).found)}
+        self.assertEqual(names(idea.replace("x = 1", "x = NEWNAME")), {"ideas/country/OLD_IDEA", "(texts of new names)"})
+        self.assertEqual(names(idea.replace("OLD_IDEA = { x = 1 }", "OLD_IDEA = { x = 1 } NEW_IDEA = { x = NEWNAME }")), set())
+
+    HEAD, ENGLISH = "\ufeffl_english:\n", "localisation/english/"
+    L, N, W = ENGLISH + "l_l_english.yml", ENGLISH + "n_l_english.yml", ENGLISH + "w_l_english.yml"
+    TEXT = ' OLD_IDEA:0 "Old" # note\n'
+    NEWS = "(texts of new names)"
+
+    def rows(self, before, after, game=None):
+        """(file, object) -> row, for MINI with some files more on the old side and some changes on the new one."""
+        old = package(MINI | before)
+        new = old.but({k: v if v is None or isinstance(v, bytes) else v.encode("utf-8") for k, v in after.items()})
+        return {(r["file"], r["object"]): r for r in summary(Comparison(old, new, game=game).found)}
+
+    @contextlib.contextmanager
+    def game(self, **files):
+        """A game folder; __ in a name stands for a slash."""
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, text in files.items():
+                path = Path(tmp) / name.replace("__", "/").replace("_yml", ".yml").replace("_gfx", ".gfx")
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            yield Path(tmp)
+
+    def test_texts_that_only_a_text_calls(self):
+        """An old start shows what a changed text takes from a new scripted text or from another new text."""
+        scripted = "common/scripted_localisation/s.txt"
+        define = "defined_text = {{ name = GetNew text = {{ localization_key = {} }} }}"
+        quoted = {self.L: self.HEAD + ' OLD_IDEA:0 "$NEWNAME$"\n', self.N: self.HEAD + ' NEWNAME:0 "$DEEPER$"\n DEEPER:0 "x"\n OTHER:0 "y"\n'}
+        row = self.rows({}, quoted)[self.N, self.NEWS]
+        self.assertEqual(row["diff"][1:], ['+DEEPER: "x"', '+NEWNAME: "$DEEPER$"'])
+        called = {self.L: self.HEAD + ' OLD_IDEA:0 "[Root.GetNew]"\n', scripted: define.format("NEWNAME"), self.N: self.HEAD + ' NEWNAME:0 "x"\n'}
+        found = self.rows({}, called)
+        self.assertEqual({f for f, _o in found}, {self.L, scripted, self.N})
+        self.assertEqual(self.rows({}, called | {self.L: self.HEAD + ' OLD_IDEA:0 "GetNew NEWNAME"\n'}).keys(), {(self.L, "OLD_IDEA")})
+
+    def test_texts_named_from_elsewhere(self):
+        new = {self.N: self.HEAD + ' NEWNAME:0 "x"\n'}
+        effects, slot = "common/on_actions/a.txt", (self.N, self.NEWS)
+        self.assertIn(slot, self.rows({"map/strategicregions/1.txt": "name = SR_1"}, new | {"map/strategicregions/1.txt": "name = NEWNAME"}))
+        in_1946 = "GER = { add_stability = 1 if = { limit = { has_start_date > 1940.1.1 has_start_date < 1948.1.1 } tip = NEWNAME } }"
+        self.assertIn(slot, self.rows({}, new | {effects: ON_STARTUP.format(in_1946)}))
+        never = "GER = { add_stability = 1 if = { limit = { has_global_flag = NEWF } tip = NEWNAME } }"
+        self.assertEqual(self.rows({}, new | {effects: ON_STARTUP.format(never)}), {})
+        built = {effects: ON_STARTUP.format('GER = { add_stability = 1 tip = NEWNAME tip = "SP_[ROOT.GetTag]" }'),
+                 self.N: self.HEAD + ' SP_ZZZ:0 "y"\n NEWNAME_desc:0 "x"\n'}
+        self.assertEqual(self.rows({}, built)[slot]["diff"][1:], ['+NEWNAME_desc: "x"', '+SP_ZZZ: "y"'])
+
+    def test_faults_of_text_files(self):
+        chinese = "localisation/simp_chinese/n_l_simp_chinese.yml"
+        self.assertEqual(self.rows({}, {chinese: '\ufeff OLD_IDEA:0 "x"\n'}).keys(), {(chinese, "(language line)"), (chinese, "OLD_IDEA")})
+        broken = (self.HEAD + self.TEXT).encode("utf-8") + b' NEW_KEY:0 "\xfc"\n'
+        self.assertIn((self.L, "OLD_IDEA"), self.rows({}, {self.L: self.HEAD, self.N: broken}))
+        self.assertEqual(self.rows({}, {self.L: MINI[self.L] + "  # note\n"}), {})
+        # below a second language line, in a file whose name says another language
+        line = "l_simp_chinese:\n" + self.TEXT
+        home = "localisation/simp_chinese/l_l_simp_chinese.yml"
+        self.assertEqual(self.rows({home: "\ufeff" + line}, {home: "\ufeffl_simp_chinese:\n", self.N: self.HEAD + line}).keys(), {(home, "OLD_IDEA")})
+
+    def test_paths_the_game_has_too(self):
+        lost, text = self.HEAD + ' LOST:0 "Game"\n WKEY:0 "Game"\n', ' WKEY:0 "Mod"\n'
+        chinese = "localisation/simp_chinese/w_l_simp_chinese.yml"
+        with self.game(localisation__english__w_l_english_yml=lost, localisation__simp_chinese__w_l_simp_chinese_yml='\ufeffl_simp_chinese:\n ZKEY:0 "Game"\n') as game:
+            # A text that leaves such a file, or moves into one, is the same text, while the emptied file stays.
+            self.assertEqual(self.rows({self.W: self.HEAD + text}, {self.W: self.HEAD, self.N: self.HEAD + text}, game), {})
+            self.assertEqual(self.rows({self.W: self.HEAD}, {self.L: self.HEAD, self.W: self.HEAD + self.TEXT}, game), {})
+            # The path in other letters is the same path.
+            capitals = self.ENGLISH + "W_l_english.yml"
+            self.assertIn("LOST", {o for _f, o in self.rows({}, {capitals: self.HEAD}, game)})
+            self.assertIn("LOST", {o for _f, o in self.rows({capitals: self.HEAD}, {capitals: None}, game)})
+            # A text v6.4.0 left to the game
+            row = self.rows({}, {self.ENGLISH + "replace/r_l_english.yml": self.HEAD + text}, game)[self.ENGLISH + "replace/r_l_english.yml", "WKEY"]
+            self.assertEqual((row["old"], row["diff"][1:]), ("absent", ['+"Mod"']))
+            self.assertIn((chinese, "ZKEY"), self.rows({}, {chinese: "\ufeffl_simp_chinese:\n"}, game))
+        with self.game(localisation__english__U_l_english_yml=lost) as game:
+            self.assertIn("LOST", {o for _f, o in self.rows({}, {self.ENGLISH + "U_l_english.yml": self.HEAD}, game)})
+
+    def test_nothing_is_kept_from_another_comparison(self):
+        text = {self.L: self.HEAD + ' OLD_IDEA:0 "b"\n'}
+        a, b = package(MINI), package(MINI | text)
+        self.assertEqual(len(a.texts), 2)
+        new = a.but({k: v.encode("utf-8") for k, v in text.items()})
+        self.assertEqual([len(summary(Comparison(old, new).found)) for old in (a, b)], [1, 0])
+        self.assertEqual(len(summary(Comparison(b, new.but({self.L: self.HEAD.encode("utf-8")})).found)), 1)
+
+    def test_the_row_of_places(self):
+        rel, tree = "common/national_focus/f.txt", "focus_tree = {{ id = T focus = {{ id = F1 {} }} focus = {{ id = F2 {} }} }}"
+        second = "x = 3 offset = { x = 1 }"
+        def found(first, last, more=None):
+            return self.rows({rel: tree.format("x = 1 y = 2 cost = 1", second)}, {rel: tree.format(first, last)} | (more or {}))
+        self.assertEqual(found("x = 5 y = 2 cost = 1", second + " relative_position_id = F1")[rel, "(places)"]["diff"][1:],
+                         ["-T/F2: x = 3 offset = { x = 1 }", "+T/F2: x = 3 offset = { x = 1 } relative_position_id = F1",
+                          "-T/F1: x = 1 y = 2", "+T/F1: x = 5 y = 2"])
+        self.assertEqual(found("cost = 9", second)[rel, "T/F1"]["new"], found("x = 1 y = 2 cost = 9", second)[rel, "T/F1"]["new"])
+        # A flag an offset only asks for is not set by that.
+        asked = "x = 3 offset = { x = 1 trigger = { has_global_flag = NEWF } }"
+        event = {"events/e.txt": MINI["events/e.txt"].replace("name = old.1.a", "name = old.1.a trigger = { NOT = { has_global_flag = NEWF } }")}
+        self.assertEqual(found("x = 1 y = 2 cost = 1", asked, event).keys(), {(rel, "(places)")})
+        # But a new text it names is in use.
+        asked = "x = 3 offset = { x = 1 trigger = { custom_trigger_tooltip = { tooltip = NEWNAME has_war = yes } } }"
+        self.assertEqual(found("x = 1 y = 2 cost = 1", asked, {self.N: self.HEAD + ' NEWNAME:0 "x"\n'}).keys(), {(rel, "(places)"), (self.N, self.NEWS)})
+
+    @staticmethod
+    def gfx(**sprites):
+        return "spriteTypes = { " + " ".join(f'SpriteType = {{ name = "GFX_{n}_medium" textureFile = "{f}" }}' for n, f in sprites.items()) + " }"
+
+    PICTURES = MINI | {
+        "common/country_tags/t.txt": 'GER = "countries/G.txt" AST = "countries/A.txt"',
+        "common/countries/A.txt": "graphical_culture_2d = commonwealth_2d",
+        "common/countries/G.txt": 'graphical_culture_2d = "german_2d"',
+        "common/units/equipment/e.txt": "equipments = { arch = { is_archetype = yes } one = { archetype = arch } two = { archetype = arch parent = one } }",
+        "common/technologies/t.txt": "technologies = { big = { sub_technologies = { small } } small = { enable_equipments = { one } } }",
+    }
+
+    def test_which_picture_is_found(self):
+        types, techs, tags = "common/units/equipment/e.txt", "common/technologies/t.txt", "common/country_tags/z.txt"
+        def shown(kind, tag, more=None, game=None, **sprites):
+            return package(self.PICTURES | {"interface/p.gfx": self.gfx(**sprites)} | (more or {})).pictures(game).shown(kind, tag)
+        self.assertEqual(shown("one", "GER", {"interface/n.gfx": self.gfx(zero="z") + self.gfx(one="o")}), "o")
+        self.assertEqual(shown("one", "GER", {types: 'equipments = { arch = { is_archetype = yes } one = { archetype = "arch" } }'}, arch="a"), "a")
+        self.assertEqual(shown("one", "GER", {techs: 'technologies = { small = { enable_equipments = { "one" } } }'}, small="s"), "s")
+        quoted = 'technologies = { big = { sub_technologies = { "small" } } small = { enable_equipments = { one } } }'
+        self.assertEqual(shown("one", "GER", {techs: quoted}, big="b"), "b")
+        self.assertEqual(shown("one", "GER", {"common/technologies/z.txt": "technologies = { late = { sub_technologies = { small } } }"}, big="b", late="l"), "b")
+        above = "technologies = { huge = { sub_technologies = { big } } big = { sub_technologies = { small } } small = { enable_equipments = { one } } }"
+        self.assertEqual(shown("one", "GER", {techs: above}, huge="h"), "(none)")
+        self.assertEqual(shown("one", "GER", german_2d_big="g", big="b"), "g")
+        self.assertEqual(shown("one", "AST", {tags: 'AST = "countries/G.txt"'}, commonwealth_2d_big="c", german_2d_big="g"), "c")
+        self.assertEqual(shown("one", "GER", one="o", GER_arch="a"), "o")
+        with self.game(interface__sub__v_gfx=self.gfx(one="v")) as game:
+            self.assertEqual(shown("one", "GER", game=game), "v")
+        for ours, theirs in (("V", "v"), ("v", "V")):
+            with self.game(**{f"interface__{theirs}_gfx": self.gfx(one="v")}) as game:
+                self.assertEqual(shown("one", "GER", {f"interface/{ours}.gfx": ""}, game), "(none)")
+        # capital ships, whether the type or its archetype says so
+        for text in ("one = { archetype = arch type = capital_ship }", "one = { archetype = arch type = { screen_ship capital_ship } }"):
+            ships = {types: "equipments = { arch = { is_archetype = yes } " + text + " }"}
+            self.assertEqual(shown("one", "GER", ships, GER_one="g", one_capital="c"), "c")
+            self.assertEqual(shown("one", "GER", ships, small="s", small_capital="c"), "c")
+            self.assertEqual(shown("one", "GER", ships, one="o", small_capital="c"), "o")
+        self.assertEqual(shown("one", "GER", {types: "equipments = { arch = { is_archetype = yes type = capital_ship } one = { archetype = arch } }"},
+                               one="o", one_capital="c"), "c")
+        self.assertEqual(shown("one", "GER", one="o", one_capital="c"), "o")
+
+    def test_which_pictures_are_rows(self):
+        base = package(self.PICTURES | {"interface/p.gfx": self.gfx(big="b", commonwealth_2d_big="c")})
+        base.pictures(None)
+        def kinds(changes, old=base, **kw):
+            new = old.but({k: v if isinstance(v, bytes) else v.encode("utf-8") for k, v in changes.items()})
+            return [r["object"].removeprefix("picture of ") for r in summary(Comparison(old, new, **kw).found) if r["kind"] == "picture"]
+        types = self.PICTURES["common/units/equipment/e.txt"]
+        self.assertEqual(kinds({"common/country_tags/t.txt": 'GER = "countries/G.txt" AST = "countries/G.txt"'}), ["one", "two"])
+        self.assertEqual(kinds({"common/units/equipment/e.txt": types.replace(" parent = one", "")}), ["two"])
+        self.assertEqual(kinds({"common/units/equipment/e.txt": types.replace(" two = { archetype = arch parent = one }", "")}), [])
+        self.assertEqual(kinds({"common/country_tags/n.txt": 'NEW = "countries/A.txt"'}), [])
+        same = package(self.PICTURES | {"interface/p.gfx": self.gfx(one="gfx/a.dds")})
+        self.assertEqual(kinds({"interface/n.gfx": self.gfx(GER_one="gfx//a.dds")}, same), [])
+        with self.game(interface__v_gfx=self.gfx(one="v"), localisation__english__x_yml="", localisation__simp_chinese__x_yml="") as game:
+            self.assertEqual(kinds({"interface/p.gfx": self.gfx(big="n")}, game=game), [])
+
+    def test_which_pictures_were_missing(self):
+        named = 'spriteTypes = { spriteType = { name = GFX_q textureFile = "gfx/q.DDS" } }'
+        def fills(before, after, **kw):
+            old = package(MINI | before)
+            return [d.file for d in Comparison(old, old.but(after), **kw).found if d.kind == "fills a missing picture"][:1]
+        picture = {"gfx/q.dds": b"x"}
+        self.assertEqual(fills({"interface/q.gfx": named}, picture), ["gfx/q.dds"])
+        self.assertEqual(fills({"interface/q.gui": 'guiTypes = { iconType = { name = "a" texturefile = "gfx/q.dds" } }'}, picture), ["gfx/q.dds"])
+        self.assertEqual(fills({}, picture | {"interface/q.gfx": named.encode()}), [])
+        self.assertEqual(fills({"interface/q.gfx": named}, picture, layer={"gfx/q.dds": gate.sha256(b"x")}), [])
 
     def test_a_name_that_differs_only_in_case(self):
         with self.assertRaises(gate.CannotRun):
@@ -742,6 +1150,7 @@ REPLACED = [
     ("1938 trigger covers 1933", START_TRIGGERS, "has_start_date > 1938.9.1", "has_start_date > 1932.9.1"),
     ("1933 trigger covers 1950", START_TRIGGERS, "has_start_date < 1936.1.2", "has_start_date < 1950.1.2"),
     ("plot line without its start", START_TRIGGERS, "DHGE_s38_plot_line = {\n\tDHGE_start_1938 = yes", "DHGE_s38_plot_line = {"),
+    ("history line without its start", START_TRIGGERS, "DHGE_s38_history_line = {\n\tDHGE_start_1938 = yes", "DHGE_s38_history_line = {"),
     ("NOT lost in an event trigger", "events/DHGE_mil_events.txt", N38, "DHGE_start_1938 = yes"),
     ("NOT lost in a decision", "common/decisions/DHGE_rt_decisions.txt", N38, "DHGE_start_1938 = yes"),
     ("wrong start in a category", "common/decisions/categories/DHGE_v20_dilemmas_categories.txt", N38, "NOT = { DHGE_start_1933 = yes }"),
@@ -777,6 +1186,11 @@ REPLACED = [
     ("map list changed", "map/supply_nodes.txt", "1 ", "2 "),
     ("engine define changed", "common/defines/DHGE_ai_defines.lua", " = ", " = 1 + "),
     ("picture definition changed", "interface/DHGE_batch_e_banners.gfx", "texturefile", "textureFile_"),
+    ("focus moved", "common/national_focus/GER_focus.txt", "\t\tx = ", "\t\tx = 1"),
+    ("focus moved in a file whose places changed already", "common/national_focus/DHGE_usa_focus.txt", "\t\ty = ", "\t\ty = 1"),
+    ("tank picture of every country", "interface/DHGE_v662_equipment_pictures.gfx", "Armor/FRA_FT.dds", "Armor/GER_LKII.dds"),
+    ("tank picture of one country", "interface/DHGE_v662_equipment_pictures.gfx", "Armor/GER_PzIII.dds", "Armor/SOV_T26.dds"),
+    ("tank without its picture", "interface/DHGE_v662_equipment_pictures.gfx", "GFX_dhge_lt_diy_1917_medium", "GFX_dhge_lt_diy_1917x_medium"),
     ("last brace removed", "events/DHGE_mil_events.txt", None, None),
     ("BOM added", "events/LIT_events.txt", "", "\ufeff"),
     ("flag v6.4.0 writes as NAME_@ROOT", "common/decisions/DHGE_rt_decisions.txt", N38, N38 + " NOT = { has_country_flag = DHGE_sphere_pact_ENG }"),
@@ -804,6 +1218,7 @@ ADDED = [
     ("text with a hyphen replaced", "localisation/english/replace/zz_new_l_english.yml", '\ufeffl_english:\n FRA_Form_Franco-British_Union:0 "Other"\n'),
     ("picture with a hyphen replaced", "interface/zz_new.gfx", 'spriteTypes = { spriteType = { name = "GFX_decision_SOV_Marxism-Leninism" texturefile = "x.dds" } }'),
     ("picture a window names by country and ideology", "interface/zz_new.gfx", 'spriteTypes = { spriteType = { name = "GFX_war_room_icon_LUX_fascist" texturefile = "x.dds" } }'),
+    ("designer picture for one country", "interface/zz_new.gfx", 'spriteTypes = { spriteType = { name = "GFX_LUX_dhge_mt_diy_1936_medium" texturefile = "x.dds" } }'),
     ("country picture before a general one", "interface/zz_new.gfx", 'spriteTypes = { spriteType = { name = "GFX_LUX_motorized_equipment_1_medium" texturefile = "x.dds" } }'),
 ]
 REMOVED = [("file deleted", "common/scripted_guis/DHGE_v630_save_notice_gui.txt"), ("history file deleted", "history/states/868-Shanghai.txt")]
@@ -864,6 +1279,16 @@ class TestMutations(unittest.TestCase):
                 data = real()[2].read(rel)
                 bom, body = data[:3] * data.startswith(gate.BOM), data.removeprefix(gate.BOM)
                 self.assertTrue(self.after(rel, bom + body.decode("utf-8").encode("cp1252")))
+
+    def test_a_text_that_only_moves(self):
+        released, old, new, before = real()
+        rel, moved = "localisation/english/BOL_l_english.yml", "localisation/english/zz_moved_l_english.yml"
+        data = new.read(rel)
+        def after(text):
+            return red_lights(old, new.but({rel: gate.BOM + b"l_english:\n", moved: text}), released) - before
+        self.assertEqual(after(data), set())
+        self.assertTrue(after(data.replace(b': "Military', b': "Civil', 1)))
+        self.assertTrue(after(gate.BOM + b"l_english:\n"))
 
     def test_new_1938_content_does_not(self):
         for what, rel, text in (

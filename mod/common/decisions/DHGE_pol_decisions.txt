@@ -232,14 +232,30 @@ DHGE_pol_v13_underground_cat = {
 				has_war = yes
 				date > 1939.7.1
 			}
+			if = { limit = { DHGE_s38_history_line = yes } OR = { has_war = yes date > 1939.7.24 } }
 		}
 		cost = 25
 		fire_only_once = yes
 		complete_effect = {
 			set_country_flag = DHGE_POL_enigma_shared_allies
+			if = { limit = { DHGE_s38_history_line = yes } set_country_flag = DHGE_s38_hist_enigma_by_decision }
 			if = {
 				limit = { country_exists = ENG NOT = { has_war_with = ENG } }
-				ENG = { country_event = { id = DHGE_pol_ev.66 days = 1 } }
+				# London has been to Pyry through its own focus: the grant of DHGE_pol_ev.66 without a second window.
+				if = {
+					limit = {
+						DHGE_s38_history_line = yes
+						ENG = { has_country_flag = DHGE_s38_hist_enigma_in_london }
+					}
+					ENG = {
+						add_ideas = DHGE_POL_v13_enigma_allied_gift
+						add_tech_bonus = { name = DHGE_ENG_polish_enigma bonus = 1.0 uses = 1 category = decryption_tech }
+						add_opinion_modifier = { target = POL modifier = offered_support }
+					}
+				}
+				else = {
+					ENG = { country_event = { id = DHGE_pol_ev.66 days = 1 } }
+				}
 			}
 			if = {
 				limit = { country_exists = FRA NOT = { has_war_with = FRA } }

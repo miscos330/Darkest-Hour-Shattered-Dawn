@@ -601,10 +601,10 @@ class TestTexts(unittest.TestCase):
     def test_the_new_government_keeps_the_name_of_the_country(self):
         """GER_military_dictatorship is a focus of the base game and would become the name of the country."""
         for lang in ("simp_chinese", "english"):
-            names = [(MOD / f"localisation/{lang}/{sub}countries_l_{lang}.yml").read_text(encoding="utf-8-sig") for sub in ("", "replace/")]
+            names = (MOD / f"localisation/{lang}/replace/countries_l_{lang}.yml").read_text(encoding="utf-8-sig")
             for end in ("", "_DEF"):
-                usual = re.search(rf'^ GER_authoritarian{end}: "(.*)"$', names[0], re.M)[1]
-                self.assertIn(f' GER_military_dictatorship{end}: "{usual}"', names[1], lang)
+                usual = re.search(rf'^ GER_authoritarian{end}: "(.*)"$', names, re.M)[1]
+                self.assertIn(f' GER_military_dictatorship{end}: "{usual}"', names, lang)
 
     def test_the_languages_show_the_same_numbers(self):
         for key, value in loc("simp_chinese").items():

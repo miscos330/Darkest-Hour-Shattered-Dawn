@@ -8320,8 +8320,8 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             self.assertIn("DHGE_DESIGNER_CLASSIC_ONLY", (mod / leg).read_text(encoding="utf-8"))
         doa = (mod / "common/on_actions/DHGE_v480_designer_on_actions.txt").read_text(encoding="utf-8")
         self.assertNotIn("DHGE_TANK_DIY_", doa)
-        self.assertIn("1926型轻型坦克", doa)
-        self.assertIn("1933型主力战斗机", doa)
+        # The game gives every unlocked chassis its own default design; a scripted one shows a second row with the same name.
+        self.assertNotIn("create_equipment_variant", doa)
 
         # 3. China subject-warlord cap, NAJ faction+forts, PRC underground guard, SE#112 gate, FRA/SCW/ENG/SOM/ITA/Partisan fixes
         ul = (mod / "common/scripted_effects/DHGE_unit_limit_effects.txt").read_text(encoding="utf-8")
@@ -8793,10 +8793,12 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
         self.assertIn("AND = { is_owned_by = LSW LSW = { has_war_with = JAP } }", collab_dec)
         sjc_ev = (mod / "events/Sino_Japanese_Conflict_events.txt").read_text(encoding="utf-8")
         self.assertIn("609 = { is_owned_by = NEA }", sjc_ev)
-        cn_countries = (mod / "localisation/simp_chinese/countries_l_simp_chinese.yml").read_text(encoding="utf-8-sig")
+        cn_countries = (mod / "localisation/simp_chinese/replace/countries_l_simp_chinese.yml").read_text(encoding="utf-8-sig")
+        self.assertIn(" GER:", cn_countries)
         self.assertNotIn("波默恩", cn_countries)
         self.assertNotIn("摩赫恩", cn_countries)
-        cn_states = (mod / "localisation/simp_chinese/state_names_l_simp_chinese.yml").read_text(encoding="utf-8-sig")
+        cn_states = (mod / "localisation/simp_chinese/replace/state_l_simp_chinese.yml").read_text(encoding="utf-8-sig")
+        self.assertIn(" STATE_1385:", cn_states)
         self.assertNotIn("波默恩", cn_states)
         self.assertNotIn("摩赫恩", cn_states)
         ea_ai = (mod / "common/ai_strategy/DHGE_ai_theaters_east_asia.txt").read_text(encoding="utf-8")

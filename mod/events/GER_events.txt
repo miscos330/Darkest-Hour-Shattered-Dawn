@@ -1279,8 +1279,8 @@ news_event = {
 			}
 			set_party_name = {
 				ideology = fascist
-				long_name = "Sturmabteilung"
-				name = "SA"
+				long_name = DHGE_party_GER_sa_long
+				name = DHGE_party_GER_sa
 			}
 			add_ideas = {
 				# Cabinet
@@ -2715,7 +2715,7 @@ news_event = {
 	}
 	# Another interesting development...
 	option = {
-		name = GER_Stahlpakt.2.A
+		name = GER_Stahlpakt.2.B
 		trigger = {
 			NOT = {
 				OR = {
@@ -11065,7 +11065,8 @@ country_event = {
 country_event = {
 	id = GER_Molotov_Ribbentrop.4
 	title = GER_Molotov_Ribbentrop.4.t
-	desc = GER_Molotov_Ribbentrop.4.d
+	desc = { text = GER_Molotov_Ribbentrop.4.d trigger = { NOT = { tag = SOV } } }
+	desc = { text = GER_Molotov_Ribbentrop.4.d_sov trigger = { tag = SOV } }
 	picture = GFX_report_GER_Hitler_and_von_Papen
 	fire_only_once = yes
 	is_triggered_only = yes
@@ -11410,6 +11411,10 @@ country_event = {
 				factor = 0
 				is_historical_focus_on = yes
 			}
+			modifier = {
+				factor = 0
+				DHGE_s38_history_line = yes
+			}
 		}
 		if = {
 			limit = {
@@ -11431,6 +11436,17 @@ country_event = {
 		add_opinion_modifier = {
 			target = GER
 			modifier = condemn_aggression
+		}
+		# 1938 starts without the Entente.
+		if = {
+			limit = {
+				DHGE_s38_history_line = yes
+				is_in_faction = no
+				is_subject = no
+			}
+			hidden_effect = { set_rule = { can_create_factions = yes } }
+			create_faction_from_template = faction_template_FACTION_Entente
+			apply_ncns_faction_fix = yes
 		}
 		add_to_faction = CZE
 		CZE = {
@@ -11508,6 +11524,10 @@ country_event = {
 			modifier = {
 				factor = 0
 				is_historical_focus_on = yes
+			}
+			modifier = {
+				factor = 0
+				DHGE_s38_history_line = yes
 			}
 		}
 		add_opinion_modifier = {
@@ -11588,6 +11608,15 @@ country_event = {
 				NOT = { is_in_faction_with = ENG }
 			}
 			leave_faction = yes
+			ENG = { add_to_faction = FRA }
+		}
+		if = {
+			limit = {
+				DHGE_s38_history_line = yes
+				is_in_faction = no
+				is_subject = no
+				ENG = { is_faction_leader = yes }
+			}
 			ENG = { add_to_faction = FRA }
 		}
 		add_opinion_modifier = {
@@ -11704,6 +11733,14 @@ country_event = {
 
 	option = {
 		name = GER_Czechoslovakia.5.A
+		# Prague has answered: the focus must not send it a second ultimatum.
+		if = {
+			limit = { DHGE_s38_history_line = yes }
+			hidden_effect = {
+				unlock_national_focus = DHGE_CZE_munich_hour_of_reckoning
+				mark_focus_tree_layout_dirty = yes
+			}
+		}
 	}
 }
 
@@ -11729,6 +11766,7 @@ country_event = {
 			}
 			modifier = {
 				factor = 0
+				NOT = { DHGE_s38_history_line = yes }
 				strength_ratio = {
 					tag = GER
 					ratio > 0.75
@@ -11773,6 +11811,10 @@ country_event = {
 				factor = 0
 				is_historical_focus_on = yes
 			}
+			modifier = {
+				factor = 0
+				DHGE_s38_history_line = yes
+			}
 		}
 		GER = {
 			add_opinion_modifier = {
@@ -11781,6 +11823,15 @@ country_event = {
 			}
 			set_global_flag = CZE_Refused_Sudetenland
 			country_event = GER_Czechoslovakia.7
+		}
+		# Prague has answered: the focus must not send it a second ultimatum.
+		if = {
+			limit = { DHGE_s38_history_line = yes }
+			hidden_effect = {
+				set_country_flag = DHGE_CZE_defied_munich
+				unlock_national_focus = DHGE_CZE_munich_hour_of_reckoning
+				mark_focus_tree_layout_dirty = yes
+			}
 		}
 	}
 }
@@ -12104,6 +12155,19 @@ country_event = {
 
 	option = {
 		name = GER_Czechoslovakia.10.A
+		# Czech units would stay inside the ceded states.
+		if = {
+			limit = {
+				DHGE_s38_history_line = yes
+				CZE = { owns_state = 9 }
+			}
+			hidden_effect = {
+				69 = { teleport_armies = { limit = { tag = CZE } to_state = 9 } }
+				74 = { teleport_armies = { limit = { tag = CZE } to_state = 9 } }
+				1105 = { teleport_armies = { limit = { tag = CZE } to_state = 9 } }
+				1406 = { teleport_armies = { limit = { tag = CZE } to_state = 9 } }
+			}
+		}
 		CZE = {
 			leave_faction = yes
 			add_ideas = neutrality
@@ -12132,6 +12196,8 @@ country_event = {
 						POL = { is_ai = no }
 					}
 				}
+				# The history line asks Warsaw and Prague instead.
+				NOT = { DHGE_s38_history_line = yes }
 			}
 			POL = {
 				country_event = {
@@ -12140,10 +12206,62 @@ country_event = {
 				}
 			}
 		}
-		hidden_effect = {
-			news_event = {
-				id = GER_Czechoslovakia.19
-				hours = 6
+		if = {
+			limit = { DHGE_s38_history_line = yes }
+			hidden_effect = {
+				CZE = {
+					set_country_flag = DHGE_CZE_munich_ceded
+					set_country_flag = DHGE_CZE_second_republic
+					# Prague has answered: the focus must not send it a second ultimatum.
+					unlock_national_focus = DHGE_CZE_munich_hour_of_reckoning
+					mark_focus_tree_layout_dirty = yes
+				}
+				if = {
+					limit = {
+						CZE = { owns_state = 72 }
+						POL = {
+							exists = yes
+							OR = {
+								is_ai = yes
+								# A human Poland without this flag has not taken its Zaolzie focus yet; the focus asks it later.
+								has_country_flag = DHGE_s38_pol_zaolzie_waiting
+							}
+						}
+					}
+					POL = {
+						clr_country_flag = DHGE_s38_pol_zaolzie_waiting
+						country_event = {
+							id = DHGE_s38_ger.807
+							hours = 6
+						}
+					}
+				}
+				# First Vienna Award, 2 November if Munich was signed on 30 September.
+				country_event = {
+					id = DHGE_s38_ger.822
+					days = 33
+				}
+				if = {
+					limit = { is_ai = no }
+					country_event = { id = DHGE_s38_ger.802 }
+				}
+				news_event = {
+					id = DHGE_s38_ger.810
+					hours = 6
+				}
+				news_event = {
+					id = DHGE_s38_ger.812
+					days = 10
+				}
+			}
+			log = "DHGE_S38_HIST step=munich date=[GetDateText]"
+		}
+		else = {
+			hidden_effect = {
+				news_event = {
+					id = GER_Czechoslovakia.19
+					hours = 6
+				}
 			}
 		}
 	}
@@ -12249,6 +12367,10 @@ country_event = {
 			type = annex_everything
 			target = CZE
 		}
+		if = {
+			limit = { DHGE_s38_history_line = yes }
+			hidden_effect = { set_country_flag = DHGE_s38_ger_prague_refused }
+		}
 	}
 }
 
@@ -12289,6 +12411,13 @@ country_event = {
 					766 = { is_owned_and_controlled_by = POL }
 				}
 				CZE = { owns_state = 72 }
+				# Warsaw has said no to Teschen: it goes to the Protectorate.
+				NOT = {
+					AND = {
+						DHGE_s38_history_line = yes
+						POL = { has_country_flag = DHGE_s38_pol_teschen_declined }
+					}
+				}
 			}
 			POL = {
 				country_event = GER_Czechoslovakia.12
@@ -12457,6 +12586,10 @@ country_event = {
 			modifier = {
 				factor = 0
 				is_historical_focus_on = yes
+			}
+			modifier = {
+				factor = 0
+				DHGE_s38_history_line = yes
 			}
 		}
 		trigger = {
@@ -12644,6 +12777,31 @@ news_event = {
 				tag = HUN
 				tag = SLO
 			}
+			NOT = { DHGE_s38_history_line = yes }
+		}
+	}
+	option = {
+		name = DHGE_s38_ger.818.a
+		trigger = {
+			DHGE_s38_history_line = yes
+			has_government = democratic
+			NOT = {
+				tag = GER
+				tag = HUN
+				tag = SLO
+			}
+		}
+	}
+	option = {
+		name = GER_Czechoslovakia.18.e
+		trigger = {
+			DHGE_s38_history_line = yes
+			NOT = {
+				tag = GER
+				tag = HUN
+				tag = SLO
+				has_government = democratic
+			}
 		}
 	}
 }
@@ -12726,6 +12884,10 @@ country_event = {
 			modifier = {
 				factor = 0
 				is_historical_focus_on = yes
+			}
+			modifier = {
+				factor = 0
+				DHGE_s38_history_line = yes
 			}
 			modifier = {
 				factor = 0
@@ -12868,6 +13030,10 @@ country_event = {
 			modifier = {
 				factor = 0
 				is_historical_focus_on = yes
+			}
+			modifier = {
+				factor = 0
+				DHGE_s38_history_line = yes
 			}
 		}
 		GER = {
@@ -13181,8 +13347,11 @@ news_event = {
 ###########################
 news_event = {
 	id = GER_Danzig_or_War.5
-	title = GER_Danzig_or_War.5.t
-	desc = GER_Danzig_or_War.5.d
+	# It comes 30 hours after the answer; by then Germany has mostly attacked.
+	title = { text = DHGE_s38_poland_invaded_t trigger = { DHGE_s38_history_line = yes GER = { has_war_with = POL } } }
+	title = { text = GER_Danzig_or_War.5.t trigger = { NOT = { AND = { DHGE_s38_history_line = yes GER = { has_war_with = POL } } } } }
+	desc = { text = DHGE_s38_poland_invaded_d trigger = { DHGE_s38_history_line = yes GER = { has_war_with = POL } } }
+	desc = { text = GER_Danzig_or_War.5.d trigger = { NOT = { AND = { DHGE_s38_history_line = yes GER = { has_war_with = POL } } } } }
 	picture = GFX_news_GER_Animated_Invasion_of_Poland
 	major = yes
 	is_triggered_only = yes
@@ -13222,6 +13391,23 @@ news_event = {
 	option = {
 		name = GER_Danzig_or_War.5.D
 		trigger = {
+			NOT = {
+				tag = POL
+				tag = GER
+				is_in_faction_with = GER
+				is_in_faction_with = POL
+			}
+			if = {
+				limit = { DHGE_s38_history_line = yes }
+				NOT = { GER = { has_war_with = POL } }
+			}
+		}
+	}
+	option = {
+		name = DHGE_s38_poland_invaded_others
+		trigger = {
+			DHGE_s38_history_line = yes
+			GER = { has_war_with = POL }
 			NOT = {
 				tag = POL
 				tag = GER

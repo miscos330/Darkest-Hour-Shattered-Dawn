@@ -480,9 +480,9 @@ equipments = {
 """
     eq_loc = [
         ("dhge_mbt_equipment_1978", "Gen-4 Composite Main Battle Tank", "四代复合装甲主战坦克"),
-        ("dhge_mt_diy_1978", "1978 Gen-4 MBT Chassis", "1978型四代主战坦克底盘"),
+        ("dhge_mt_diy_1978", "1978 Gen-4 MBT Chassis", "1978四代主战底盘"),
         ("dhge_fighter_equipment_1978", "Gen-4 Multirole Fighter", "第四代多用途战斗机"),
-        ("dhge_ftr_diy_1978", "1978 Gen-4 Fighter Airframe", "1978型四代战机机体"),
+        ("dhge_ftr_diy_1978", "1978 Gen-4 Fighter", "1978四代战机机体"),
         ("dhge_small_arms_equipment_1976", "1976 Modular Infantry Weapons", "1976型模块化步兵武器"),
         ("dhge_attack_heli_equipment_1976", "Gen-3 Heavy Attack Helicopter", "第三代重型武装直升机"),
         ("dhge_heavy_mlrs_equipment_1978", "1978 Heavy Saturation MLRS", "1978型重型远程火箭炮"),
@@ -672,24 +672,24 @@ def build_gen4_gfx() -> str:
         ("DHGE_Thermal_FLIR_FCS_1976", "gfx/interface/technologies/Artillery/Counter_Countermeasures.dds"),
         ("DHGE_Gen4_MBT_1978", "gfx/interface/technologies/DHGE_v500/DHGE_MBT_Composite_1967.dds"),
         ("DHGE_Gen4_Multirole_Fighter_1978", "gfx/interface/technologies/DHGE_v500/DHGE_Variable_Sweep_Fighter_1967.dds"),
-        ("DHGE_Armored_CAS_A10_Su25_1976", "gfx/interface/technologies/DHGE_v500/DHGE_Laser_Guided_Munitions_1967.dds"),
+        ("DHGE_Armored_CAS_A10_Su25_1976", "gfx/interface/technologies/DHGE_v662_fit/DHGE_Armored_CAS_A10_Su25_1976.dds"),
         ("DHGE_Attack_Heli_Gen3_1976", "gfx/interface/technologies/DHGE_v500/DHGE_Attack_Heli_Gen2_1967.dds"),
-        ("DHGE_Heavy_MLRS_M270_Smerch_1978", "gfx/interface/technologies/DHGE_v500/DHGE_Precision_MLRS_1967.dds"),
+        ("DHGE_Heavy_MLRS_M270_Smerch_1978", "gfx/interface/technologies/DHGE_v662_fit/DHGE_Heavy_MLRS_M270_Smerch_1978.dds"),
         ("DHGE_Modular_Infantry_1976", "gfx/interface/technologies/DHGE_v500/DHGE_Composite_Body_Armor_1967.dds"),
         ("DHGE_Gen4_SSN_SSBN_1978", "gfx/interface/technologies/DHGE_v500/DHGE_Gen2_SSN_SSBN_1968.dds"),
-        ("DHGE_Aegis_VLS_Cruiser_1978", "gfx/interface/technologies/DHGE_v500/DHGE_Gen2_SSN_SSBN_1968.dds"),
+        ("DHGE_Aegis_VLS_Cruiser_1978", "gfx/interface/technologies/Ships/United States/USA_CG_Ticonderoga.dds"),
         ("DHGE_AWACS_E3_Mainstay_1976", "gfx/interface/technologies/Electronics/Improved_On-Board_Application.dds"),
         ("DHGE_GPS_Navstar_Glonass_1978", "gfx/interface/technologies/DHGE_v500/DHGE_Tactical_Recon_Sat_1968.dds"),
         ("DHGE_SLCM_Cruise_Missiles_1976", "gfx/interface/technologies/DHGE_v500/DHGE_MIRV_Deployment_1968.dds"),
-        ("dhge_mbt_equipment_1978", "gfx/interface/technologies/DHGE_v500/DHGE_MBT_Composite_1967.dds"),
-        ("dhge_mt_diy_1978", "gfx/interface/technologies/DHGE_v500/DHGE_MBT_Composite_1967.dds"),
-        ("dhge_fighter_equipment_1978", "gfx/interface/technologies/DHGE_v500/dhge_fighter_equipment_1967.dds"),
-        ("dhge_ftr_diy_1978", "gfx/interface/technologies/DHGE_v500/dhge_fighter_equipment_1967.dds"),
+        ("dhge_mbt_equipment_1978", "gfx/interface/technologies/Armor/USA_M1_Abrams.dds"),
+        ("dhge_mt_diy_1978", "gfx/interface/technologies/Armor/USA_M1_Abrams.dds"),
+        ("dhge_fighter_equipment_1978", "gfx/interface/technologies/Aircraft/USA_F16A.dds"),
+        ("dhge_ftr_diy_1978", "gfx/interface/technologies/Aircraft/USA_F16A.dds"),
         ("dhge_small_arms_equipment_1976", "gfx/interface/technologies/DHGE_v500/DHGE_Composite_Body_Armor_1967.dds"),
         ("dhge_attack_heli_equipment_1976", "gfx/interface/technologies/DHGE_v500/DHGE_Attack_Heli_Gen2_1967.dds"),
         ("dhge_heavy_mlrs_equipment_1978", "gfx/interface/technologies/DHGE_v500/DHGE_Precision_MLRS_1967.dds"),
         ("dhge_ssn_equipment_1978", "gfx/interface/technologies/DHGE_v500/dhge_ssn_equipment_1968.dds"),
-        ("dhge_ffg_equipment_1978", "gfx/interface/technologies/DHGE_v500/dhge_ssn_equipment_1968.dds"),
+        ("dhge_ffg_equipment_1978", "gfx/interface/technologies/Ships/United States/USA_CG_Ticonderoga.dds"),
     ]
     lines = ["# Darkest Hour: Shattered Dawn (v6.0.0) — Gen 4 Technology & Equipment Medium Sprites", "spriteTypes = {"]
     for name, tex in pairs:
@@ -848,6 +848,8 @@ def build_subdoctrines(loc_en: dict[str, str], loc_cn: dict[str, str]) -> dict[s
 
     def make_block(sid, track, name_k, icon, xp_type, tech, act_lines, rewards_list, en_n, en_d, cn_n, cn_d, is_sf=False):
         en_source, cn_source = sources[track]
+        # Stay hidden until the start year of the technology, or until an early researcher has it.
+        year = int(tech.rsplit("_", 1)[1])
         loc_en[name_k] = en_n
         loc_en[f"{name_k}_DESC"] = f"Requires §Y${tech}$§!.\\nMastery from {en_source}.\\n{en_d}"
         loc_cn[name_k] = cn_n
@@ -865,7 +867,8 @@ def build_subdoctrines(loc_en: dict[str, str], loc_cn: dict[str, str]) -> dict[s
 \ticon = {icon}
 \txp_cost = 95
 \txp_type = {xp_type}
-{sf_mastery}\tavailable = {{ has_tech = {tech} }}
+{sf_mastery}\tvisible = {{ OR = {{ date > {year - 1}.12.31 has_tech = {tech} }} }}
+\tavailable = {{ has_tech = {tech} }}
 \tai_will_do = {{
 \t\tbase = 1
 \t\tmodifier = {{ factor = 0.1 date < 1955.1.1 }}

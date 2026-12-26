@@ -5,6 +5,7 @@ the shipped script: events, queue, clock, dice, defaults and scripted localisati
 not know. Both play the same random games with the same dice and are compared window by window: paragraphs, options,
 tooltips, result line, chances and the whole state. World also runs the clock events and the state effects of the
 other files, so a tick that no longer fits the queue shows up here. Only what lies behind the coup is recorded.
+The other answer of the first window, the history line, ends the night: World knows its effect by what it promises.
 """
 
 from __future__ import annotations
@@ -126,8 +127,9 @@ DATA = Data()
 class Story:
     """One game by the rules of the approved text."""
 
-    def __init__(self, luck: dict[str, float]) -> None:
+    def __init__(self, luck: dict[str, float], rule: str = "") -> None:
         self.luck, self.state, self.rolled = luck, dict(DATA.start), {}
+        self.state["rule"] = rule
         self.at, self.result = 0, ""
         self.enter()
 
@@ -164,7 +166,7 @@ class Story:
         return [part["text"] for part in self.event["body"] if part["test"](self.state)]
 
     def options(self) -> list[dict]:
-        return [o for o in self.event["options"] if not o.get("disabled") and o["test"](self.state)]
+        return [o for o in self.event["options"] if o["test"](self.state)]
 
     def choose(self, option: dict | None) -> None:
         before = dict(self.state)
@@ -255,7 +257,8 @@ class Script:
                 "name": first_scalar(o.value, "name"),
                 "trigger": self.gate(o.value),
                 "tooltip": first_scalar(o.value, "custom_effect_tooltip"),
-                "effect": self.effect([n for n in o.value if n.key not in ("name", "trigger")]),
+                "effect": self.effect([n for n in o.value if n.key not in ("name", "trigger", "ai_chance")]),
+                "weight": int(first_scalar(chance[0].value, "base")) if (chance := get_nodes(o.value, "ai_chance")) else 1,
             } for o in get_nodes(body, "option")],
         }
 
@@ -283,6 +286,12 @@ class Script:
             return f"({value!r} in w.globals)"
         if key == V + "coup_done":
             return f"({V + 'coup_succeeded'!r} in w.globals)"
+        if key == V + "history_line":
+            return f"({V + 'call_arrived'!r} in w.globals)"
+        if key == "has_game_rule" and first_scalar(value, "rule") == "DHGE_S38_CALL":
+            return f"(w.rule == {first_scalar(value, 'option')!r})"
+        if key == "is_ai":
+            return f"(w.ai == {value == 'yes'})"
         if key == "has_idea":
             return f"({value!r} in w.ideas)"
         if key == "has_political_power":
@@ -361,6 +370,9 @@ class Script:
             return f"w.calls.append({key!r})"
         if value == "yes" and key == V + "coup_settle_effect":
             return "w.settle()"
+        if value == "yes" and key == V + "history_start_effect":
+            self.scripted(V + "abort_effect")
+            return "w.arrive()"
         if value == "yes" and key == V + "debt_effect":
             return f"w.vars['debt'] += {self.reading(V + 'debt_change')}"
         if value == "yes" and key in self.source:
@@ -396,8 +408,8 @@ def script() -> Script:
 class World:
     """Germany from 28 September 8:00. Hours are counted from there."""
 
-    def __init__(self, luck: dict[str, float]) -> None:
-        self.script, self.luck, self.die = script(), luck, None
+    def __init__(self, luck: dict[str, float], rule: str = "DEFAULT") -> None:
+        self.script, self.luck, self.die, self.rule, self.ai = script(), luck, None, rule, False
         self.flags: set[str] = set()
         self.globals: set[str] = set()
         self.ideas: set[str] = set()
@@ -433,6 +445,12 @@ class World:
         if V + "coup_succeeded" not in self.globals and V + "plot_aborted" not in self.globals:
             self.globals.add(V + "coup_succeeded")
             self.settled += 1
+
+    def arrive(self) -> None:
+        """DHGE_s38_history_effects.txt after a player's start: the line is chosen once, and the clock of the plot is stopped."""
+        if not {V + "call_missed", V + "call_arrived"} & self.globals:
+            self.globals.add(V + "call_arrived")
+            self.script.effects[V + "abort_effect"](self)
 
     def book(self, name: str, hours: int) -> None:
         # A delay that starts inside "immediate" runs out one hour early.
@@ -509,7 +527,7 @@ EVENT_ID = {e["id"]: f"{V}ger.{ {'.5b': 105, '.11b': 111, '.16r': 116}.get(e['id
 
 # Asked by one window only. The page rolls them in every game, the script when that window opens.
 OWN_DICE = {"chase": ".13", "beck": ".15"}
-TEXTS = [n for n, v in DATA.start.items() if isinstance(v, str) and not re.fullmatch(r"r\d|f\d|halt", n)]
+TEXTS = [n for n, v in DATA.start.items() if isinstance(v, str) and not re.fullmatch(r"r\d|f\d|halt|rule", n)]
 NUMBERS = {n: n if n == "debt" else V + n for n, v in DATA.start.items() if not isinstance(v, str) and n != "pp"}
 RECEIPTS = {f"r{n}": f"{V}r{n}" for n in range(1, 10)}
 
@@ -527,10 +545,10 @@ ALL_FLAGS = every_flag()
 class Game:
     """The same game in both; check() compares them at the open window."""
 
-    def __init__(self, test: unittest.TestCase, seed: int) -> None:
+    def __init__(self, test: unittest.TestCase, seed: int, rule: str = "DEFAULT") -> None:
         self.test, self.seed, self.rng = test, seed, random.Random(seed)
         self.luck = {name: self.rng.random() for dice in DATA.dice.values() for name, _ in dice}
-        self.world, self.story = World(self.luck), Story(self.luck)
+        self.world, self.story = World(self.luck, rule), Story(self.luck, "" if rule == "DEFAULT" else rule.lower())
         self.answered: list[str] = []
 
     def fail(self, what: str, got: object, wanted: object) -> None:
@@ -587,7 +605,8 @@ class Game:
 
     def answer(self, seen: set | None = None) -> None:
         name, options = EVENT_ID[self.story.event["id"]], self.story.options()
-        n = self.rng.randrange(len(options))
+        # The history line ends the game, so only one game in ten takes it.
+        n = int(self.seed % 10 == 9 and len(options) > 1) if self.story.event["id"] == ".1" else self.rng.randrange(len(options))
         if seen is not None:
             seen.add((self.story.event["id"], "option", options[n]["text"], options[n]["effects"]))
         self.answered.append(self.story.event["id"] + options[n]["key"])
@@ -615,6 +634,15 @@ def play(test: unittest.TestCase, seed: int, seen: set) -> Game:
         game.same("hour", world.hour, HOURS[world.open])
         game.answer(seen)
     return game
+
+
+def quiet(test: unittest.TestCase, world: World) -> None:
+    """The history line: whatever the clock of the plot had booked, nothing of it happens."""
+    before = {n: v for n, v in world.vars.items() if n.startswith(V)}
+    world.until(END)
+    test.assertEqual(world.globals, {V + "call_arrived", V + "plot_aborted"})
+    test.assertEqual((world.settled, world.open, world.screen, world.calls), (0, 0, [], [V + "debt_return_effect"]))
+    test.assertEqual({n: v for n, v in world.vars.items() if n.startswith(V)}, before)
 
 
 class StoryRules(unittest.TestCase):
@@ -721,6 +749,10 @@ class SameGame(unittest.TestCase):
         for seed in range(GAMES):
             game = play(self, seed, seen)
             world, state = game.world, game.story.state
+            if game.answered == [".1b"]:
+                quiet(self, world)
+                ends["history"] = ends.get("history", 0) + 1
+                continue
             aborted = state["outcome"] == "abort"
             world.until(END)
             if aborted:
@@ -735,10 +767,9 @@ class SameGame(unittest.TestCase):
             ends[end] = ends.get(end, 0) + 1
         # The line about the running clock needs the opening film: test_v670_start1938_cg.
         everything = {(e["id"], "text", part["text"]) for e in DATA.events for part in e["body"] if part["if"] != "cg=='late'"}
-        everything |= {(e["id"], "option", o["text"], o.get("effects", "")) for e in DATA.events for o in e["options"]
-                       if not o.get("disabled")}
+        everything |= {(e["id"], "option", o["text"], o.get("effects", "")) for e in DATA.events for o in e["options"]}
         self.assertEqual(everything - seen, set())
-        self.assertEqual(set(ends), {"abort", "halt", "partial", "war"})
+        self.assertEqual(set(ends), {"abort", "halt", "partial", "war", "history"})
 
     def last_page(self, game: Game, seen: set) -> None:
         world, story = game.world, game.story
@@ -784,7 +815,8 @@ class Deadlines(unittest.TestCase):
     def follow(self, game: Game, before: int) -> None:
         """Lets the approved text take the answers that the clock was allowed to give at this hour."""
         world, story = game.world, game.story
-        if world.hour == LINE and before < 1:
+        # At 11:00 the clock answers the first window only where the game rule has left one answer.
+        if world.hour == LINE and before < 1 and world.rule == "MISSED":
             game.past(1)
         elif world.hour == NOON and before < 11 and story.event and WINDOW.get(story.event["id"], 0) < 11:
             game.past(10)
@@ -812,6 +844,9 @@ class Deadlines(unittest.TestCase):
 
     def finish(self, game: Game) -> None:
         world, state = game.world, game.story.state
+        if game.answered == [".1b"]:
+            quiet(self, world)
+            return
         world.until(END)
         if state["outcome"] == "abort":
             self.assertEqual((world.settled, world.screen[-1:]), (0, [EVENT_ID[".90"]]), game.answered)
@@ -823,7 +858,7 @@ class Deadlines(unittest.TestCase):
 
     def test_never_click(self) -> None:
         for seed in range(400):
-            game = Game(self, seed)
+            game = Game(self, seed, ("DEFAULT", "MISSED")[seed % 2])
             self.drive(game, lambda window: None)
             self.finish(game)
             self.assertIn(V + "call_missed", game.world.globals)
@@ -844,7 +879,7 @@ class Deadlines(unittest.TestCase):
     def test_slow_player(self) -> None:
         """Random hours before every answer, so the queue, the late night and the deadlines meet in every order."""
         for seed in range(1500):
-            game = Game(self, seed)
+            game = Game(self, seed, ("DEFAULT", "DEFAULT", "MISSED")[seed % 3])
             rng = random.Random(-seed - 1)
             hours = {n: rng.choice((0, 0, 0, 0, 1, 2, 5, 9, 14, 30, None)) for n in range(1, 20)}
             self.drive(game, hours.get)
@@ -871,6 +906,116 @@ class Deadlines(unittest.TestCase):
                     else:
                         world.tick()
             self.assertEqual([opened[n] for n in (11, 13, 14)], [{start}, {start + 2}, {start + 4}], wait)
+
+
+class TheAmbassador(unittest.TestCase):
+    """The first window decides the line of the game, or the game rule did it before the start."""
+
+    LUCK = dict.fromkeys((n for dice in DATA.dice.values() for n, _ in dice), 0.0)
+    FIRST = V + "ger.1"
+
+    def behind_the_film(self, rule: str = "DEFAULT") -> World:
+        """The start as the player sees it: the opening is on screen and the queue waits for it."""
+        world = World(self.LUCK)
+        world.rule, world.serial, world.vars = rule, 0, {"debt": 72}
+        for kept in (world.clock, world.screen, world.flags, world.globals, world.shown):
+            kept.clear()
+        for effect in ("cg_open_effect", "init_effect"):
+            world.run(world.script.scripted(V + effect))
+        self.assertEqual((world.screen, world.globals), ([], set()))
+        return world
+
+    def names(self, world: World) -> list[str]:
+        return [o["name"] for o in world.allowed(self.FIRST)]
+
+    def test_in_time_there_is_no_night(self) -> None:
+        for hour in range(LINE):
+            world = World(self.LUCK)
+            world.hour = hour
+            self.assertEqual(self.names(world), [f"{self.FIRST}.a", f"{self.FIRST}.b"])
+            world.choose(self.FIRST, world.allowed(self.FIRST)[1])
+            # .801 shows this sentence on top.
+            self.assertEqual(world.scripted_text(V + "last_result"), world.text(f"{self.FIRST}.b_r"))
+            quiet(self, world)
+
+    def test_in_time_after_the_clock_has_closed_the_opening(self) -> None:
+        """The window can be answered until noon of the next day, when its default takes the plot."""
+        for hour, film in ((h, f) for h in (LINE, 18, 20, NOON - 1) for f in (True, False)):
+            world = self.behind_the_film() if film else World(self.LUCK)
+            world.until(LINE + 1)
+            self.assertEqual((world.screen, V + "call_missed" in world.globals), ([self.FIRST], False))
+            world.until(hour + 1)
+            world.hour = hour
+            world.choose(self.FIRST, world.allowed(self.FIRST)[1])
+            quiet(self, world)
+
+    def test_the_line_is_chosen_once(self) -> None:
+        for first, line in ((0, "call_missed"), (1, "call_arrived")):
+            world = World(self.LUCK)
+            world.choose(self.FIRST, world.allowed(self.FIRST)[first])
+            before = world.snapshot()
+            for option in world.script.events[self.FIRST]["options"]:
+                world.run(option["effect"])
+            self.assertEqual(world.snapshot(), before)
+            self.assertEqual({V + "call_missed", V + "call_arrived"} & world.globals, {V + line})
+
+    def test_time_out_takes_the_plot(self) -> None:
+        """The engine takes the first answer when the window times out, and the clock does the same."""
+        self.assertEqual(self.names(World(self.LUCK))[0], self.FIRST + ".a")
+        world = World(self.LUCK)
+        world.until(END)
+        self.assertIn(V + "call_missed", world.globals)
+        self.assertNotIn(V + "call_arrived", world.globals)
+
+    def test_left_to_the_ai(self) -> None:
+        """Germany is picked, then `observe`, at any hour before the answer and under any rule: always the history line."""
+        for rule in ("DEFAULT", "MISSED"):
+            for film in (True, False):
+                for hour in (0, LINE, NOON):
+                    if hour == NOON and rule == "MISSED" and not film:
+                        continue  # the clock has answered at 11:00, while a player still governed
+                    with self.subTest(rule=rule, film=film, hour=hour):
+                        world = self.behind_the_film(rule) if film else World(self.LUCK, rule)
+                        world.until(hour)
+                        world.ai = True
+                        world.until(hour + 24)
+                        quiet_ai = {V + "call_arrived", V + "plot_aborted"}
+                        self.assertEqual(world.globals, quiet_ai)
+                        self.assertEqual((world.settled, world.calls), (0, [V + "debt_return_effect"]))
+            world = World(self.LUCK, rule)
+            world.ai = True
+            weights = {o["name"]: o["weight"] for o in world.allowed(self.FIRST)}
+            self.assertEqual(weights, {f"{self.FIRST}.a": 1, f"{self.FIRST}.b": 10000})
+
+    def test_rule_too_late(self) -> None:
+        self.assertEqual(self.names(World(self.LUCK, "MISSED")), [self.FIRST + ".a"])
+
+    def test_rule_in_time(self) -> None:
+        world = World(self.LUCK, "ARRIVED")
+        self.assertEqual(world.scripted_text(V + "last_result"), world.text(f"{self.FIRST}.b_r"))
+        quiet(self, world)
+        self.assertEqual(world.shown, set())
+        for closed_by_hand in (True, False):
+            world = self.behind_the_film("ARRIVED")
+            if closed_by_hand:
+                world.run(world.script.scripted(V + "cg_close_effect"))
+            else:
+                world.until(LINE + 1)
+            self.assertEqual((V + "call_arrived" in world.globals, world.shown), (True, set()))
+            quiet(self, world)
+
+    def test_the_rule_has_these_answers(self) -> None:
+        """Every option the script asks for exists, every text in both languages; the choice is the default."""
+        (rule,) = parse_file(MOD / "common/game_rules/DHGE_s38_game_rules.txt")
+        self.assertEqual(rule.key, "DHGE_S38_CALL")
+        options = [n for n in rule.value if n.key in ("default", "option")]
+        self.assertEqual([(n.key, first_scalar(n.value, "name")) for n in options],
+                         [("default", "DEFAULT"), ("option", "MISSED"), ("option", "ARRIVED")])
+        keys = {strip_quotes(first_scalar(rule.value, "name"))}
+        keys |= {strip_quotes(first_scalar(n.value, k)) for n in options for k in ("text", "desc")}
+        for language in ("simp_chinese", "english"):
+            path = MOD / f"localisation/{language}/DHGE_s38_game_rules_l_{language}.yml"
+            self.assertEqual(set(re.findall(r'^ (\w+):0 "[^"]+"', path.read_text(encoding="utf-8-sig"), re.M)), keys)
 
 
 class Queue(unittest.TestCase):
