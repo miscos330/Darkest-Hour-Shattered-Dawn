@@ -687,7 +687,7 @@ def build_gen4_gfx() -> str:
         ("dhge_ftr_diy_1978", "gfx/interface/technologies/Aircraft/USA_F16A.dds"),
         ("dhge_small_arms_equipment_1976", "gfx/interface/technologies/DHGE_v500/DHGE_Composite_Body_Armor_1967.dds"),
         ("dhge_attack_heli_equipment_1976", "gfx/interface/technologies/DHGE_v500/DHGE_Attack_Heli_Gen2_1967.dds"),
-        ("dhge_heavy_mlrs_equipment_1978", "gfx/interface/technologies/DHGE_v500/DHGE_Precision_MLRS_1967.dds"),
+        ("dhge_heavy_mlrs_equipment_1978", "gfx/interface/technologies/DHGE_v662_fit/DHGE_Heavy_MLRS_M270_Smerch_1978.dds"),
         ("dhge_ssn_equipment_1978", "gfx/interface/technologies/DHGE_v500/dhge_ssn_equipment_1968.dds"),
         ("dhge_ffg_equipment_1978", "gfx/interface/technologies/Ships/United States/USA_CG_Ticonderoga.dds"),
     ]

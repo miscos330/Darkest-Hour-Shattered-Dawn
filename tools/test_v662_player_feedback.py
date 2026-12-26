@@ -586,6 +586,28 @@ class TechnologyTree(unittest.TestCase):
         self.assertGreater(seen, 400)
         self.assertEqual(wrong, [])
 
+    def test_every_equipment_picture_fills_its_slot(self):
+        """Seen in the production list: missiles showed the square picture of a technology, with bare green beside it."""
+        from PIL import Image
+        types = set()
+        for path in (MOD / "common" / "units" / "equipment").glob("*.txt"):
+            for block in get_nodes(parse_file(path), "equipments"):
+                types |= {node.key for node in children_of(block)}
+        narrow, missing, seen = [], [], 0
+        for path in sorted((MOD / "interface").rglob("*.gfx")):
+            for name, file in self.SPRITE.findall(path.read_text(encoding="utf-8-sig")):
+                if name not in types and re.sub(r"^[A-Z]{3}_", "", name) not in types:
+                    continue
+                if not (MOD / file).is_file():
+                    missing.append((name, file))
+                    continue
+                seen += 1
+                with Image.open(MOD / file) as image:
+                    if image.width <= self.WIDE:
+                        narrow.append((name, image.size))
+        self.assertGreater(seen, 1000)
+        self.assertEqual((narrow, missing), ([], []))
+
     def test_small_tiles_look_alike_on_every_tab(self):
         """The capital ship tab had small tiles without a frame, and both naval tabs had them 14 pixels to the right."""
         gfx = (MOD / "interface" / "countrytechtreeview.gfx").read_text(encoding="utf-8-sig")
