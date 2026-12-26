@@ -24,6 +24,10 @@ from typing import Callable
 import numpy as np
 from PIL import Image, ImageDraw
 
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from dds_header import with_length_field  # noqa: E402
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 MOD_GFX = REPO_ROOT / "mod" / "gfx" / "interface"
 BUDGET_BYTES = 1_000_000  # strictly < 1.0 MB
@@ -849,7 +853,7 @@ class AssetSpec:
                 im.save(buf, format="DDS")
         else:
             raise ValueError(f"Unsupported format: {self.fmt}")
-        return buf.getvalue(), im.size
+        return with_length_field(buf.getvalue()), im.size
 
 
 def build_asset_specs() -> list[AssetSpec]:

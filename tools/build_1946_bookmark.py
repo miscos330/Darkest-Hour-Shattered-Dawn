@@ -11,6 +11,7 @@ Zero-regression architecture:
   4. Generates 10 verified 1946 frontline OOBs (`mod/history/units/DHGE_1946_<TAG>.txt`)
      using real victory-point/land provinces extracted from owned 1946 state files. The USA, JAP and POL
      land files and every `DHGE_1946_<TAG>_navy.txt` are written by hand; the country blocks only load them.
+     Countries that ceded provinces get `DHGE_1946_<TAG>.txt` from their 1933 file (MOVED_UNITS_1946).
   5. Renders the 260x72 RGBA uncompressed DDS banner `mod/gfx/interface/DHGE_select_date_1946.dds`.
 """
 
@@ -913,6 +914,8 @@ def update_country_histories() -> None:
 }}""",
         "ITA - Italy.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945}
+	# The 1933 order of battle; units of provinces ceded by 1946 stand inside the new borders. 1946 start only.
+	if = {{ limit = {{ has_start_date < 1949.1.1 }} set_oob = "DHGE_1946_ITA" }}
 	set_research_slots = 4
 	set_stability = 0.54
 	set_war_support = 0.25
@@ -1304,6 +1307,8 @@ def update_country_histories() -> None:
 }}""",
         "ROM - Romania.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945}
+	# The 1933 order of battle; units of provinces ceded by 1946 stand inside the new borders. 1946 start only.
+	if = {{ limit = {{ has_start_date < 1949.1.1 }} set_oob = "DHGE_1946_ROM" }}
 	set_politics = {{ ruling_party = communist elections_allowed = no }}
 	set_popularities = {{ communist = 54 socialist = 18 democratic = 16 authoritarian = 10 fascist = 2 }}
 	# Still the Kingdom of Romania under Michael I until 30 Dec 1947. 1946 start only.
@@ -1342,6 +1347,8 @@ def update_country_histories() -> None:
 }}""",
         "CZE - Czechia.txt": f"""1946.1.1 = {{
 {TECH_PACK_1945}
+	# The 1933 order of battle; units of provinces ceded by 1946 stand inside the new borders. 1946 start only.
+	if = {{ limit = {{ has_start_date < 1949.1.1 }} set_oob = "DHGE_1946_CZE" }}
 	set_politics = {{ ruling_party = socialist elections_allowed = yes }}
 	set_popularities = {{ communist = 38 socialist = 24 democratic = 30 authoritarian = 6 fascist = 2 }}
 	# President Edvard Benes; Prime Minister Zdenek Fierlinger
@@ -1558,6 +1565,36 @@ def generate_1946_oobs(owner46_provs: dict[str, list[tuple[int, int]]]) -> None:
     print(f"  1946 frontline OOBs generated: {len(oob_specs)} files")
 
 
+# tag -> province in <TAG>_1933.txt -> (province in 1946, its name): places that belong to another country by 1946.
+MOVED_UNITS_1946: dict[str, dict[int, tuple[int, str]]] = {
+    "ITA": {6626: (14578, "Treviso"), 11595: (3657, "Pordenone"), 11735: (14577, "Padua"), 7003: (11998, "Brindisi")},
+    "ROM": {9548: (6584, "Moldavia, northern border"), 3704: (687, "Tulcea"), 6600: (11534, "Moldavia, north of Iasi"), 13679: (723, "Moldavia, south of Iasi")},
+    "CZE": {13634: (6586, "Michalovce")},
+}
+# The Aegean command has no base left in 1946.
+RENAMED_UNITS_1946: dict[str, dict[str, str]] = {"ITA": {"Comando Navale Egeo": "Comando Marina Brindisi"}}
+
+
+def generate_moved_1946_oobs() -> None:
+    """The 1933 order of battle of countries that lost provinces by 1946, with those units moved inside the new borders."""
+    for tag, moves in MOVED_UNITS_1946.items():
+        text = (MOD_UNITS_DIR / f"{tag}_1933.txt").read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+        for old, (new, place) in moves.items():
+            text, found = re.subn(rf"\b(location|naval_base)\s*=\s*{old}\b[^\n]*", rf"\1 = {new} # {place}", text)
+            if not found:
+                raise RuntimeError(f"{tag}_1933.txt has no unit in province {old}")
+        for old_name, new_name in RENAMED_UNITS_1946.get(tag, {}).items():
+            if f'"{old_name}"' not in text:
+                raise RuntimeError(f"{tag}_1933.txt has no {old_name}")
+            text = text.replace(f'"{old_name}"', f'"{new_name}"')
+        header = (
+            f"# Darkest Hour: Shattered Dawn — 1946.1.1 order of battle for {tag}.\n"
+            f"# Made by tools/build_1946_bookmark.py from {tag}_1933.txt; change the units there and the places in the script.\n"
+        )
+        (MOD_UNITS_DIR / f"DHGE_1946_{tag}.txt").write_text(header + text.rstrip("\n") + "\n", encoding="utf-8", newline="\n")
+    print(f"  1946 orders of battle taken over from 1933: {len(MOVED_UNITS_1946)} files")
+
+
 def render_1946_bookmark_dds() -> None:
     write_year(1946, DDS_OUT_PATH)
 
@@ -1567,6 +1604,7 @@ def main() -> None:
     _, owner46_provs = build_state_overrides()
     update_country_histories()
     generate_1946_oobs(owner46_provs)
+    generate_moved_1946_oobs()
     render_1946_bookmark_dds()
     print("[build_1946_bookmark] Done.")
 

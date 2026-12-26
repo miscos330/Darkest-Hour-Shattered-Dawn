@@ -145,8 +145,9 @@ class TestAfterThePlot(unittest.TestCase):
 
     def test_the_panel_names_every_number(self):
         for lang in LANGS:
-            self.assertEqual(re.findall(r"\[\?(\w+)\|0\]", shown("DHGE_mil_balance_cat_desc", lang, True)),
-                             ["DHGE_mil_bal_okh", "DHGE_mil_bal_crown", "DHGE_mil_bal_junker"])
+            for after in (True, False):
+                self.assertEqual(re.findall(r"\[\?(\w+)\|0\]", shown("DHGE_mil_balance_cat_desc", lang, after)),
+                                 ["DHGE_mil_bal_okh", "DHGE_mil_bal_crown", "DHGE_mil_bal_junker"], (lang, after))
 
     def test_the_decisions_say_what_they_do(self):
         decisions = next(n.value for n in parse_file(MOD / "common/decisions/DHGE_mil_decisions.txt") if n.key == "DHGE_mil_balance_cat")

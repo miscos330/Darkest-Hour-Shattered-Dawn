@@ -24,6 +24,7 @@ PROJECT_ROOT = SCRIPT_DIR.parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 from _paths import DEFAULT_DH_CN_DIR, DEFAULT_DH_DIR, DEFAULT_GAME_DIR  # noqa: E402
+from dds_header import has_wrong_length_field  # noqa: E402
 
 DEFAULT_STANDALONE_BASE_DIR = PROJECT_ROOT / "release_standalone" / "ShatteredDawn"
 MAX_SAFE_FOCUS_X = 46
@@ -5073,7 +5074,7 @@ def check_puppet_conflict_guard(mod_dir: Path) -> list[str]:
 
 
 def check_cosmetic_flag_guard(mod_dir: Path, dh_dir: Path | None = None) -> list[str]:
-    """[cosmetic-flag-guard] Ensure every active set_cosmetic_tag target in mod/common and mod/events has large/medium/small TGA flags."""
+    """[cosmetic-flag-guard] Ensure every active set_cosmetic_tag target in mod/common, mod/events and mod/history has large/medium/small TGA flags."""
     errors: list[str] = []
     if dh_dir is not None and not dh_dir.is_dir() and dh_dir == DEFAULT_DH_DIR and DEFAULT_STANDALONE_BASE_DIR.is_dir():
         dh_dir = DEFAULT_STANDALONE_BASE_DIR
@@ -5104,7 +5105,7 @@ def check_cosmetic_flag_guard(mod_dir: Path, dh_dir: Path | None = None) -> list
                     continue
                 refs.setdefault(ctag, f"{rel}:{n.line}")
 
-    for sub in ("common", "events"):
+    for sub in ("common", "events", "history/countries"):
         sdir = mod_dir / sub
         if not sdir.is_dir():
             continue
@@ -5119,8 +5120,10 @@ def check_cosmetic_flag_guard(mod_dir: Path, dh_dir: Path | None = None) -> list
     if not flag_roots:
         return errors
 
+    # These change the name or the colour only; the country keeps the flag of its own tag.
     _base_dh_name_only_ctags = frozenset(
         {
+            "24A",
             "ADR",
             "AJC_BPA",
             "ALB_1944_communist",
@@ -5151,6 +5154,7 @@ def check_cosmetic_flag_guard(mod_dir: Path, dh_dir: Path | None = None) -> list
             "HUN_SOV_1946",
             "Latin_America",
             "MAH",
+            "MAN_REP",
             "MEN_EMPIRE",
             "MEN_mengkukuo",
             "NBH",
@@ -6640,6 +6644,16 @@ V630_PLACEHOLDER_PICTURE = "GFX_report_AUS_Anschluss_Vote"
 V630_PLACEHOLDER_HOME = "events/DHGE_aus_events.txt"
 
 
+def _dxt_length_field_items(mod_dir: Path) -> list[str]:
+    """DXT textures whose header gives a wrong byte count (Pillow writes one; tools/dds_header.py corrects it)."""
+    out: list[str] = []
+    for fp in sorted(mod_dir.rglob("*.dds")):
+        with fp.open("rb") as fh:
+            if has_wrong_length_field(fh.read(128)):
+                out.append(rel_posix(fp, mod_dir))
+    return out
+
+
 def _v630_placeholder_picture_items(mod_dir: Path) -> list[str]:
     """One item per script use of the placeholder outside its home file: '<file>: <event id or block key>'."""
     items: list[str] = []
@@ -7178,6 +7192,7 @@ def v660_debt_items(mod_dir: Path, game_dir: Path | None = None, dh_dir: Path | 
     out["route_unlock_flag_unread"] = unread
     out["pp_refund_exceeds_cost"] = _v660_pp_refund_items(idx)
     out["event_picture_placeholder"] = _v630_placeholder_picture_items(mod_dir)
+    out["dxt_length_field"] = _dxt_length_field_items(mod_dir)
     out.update(v660_panel_budget_items(idx))
     out.update(_v660_text_width_items(idx, game_dir, dh_dir))
     out.update(_v660_cn_style_items(mod_dir))

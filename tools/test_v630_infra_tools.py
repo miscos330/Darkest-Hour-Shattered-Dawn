@@ -328,6 +328,53 @@ class TestPublicCountryCount(unittest.TestCase):
         self.assertNotIn("STEAM_WORKSHOP_CN.bbcode: missing current", joined)
         self.assertIn("missing docs/workshop/STEAM_WORKSHOP_EN.bbcode", joined)
 
+    def test_workshop_length_rule_is_one_number(self) -> None:
+        import ci_public_lint
+
+        limit = ci_public_lint.WORKSHOP_TEXT_MAX_BYTES
+        self.assertEqual(ci_public_lint.uploaded_size("中\n".encode("utf-8")), 5)
+        self.assertEqual(ci_public_lint.uploaded_size("中\r\n".encode("utf-8")), 5)
+        checklist = (ROOT / "docs/workshop/STEAM_RELEASE_CHECKLIST.md").read_text(encoding="utf-8")
+        rule = [ln for ln in checklist.splitlines() if "STEAM_WORKSHOP_CN.bbcode" in ln and "字节" in ln]
+        self.assertEqual(len(rule), 1)
+        self.assertIn(f"各不超过 {limit:,} 字节", rule[0])
+        errors: list[str] = []
+        self.assertGreaterEqual(ci_public_lint.check_workshop_texts(errors), 2)
+        self.assertEqual(errors, [])
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            (tmp / "docs/workshop").mkdir(parents=True)
+            (tmp / "docs/workshop/fits.bbcode").write_bytes(b"x" * (limit - 2) + b"\n")
+            (tmp / "docs/workshop/long.bbcode").write_bytes(b"x" * (limit - 1) + b"\n")
+            (tmp / "docs/workshop/tick.bbcode").write_bytes(b"`x`")
+            with mock.patch.object(ci_public_lint, "ROOT", tmp):
+                ci_public_lint.check_workshop_texts(errors)
+        self.assertEqual(len(errors), 2, errors)
+        self.assertIn("long.bbcode", errors[0])
+        self.assertIn("tick.bbcode", errors[1])
+
+    def test_credits_figures(self) -> None:
+        import build_standalone_release
+        import ci_public_lint
+
+        errors: list[str] = []
+        ci_public_lint.check_credits_figures(errors)
+        self.assertEqual(errors, [])
+        stats = build_standalone_release.collect_live_mod_stats(ROOT / "mod")
+        self.assertEqual(stats["loc_en"], stats["loc_cn"])
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            fp = tmp / ci_public_lint.MOD_CREDITS_REL
+            with mock.patch.object(ci_public_lint, "ROOT", tmp):
+                # What the next build writes passes as well.
+                fp.write_text(build_standalone_release.render_credits_text(VERSION, stats), encoding="utf-8")
+                ci_public_lint.check_credits_figures(errors)
+                self.assertEqual(errors, [])
+                bad = dict(stats, custom_tags=489, loc_cn=stats["loc_cn"] + 1)
+                fp.write_text(build_standalone_release.render_credits_text("0.0.1", bad), encoding="utf-8")
+                ci_public_lint.check_credits_figures(errors)
+        self.assertEqual(len(errors), 3, errors)
+
     def test_registry_inconsistency_is_reported(self) -> None:
         import ci_public_lint
 

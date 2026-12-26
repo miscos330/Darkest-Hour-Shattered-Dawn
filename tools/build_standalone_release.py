@@ -201,6 +201,8 @@ def collect_live_mod_stats(mod_dir: Path) -> dict[str, int]:
         "dynamic_modifiers": 0,
         "scripted_guis": 0,
         "custom_tags": 0,
+        "base_tags": 0,
+        "dynamic_tags": 0,
         "idea_icons": 0,
         "loc_en": 0,
         "loc_cn": 0,
@@ -250,19 +252,26 @@ def collect_live_mod_stats(mod_dir: Path) -> dict[str, int]:
     if tag_dir.is_dir():
         for fp in tag_dir.glob("*.txt"):
             txt = re.sub(r"#[^\n]*", "", fp.read_text(encoding="utf-8-sig", errors="ignore"))
-            stats["custom_tags"] += len(re.findall(r"^[A-Z0-9]{3}\s*=", txt, re.M))
+            # The layer also carries the base list (00_countries.txt) and the dynamic slots.
+            if re.search(r"^\s*dynamic_tags\s*=\s*yes\b", txt, re.M):
+                tag_key = "dynamic_tags"
+            else:
+                tag_key = "custom_tags" if fp.name.startswith("DHGE_") else "base_tags"
+            stats[tag_key] += len(re.findall(r"^[A-Z0-9]{3}\s*=", txt, re.M))
 
     icon_dir = mod_dir / "gfx" / "interface" / "ideas"
     if icon_dir.is_dir():
         stats["idea_icons"] = len(list(icon_dir.rglob("*.png"))) + len(list(icon_dir.rglob("*.dds")))
 
-    loc_key_re = re.compile(r'^\s*[A-Za-z0-9_.\-]+\s*:\d*\s*"', re.M)
+    loc_key_re = re.compile(r'^\s*([A-Za-z0-9_.\-]+)\s*:\d*\s*"', re.M)
     for lang, stat_key in (("english", "loc_en"), ("simp_chinese", "loc_cn")):
         ldir = mod_dir / "localisation" / lang
         if ldir.is_dir():
+            # Distinct keys: some keys stand in two files, and not in the same number in both languages.
+            keys: set[str] = set()
             for fp in ldir.rglob("*.yml"):
-                txt = fp.read_text(encoding="utf-8-sig", errors="ignore")
-                stats[stat_key] += len(loc_key_re.findall(txt))
+                keys.update(loc_key_re.findall(fp.read_text(encoding="utf-8-sig", errors="ignore")))
+            stats[stat_key] = len(keys)
 
     return stats
 
@@ -282,7 +291,7 @@ is built upon the 1933 grand-strategy foundation created by the following commun
    - Special thanks to the Darkest Hour CN translation team for making the 1933 scenario accessible to Chinese-speaking players.
 
 3. **Darkest Hour: Shattered Dawn Expansion Layer (`DHGE_*`, v{version})**
-   - Adds `{stats['focus_trees']:,}` national and regional focus trees (`{stats['focuses']:,}` custom focuses), `{stats['custom_tags']:,}` static expansion TAGs (including 1933 lobby-selectable Lanzhou/Gansu `GSU` and Northwest Army `NWB`), `{stats['events']:,}` narrative & chained events, `{stats['decisions']:,}` decisions, `{stats['bops']:,}` Balance of Power systems, `{stats['dynamic_modifiers']:,}` Dynamic Modifiers (including the event-driven Global DMZ Breach, Concession & Restoration Engine with 0 `on_daily` hooks), `{stats['scripted_guis']:,}` interactive Scripted GUIs, `{stats['idea_icons']:,}` painterly WW2 national spirit icons, `{stats['loc_en']:,}` / `{stats['loc_cn']:,}` aligned EN/CN localization keys, a 5-way player automation suite, bespoke 1930s Art Deco frontend/scenario UI, and full HOI4 `{SUPPORTED_VERSION}` compatibility.
+   - Brings `{stats['focus_trees']:,}` national and regional focus trees (`{stats['focuses']:,}` custom focuses), `{stats['custom_tags']:,}` static expansion TAGs (including 1933 lobby-selectable Lanzhou/Gansu `GSU` and Northwest Army `NWB`) next to the `{stats['base_tags']:,}` static TAGs of the base and `{stats['dynamic_tags']:,}` dynamic slots, `{stats['events']:,}` narrative & chained events, `{stats['decisions']:,}` decisions, `{stats['bops']:,}` Balance of Power systems, `{stats['dynamic_modifiers']:,}` Dynamic Modifiers (including the event-driven Global DMZ Breach, Concession & Restoration Engine with 0 `on_daily` hooks), `{stats['scripted_guis']:,}` interactive Scripted GUIs, `{stats['idea_icons']:,}` painterly WW2 national spirit icons, `{stats['loc_en']:,}` / `{stats['loc_cn']:,}` aligned EN/CN localization keys, a 5-way player automation suite, bespoke 1930s Art Deco frontend/scenario UI, and full HOI4 `{SUPPORTED_VERSION}` compatibility. The figures are counted from the files of this layer when the package is built, including the base files that the layer replaces.
 
 4. **Design & Thematic Inspiration (Original Re-Implementation Only)**
    - **The New Order: Last Days of Europe**: Cold War thematic inspiration for postwar proxy theaters, superpower scoring, and alternate-history postwar scenarios (**design and thematic inspiration only — zero files, scripts, localization, or art assets copied**).

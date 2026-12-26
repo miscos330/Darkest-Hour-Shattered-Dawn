@@ -10,6 +10,9 @@ Runs without requiring local Steam Workshop installations:
    release (tools/dhge_version.py) and the public country count (real static TAGs in tools/puppet_registry.json).
 7. [fill-placeholder] Verifies no public doc (the set in 4. plus docs/HISTORICAL_PHOTO_CREDITS.txt) still carries
    the "FILL in ..." credits note that tools/bump_version.py writes when --credits-note is not given.
+8. [workshop-text] Verifies every Workshop text fits WORKSHOP_TEXT_MAX_BYTES as uploaded (CRLF) and has no backtick.
+9. [credits-figures] Verifies CREDITS_AND_ATTRIBUTION.md names the current release, splits the TAGs like
+   tools/tag_registry.json and gives the same number of keys for both languages.
 """
 
 from __future__ import annotations
@@ -43,6 +46,11 @@ LOC_AT_RE = re.compile(r"@(?![A-Z0-9]{3}\b)")
 BARE_POUND_RE = re.compile(r"£[0-9]")
 FORBIDDEN_NATIVE_EXTS = frozenset({".dll", ".exe", ".ps1", ".bat", ".cmd", ".sh"})
 PUPPET_REGISTRY = SCRIPT_DIR / "puppet_registry.json"
+TAG_REGISTRY = SCRIPT_DIR / "tag_registry.json"
+MOD_CREDITS_REL = "CREDITS_AND_ATTRIBUTION.md"
+# The Workshop refused descriptions of 9,508 and 9,495 bytes (v4.3.1) and kept one of 7,558 bytes unchanged (v6.6.0).
+# docs/workshop/STEAM_RELEASE_CHECKLIST.md quotes this number; tools/test_v630_infra_tools.py compares the two.
+WORKSHOP_TEXT_MAX_BYTES = 7500
 _PROBE_VERSION = "0.0.0"
 
 
@@ -252,6 +260,50 @@ def check_doc_metric_drift(errors: list[str]) -> None:
             errors.append(f"[doc-metric-drift-guard] {rel}: missing current country count '{n_countries}'")
 
 
+def uploaded_size(raw: bytes) -> int:
+    """Bytes of a text as the Workshop edit form sends it: UTF-8 with CRLF line ends."""
+    return len(raw.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+
+
+def check_workshop_texts(errors: list[str]) -> int:
+    """[workshop-text] Length and backticks of docs/workshop/**/*.bbcode."""
+    checked = 0
+    for fp in sorted((ROOT / "docs" / "workshop").rglob("*.bbcode")):
+        checked += 1
+        rel = fp.relative_to(ROOT).as_posix()
+        raw = fp.read_bytes()
+        size = uploaded_size(raw)
+        if size > WORKSHOP_TEXT_MAX_BYTES:
+            errors.append(f"[workshop-text] {rel}: {size:,} bytes with CRLF, limit {WORKSHOP_TEXT_MAX_BYTES:,}")
+        if b"`" in raw:
+            errors.append(f"[workshop-text] {rel}: BBCode shows a backtick as it is")
+    return checked
+
+
+def check_credits_figures(errors: list[str]) -> None:
+    """[credits-figures] The figures of CREDITS_AND_ATTRIBUTION.md that can be checked without counting mod/ again."""
+    fp = ROOT / MOD_CREDITS_REL
+    if not fp.is_file():
+        errors.append(f"[credits-figures] missing {MOD_CREDITS_REL}")
+        return
+    txt = fp.read_text(encoding="utf-8")
+    if not txt.split("\n", 1)[0].rstrip().endswith(f"({version_tag(VERSION)})"):
+        errors.append(f"[credits-figures] {MOD_CREDITS_REL}: the title does not name {version_tag(VERSION)} (run tools/build_standalone_release.py --preserve-base)")
+    summary = json.loads(TAG_REGISTRY.read_text(encoding="utf-8"))["summary"]
+    base = summary["dh_base_static"]
+    for label, want in (
+        ("static expansion TAGs", summary["active_static_total"] - base),
+        ("static TAGs of the base", base),
+        ("dynamic slots", summary["dynamic_slots_total"]),
+    ):
+        found = re.findall(rf"`([\d,]+)` {label}", txt)
+        if found != [f"{want:,}"]:
+            errors.append(f"[credits-figures] {MOD_CREDITS_REL}: {label} should be {want:,}, found {found}")
+    m = re.search(r"`([\d,]+)` / `([\d,]+)` aligned EN/CN localization keys", txt)
+    if m is None or m.group(1) != m.group(2):
+        errors.append(f"[credits-figures] {MOD_CREDITS_REL}: EN and CN key counts are missing or differ")
+
+
 def main() -> int:
     errors: list[str] = []
     braces = check_mod_braces(errors)
@@ -261,6 +313,8 @@ def main() -> int:
     fill_n = check_fill_placeholders(errors)
     bin_n = check_no_native_binaries(errors)
     check_doc_metric_drift(errors)
+    check_workshop_texts(errors)
+    check_credits_figures(errors)
     print(
         f"[CI-LINT] braces={braces}, loc_en={en_n}, loc_cn={cn_n}, "
         f"public_docs={docs_n}, fill_checked={fill_n}, payload_files_checked={bin_n}, errors={len(errors)}"

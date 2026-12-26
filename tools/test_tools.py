@@ -8467,10 +8467,12 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             cn_k = set(_re.findall(r"^\s*([A-Za-z0-9_.-]+):\d*\s*\"", cn_b.decode("utf-8-sig"), _re.M))
             self.assertEqual(en_k, cn_k, stem)
 
-        # 5. Steam Workshop BBCode size (< 7.5 KB, under Steam 8 KB cap) & zero backticks
+        # 5. Steam Workshop BBCode size (as uploaded, limit in ci_public_lint) & zero backticks
+        import ci_public_lint as _cpl
+
         for bb in ("docs/workshop/STEAM_WORKSHOP_CN.bbcode", "docs/workshop/STEAM_WORKSHOP_EN.bbcode"):
             raw = (repo / bb).read_bytes()
-            self.assertLess(len(raw), 7500, bb)
+            self.assertLessEqual(_cpl.uploaded_size(raw), _cpl.WORKSHOP_TEXT_MAX_BYTES, bb)
             self.assertNotIn(b"`", raw, bb)
 
     def test_v491_pre_soak_hotfix_td05_and_wave3b0(self) -> None:
@@ -9683,7 +9685,7 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             self.assertTrue(fp.is_file(), f"Missing companion BBCode: {fn}")
             txt = fp.read_text(encoding="utf-8")
             self.assertNotIn("`", txt, f"Backtick found in {fn}")
-            self.assertLess(len(txt.encode("utf-8")), 7500)
+            self.assertLess(len(txt.encode("utf-8")), 7500)  # CRLF length: ci_public_lint.check_workshop_texts
 
         # Track 3 #1: 16 Cold War / Gen-4 MIOs (self-contained, exact EN/ZH loc parity)
         mio_txt = _re.sub(r"#[^\n]*", "", (mod / "common/military_industrial_organization/organizations/DHGE_v610_coldwar_mios.txt").read_text(encoding="utf-8"))

@@ -553,6 +553,25 @@ class DivisionRow(unittest.TestCase):
         self.assertEqual(self.rim(marked), {183})
 
 
+# ---------------------------------------------------------------- order of battle
+class OrdersOfBattle(unittest.TestCase):
+    NAMED = re.compile(r'\b(?:oob|(?:set|load)(?:_naval|_air)?_oob)\s*=\s*"?([^\s"{}]+)')
+
+    def test_every_order_of_battle_exists(self):
+        """history/units of the game is not loaded, so a name that only the game knows leads nowhere (Pakistan's PAK_1936)."""
+        known = {path.stem.lower() for path in (MOD / "history" / "units").rglob("*.txt")}
+        lost, seen = [], 0
+        for folder in ("history/countries", "common", "events"):
+            for path in sorted((MOD / folder).rglob("*.txt")):
+                text = re.sub(r"#[^\n]*", "", path.read_text(encoding="utf-8-sig", errors="replace"))
+                for name in self.NAMED.findall(text):
+                    seen += 1
+                    if name.lower() not in known:
+                        lost.append((path.name, name))
+        self.assertGreater(seen, 300)
+        self.assertEqual(lost, [])
+
+
 # ---------------------------------------------------------------- technology tree
 class TechnologyTree(unittest.TestCase):
     """Seen in the game on 26 December 2026: pictures hung out of their tiles and names took three lines."""
@@ -607,6 +626,25 @@ class TechnologyTree(unittest.TestCase):
                         narrow.append((name, image.size))
         self.assertGreater(seen, 1000)
         self.assertEqual((narrow, missing), ([], []))
+
+    def test_pictures_are_spelled_like_their_technology(self):
+        """The 1955 carrier fighter had its national pictures under "cv_Fighter_1955": every country could get the MiG-19K."""
+        techs = {}
+        for path in (MOD / "common" / "technologies").glob("*.txt"):
+            for tree in get_nodes(parse_file(path), "technologies"):
+                techs |= {tech.key.lower(): tech.key for tech in children_of(tree) if tech.key}
+        types = {node.key for path in (MOD / "common" / "units" / "equipment").glob("*.txt")
+                 for block in get_nodes(parse_file(path), "equipments") for node in children_of(block)}
+        wrong = []
+        for path in sorted((MOD / "interface").rglob("*.gfx")):
+            if path == MOD / "interface" / "Technologies.gfx":  # old pictures that replace/ covers
+                continue
+            for name, _file in self.SPRITE.findall(path.read_text(encoding="utf-8-sig")):
+                for part in (name, re.sub(r"^[A-Z]{3}_", "", name)):
+                    if part not in types and techs.get(part.lower(), part) != part:
+                        wrong.append((path.name, name))
+        self.assertGreater(len(techs), 400)
+        self.assertEqual(wrong, [])
 
     def test_small_tiles_look_alike_on_every_tab(self):
         """The capital ship tab had small tiles without a frame, and both naval tabs had them 14 pixels to the right."""

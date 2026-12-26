@@ -14,6 +14,10 @@ all 257 0-byte Vanilla override stubs), and compresses oversized DH base media:
   - Dynamic unreferenced font prune against final merged interface/*.gfx
 
 NEVER modifies --source-base and NEVER mutates any file owned by mod/ inside --out-mod.
+
+Slimming again from the cold backup now writes the correct DXT length field (tools/dds_header.py): 779 base UI
+textures then differ from the shipped base in bytes 20-23 only, and their hashes in baseline/assets_base_lock.json
+have to be refreshed.
 """
 
 from __future__ import annotations
@@ -40,6 +44,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 import build_standalone_release as bsr  # noqa: E402
+from dds_header import with_length_field  # noqa: E402
 
 DEFAULT_SOURCE_BASE = ROOT / "_cold_backup" / "ShatteredDawn_v202_raw"
 DEFAULT_MOD_DIR = ROOT / "mod"
@@ -112,7 +117,7 @@ def parse_dds_header(raw: bytes) -> dict | None:
 def encode_dds_single_mip(img: Image.Image, pixel_format: str) -> bytes:
     buf = io.BytesIO()
     img.convert("RGBA").save(buf, format="DDS", pixel_format=pixel_format)
-    return buf.getvalue()
+    return with_length_field(buf.getvalue())
 
 
 def encode_dds_with_mipmaps(img: Image.Image, pixel_format: str) -> bytes:
