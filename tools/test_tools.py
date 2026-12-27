@@ -32,7 +32,7 @@ from test_v660_gui_fit import (  # noqa: E402,F401  (run the GUI-fit suite with 
     StartupWizardFit,
     TopBarEntriesDoNotOverlap,
 )
-# v6.7.0 phase 2 lane suites, run with this one. R1/R2 both define TestText and T2/T3 both define LiveTreeTest,
+# v6.7 plan, phase 2 lane suites, run with this one. R1/R2 both define TestText and T2/T3 both define LiveTreeTest,
 # so those four are imported under lane-prefixed names.
 from test_v670_R1 import (  # noqa: E402,F401
     TestLegacyRule,
@@ -74,7 +74,7 @@ from test_v680_PUPPET import ScannerFixtures as PupScannerFixtures  # noqa: E402
 from test_v680_PUPPET import SubjectsTab as PupSubjectsTab  # noqa: E402,F401
 from test_v680_SHELL import ShellLiveTree, ShellScannerFixtures  # noqa: E402,F401
 
-# Since v6.7.0 the in-game version string lives only in DHGE_MENU_VERSION (DHGE_redux_ui); bookmark, wizard and
+# Since the v6.7 plan the in-game version string lives only in DHGE_MENU_VERSION (DHGE_redux_ui); bookmark, wizard and
 # frontend text carry none (approved design call, 2026-12-18). The old per-file "vX.Y.Z banner" checks use this.
 _MENU_VERSION_YMLS = ("DHGE_redux_ui_l_english.yml", "DHGE_redux_ui_l_simp_chinese.yml")
 
@@ -3930,7 +3930,7 @@ class TestV280IntegrationGates(unittest.TestCase):
             self.assertTrue(_version_banner_ok(rel, txt), f"version string outside DHGE_MENU_VERSION: {rel}")
             self.assertNotIn("v2.8.0", txt, f"Stale v2.8.0 in {rel}")
             self.assertNotIn("v2.7.0", txt, f"Stale v2.7.0 in {rel}")
-        # v6.7.0: bookmark text carries no feature counts (approved design call, 2026-12-18).
+        # v6.7 plan: bookmark text carries no feature counts (approved design call, 2026-12-18).
         self.assertNotIn(
             "804 Techs",
             (repo / "mod/localisation/english/DHGE_cosmetic_l_english.yml").read_bytes()[3:].decode("utf-8"),
@@ -4340,7 +4340,7 @@ class TestV290IntegrationGates(unittest.TestCase):
             for fp in sorted((mod / "common/national_focus").glob("*.txt"))
             if fp.name not in ("GER_focus.txt", "united_nations_shared.txt")
         )
-        self.assertEqual(non_ger_focuses, 14190)  # +2: v6.7.0 POL/ETH fork focuses; +18: interim tree of the 1938 start; +31: DHGE_GER_sep38
+        self.assertEqual(non_ger_focuses, 14190)  # +2: v6.7 plan, POL/ETH fork focuses; +18: interim tree of the 1938 start; +31: DHGE_GER_sep38
 
         # Version parity 2.9.0
         self.assertEqual(bsr.release_version_problems(DHGE_VERSION, repo), [])
@@ -4577,7 +4577,7 @@ class TestV300GoldIntegrationGates(unittest.TestCase):
             for fp in sorted(nf.glob("*.txt"))
             if fp.name not in ("GER_focus.txt", "united_nations_shared.txt")
         )
-        self.assertEqual(non_ger_total, 14190)  # +2: v6.7.0 POL/ETH fork focuses; +18: interim tree of the 1938 start; +31: DHGE_GER_sep38
+        self.assertEqual(non_ger_total, 14190)  # +2: v6.7 plan, POL/ETH fork focuses; +18: interim tree of the 1938 start; +31: DHGE_GER_sep38
 
     def test_v300_jumpstart_rules_research_offset_and_load_focus_tree(self) -> None:
         import re
@@ -10085,14 +10085,15 @@ class TestV401LiveFixAndAxisPuppetGates(unittest.TestCase):
             self.assertIn("companion_04_cpu_saver_turbo", m["companions"])
             self.assertGreaterEqual(m["companions"]["companion_04_cpu_saver_turbo"]["files"], 8)
 
-        # 6. Live-QA fix locks: EventWindow_News centered wide title, 30 news_events GetNewsIcon prefix, language-neutral outdated overlay DDS
+        # 6. Live-QA fix locks: EventWindow_News title box between masthead and picture, 30 news_events GetNewsIcon prefix, language-neutral outdated overlay DDS
         ew_raw = (mod / "interface/eventwindow.gui").read_bytes()
         self.assertFalse(ew_raw.startswith(b"\xef\xbb\xbf"))
         ew_txt = ew_raw.decode("utf-8")
         self.assertEqual(ew_txt.count("{"), ew_txt.count("}"))
         news_blk = ew_txt[ew_txt.index('name = "EventWindow_News"'):]
-        self.assertIn("maxWidth = 540", news_blk[:1400])
-        self.assertIn("position = { x = 45 y = 24 }", news_blk[:1400])
+        # The headline must stay between masthead and picture (y 90-172) and left of the printed column (x 459).
+        self.assertIn("maxWidth = 420", news_blk[:1400])
+        self.assertIn("position = { x = 36 y = 58 }", news_blk[:1400])
         self.assertIn("Orientation = UPPER_LEFT", news_blk[:1400])
         for lang, fn, key in (
             ("english", "DHGE_v270_form_diplo_l_english.yml", "DHGE_v270_conf.103.d"),
@@ -12241,7 +12242,7 @@ class TestV660Checks(unittest.TestCase):
 
 
 class TestV670StyleChecks(unittest.TestCase):
-    """Style-guide classes added to check_mod._v660_cn_style_items in v6.7.0 phase 2
+    """Style-guide classes added to check_mod._v660_cn_style_items in v6.7 plan, phase 2
     (docs/反馈/文本风格规范_20261218.md sections 五 and 六): one failing and one passing fixture each, plus the
     live tree (new classes recorded in the baseline, first-screen keys clean, version only in the menu)."""
 

@@ -101,12 +101,13 @@ class Quiet(Facts):
 
 
 class Aid(unittest.TestCase):
-    def test_the_four_aid_decisions_are_gone_in_1938_only(self):
+    def test_the_four_aid_decisions_are_retired(self):
+        """Nothing has opened them since v2.0.0, when the aid focuses and the repeatable shipment took their place."""
         for tag in ("GER", "ITA", "SOV", "FRA"):
             decision = found(MED, f"DHGE_v3_spa_aid_{tag.lower()}")
             for start in (S38, *OLD):
-                facts = Facts(start, {f"{tag} exists yes": True, f"{tag} has_war_with SPA": False})
-                self.assertEqual(start != S38, facts.field(decision, "visible"), (tag, start))
+                facts = Facts(start, {f"{tag} exists yes": True, f"{tag} has_war_with SPA": False, "always no": False})
+                self.assertFalse(facts.field(decision, "visible"), (tag, start))
 
 
 class Manchukuo(unittest.TestCase):
@@ -270,6 +271,17 @@ class Dashboard(unittest.TestCase):
         facts = {"original_tag SPA": True, "has_country_flag DHGE_SPA_act2_nat_active": True}
         for start, wanted in ((S38, True), (OLD[0], False)):
             self.assertEqual(wanted, "DHGE_MP_SPA_FRA" == self.shown(LOC + "DHGE_redux_ui_loc.txt", "DHGE_GetOwnReduxStatus", start, facts))
+
+    def test_the_falange_of_burgos(self):
+        """Both rows name the route when Burgos, not SPA, has finished its focus."""
+        done, rel = "has_completed_focus DHGE_SPA_falange_syndicalism", LOC + "DHGE_redux_ui_loc.txt"
+        own = {"original_tag SPA": True, "has_country_flag DHGE_SPA_act2_nat_active": True, done: True}
+        seen = {**self.PLAYED, "any_country tag SPA": False, f"any_country {done}": True}
+        for start in OLD:
+            self.assertEqual("DHGE_MP_SPA_FAL", self.shown(rel, "DHGE_GetOwnReduxStatus", start, own))
+            self.assertEqual("DHGE_MP_SPA_FAL", self.shown(rel, "DHGE_GetMajorPath_SPA", start, seen))
+            # Nobody plays Burgos and the Republic still stands: the row stays with the Republic.
+            self.assertEqual("DHGE_MP_SPA_REP", self.shown(rel, "DHGE_GetMajorPath_SPA", start, {**seen, "any_country is_ai no": False}))
 
     def test_the_guide_after_the_victory(self):
         tab = {"check_variable DHGE_guide_tab 10": True}

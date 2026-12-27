@@ -353,6 +353,7 @@ ALLOWED_COLLISION_PATHS = {
     "gfx/interface/pause_menu/pause_menu_button.png",
     "gfx/interface/mainmenu/selected.dds",
     "gfx/interface/musicplayer_dh_logo.dds",
+    "gfx/interface/console_win_bg.dds",
     "gfx/interface/bookmark_entry_bg.dds",
     "gfx/interface/country_selection_bg.dds",
     "gfx/interface/country_selection_minor_entry.dds",

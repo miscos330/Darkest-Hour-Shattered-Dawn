@@ -109,3 +109,43 @@ DHGE_SPA_spawn_republic_guards_effect = {
 			create_unit = { division = "name = \"3. Brigada Internacional\" division_template = \"DHGE Brigada Internacional\" start_experience_factor = 0.35" owner = ROOT }
 	}
 }
+
+# SPAIN: the first stage of the crisis has failed, by its deadline or because the war came first
+DHGE_SPA_v3_mutiny_unstoppable_effect = {
+	set_country_flag = DHGE_SPA_v3_mutiny_s2_active
+	add_stability = -0.08
+	add_to_variable = { DHGE_spa_ruin = 25 }
+	clamp_variable = { var = DHGE_spa_ruin min = 0 max = 100 }
+}
+
+# SPAIN: called when the civil war breaks out (SPA_Civil_War_Outbreak.1)
+DHGE_SPA_v3_rising_effect = {
+	if = {
+		limit = {
+			has_country_flag = DHGE_SPA_v3_mutiny_countdown_started
+			NOT = { has_country_flag = DHGE_SPA_v3_civil_war_settled }
+			NOT = { has_country_flag = DHGE_SPA_v3_mutiny_s2_active }
+		}
+		remove_mission = DHGE_v3_spa_crisis_mutiny_s1
+		DHGE_SPA_v3_mutiny_unstoppable_effect = yes
+	}
+	if = {
+		limit = {
+			has_country_flag = DHGE_SPA_v3_mutiny_s2_active
+			NOT = { has_country_flag = DHGE_SPA_v3_civil_war_settled }
+		}
+		country_event = { id = DHGE_v3_med_ev.89 days = 1 }
+	}
+}
+
+# SPAIN: a country born of a civil war starts without variables, so the Nationalists take over the Republic's board.
+DHGE_SPA_v3_share_board_effect = {
+	set_variable = { DHGE_spa_ruin = SPA.DHGE_spa_ruin }
+	set_variable = { DHGE_spa_polar = SPA.DHGE_spa_polar }
+	set_variable = { DHGE_spa_prov_mad = SPA.DHGE_spa_prov_mad }
+	set_variable = { DHGE_spa_prov_cat = SPA.DHGE_spa_prov_cat }
+	set_variable = { DHGE_spa_prov_and = SPA.DHGE_spa_prov_and }
+	set_variable = { DHGE_spa_prov_cas = SPA.DHGE_spa_prov_cas }
+	set_variable = { DHGE_spa_prov_vas = SPA.DHGE_spa_prov_vas }
+	set_variable = { DHGE_spa_prov_ast = SPA.DHGE_spa_prov_ast }
+}

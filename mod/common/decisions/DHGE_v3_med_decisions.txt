@@ -14,6 +14,7 @@ DHGE_v3_med_ita_med_cat = {
 			has_start_date < 1945.12.31
 			has_country_flag = DHGE_ITA_v3_abyssinia_act_unlocked
 			NOT = { has_country_flag = DHGE_ITA_v3_abyssinia_resolved }
+			NOT = { has_country_flag = DHGE_ITA_v3_abyssinia_s2_active }
 			ETH = { exists = yes }
 		}
 		available = {
@@ -260,6 +261,7 @@ DHGE_v3_med_spa_board_cat = {
 			has_start_date < 1945.12.31
 			has_country_flag = DHGE_SPA_v3_mutiny_countdown_started
 			NOT = { has_country_flag = DHGE_SPA_v3_civil_war_settled }
+			NOT = { has_country_flag = DHGE_SPA_v3_mutiny_s2_active }
 		}
 		available = {
 			check_variable = { DHGE_spa_polar < 30 }
@@ -276,13 +278,7 @@ DHGE_v3_med_spa_board_cat = {
 			add_to_variable = { DHGE_dyn_SPA_frac_stab = 0.08 }
 			country_event = { id = DHGE_v3_med_ev.88 days = 2 }
 		}
-		timeout_effect = {
-			set_country_flag = DHGE_SPA_v3_mutiny_s2_active
-			add_stability = -0.08
-			add_to_variable = { DHGE_spa_ruin = 25 }
-			clamp_variable = { var = DHGE_spa_ruin min = 0 max = 100 }
-			country_event = { id = DHGE_v3_med_ev.89 days = 2 }
-		}
+		timeout_effect = { DHGE_SPA_v3_mutiny_unstoppable_effect = yes }
 	}
 
 	# Condition-driven Crisis Stage 2: Foreign Intervention & Siege Economy
@@ -293,6 +289,9 @@ DHGE_v3_med_spa_board_cat = {
 			NOT = { has_global_flag = DHGE_act2_1933_events_suppressed }
 			has_start_date < 1945.12.31
 			has_country_flag = DHGE_SPA_v3_mutiny_s2_active
+			# Years can pass between the end of the countdown and the war
+			has_global_flag = Spanish_Civil_War
+			NOT = { has_country_flag = DHGE_SPA_v3_siege_prolonged }
 			NOT = { has_country_flag = DHGE_SPA_v3_civil_war_settled }
 		}
 		available = {
@@ -310,13 +309,13 @@ DHGE_v3_med_spa_board_cat = {
 			add_stability = 0.06
 			country_event = { id = DHGE_v3_med_ev.95 days = 2 }
 		}
+		# The war usually outlasts this deadline. What belongs to the peace (both flags, DHGE_v3_med_ev.96)
+		# waits for it in DHGE_v3_med_on_actions.txt.
 		timeout_effect = {
-			set_country_flag = DHGE_SPA_v3_civil_war_settled
-			set_country_flag = DHGE_SPA_v3_postwar_unlocked
+			set_country_flag = DHGE_SPA_v3_siege_prolonged
 			add_to_variable = { DHGE_spa_ruin = 20 }
 			clamp_variable = { var = DHGE_spa_ruin min = 0 max = 100 }
 			add_to_variable = { DHGE_dyn_SPA_frac_ic = -0.05 }
-			country_event = { id = DHGE_v3_med_ev.96 days = 2 }
 		}
 	}
 
@@ -328,6 +327,8 @@ DHGE_v3_med_spa_board_cat = {
 			NOT = { has_global_flag = DHGE_act2_1933_events_suppressed }
 			has_start_date < 1945.12.31
 			has_country_flag = DHGE_SPA_v3_postwar_unlocked
+			has_global_flag = Spanish_Civil_War
+			NOT = { any_enemy_country = { original_tag = SPA } }
 			check_variable = { DHGE_spa_ruin > 25 }
 			NOT = { has_country_flag = DHGE_SPA_v3_ruin_cleared }
 		}
@@ -430,13 +431,13 @@ DHGE_v3_med_spa_board_cat = {
 	}
 
 	# Four-Power Foreign Aid Diplomacy Decisions (GER, ITA, SOV, FRA)
-	# Closed in 1938: that start has the aid in its units and stockpiles.
+	# Retired: the aid focuses of the Spanish tree and DHGE_SPA_v13_dec_foreign_war_shipment took their place in v2.0.0.
 	DHGE_v3_spa_aid_ger = {
 		icon = GFX_decision_generic_air
 		allowed = { original_tag = SPA }
 		targets = { GER }
 		on_map_mode = map_and_decisions_view
-		visible = { NOT = { DHGE_start_1938 = yes } GER = { exists = yes NOT = { has_war_with = SPA } } }
+		visible = { always = no }
 		available = { has_political_power > 44 OR = { has_country_flag = DHGE_SPA_franco_active has_country_flag = DHGE_SPA_falange_active } }
 		cost = 45
 		days_remove = 45
@@ -456,7 +457,7 @@ DHGE_v3_med_spa_board_cat = {
 		allowed = { original_tag = SPA }
 		targets = { ITA }
 		on_map_mode = map_and_decisions_view
-		visible = { NOT = { DHGE_start_1938 = yes } ITA = { exists = yes NOT = { has_war_with = SPA } } }
+		visible = { always = no }
 		available = { has_political_power > 44 OR = { has_country_flag = DHGE_SPA_franco_active has_country_flag = DHGE_SPA_falange_active } }
 		cost = 45
 		days_remove = 45
@@ -476,7 +477,7 @@ DHGE_v3_med_spa_board_cat = {
 		allowed = { original_tag = SPA }
 		targets = { SOV }
 		on_map_mode = map_and_decisions_view
-		visible = { NOT = { DHGE_start_1938 = yes } SOV = { exists = yes NOT = { has_war_with = SPA } } }
+		visible = { always = no }
 		available = { has_political_power > 44 OR = { has_country_flag = DHGE_SPA_republic_active has_country_flag = DHGE_SPA_poum_active } }
 		cost = 45
 		days_remove = 45
@@ -496,7 +497,7 @@ DHGE_v3_med_spa_board_cat = {
 		allowed = { original_tag = SPA }
 		targets = { FRA }
 		on_map_mode = map_and_decisions_view
-		visible = { NOT = { DHGE_start_1938 = yes } FRA = { exists = yes NOT = { has_war_with = SPA } } }
+		visible = { always = no }
 		available = { has_political_power > 44 OR = { has_country_flag = DHGE_SPA_republic_active has_country_flag = DHGE_SPA_poum_active } }
 		cost = 45
 		days_remove = 45

@@ -1,4 +1,4 @@
-# Credits, Sources & Attribution — Darkest Hour: Shattered Dawn (v6.6.1)
+# Credits, Sources & Attribution — Darkest Hour: Shattered Dawn (v6.7.0)
 
 This standalone single-subscription distribution of **Darkest Hour: Shattered Dawn** (`至暗时刻：破碎黎明`)
 is built upon the 1933 grand-strategy foundation created by the following community projects:
@@ -11,8 +11,8 @@ is built upon the 1933 grand-strategy foundation created by the following commun
    - Provides foundational Simplified Chinese localization and Chinese font support for the 1933 base framework.
    - Special thanks to the Darkest Hour CN translation team for making the 1933 scenario accessible to Chinese-speaking players.
 
-3. **Darkest Hour: Shattered Dawn Expansion Layer (`DHGE_*`, v6.6.1)**
-   - Brings `179` national and regional focus trees (`14,542` custom focuses), `130` static expansion TAGs (including 1933 lobby-selectable Lanzhou/Gansu `GSU` and Northwest Army `NWB`) next to the `309` static TAGs of the base and `50` dynamic slots, `11,060` narrative & chained events, `4,182` decisions, `32` Balance of Power systems, `414` Dynamic Modifiers (including the event-driven Global DMZ Breach, Concession & Restoration Engine with 0 `on_daily` hooks), `189` interactive Scripted GUIs, `1,944` painterly WW2 national spirit icons, `167,951` / `167,951` aligned EN/CN localization keys, a 5-way player automation suite, bespoke 1930s Art Deco frontend/scenario UI, and full HOI4 `1.20.*` compatibility. The figures are counted from the files of this layer when the package is built, including the base files that the layer replaces.
+3. **Darkest Hour: Shattered Dawn Expansion Layer (`DHGE_*`, v6.7.0)**
+   - Brings `179` national and regional focus trees (`14,542` custom focuses), `130` static expansion TAGs (including 1933 lobby-selectable Lanzhou/Gansu `GSU` and Northwest Army `NWB`) next to the `309` static TAGs of the base and `50` dynamic slots, `11,098` narrative & chained events, `4,183` decisions, `32` Balance of Power systems, `414` Dynamic Modifiers (including the event-driven Global DMZ Breach, Concession & Restoration Engine with 0 `on_daily` hooks), `188` interactive Scripted GUIs, `1,944` painterly WW2 national spirit icons, `169,290` / `169,290` aligned EN/CN localization keys, a 5-way player automation suite, bespoke 1930s Art Deco frontend/scenario UI, and full HOI4 `1.20.*` compatibility. The figures are counted from the files of this layer when the package is built, including the base files that the layer replaces.
 
 4. **Design & Thematic Inspiration (Original Re-Implementation Only)**
    - **The New Order: Last Days of Europe**: Cold War thematic inspiration for postwar proxy theaters, superpower scoring, and alternate-history postwar scenarios (**design and thematic inspiration only — zero files, scripts, localization, or art assets copied**).

@@ -121,7 +121,7 @@ ROUTES: list[dict] = [
         ],
         "text": {
             "cat": ("保卫共和", "Defend the Republic"),
-            "cat_desc": ("纳粹党想用《授权法》让政府绕开国会立法。在这里联合各党，守住宪法。",
+            "cat_desc": ("纳粹党想用《授权法》绕开国会立法。在这里联合各党，守住宪法。",
                          "The Nazis want an Enabling Act that lets the cabinet make laws without the Reichstag. Unite the parties here to hold the constitution."),
             "entry": ("保卫魏玛宪法", "Defend the Weimar Constitution"),
             "entry_desc": ("联合社民党、中央党与国旗团，在国会否决《授权法》。支持度不足时，冲锋队会起兵，引发内战。",
@@ -1217,7 +1217,7 @@ ROUTES_P2: list[dict] = [
         ],
         "text": {
             "cat": ("国是会议", "National Affairs Conference"),
-            "cat_desc": ("召集各省代表共议国体，以新政府之名号令全国。南京与东京都不会坐视。",
+            "cat_desc": ("召集各省代表共议国体，以新政府之名号令全国。南京与东京不会坐视。",
                          "Summon delegates from the provinces to settle the form of the state. Nanjing and Tokyo will not stand by."),
             "entry": ("召集国是会议", "Convene the Conference"),
             "entry_desc": ("支持度够高可和平建国，不足则部下据地反叛，引发内战。中途放弃会损失稳定度。",
@@ -1509,6 +1509,13 @@ if = { limit = { country_exists = NEN } NEN = { country_event = { id = DHGE_v510
 if = { limit = { country_exists = TEX } TEX = { country_event = { id = DHGE_v510_2acw.12 days = 8 } } }
 if = { limit = { country_exists = CAN } CAN = { country_event = { id = DHGE_v510_2acw.16 days = 14 } } }
 if = { limit = { country_exists = MEX } MEX = { country_event = { id = DHGE_v510_2acw.17 days = 18 } } }
+if = {
+	limit = { NOT = { has_global_flag = DHGE_v510_2acw_powers_asked } }
+	set_global_flag = DHGE_v510_2acw_powers_asked
+	if = { limit = { country_exists = ENG } ENG = { country_event = { id = DHGE_v510_2acw.18 days = 21 } } }
+	if = { limit = { country_exists = GER } GER = { country_event = { id = DHGE_v510_2acw.18 days = 21 } } }
+	if = { limit = { country_exists = JAP } JAP = { country_event = { id = DHGE_v510_2acw.18 days = 21 } } }
+}
 log = "DHGE_V360_EVENT usa_2acw=multiparty_outbreak_4way"
 """
 

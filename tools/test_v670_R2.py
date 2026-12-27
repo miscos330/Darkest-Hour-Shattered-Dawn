@@ -45,7 +45,8 @@ R1_SHA = {
     # Fix pack replaced dead kirov/tukhachevsky flags with bukharin/redarmy; was 62d30a4a...
     rt.OUT_CATEGORIES: "cacfb47cb81e648570aa5e388a7f7175a42f765d431d757ab8e8aaa6d928259f",
     rt.OUT_RULES: "80c304a8356ba0ef9e2cec52c96259273dc4975200d7a0a989f31d0f341c6373",
-    rt.OUT_LOC_CN: "276b35093894151f27fcf60b0656c7a10d07a606cd88d74a7a38a520365c0159",
+    # The entry text of GER_wei lost three characters, so its full stop no longer stands alone; was 276b3509...
+    rt.OUT_LOC_CN: "38da80953e3a8d1d9c562527bc217fdd86d5d9f73a4856937c2c6fa94123934d",
     rt.OUT_LOC_EN: "88df0fa806fa6cfa0e4efd956f3d2e114d6bc8701f45dc74b96bbc7486ef8a22",
 }
 

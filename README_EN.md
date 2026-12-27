@@ -2,9 +2,9 @@
 
 > A standalone total conversion for Hearts of Iron IV 1.20.*, from 1933 all the way to 1980. Act I is the Second World War. The war ends; the world doesn't — Act II is the Cold War after Yalta, and Act III carries it to the endings of 1980. You can also start straight from the 1938 "September Conspiracy" scenario, the 1946 "Yalta Cold War" scenario or the alternate-history 1950 "Shattered Order" scenario. One subscription, English and Simplified Chinese built in, playable without NSB/BBA.
 
-[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [v6.6.1 Release Notes](./docs/release/GITHUB_RELEASE_v6.6.1.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
+[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [v6.7.0 Release Notes](./docs/release/GITHUB_RELEASE_v6.7.0.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
 
-Current version: **v6.6.1**
+Current version: **v6.7.0**
 
 ---
 
@@ -26,7 +26,7 @@ Current version: **v6.6.1**
 - **Act I, 1933–1945**: rewritten focus trees for the great powers. Germany can follow history or take the Brown Revolution, a Wehrmacht junta, a Hohenzollern restoration, a Weimar revival, Red Germany or Schleicher holding power in 1933. 33 routes of Germany, the Soviet Union, both Chinas, Japan and Italy each have a mid-route crisis, an ending choice and a foreign aim. A global puppet and release system covers every country and hands over garrisons, equipment and manpower on release; formable nations and historical unification decisions, plus a run of historical border clashes from Halaha Temple to the Ili revolt.
 - **Act II, 1945–1968**: let it grow out of your war, or start on day 2 in one of four postwar worlds — Yalta 1946, tripolar, transatlantic bipolar or a multipolar alternate history. Or pick the 1946 "Yalta Cold War" on the scenario screen, with 16 selectable countries. The German zones, the Chinese Civil War, the Korean 38th parallel and decolonisation all have fallbacks; the five permanent members propose, vote and veto in the Security Council; Berlin, Korea, Suez, Cuba and other Cold War crises; nuclear deterrence and World War III rules are yours to choose.
 - **Act III, 1969–1980**: 36 events, from the Zhenbao Island clash, ping-pong diplomacy, the two oil shocks and the fall of Saigon to the Iranian Revolution, the Soviet–Afghan war and SALT II; in 1980 the game is scored by world line, with 20 endings.
-- **The 1938 start "The September Conspiracy"**: the Munich conference never meets, and a few generals in Berlin prepare to arrest Hitler. If you play Germany, you get 31 focuses of your own and a story of up to 150 days that ends in a military government or the republic. Every other country can be played without this story. The war between China and Japan and the Spanish Civil War are already being fought, and Japan, China and both sides in Spain use their own focus trees.
+- **The 1938 start "The September Conspiracy"**: if you play Germany, you choose between two lines on the first day. In the plot the Munich conference never meets and a few generals in Berlin prepare to arrest Hitler; it has 31 focuses of its own and a story of up to 150 days that ends in a military government or the republic, and the republic then has to hold an election. On the historical line the Munich conference meets and Hitler stays in power. Computer-controlled Germany always takes the historical line and follows the historical timetable into 1939 and 1940. The war between China and Japan and the Spanish Civil War are already being fought, and Japan, China and both sides in Spain use their own focus trees.
 - **The alternate 1950 start "Shattered Order"**: five years after an Axis victory, the Greater Germanic Reich, Imperial Japan and the US-led Trans-Oceanic Free Alliance face off in a three-way nuclear Cold War; 16 selectable countries, 5 dedicated focus trees, and a game rule that can split North America three ways.
 
 ## The war in China
@@ -47,7 +47,7 @@ The tank and plane designers reach 1967 main battle tanks and swing-wing jets, w
 
 ## Game rules
 
-In Custom Game Settings, pick a **Master Campaign Preset** first — Historical Chronicle, Chaotic Alt-History, Ultra-Fast Late Game, Hardcore Command, Axis Victory Cold War or Yalta Bipolar Cold War — or set each rule yourself. You can also tune AI strategic difficulty, late-game performance, how Act II starts, nuclear deterrence and decolonisation, plus the "Dynamic Replay Director" and the multiplayer guard rails and host rights ("Multiplayer Hygiene & Host Guard"). See [Game Rules and FAQ](./docs/wiki/Custom-Game-Rules-and-FAQ.md) in the wiki.
+In Custom Game Settings, pick a **Master Campaign Preset** first — Historical Chronicle, Chaotic Alt-History, Ultra-Fast Late Game, Hardcore Command, Axis Victory Cold War or Yalta Bipolar Cold War — or set each rule yourself. You can also tune AI strategic difficulty, late-game performance, how Act II starts, nuclear deterrence and decolonisation, plus the "Dynamic Replay Director", the multiplayer guard rails and host rights ("Multiplayer Hygiene & Host Guard") and, for the 1938 start, "The September Conspiracy — When the Ambassador Goes". See [Game Rules and FAQ](./docs/wiki/Custom-Game-Rules-and-FAQ.md) in the wiki.
 
 ## First game?
 
@@ -55,11 +55,12 @@ In Custom Game Settings, pick a **Master Campaign Preset** first — Historical 
 - For the war in China: play the Republic of China.
 - For the Cold War only: pick the 1946 "Yalta Cold War" start on the scenario screen.
 - For an alternate Cold War after an Axis victory: pick the 1950 "Shattered Order" start.
-- To overthrow Hitler: play Germany in the 1938 "September Conspiracy" start.
+- To overthrow Hitler: play Germany in the 1938 "September Conspiracy" start and choose "Go after lunch" on the first day.
+- To follow history from the Munich conference: take the same start and choose "Take the hat and go now".
 
 ## Notes
 
-- **Old saves: saves from v6.4.0 or earlier are not supported, and loading one shows a notice. The opening film and some of the 1938 fixes only apply to newly started games, so a new game is recommended.**
+- **Old saves: saves from v6.4.0 or earlier are not supported, and loading one shows a notice. The historical line of 1938 only applies to newly started games, so a new game is recommended.**
 - The game is still slow from 1939 onwards. This version does not solve that, and we are continuing to work on it. The late game also slows down as the number of divisions grows; the "Late-Game Performance Mode" game rule helps. Some windows cannot be used in observer mode.
 - If you jump to the Cold War from a 1933 game with the "Start Directly: Historical Cold War of 1946" rule, the top bar keeps showing the 1933 date because of an engine limit. For a real 1946 calendar, pick the 1946 "Yalta Cold War" start instead.
 - This is a complete standalone total conversion; do not load it with other large map or total-conversion mods or the old base mod.
@@ -69,6 +70,16 @@ In Custom Game Settings, pick a **Master Campaign Preset** first — Historical 
 ## Version history
 
 Full details for every version are in [CHANGELOG.md](./CHANGELOG.md).
+
+### v6.7.0
+
+The 1938 start "The September Conspiracy" gains a historical line: the Munich conference meets, and Germany follows the historical timetable into 1939.
+
+- **The historical line**: as Germany you decide on the first day when the British ambassador sets out, and with it whether you enter the plot or the historical line; a new game rule can settle it beforehand. Computer-controlled Germany always takes the historical line. Czechoslovakia, Poland, Hungary, Britain and France have events and choices of their own.
+- **After Hitler is overthrown**: both the military government and the republic can repeal the Nuremberg Laws by decision, and the republic votes on the day it promised.
+- **Focuses**: connecting lines no longer run behind unrelated focuses, so many focuses have moved; 15 focuses have changed prerequisites or earliest dates; 613 English focus names are shorter.
+- **Gameplay**: when a government in occupied China is merged, its player takes over the new one; Cold War subdoctrines appear once their year has come or the matching technology is researched; the crises in Spain follow the civil war; three weeks after the Second American Civil War breaks out, Britain, Germany and Japan choose between sending volunteers and selling arms.
+- **Pictures, texts and interface**: self-propelled guns, tank destroyers and a number of aircraft have the right pictures, far fewer equipment names repeat, texts that used to show code are filled in, and the news windows, division list, technology pages and automatic research page have a new layout.
 
 ### v6.6.1
 
@@ -200,7 +211,7 @@ A native 1946 "Yalta Cold War" start, Act III from 1969 to 1980 with 20 endings 
 
 1. Subscribe to **`Darkest Hour: Shattered Dawn`** on [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516).
 2. Open the Hearts of Iron IV Launcher (**`1.20.*`**) and enable **only this mod** in a clean playset—do not load the old base mod or other translation patches alongside it.
-3. Choose English or Simplified Chinese in the launcher and start a 1933, 1946 or 1950 campaign.
+3. Choose English or Simplified Chinese in the launcher and start a 1933, 1938, 1946 or 1950 campaign.
 
 > **Maintainer Note**: The repository's `mod/` directory keeps a clean diffable source overlay; running `python -X utf8 tools/build_standalone_release.py` assembles the zero-dependency standalone release package under `release_standalone/ShatteredDawn/` with per-file SHA-256 verification.
 

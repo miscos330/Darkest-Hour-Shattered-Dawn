@@ -965,6 +965,12 @@ class TestOldStartsUnchanged(unittest.TestCase):
                         for lock in locks:
                             self.assertEqual(repr(new).count(repr(lock)), 1)
                             new = without(new, lock)
+                    if rel == DEC + "DHGE_v20_crises_decisions.txt":  # no purchase that ends too late; test_v662_crisis_time.py checks it
+                        new, found = without_time_check(new)
+                        self.assertEqual(found, 24)
+                    for was, now in ACCEPTED_CIVIL_WARS.get(rel, ()):  # test_v662_med_crises.py and test_v662_live_fixes.py check them
+                        self.assertEqual(repr(new).count(repr(now)), 1)
+                        new = swapped(new, now, was)
                     if rel == "common/ai_strategy/FRA.txt":  # shut in 1946 and 1950 since v6.5; test_v650_old_start_bugs.py checks it
                         old, new = ([n for n in nodes if n[0] != "FRA_Germany_Took_Rhineland"] for nodes in (old, new))
                     if old != new:
@@ -992,6 +998,29 @@ class TestOldStartsUnchanged(unittest.TestCase):
         for rel, text, _guard, _line in PULSES:
             with self.subTest(text):
                 self.assertTrue(pulse_runs(BASE, rel, text, S38, True))
+
+
+def without_time_check(nodes):
+    """The decisions that defuse a crisis as they were before they asked for enough days, and how many they are.
+
+    Only the exact form is taken back: more than 30 days on the decision's own mission, and its own flag while that runs.
+    """
+    out, found = [], 0
+    for key, op, value in nodes:
+        if key.startswith("DHGE_defuse_"):
+            mission = key.replace("_defuse_", "_crisis_")
+            days = ("available", "=", ("custom_trigger_tooltip", "=", (
+                ("tooltip", "=", "DHGE_rt_time_30_tt"), ("check_variable", "=", ((f"days_mission_timeout@{mission}", ">", "30"),)))))
+            flag = ("set_country_flag", "=", f"{mission}_defused")
+            late = ("remove_effect", "=", (("if_chain", "=", (("if", "=", (("has_active_mission", "=", mission), (flag,))),)),))
+            if days in value and late in value:
+                value = tuple(("remove_effect", "=", (flag,)) if n == late else n for n in value if n != days)
+                found += 1
+        elif isinstance(value, tuple) and value and all(isinstance(n, tuple) and len(n) == 3 for n in value):
+            value, inner = without_time_check(value)
+            found += inner
+        out.append((key, op, value))
+    return tuple(out), found
 
 
 def one_card(node):
@@ -1110,6 +1139,41 @@ ACCEPTED_FOCUS_CHANGES = {
             [needs("DHGE_POL_a3_government_in_exile")], [needs("DHGE_POL_a3_polish_underground_state")]),
     },
 }
+
+
+def only_if(condition, *effects) -> tuple:
+    return ("if_chain", "=", (("if", "=", (condition, effects)),))
+
+
+def event(name: str, *days) -> tuple:
+    return ("country_event", "=", (("id", "=", name), *(("days", "=", d) for d in days)))
+
+
+# The live test of 27 December 2026: the crisis in Spain follows its war, and America breaks apart once.
+# file -> (what v6.4.0 had or None, what stands there now)
+ACCEPTED_CIVIL_WARS = {
+    OA + "DHGE_v3_med_on_actions.txt": (
+        (None, ("NOT", "=", (("has_global_flag", "=", "Spanish_Civil_War"),))),
+        (None, only_if(("AND", "=", (("has_country_flag", "=", "DHGE_SPA_v3_siege_prolonged"),
+                                     ("NOT", "=", (("any_enemy_country", "=", ("original_tag", "=", "SPA")),)))),
+                       ("clr_country_flag", "=", "DHGE_SPA_v3_siege_prolonged"),
+                       ("set_country_flag", "=", "DHGE_SPA_v3_civil_war_settled"),
+                       ("set_country_flag", "=", "DHGE_SPA_v3_postwar_unlocked"), event("DHGE_v3_med_ev.96", "2"))),
+        (event("DHGE_v3_med_ev.135", "2"),
+         only_if(("has_global_flag", "=", "Spanish_Civil_War"), event("DHGE_v3_med_ev.135", "2"))),
+    ),
+    FOC + "DHGE_v360_four_majors_focus.txt": (
+        (event("DHGE_v360_maj.2"),
+         only_if(("AND", "=", (("NOT", "=", (("has_global_flag", "=", "DHGE_v360_2acw_resolved"),)),
+                               ("NOT", "=", (("has_country_flag", "=", "DHGE_rt_USA_active"),)))), event("DHGE_v360_maj.2"))),
+    ),
+}
+
+
+def swapped(node, now, was):
+    if not isinstance(node, tuple):
+        return node
+    return tuple(was if part == now else swapped(part, now, was) for part in node if part != now or was is not None)
 
 
 def without_accepted(test, rel: str, old, new):
