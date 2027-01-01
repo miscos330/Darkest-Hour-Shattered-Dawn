@@ -1,0 +1,54 @@
+add_namespace = p9g
+# one of the rival centres is gone: judge at once instead of waiting for the monthly review
+country_event = {
+	id = p9g.1
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { p8_enabled = yes has_global_flag = p8_german_war }
+	immediate = {
+		clr_global_flag = p9g_check_due
+		log = "P9G_CHECK by=[THIS.GetTag] date=[GetDateText]"
+		p9g_judge = yes
+	}
+}
+# a pledged district enters the war on the side it chose
+country_event = {
+	id = p9g.2
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { p8_enabled = yes has_global_flag = p8_german_war is_subject = yes }
+	immediate = { p9g_enter_war = yes }
+}
+# a neutral subject that was dragged in leaves again
+country_event = {
+	id = p9g.3
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { p8_enabled = yes has_global_flag = p8_german_war has_idea = p9g_neutral has_war = yes }
+	immediate = {
+		p9g_lay_down = yes
+		log = "P9G_LEAVE tag=[THIS.GetTag] date=[GetDateText]"
+	}
+}
+# a centre parts with a foreign faction partner before the partner is called into the war
+country_event = {
+	id = p9g.4
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { p8_enabled = yes has_global_flag = p8_german_war has_country_flag = p8g_side is_in_faction = yes }
+	immediate = {
+		if = {
+			limit = { is_faction_leader = yes }
+			every_country = {
+				limit = { has_country_flag = p9g_courted is_in_faction_with = PREV NOT = { tag = PREV } }
+				PREV = { remove_from_faction = PREV }
+				clr_country_flag = p9g_courted
+				log = "P9G_NO_PARTNER tag=[THIS.GetTag] centre=[PREV.GetTag] date=[GetDateText]"
+			}
+		}
+		else = {
+			leave_faction = yes
+			log = "P9G_NO_PARTNER tag=[THIS.GetTag] left_faction date=[GetDateText]"
+		}
+	}
+}

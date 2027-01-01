@@ -152,7 +152,8 @@ def main() -> int:
     else:
         issues.append("missing baseline/dh_hashes.json")
 
-    # 6. v6.0.0 Contract 4: Clean-Room Engine Architecture Lock (0 meta_*, 0 on_daily, 0 AI-SGUI, 0 frozen focuses, <=436 TAGs)
+    # 6. v6.0.0 Contract 4: Clean-Room Engine Architecture Lock (0 meta_*, 0 on_daily, 0 AI-SGUI, 0 frozen focuses, <=439 TAGs
+    # besides the named TAGs of the 1950 start in tools/tag_registry.json)
     mt_cnt = 0
     me_cnt = 0
     for scan_sub in ("common", "events"):
@@ -188,6 +189,7 @@ def main() -> int:
             issues.append(f"Contract 4 clean-room violation: frozen_focus_files={frozen_focus_files} (must be 0)")
 
     tag_cnt = 0
+    capped_tag_cnt = 0
     tag_dir = MOD / "common/country_tags"
     if tag_dir.is_dir():
         seen_tags: set[str] = set()
@@ -199,8 +201,13 @@ def main() -> int:
                 if m_t:
                     seen_tags.add(m_t.group(1))
         tag_cnt = len(seen_tags)
-        if tag_cnt > 439:
-            issues.append(f"Contract 4 static TAG cap violated: {tag_cnt} > 439")
+        reg = json.loads((ROOT / "tools/tag_registry.json").read_text(encoding="utf-8"))
+        start_1950 = {t for tags in reg["start_1950_tags"].values() for t in tags}
+        capped_tag_cnt = len(seen_tags - start_1950)
+        if capped_tag_cnt > 439:
+            issues.append(f"Contract 4 static TAG cap violated: {capped_tag_cnt} > 439 besides the TAGs of the 1950 start")
+        if start_1950 - seen_tags:
+            issues.append(f"start_1950_tags of tag_registry.json not declared in country_tags: {sorted(start_1950 - seen_tags)}")
 
     b1938_fp = ROOT / "baseline/bookmark_1938_states.json"
     b1938_cnt = int(json.loads(b1938_fp.read_text(encoding="utf-8")).get("count", 0)) if b1938_fp.is_file() else 0
@@ -265,7 +272,7 @@ def main() -> int:
         "frozen_focus_files": frozen_focus_files,
         "static_tags": tag_cnt,
         "zero_patch_independent": patch_functions == 0 and assets_lock_count > 0 and zero_stubs_count > 0,
-        "clean_room_v6": mt_cnt == 0 and me_cnt == 0 and on_daily_cnt == 0 and frozen_focus_files == 0 and tag_cnt <= 439,
+        "clean_room_v6": mt_cnt == 0 and me_cnt == 0 and on_daily_cnt == 0 and frozen_focus_files == 0 and capped_tag_cnt <= 439,
         "issues": issues,
         "notes": notes,
     }

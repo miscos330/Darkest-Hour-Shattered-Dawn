@@ -1,0 +1,102 @@
+# Phase 15A: O(1) Economy Pulse, Lane 3 Goring Monthly Hook, Telemetry & Annex Grace
+on_actions = {
+	on_startup = {
+		effect = {
+			if = {
+				limit = { has_start_date > 1949.12.31 NOT = { has_global_flag = p11_econ_booted } }
+				GER = {
+					set_global_flag = p11_econ_booted
+					set_variable = { global.p11_econ_month_tick = 0 }
+					every_country = {
+						limit = { exists = yes check_variable = { num_owned_states > 0 } }
+						p15_econ_init = yes
+						p11_econ_recalc = yes
+					}
+				}
+			}
+		}
+	}
+	on_monthly = {
+		effect = {
+			if = {
+				limit = { has_start_date > 1949.12.31 }
+				p11_econ_recalc = yes
+			}
+		}
+	}
+	on_monthly_GER = {
+		effect = {
+			if = {
+				limit = { has_start_date > 1949.12.31 }
+				# CROSS-LANE CONTRACT (Lane 3): Goring Plunder Economy monthly tick
+				if = {
+					limit = {
+						has_global_flag = p11g_settled
+						check_variable = { global.p11g_winner_id = 2 }
+					}
+					GER = { p15_gor_econ_monthly_tick = yes }
+				}
+				add_to_variable = { global.p11_econ_month_tick = 1 }
+				if = {
+					limit = { check_variable = { global.p11_econ_month_tick > 2 } }
+					set_variable = { global.p11_econ_month_tick = 0 }
+					every_country = {
+						limit = {
+							exists = yes
+							has_capitulated = no
+							check_variable = { num_owned_states > 0 }
+							OR = {
+								tag = GER tag = USA tag = JAP tag = WJW tag = CHI tag = PRC tag = GND tag = YUN tag = RMO
+								tag = SOV tag = OMK tag = NVS tag = IRK tag = WVO tag = SKG tag = TAT tag = AMR
+								tag = RHR tag = RKM tag = RPF tag = RYD tag = ROR tag = RTM
+							}
+						}
+						set_temp_variable = { p11_q_delta = num_divisions }
+						if = { limit = { has_variable = p11_q_prev_divs } subtract_from_temp_variable = { p11_q_delta = p11_q_prev_divs } }
+						else = { set_temp_variable = { p11_q_delta = 0 } }
+						set_variable = { p11_q_prev_divs = num_divisions }
+						log = "P11_ECON_STAT tag=[This.GetTag] states=[?num_owned_states] divs=[?num_divisions] delta=[?p11_q_delta] cap=[?p11_army_budget_cap] gdp=[?p11_econ_gdp] war=[?p11_in_war] state=[?p11_econ_state] debt=[?p15_debt_ratio] tier=[?p15_mil_budget_tier] date=[GetDateText]"
+					}
+					set_temp_variable = { p13_rus_alive = 0 }
+					set_temp_variable = { p13_rus_divs = 0 }
+					set_temp_variable = { p13_rus_cap = 0 }
+					set_temp_variable = { p13_rus_wars = 0 }
+					every_country = {
+						limit = { exists = yes has_capitulated = no check_variable = { num_owned_states > 0 } p8_russian = yes }
+						add_to_temp_variable = { p13_rus_alive = 1 }
+						add_to_temp_variable = { p13_rus_divs = num_divisions }
+						add_to_temp_variable = { p13_rus_cap = p11_army_budget_cap }
+						if = { limit = { has_war = yes } add_to_temp_variable = { p13_rus_wars = 1 } }
+					}
+					log = "P11_ECON_RUS48 alive=[?p13_rus_alive] divs=[?p13_rus_divs] cap=[?p13_rus_cap] at_war=[?p13_rus_wars] date=[GetDateText]"
+				}
+			}
+		}
+	}
+	on_war = {
+		effect = {
+			if = {
+				limit = { has_start_date > 1949.12.31 }
+				p11_econ_recalc = yes
+			}
+		}
+	}
+	on_annex = {
+		effect = {
+			if = {
+				limit = { has_start_date > 1949.12.31 }
+				set_country_flag = { flag = p14b_annex_reorg_grace value = 1 days = 180 }
+				p11_econ_recalc = yes
+				p15_econ_ai_annex_trim = yes
+			}
+		}
+	}
+	on_peace = {
+		effect = {
+			if = {
+				limit = { has_start_date > 1949.12.31 }
+				p11_econ_recalc = yes
+			}
+		}
+	}
+}

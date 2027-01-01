@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MOD = ROOT / "mod"
 ACCORD = "common/decisions/DHGE_med_world_decisions.txt"
 SUMMIT = "common/on_actions/DHGE_global_blocs_on_actions.txt"
+GATE_1950 = "common/scripted_triggers/p8_core.txt"
 # retired name -> the name written since v2.0.0
 SUCCESSOR = {"DHGE_SOV_tsar_active": "DHGE_sov_white_path_tsar", "DHGE_SOV_trotsky_active": "DHGE_sov_path_trotsky"}
 TOKEN = re.compile(r'#[^\n]*|"[^"]*"|[{}=<>]|[^\s{}=<>#"]+')
@@ -72,8 +73,9 @@ def scripts():
 class World:
     """Just enough of the game to work out the conditions of the two files."""
 
-    def __init__(self, start=(1933, 1, 1), coup38=False, globals_=(), **countries):
+    def __init__(self, start=(1933, 1, 1), coup38=False, globals_=(), rule_1950="M50_AUTO", **countries):
         self.start, self.coup38 = start, coup38
+        self.rules = {"DHGE_M50_MODE": rule_1950}
         self.globals = set(globals_)
         self.flags = {t: set(countries.get(t, ())) for t in ("GER", "SOV", "ENG", "FRA", "ITA", "USA", "JAP")}
         self.events = []
@@ -82,7 +84,7 @@ class World:
         return all(self.one(k, op, v, tag) for k, op, v in items)
 
     def one(self, k, op, v, tag):
-        if k in ("AND", "limit"):
+        if k in ("AND", "limit", "hidden_trigger"):
             return self.test(v, tag)
         if k == "OR":
             return any(self.one(*item, tag) for item in v)
@@ -98,8 +100,13 @@ class World:
             return v == tag
         if k == "DHGE_s38_coup_done":
             return self.coup38
+        if k == "p8_enabled":
+            return self.test(find(load(GATE_1950), k), tag) == (v == "yes")
+        if k == "has_game_rule":
+            return self.rules[find(v, "rule")] == find(v, "option")
         if k == "has_start_date":
-            return self.start < tuple(map(int, v.split(".")))
+            day = tuple(map(int, v.split(".")))
+            return self.start < day if op == "<" else self.start > day
         if k == "has_political_power":
             return True
         if k in ("has_idea", "has_war_with"):
@@ -169,6 +176,13 @@ class RouteFlagTests(unittest.TestCase):
     def signs(self, world):
         visible, available = find(self.accord, "visible"), find(self.accord, "available")
         return {t: (world.test(visible, t), world.test(available, t)) for t in ("GER", "SOV", "ENG")}
+
+    def test_the_gate_of_the_1950_start(self):
+        for start, rule, wanted in (((1933, 1, 1), "M50_AUTO", False), ((1938, 9, 28), "M50_AUTO", False),
+                                    ((1946, 1, 1), "M50_AUTO", False), ((1950, 1, 1), "M50_AUTO", True),
+                                    ((1950, 1, 1), "M50_MANUAL", True), ((1950, 1, 1), "M50_OFF", False)):
+            with self.subTest(start=start, rule=rule):
+                self.assertEqual(World(start=start, rule_1950=rule).test([("p8_enabled", "=", "yes")], "GER"), wanted)
 
     def test_summit_of_three_crowns(self):
         ev = "DHGE_gb.1"

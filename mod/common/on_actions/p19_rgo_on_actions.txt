@@ -1,0 +1,88 @@
+# Phase 19 RC6 Lane 2: Dedicated RGO Startup & O(1) Monthly Crisis Hooks (1950-ONLY, ZERO on_daily, ZERO >=/<=)
+# Lives in its own file so zzzz_p8_start.txt & p8world.txt remain 100% untouched!
+on_actions = {
+	on_startup = {
+		effect = {
+			if = {
+				limit = {
+					has_start_date > 1949.12.31
+					country_exists = RGO
+				}
+				RGO = {
+					if = {
+						limit = { NOT = { has_country_flag = p19_rgo_initialized } }
+						set_country_flag = p19_rgo_initialized
+						set_cosmetic_tag = DHGE_SW50_RGO
+						if = {
+							limit = {
+								country_exists = GER
+								is_subject = no
+							}
+							GER = {
+								set_autonomy = {
+									target = RGO
+									autonomy_state = p14_aut_ger_rk
+									end_wars = no
+								}
+								if = {
+									limit = { is_faction_leader = yes NOT = { is_in_faction_with = RGO } }
+									add_to_faction = RGO
+								}
+							}
+						}
+						p19_rgo_install_deputy = yes
+						if = { limit = { NOT = { has_idea = p19_rgo_sevastopol_fortress } } add_ideas = p19_rgo_sevastopol_fortress }
+						if = { limit = { NOT = { has_idea = p19_rgo_gotenland_settler_plan } } add_ideas = p19_rgo_gotenland_settler_plan }
+						if = { limit = { NOT = { has_idea = p19_rgo_tavrida_partisan_drag } } add_ideas = p19_rgo_tavrida_partisan_drag }
+						load_focus_tree = { tree = p19_rgo_1950_tree keep_completed = no }
+						mark_focus_tree_layout_dirty = yes
+						country_event = { id = p19_rgo.1 days = 12 }
+						log = "P19_RGO_INIT tag=RGO capital=137 states=[?num_owned_states] date=[GetDateText]"
+					}
+				}
+			}
+		}
+	}
+
+	on_monthly_RGO = {
+		effect = {
+			if = {
+				limit = {
+					has_start_date > 1949.12.31
+					exists = yes
+				}
+				# Ensure deputy stays bound cleanly
+				if = {
+					limit = { NOT = { has_variable = incumbent_deputy_var } has_character = p19_RGO_Brinkmann_1950 }
+					p19_rgo_install_deputy = yes
+				}
+				# Detach cleanly & fire Gotenland GCW Crisis when Berlin erupts into civil war
+				if = {
+					limit = {
+						has_global_flag = p11g_active
+						NOT = { has_country_flag = p19_rgo_gcw_crisis_fired }
+					}
+					set_country_flag = p19_rgo_gcw_crisis_fired
+					if = {
+						limit = { is_subject_of = GER }
+						GER = { end_puppet = RGO }
+					}
+					if = {
+						limit = { is_in_faction = yes }
+						leave_faction = yes
+					}
+					set_cosmetic_tag = DHGE_SW50_RGO
+					country_event = { id = p19_rgo.2 days = 15 }
+				}
+				# Safety relay: ensure postwar tree loads if stabilization flag is active
+				if = {
+					limit = {
+						has_country_flag = p19_rgo_crisis_stabilized
+						NOT = { has_country_flag = p19_rgo_postwar_loaded }
+					}
+					p19_rgo_load_postwar_tree = yes
+				}
+			}
+		}
+	}
+}

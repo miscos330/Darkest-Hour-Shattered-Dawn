@@ -80,6 +80,20 @@ def read(rel: str) -> str:
     return (raw[3:] if raw.startswith(b"\xef\xbb\xbf") else raw).decode("utf-8").replace("\r\n", "\n")
 
 
+# The two conditions that keep this content out of the 1950 start. The tests below compare what is left without them.
+GATE_1950 = ("NOT = { AND = { has_global_flag = DHGE_s50_world OR = { has_game_rule = { rule = DHGE_M50_MODE option = M50_MANUAL } "
+             "has_game_rule = { rule = DHGE_M50_MODE option = M50_AUTO } } } }")
+
+
+def without_1950_gate(text: str) -> str:
+    return text.replace(GATE_1950, "").replace("has_start_date < 1949.12.31", "")
+
+
+def ungated(rel: str) -> str:
+    """The file without the 1950 gate, which stands on the line of the opening brace."""
+    return re.sub(r"\{[ \t]+\n", "{\n", without_1950_gate(read(rel)))
+
+
 def strip_comments(text: str) -> str:
     return re.sub(r"#[^\n]*", "", text)
 
@@ -405,7 +419,7 @@ class SubjectsTab(unittest.TestCase):
         cls.gen_eff = read(GEN_EFF)
         cls.gen_trg = read(GEN_TRG)
         cls.effects = set(top_blocks(cls.eff)) | set(top_blocks(cls.gen_eff))
-        cls.triggers = set(top_blocks(cls.gen_trg))
+        cls.triggers = set(top_blocks(ungated(GEN_TRG)))
         cls.options = registry_options()
 
     # (a)
@@ -543,7 +557,7 @@ class SubjectsTab(unittest.TestCase):
     def test_moved_decisions_are_ai_only(self):
         decs = {}
         for rel in DEC_FILES:
-            for cat, body in top_blocks(read(rel)).items():
+            for cat, body in top_blocks(ungated(rel)).items():
                 decs.update({k: v for k, v in top_blocks(body + "\n", "\t").items() if k.startswith("DHGE_v410_rel_")})
         self.assertEqual(ai_only_problems(decs, self.effects), [])
         want = {o["dec"] for o in self.options if o["dec"] and o["ai"]}
@@ -616,7 +630,7 @@ class SubjectsTab(unittest.TestCase):
             eff_defined |= set(top_blocks(p.read_text(encoding="utf-8-sig", errors="replace")))
         trg_defined = set()
         for p in (MOD / "common/scripted_triggers").glob("*.txt"):
-            trg_defined |= set(top_blocks(p.read_text(encoding="utf-8-sig", errors="replace")))
+            trg_defined |= set(re.findall(r"^([A-Za-z0-9_]+) = \{", p.read_text(encoding="utf-8-sig", errors="replace"), re.M))
         for rel in (SGUI, EFF, GEN_EFF, GEN_TRG):
             for name in set(re.findall(r"\b(DHGE_[A-Za-z0-9_]+_effect) = yes", read(rel))):
                 self.assertIn(name, eff_defined, f"{rel}: {name}")

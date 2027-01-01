@@ -1,0 +1,329 @@
+p8_treaty_init = {
+	if = {
+		limit = { tag = GER p8_enabled = yes NOT = { has_global_flag = p8t_online } }
+		set_global_flag = p8t_online
+		set_variable = { global.p8t_top = 0 }
+		set_variable = { global.p8t_will = 45 }
+		every_country = {
+			limit = { exists = yes p8_russian = yes }
+			set_variable = { p8t_score = 0 }
+			set_variable = { p8t_bonus = 0 }
+		}
+		# Phase 16D (H-UI-01 Fix): Targeted truces ONLY on top regional rivals (<=4 per superpower)
+		# Eliminates 48+ compressed diplomacy flag stripes on GER/JAP/USA while preserving Smuta pacing.
+		if = {
+			limit = { GER = { exists = yes } }
+			if = { limit = { SOV = { exists = yes } } GER = { set_truce = { target = SOV days = 438 } } SOV = { set_truce = { target = GER days = 438 } } }
+			if = { limit = { OMK = { exists = yes } } GER = { set_truce = { target = OMK days = 438 } } OMK = { set_truce = { target = GER days = 438 } } }
+			if = { limit = { VYK = { exists = yes } } GER = { set_truce = { target = VYK days = 438 } } VYK = { set_truce = { target = GER days = 438 } } }
+		}
+		if = {
+			limit = { JAP = { exists = yes } }
+			if = { limit = { AMR = { exists = yes } } JAP = { set_truce = { target = AMR days = 438 } } AMR = { set_truce = { target = JAP days = 438 } } }
+			if = { limit = { IRK = { exists = yes } } JAP = { set_truce = { target = IRK days = 438 } } IRK = { set_truce = { target = JAP days = 438 } } }
+			if = { limit = { MGD = { exists = yes } } JAP = { set_truce = { target = MGD days = 438 } } MGD = { set_truce = { target = JAP days = 438 } } }
+		}
+		if = {
+			limit = { USA = { exists = yes } }
+			if = { limit = { SOV = { exists = yes } } USA = { set_truce = { target = SOV days = 438 } } SOV = { set_truce = { target = USA days = 438 } } }
+			if = { limit = { MGD = { exists = yes } } USA = { set_truce = { target = MGD days = 438 } } MGD = { set_truce = { target = USA days = 438 } } }
+		}
+		log = "P8T_OPEN date=[GetDateText]"
+	}
+}
+p8t_before_annex = {
+	if = {
+		limit = { p8_enabled = yes p8_russian = yes has_country_flag = p8t_delegate }
+		clr_country_flag = p8t_delegate
+		if = {
+			limit = { has_global_flag = p8t_concluded }
+			set_global_flag = p8t_succession
+		}
+		else = {
+			set_global_flag = p8t_invalid
+			log = "P8T_LOST date=[GetDateText]"
+		}
+	}
+}
+p8t_after_annex = {
+	if = {
+		limit = { p8_enabled = yes p8_russian = yes has_global_flag = p8t_succession }
+		clr_global_flag = p8t_succession
+		set_country_flag = p8t_delegate
+		log = "P8T_INHERIT [THIS.GetTag] date=[GetDateText]"
+	}
+}
+p8t_apply = {
+	if = {
+		limit = { p8t_enter = yes NOT = { has_country_flag = p8t_claim } check_variable = { p8_reserve > 0 } check_variable = { p8_mandate > 1 } OR = { is_ai = no check_variable = { p8_reserve > 2 } } }
+		subtract_from_variable = { var = p8_reserve value = 1 tooltip = p9_tt_reserve_sub }
+		set_country_flag = p8t_claim
+		log = "P8T_FILE [THIS.GetTag] date=[GetDateText]"
+	}
+}
+p8t_register = {
+	every_country = {
+		limit = { exists = yes p8_russian = yes is_ai = yes OR = { has_country_flag = p8_regional check_variable = { p8_mandate > 3 } } }
+		p8t_apply = yes
+	}
+}
+p8t_review = {
+	set_variable = { global.p8t_top = 0 }
+	set_variable = { global.p8t_peers = 0 }
+	every_country = {
+		limit = { exists = yes p8_russian = yes p8t_contender = yes }
+		set_variable = { p8t_score = p8_mandate }
+		add_to_variable = { p8t_score = p8t_bonus }
+		if = {
+			limit = { has_country_flag = p8_regional }
+			add_to_variable = { p8t_score = 3 }
+		}
+		if = {
+			limit = { has_country_flag = p8_super }
+			add_to_variable = { p8t_score = 3 }
+		}
+		if = {
+			limit = { has_country_flag = p8_united }
+			add_to_variable = { p8t_score = 5 }
+		}
+		if = {
+			limit = { check_variable = { p8u_breaches > 0 } }
+			subtract_from_variable = { p8t_score = 2 }
+		}
+		if = {
+			limit = { check_variable = { p8t_score > global.p8t_top } }
+			set_variable = { global.p8t_top = p8t_score }
+			set_variable = { global.p8t_peers = 1 }
+		}
+		else = {
+			if = {
+				limit = { check_variable = { p8t_score = global.p8t_top } }
+				add_to_variable = { global.p8t_peers = 1 }
+			}
+		}
+	}
+	log = "P8T_RANK high=[?global.p8t_top] joint=[?global.p8t_peers] date=[GetDateText]"
+}
+# Several claims can tie while many states are alive. Guarantees decide, then the army, then a draw.
+p8t_tie_round = {
+	set_variable = { global.p8t_lead = -1 }
+	every_country = {
+		limit = { exists = yes p8_russian = yes has_country_flag = p8t_first check_variable = { p8t_rank > global.p8t_lead } }
+		if = {
+			limit = { check_variable = { p8t_rank > global.p8t_lead } }
+			set_variable = { global.p8t_lead = p8t_rank }
+		}
+	}
+	set_variable = { global.p8t_peers = 0 }
+	every_country = {
+		limit = { exists = yes p8_russian = yes has_country_flag = p8t_first }
+		if = {
+			limit = { check_variable = { p8t_rank < global.p8t_lead } }
+			clr_country_flag = p8t_first
+		}
+		else = {
+			add_to_variable = { global.p8t_peers = 1 }
+		}
+	}
+}
+p8t_settle_tie = {
+	every_country = {
+		limit = { exists = yes p8_russian = yes p8t_contender = yes check_variable = { p8t_score = global.p8t_top } }
+		set_country_flag = p8t_first
+	}
+	if = {
+		limit = { check_variable = { global.p8t_top > 0 } check_variable = { global.p8t_peers > 1 } }
+		every_country = {
+			limit = { exists = yes p8_russian = yes has_country_flag = p8t_first }
+			set_variable = { p8t_rank = 0 }
+			add_to_variable = { p8t_rank = p8u_guarantees }
+		}
+		p8t_tie_round = yes
+		if = {
+			limit = { check_variable = { global.p8t_peers > 1 } }
+			every_country = {
+				limit = { exists = yes p8_russian = yes has_country_flag = p8t_first }
+				set_variable = { p8t_rank = num_divisions }
+			}
+			p8t_tie_round = yes
+		}
+		if = {
+			limit = { check_variable = { global.p8t_peers > 1 } }
+			every_country = {
+				limit = { exists = yes p8_russian = yes has_country_flag = p8t_first }
+				set_variable = { p8t_rank = 0 }
+			}
+			random_country = {
+				limit = { p8_russian = yes has_country_flag = p8t_first }
+				set_variable = { p8t_rank = 1 }
+			}
+			p8t_tie_round = yes
+		}
+		log = "P8T_TIE settled=[?global.p8t_peers] date=[GetDateText]"
+	}
+}
+p8t_elect = {
+	p8t_review = yes
+	p8t_settle_tie = yes
+	if = {
+		limit = { SOV = { exists = yes has_country_flag = DHGE_s50_principal } check_variable = { global.p8t_top > 0 } check_variable = { global.p8t_peers = 1 } }
+		every_country = {
+			limit = { exists = yes p8_russian = yes p8t_contender = yes has_country_flag = p8t_first }
+			set_country_flag = p8t_delegate
+			save_global_event_target_as = p8t_seat
+			set_global_flag = p8t_elected
+			set_variable = { DHGE_s50_player_signs = 0 }
+			log = "P8T_SEAT [THIS.GetTag] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { NOT = { has_global_flag = p8t_elected } }
+		set_global_flag = p8t_invalid
+		log = "P8T_NO_MANDATE date=[GetDateText]"
+	}
+	every_country = {
+		limit = { exists = yes p8_russian = yes is_ai = no }
+		if = {
+			limit = { has_country_flag = p8t_delegate }
+			country_event = { id = p8t.1 hours = 2 }
+		}
+		else = {
+			if = {
+				limit = { has_global_flag = p8t_invalid }
+				country_event = { id = p8t.2 hours = 2 }
+			}
+			else_if = {
+				limit = { has_country_flag = p8t_claim NOT = { has_country_flag = p8t_out } }
+				country_event = { id = p8t.3 hours = 2 }
+			}
+		}
+	}
+}
+p8t_count = {
+	if = {
+		limit = { NOT = { has_global_flag = p8t_voted } }
+		set_global_flag = p8t_voted
+		set_variable = { global.p8t_seats = 0 }
+		every_country = {
+			limit = { exists = yes p8_russian = yes has_country_flag = p8t_delegate p8t_contender = yes }
+			add_to_variable = { global.p8t_seats = 1 }
+		}
+		if = {
+			limit = { has_global_flag = p8t_elected NOT = { has_global_flag = p8t_invalid } check_variable = { global.p8t_seats = 1 } SOV = { exists = yes has_country_flag = DHGE_s50_principal } }
+			SOV = {
+				set_variable = { global.p8t_will = DHGE_s50_will }
+				if = {
+					limit = { has_country_flag = DHGE_s50_notice }
+					set_global_flag = p8t_notice
+				}
+			}
+			every_country = {
+				limit = { exists = yes p8_russian = yes has_country_flag = p8t_delegate p8t_contender = yes }
+				if = {
+					limit = { is_ai = yes }
+					set_variable = { DHGE_s50_will = global.p8t_will }
+				}
+				if = {
+					limit = { NOT = { has_global_flag = p8t_notice } DHGE_t50_agrees = yes }
+					set_global_flag = p8t_signed
+					set_country_flag = DHGE_s50_signed_yes
+					add_to_variable = { global.DHGE_s50_signed = 1 }
+					log = "P8T_YES [THIS.GetTag] date=[GetDateText]"
+				}
+				else = {
+					set_global_flag = p8t_refused
+					set_country_flag = DHGE_s50_signed_no
+					log = "P8T_NO [THIS.GetTag] date=[GetDateText]"
+				}
+			}
+		}
+		else = {
+			set_global_flag = p8t_absent
+			log = "P8T_ABSENT date=[GetDateText]"
+		}
+		SOV = {
+			clr_country_flag = DHGE_s50_principal
+		}
+	}
+}
+p8t_finish = {
+	if = {
+		limit = { NOT = { has_global_flag = p8t_concluded } }
+		set_global_flag = p8t_concluded
+		if = {
+			limit = { check_variable = { global.DHGE_s50_signed > 2 } }
+			if = {
+				limit = { has_global_flag = p8t_signed GER = { has_country_flag = DHGE_s50_signed_yes } }
+				set_global_flag = p8t_bound
+			}
+			else = {
+				set_global_flag = { flag = p8t_pause value = 1 days = 90 }
+			}
+			# Phase 16D (H-UI-01 Fix): Apply conclusion truce strictly to Russian seat delegate + SOV (never blanket every_country!)
+			if = {
+				limit = { GER = { exists = yes has_country_flag = DHGE_s50_principal } has_global_flag = p8t_elected }
+				if = {
+					limit = { has_global_flag = p8t_signed GER = { has_country_flag = DHGE_s50_signed_yes } }
+					event_target:p8t_seat = {
+						if = { limit = { exists = yes NOT = { tag = GER } } GER = { set_truce = { target = PREV days = 731 } } set_truce = { target = GER days = 731 } }
+					}
+				}
+				else = {
+					event_target:p8t_seat = {
+						if = { limit = { exists = yes NOT = { tag = GER } } GER = { set_truce = { target = PREV days = 90 } } set_truce = { target = GER days = 90 } }
+					}
+				}
+			}
+			if = {
+				limit = { JAP = { exists = yes has_country_flag = DHGE_s50_principal } has_global_flag = p8t_elected }
+				if = {
+					limit = { has_global_flag = p8t_signed JAP = { has_country_flag = DHGE_s50_signed_yes } }
+					event_target:p8t_seat = {
+						if = { limit = { exists = yes NOT = { tag = JAP } } JAP = { set_truce = { target = PREV days = 731 } } set_truce = { target = JAP days = 731 } }
+					}
+				}
+				else = {
+					event_target:p8t_seat = {
+						if = { limit = { exists = yes NOT = { tag = JAP } } JAP = { set_truce = { target = PREV days = 90 } } set_truce = { target = JAP days = 90 } }
+					}
+				}
+			}
+			if = {
+				limit = { USA = { exists = yes has_country_flag = DHGE_s50_principal } has_global_flag = p8t_elected }
+				if = {
+					limit = { has_global_flag = p8t_signed USA = { has_country_flag = DHGE_s50_signed_yes } }
+					event_target:p8t_seat = {
+						if = { limit = { exists = yes NOT = { tag = USA } } USA = { set_truce = { target = PREV days = 731 } } set_truce = { target = USA days = 731 } }
+					}
+				}
+				else = {
+					event_target:p8t_seat = {
+						if = { limit = { exists = yes NOT = { tag = USA } } USA = { set_truce = { target = PREV days = 90 } } set_truce = { target = USA days = 90 } }
+					}
+				}
+			}
+		}
+		if = {
+			limit = { has_global_flag = DHGE_s50_outcome_4 }
+			every_country = {
+				limit = { exists = yes p8_russian = yes is_ai = no }
+				country_event = { id = DHGE_s50_shared.4381 hours = 2 }
+			}
+		}
+		if = {
+			limit = { has_global_flag = DHGE_s50_outcome_3 }
+			every_country = {
+				limit = { exists = yes p8_russian = yes is_ai = no }
+				country_event = { id = DHGE_s50_shared.4382 hours = 2 }
+			}
+		}
+		if = {
+			limit = { has_global_flag = DHGE_s50_outcome_lapsed }
+			every_country = {
+				limit = { exists = yes p8_russian = yes is_ai = no }
+				country_event = { id = DHGE_s50_shared.4383 hours = 2 }
+			}
+		}
+		log = "P8T_DONE signed=[?global.DHGE_s50_signed] date=[GetDateText]"
+	}
+}

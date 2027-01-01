@@ -1,0 +1,250 @@
+p8eco_clamp = {
+	clamp_variable = { var = p8_reserve min = 0 max = 30 }
+	clamp_variable = { var = p8_mandate min = 0 max = 30 }
+}
+p8_economy_init = {
+	if = {
+		limit = { p8_enabled = yes p8_russian = yes NOT = { has_country_flag = p8eco_open } }
+		set_country_flag = p8eco_open
+		set_variable = { p8_reserve = 4 }
+		set_variable = { p8_mandate = 0 }
+		set_variable = { p8eco_debt = 0 }
+		set_variable = { p8eco_mergers = 0 }
+		set_variable = { p8eco_cycle = 0 }
+		set_variable = { p8eco_months = 0 }
+		set_variable = { p8eco_income = 3 }
+		set_variable = { p8eco_cost = 2 }
+		set_variable = { p8eco_paid = 0 }
+		set_variable = { p8eco_short = 0 }
+		set_variable = { p8eco_train = 0 }
+		set_variable = { p8eco_impairment = 0 }
+		p9r_eco_open = yes
+	}
+}
+p8eco_inherit = {
+	if = {
+		limit = {
+			p8eco_active = yes
+			event_target:p8u_loser = {
+				p8eco_active = yes
+				NOT = { tag = PREV }
+			}
+		}
+		event_target:p8u_loser = {
+			set_variable = { p8eco_transfer = p8_reserve }
+			clamp_variable = { var = p8eco_transfer min = 0 max = 2 }
+			PREV = {
+				add_to_variable = { p8_reserve = PREV.p8eco_transfer }
+				add_to_variable = { p8eco_debt = PREV.p8eco_debt }
+				add_to_variable = { p8eco_mergers = PREV.p8eco_mergers }
+				add_to_variable = { p8eco_mergers = 1 }
+				p8eco_clamp = yes
+			}
+			set_variable = { p8_reserve = 0 }
+			set_variable = { p8eco_debt = 0 }
+			set_variable = { p8eco_mergers = 0 }
+			set_country_flag = p8eco_closed
+		}
+	}
+}
+p8eco_close = {
+	if = {
+		limit = { p8eco_active = yes exists = yes }
+		p8eco_clamp = yes
+		add_to_variable = { p8eco_months = 1 }
+		add_to_variable = { p8eco_cycle = 1 }
+		if = { limit = { is_ai = yes } p8eco_ai = yes }
+		set_variable = { p8eco_income = 3 }
+		set_variable = { p8eco_cost = 2 }
+		set_variable = { p8eco_paid = 0 }
+		set_variable = { p8eco_short = 0 }
+		p9r_eco_local = yes
+		if = {
+			limit = { has_country_flag = p8_regional }
+			add_to_variable = { p8eco_income = 1 }
+			add_to_variable = { p8eco_cost = 1 }
+		}
+		if = {
+			limit = { has_country_flag = p8_super }
+			add_to_variable = { p8eco_income = 1 }
+			add_to_variable = { p8eco_cost = 1 }
+		}
+		if = {
+			limit = { has_country_flag = p8_united }
+			add_to_variable = { p8eco_income = 2 }
+			add_to_variable = { p8eco_cost = 1 }
+		}
+		if = {
+			limit = { has_country_flag = p8eco_mill }
+			add_to_variable = { p8eco_income = 1 }
+		}
+		if = {
+			limit = { has_war = yes }
+			add_to_variable = { p8eco_cost = 2 }
+		}
+		if = {
+			limit = { OR = { check_variable = { p8eco_cycle < 3 } check_variable = { p8eco_cycle > 10 } } }
+			add_to_variable = { p8eco_cost = 1 }
+		}
+		if = {
+			limit = { check_variable = { p8eco_mergers > 0 } }
+			add_to_variable = { p8eco_cost = 1 }
+			subtract_from_variable = { p8eco_mergers = 1 }
+		}
+		if = {
+			limit = { check_variable = { p8eco_train > 0 } }
+			subtract_from_variable = { p8eco_cost = 1 }
+			subtract_from_variable = { p8eco_train = 1 }
+		}
+		add_to_variable = { p8_reserve = p8eco_income }
+		subtract_from_variable = { p8_reserve = p8eco_cost }
+		if = {
+			limit = { check_variable = { p8_reserve < 0 } }
+			subtract_from_variable = { p8eco_short = p8_reserve }
+			add_to_variable = { p8eco_debt = p8eco_short }
+			set_variable = { p8_reserve = 0 }
+		}
+		else_if = {
+			limit = { check_variable = { p8_reserve > 0 } check_variable = { p8eco_debt > 0 } }
+			subtract_from_variable = { p8_reserve = 1 }
+			subtract_from_variable = { p8eco_debt = 1 }
+			set_variable = { p8eco_paid = 1 }
+		}
+		if = {
+			limit = { check_variable = { p8eco_cycle = 12 } }
+			if = {
+				limit = { check_variable = { p8eco_debt > 0 } }
+				add_to_variable = { p8eco_debt = 1 }
+				subtract_from_variable = { p8_mandate = 1 }
+				add_to_variable = { p8eco_impairment = 1 }
+				add_stability = -0.01
+			}
+			set_variable = { p8eco_cycle = 0 }
+			country_event = { id = p8eco.1 days = 1 }
+		}
+		p8eco_clamp = yes
+		clr_country_flag = p8eco_ordered
+		log = "P8ECO_CLOSE tag=[ROOT.GetTag] n=[?p8eco_months] in=[?p8eco_income] out=[?p8eco_cost] paid=[?p8eco_paid] short=[?p8eco_short] reserve=[?p8_reserve] debt=[?p8eco_debt] mandates=[?p8_mandate]"
+	}
+}
+p8eco_order_clear_do = {
+    if = {
+        limit = { p8eco_can_clear = yes }
+        subtract_from_variable = { p8_reserve = 2 tooltip = p9_tt_reserve_sub }
+        subtract_from_variable = { p8eco_debt = 2 tooltip = p9r_tt_debt_sub }
+        set_country_flag = p8eco_ordered
+        p8eco_clamp = yes
+    }
+}
+p8eco_order_east_do = {
+    if = {
+        limit = { p8eco_can_east = yes }
+        subtract_from_variable = { p8_reserve = 1 tooltip = p9_tt_reserve_sub }
+        add_to_variable = { p8_mandate = 2 tooltip = p9_tt_mandate }
+        add_stability = -0.01
+        set_country_flag = p8eco_ordered
+        p8eco_clamp = yes
+    }
+}
+p8eco_order_compact_do = {
+    if = {
+        limit = { p8eco_can_compact = yes }
+        subtract_from_variable = { p8_reserve = 2 tooltip = p9_tt_reserve_sub }
+        add_to_variable = { p8_mandate = 1 tooltip = p9_tt_mandate }
+        set_country_flag = p8eco_ordered
+        p8eco_clamp = yes
+    }
+}
+p8eco_order_mill_do = {
+    if = {
+        limit = { p8eco_can_mill = yes }
+        subtract_from_variable = { p8_reserve = 4 tooltip = p9_tt_reserve_sub }
+        set_country_flag = p8eco_mill
+        custom_effect_tooltip = p9r_fx_mill
+        set_country_flag = p8eco_ordered
+        p8eco_clamp = yes
+    }
+}
+p8eco_order_west_do = {
+    if = {
+        limit = { p8eco_can_west = yes }
+        subtract_from_variable = { p8_mandate = 1 tooltip = p9_tt_mandate_sub }
+        add_to_variable = { p8_reserve = 3 tooltip = p9_tt_reserve }
+        set_country_flag = p8eco_ordered
+        p8eco_clamp = yes
+    }
+}
+p8eco_order_ural_do = {
+    if = {
+        limit = { p8eco_can_ural = yes }
+        subtract_from_variable = { p8_reserve = 2 tooltip = p9_tt_reserve_sub }
+        add_to_variable = { p8eco_train = 3 tooltip = p9r_tt_train }
+        set_country_flag = p8eco_ordered
+        p8eco_clamp = yes
+    }
+}
+p8eco_order_central_do = {
+    if = {
+        limit = { p8eco_can_central = yes }
+        add_to_variable = { p8_reserve = 4 tooltip = p9_tt_reserve }
+        add_to_variable = { p8eco_debt = 5 tooltip = p9r_tt_debt }
+        set_country_flag = p8eco_ordered
+        p8eco_clamp = yes
+    }
+}
+p8eco_order_relief_do = {
+    if = {
+        limit = { p8eco_can_relief = yes }
+        subtract_from_variable = { p8_reserve = 2 tooltip = p9_tt_reserve_sub }
+        add_stability = 0.01
+        set_country_flag = p8eco_ordered
+        p8eco_clamp = yes
+    }
+}
+p8eco_order_levy_do = {
+    if = {
+        limit = { p8eco_can_levy = yes }
+        add_to_variable = { p8_reserve = 3 tooltip = p9_tt_reserve }
+        add_stability = -0.02
+        set_country_flag = p8eco_ordered
+        p8eco_clamp = yes
+    }
+}
+p8eco_ai = {
+    if = {
+        limit = { p8eco_can_clear = yes check_variable = { p8_reserve > 5 } }
+        p8eco_order_clear_do = yes
+    }
+    if = {
+        limit = { p8eco_can_east = yes check_variable = { p8_mandate < 2 } check_variable = { p8_reserve > 2 } }
+        p8eco_order_east_do = yes
+    }
+    if = {
+        limit = { p8eco_can_compact = yes check_variable = { p8_mandate < 3 } check_variable = { p8_reserve > 3 } }
+        p8eco_order_compact_do = yes
+    }
+    if = {
+        limit = { p8eco_can_mill = yes check_variable = { p8_reserve > 5 } }
+        p8eco_order_mill_do = yes
+    }
+    if = {
+        limit = { p8eco_can_west = yes check_variable = { p8_reserve < 2 } check_variable = { p8_mandate > 3 } }
+        p8eco_order_west_do = yes
+    }
+    if = {
+        limit = { p8eco_can_ural = yes check_variable = { p8_reserve > 3 } }
+        p8eco_order_ural_do = yes
+    }
+    if = {
+        limit = { p8eco_can_central = yes check_variable = { p8_reserve < 1 } }
+        p8eco_order_central_do = yes
+    }
+    if = {
+        limit = { p8eco_can_relief = yes check_variable = { p8_reserve > 10 } }
+        p8eco_order_relief_do = yes
+    }
+    if = {
+        limit = { p8eco_can_levy = yes check_variable = { p8_reserve < 1 } check_variable = { p8eco_debt > 2 } }
+        p8eco_order_levy_do = yes
+    }
+}

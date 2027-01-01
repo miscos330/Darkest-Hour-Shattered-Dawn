@@ -1,0 +1,870 @@
+# Phase 15B Upgraded 5-Way German Civil War Engine (GER Neutral Germania / Speidel + GBO/GGR/GSP/GSS)
+# - All 18 German vassals detach & Einheitspakt dissolves immediately on outbreak.
+# - GER loads bespoke p15_ger_germania_gcw_tree under Hans Speidel & tracks supply/stalemate/diplomacy.
+# - Winner returns seamlessly to GER via 2-step atomic handover; winner_id = 1..5 (5 = Speidel Garrison).
+# - Goring (winner_id = 2) loads dynamic p15_ger_gor_phase1_rebuild_tree & initializes p15_gor_econ.
+
+p11g_shatter_pakt = {
+	GER = {
+		if = {
+			limit = { is_in_faction = yes }
+			dismantle_faction = yes
+		}
+		every_country = {
+			limit = {
+				OR = {
+					is_subject_of = GER
+					p11g_is_german_vassal = yes
+				}
+				exists = yes
+			}
+			if = {
+				limit = { is_subject_of = GER }
+				GER = { end_puppet = PREV }
+			}
+			if = {
+				limit = { is_in_faction = yes }
+				leave_faction = yes
+			}
+			set_country_flag = p11g_detached_vassal
+			clr_country_flag = p8g_german_side
+			log = "P11G_DETACH tag=[THIS.GetTag] date=[GetDateText]"
+		}
+	}
+	if = {
+		limit = { NOT = { has_global_flag = p11_crises_scheduled } }
+		set_global_flag = p11_crises_scheduled
+		if = { limit = { country_exists = SAF } SAF = { country_event = { id = p11_saw.1 days = 10 } } }
+		if = { limit = { country_exists = PBM } PBM = { country_event = { id = p11w1.5 days = 18 } } }
+		if = { limit = { country_exists = GGP } GGP = { country_event = { id = p11_crisis.1 days = 20 } } }
+		if = { limit = { country_exists = ROS } ROS = { country_event = { id = p11_crisis.2 days = 30 } } }
+		if = { limit = { country_exists = RUK } RUK = { country_event = { id = p11_crisis.3 days = 40 } } }
+		if = { limit = { country_exists = RMO } RMO = { country_event = { id = p11_crisis.4 days = 50 } } }
+		if = { limit = { country_exists = RBR } RBR = { country_event = { id = p11_crisis.5 days = 60 } } }
+		if = { limit = { country_exists = RNR } RNR = { country_event = { id = p11_crisis.6 days = 70 } } }
+		if = { limit = { country_exists = RKA } RKA = { country_event = { id = p11_crisis.7 days = 80 } } }
+	}
+}
+
+p11g_spawn_faction_corps = {
+	division_template = {
+		name = "Reichs-Infanteriedivision"
+		regiments = {
+			infantry = { x = 0 y = 0 }
+			infantry = { x = 0 y = 1 }
+			infantry = { x = 0 y = 2 }
+			infantry = { x = 1 y = 0 }
+			infantry = { x = 1 y = 1 }
+			infantry = { x = 1 y = 2 }
+			artillery_battalion = { x = 2 y = 0 }
+		}
+		support = {
+			engineer = { x = 0 y = 0 }
+			recon = { x = 0 y = 1 }
+		}
+	}
+	division_template = {
+		name = "Reichs-Panzerdivision"
+		regiments = {
+			medium_armor = { x = 0 y = 0 }
+			medium_armor = { x = 0 y = 1 }
+			medium_armor = { x = 0 y = 2 }
+			motorized = { x = 1 y = 0 }
+			motorized = { x = 1 y = 1 }
+			motorized = { x = 1 y = 2 }
+		}
+		support = {
+			recon = { x = 0 y = 0 }
+			engineer = { x = 0 y = 1 }
+		}
+	}
+	add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 18000 producer = GER }
+	add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 900 producer = GER }
+	add_equipment_to_stockpile = { type = Support_equipment_1 amount = 750 producer = GER }
+	add_manpower = 450000
+}
+
+p11g_start_civil_war = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = p11g_active }
+			NOT = { has_global_flag = p11g_settled }
+			OR = {
+				has_global_flag = p11g_fuhrer_dead
+				has_global_flag = p11_drill_bypass
+			}
+		}
+		set_global_flag = p11g_active
+		set_global_flag = p8_german_war
+		set_global_flag = p8_german_crisis
+		set_global_flag = p8g_resolving
+		set_variable = { global.p11g_gcw_months = 0 }
+		set_variable = { global.p15_ggr_gcw_overheat_carry = 0 }
+		if = {
+			limit = { GER = { is_ai = no } }
+			set_global_flag = p11g_ger_was_human
+		}
+
+		p11g_shatter_pakt = yes
+		# [P19_RC6_PHASE4_DMZ_CLEAR_START]
+		68 = { set_demilitarized_zone = no }
+		1385 = { set_demilitarized_zone = no }
+		55 = { set_demilitarized_zone = no }
+		GER = {
+			if = { limit = { has_idea = p19_collapse_authority_erosion } remove_ideas = p19_collapse_authority_erosion }
+			if = { limit = { has_idea = p19_collapse_buffer_truce } remove_ideas = p19_collapse_buffer_truce }
+		}
+		if = {
+			limit = { NOT = { has_global_flag = p19_collapse_phase4_done } }
+			set_global_flag = p19_collapse_phase4_done
+			clr_global_flag = p19_collapse_dmz_active
+			log = "P19_COLLAPSE_PHASE phase=4 dmz=0 date=[GetDateText]"
+		}
+		# [P19_RC6_PHASE4_DMZ_CLEAR_END]
+
+
+every_state = {
+			limit = {
+				is_owned_by = GER
+				OR = {
+				state = 52 state = 53 state = 54 state = 50 state = 962 state = 1586 state = 1471 state = 4
+				state = 1651 state = 152 state = 153 state = 774 state = 973 state = 974 state = 977 state = 1197
+				state = 1201 state = 1406 state = 1416 state = 1732 state = 102 state = 765 state = 65 state = 69
+				state = 74 state = 1225 state = 1385
+				}
+			}
+			transfer_state_to = GBO
+			add_core_of = GBO
+		}
+		every_state = {
+			limit = {
+				is_owned_by = GER
+				OR = {
+				state = 58 state = 59 state = 60 state = 61 state = 62 state = 63 state = 56 state = 1044
+				state = 812 state = 1182 state = 1183 state = 1523 state = 1505 state = 1579 state = 804 state = 1436
+				}
+			}
+			transfer_state_to = GGR
+			add_core_of = GGR
+		}
+		every_state = {
+			limit = {
+				is_owned_by = GER
+				OR = {
+				state = 809 state = 51 state = 42 state = 57 state = 55 state = 807 state = 961 state = 808
+				state = 1160 state = 1498 state = 802
+				}
+			}
+			transfer_state_to = GSP
+			add_core_of = GSP
+		}
+		every_state = {
+			limit = {
+				is_owned_by = GER
+				OR = {
+				state = 28 state = 806 state = 1169 state = 8 state = 5 state = 66 state = 67 state = 72
+				state = 85 state = 86 state = 87 state = 97 state = 98 state = 188 state = 766 state = 768
+				state = 798 state = 810 state = 1120 state = 1175 state = 68
+				}
+			}
+			transfer_state_to = GSS
+			add_core_of = GSS
+		}
+
+		# 4. Reconfigure GER as Neutral Germania Garrison under Hans Speidel with bespoke GCW focus tree!
+		GER = {
+			delete_unit = { disband = yes }
+			set_capital = { state = 1057 }
+			set_cosmetic_tag = DHGE_GCW_GERMANIA
+			set_politics = { ruling_party = despotism_group elections_allowed = no }
+			set_party_name = { ideology = despotism_group long_name = p15_GER_speidel_party_long name = p15_GER_speidel_party_short }
+			if = {
+				limit = { has_character = p15_GER_Speidel_1950 }
+				promote_character = { character = p15_GER_Speidel_1950 ideology = p11_military_despotism }
+			}
+			else_if = {
+				limit = { has_character = GER_Hans_Speidel }
+				add_country_leader_role = {
+					character = GER_Hans_Speidel
+					promote_leader = yes
+					country_leader = { ideology = p11_military_despotism expire = "1975.1.1.1" }
+				}
+			}
+			else_if = {
+				limit = { has_character = p11_GER_Manstein_G1950 }
+				promote_character = p11_GER_Manstein_G1950
+			}
+			# Phase 16E Lane 2: Wartime Neutral Berlin Dual-Leadership Deputy (Henning von Tresckow, zero silhouette!)
+			p15_ger_install_deputy_tresckow = yes
+			if = {
+				limit = { has_character = p15_GER_Tresckow_1950 }
+				if = { limit = { NOT = { has_idea = p15_GER_Tresckow_Deputy } } add_ideas = p15_GER_Tresckow_Deputy }
+				p15_GER_Tresckow_1950 = {
+					set_character_flag = is_incumbent_deputy
+					set_variable = { character_token = token:p15_GER_Tresckow_1950 }
+				}
+				set_variable = { incumbent_deputy_var = p15_GER_Tresckow_1950 }
+				log = "P16E_GER_WARTIME_DEPUTY deputy=[?incumbent_deputy_var.GetName] date=[GetDateText]"
+			}
+			add_ideas = p11g_germania_neutral
+			add_ideas = p15_germania_fortress_morale
+			set_variable = { ger_berlin_supply = 75 }
+			set_variable = { ger_fortress_readiness = 55 }
+			set_variable = { ger_wehrmacht_resolve = 20 }
+			set_variable = { ger_diplo_gbo = 0 }
+			set_variable = { ger_diplo_ggr = 0 }
+			set_variable = { ger_diplo_gsp = 5 }
+			set_variable = { ger_diplo_gss = -15 }
+			if = {
+				limit = { check_variable = { global.p15_prep_ger_berlin > 0 } }
+				add_to_variable = { ger_berlin_supply = 15 }
+				add_to_variable = { ger_fortress_readiness = 15 }
+				clamp_variable = { var = ger_berlin_supply min = 0 max = 100 }
+				clamp_variable = { var = ger_fortress_readiness min = 0 max = 100 }
+			}
+			if = {
+				limit = { has_global_flag = p8g_seals }
+				add_to_variable = { ger_wehrmacht_resolve = 12 }
+			}
+			load_focus_tree = { tree = p15_ger_germania_gcw_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			p11g_spawn_faction_corps = yes
+			1057 = {
+				create_unit = {
+					division = "name = \"Germania Wach-Division\" division_template = \"Reichs-Infanteriedivision\" start_equipment_factor = 1.0 start_experience_factor = 0.50"
+					owner = GER
+					count = 6
+				}
+				create_unit = {
+					division = "name = \"Germania Panzer-Reserve\" division_template = \"Reichs-Panzerdivision\" start_equipment_factor = 1.0 start_experience_factor = 0.55"
+					owner = GER
+					count = 2
+				}
+			}
+		}
+
+		# 5. Setup the 4 Civil War Contenders with distinct mechanics & war trees
+		GBO = {
+			load_focus_tree = { tree = p12_gbo_war_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			set_capital = { state = 52 }
+			set_country_flag = p11g_faction
+			set_variable = { gbo_legitimacy = 45 }
+			set_politics = { ruling_party = national_socialism_group elections_allowed = no }
+			set_popularities = { national_socialism_group = 68 esoteric_nazism = 6 fascist = 8 despotism_group = 8 authoritarian = 6 conservative = 2 democratic = 2 }
+			if = { limit = { has_character = p11_GBO_Bormann_1950 } promote_character = p11_GBO_Bormann_1950 }
+			add_ideas = p11g_gcw_combatant
+			p11g_spawn_faction_corps = yes
+			52 = {
+				create_unit = {
+					division = "name = \"Bormann-Infanteriedivision\" division_template = \"Reichs-Infanteriedivision\" start_equipment_factor = 0.95 start_experience_factor = 0.35"
+					owner = GBO
+					count = 10
+				}
+				create_unit = {
+					division = "name = \"Bormann-Panzerdivision\" division_template = \"Reichs-Panzerdivision\" start_equipment_factor = 0.95 start_experience_factor = 0.40"
+					owner = GBO
+					count = 3
+				}
+			}
+			65 = {
+				create_unit = {
+					division = "name = \"Sachsen-Infanteriedivision\" division_template = \"Reichs-Infanteriedivision\" start_equipment_factor = 0.95 start_experience_factor = 0.35"
+					owner = GBO
+					count = 4
+				}
+			}
+		}
+
+		GGR = {
+			set_cosmetic_tag = p20_GGR_1950
+			load_focus_tree = { tree = p12_ggr_war_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			set_capital = { state = 1183 }
+			set_country_flag = p11g_faction
+			set_variable = { ggr_momentum = 40 }
+			set_politics = { ruling_party = national_socialism_group elections_allowed = no }
+			set_popularities = { national_socialism_group = 62 fascist = 14 despotism_group = 14 esoteric_nazism = 4 authoritarian = 4 conservative = 2 }
+			if = { limit = { has_character = p11_GGR_Goring_1950 } promote_character = p11_GGR_Goring_1950 }
+			add_ideas = p11g_gcw_combatant
+			p11g_spawn_faction_corps = yes
+			1183 = {
+				create_unit = {
+					division = "name = \"Militaristen-Infanteriedivision\" division_template = \"Reichs-Infanteriedivision\" start_equipment_factor = 0.95 start_experience_factor = 0.40"
+					owner = GGR
+					count = 8
+				}
+				create_unit = {
+					division = "name = \"Panzerkorps Hermann Goring\" division_template = \"Reichs-Panzerdivision\" start_equipment_factor = 0.98 start_experience_factor = 0.45"
+					owner = GGR
+					count = 5
+				}
+			}
+			59 = {
+				create_unit = {
+					division = "name = \"Nord-Infanteriedivision\" division_template = \"Reichs-Infanteriedivision\" start_equipment_factor = 0.95 start_experience_factor = 0.35"
+					owner = GGR
+					count = 4
+				}
+			}
+		}
+
+		GSP = {
+			set_cosmetic_tag = p20_GSP_1950
+			load_focus_tree = { tree = p12_gsp_war_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			set_capital = { state = 809 }
+			set_country_flag = p11g_faction
+			set_variable = { gsp_reform_zeal = 45 }
+			set_politics = { ruling_party = authoritarian elections_allowed = no }
+			set_popularities = { fascist = 24 authoritarian = 52 democratic = 18 socialist = 4 communist = 2 }
+			if = {
+				limit = { has_character = DHGE_act2_GSP_Albert_Speer }
+				add_country_leader_role = {
+					character = DHGE_act2_GSP_Albert_Speer
+					promote_leader = yes
+					country_leader = { ideology = authoritarian_conservatism expire = "1975.1.1.1" }
+				}
+			}
+			add_ideas = p11g_gcw_combatant
+			p11g_spawn_faction_corps = yes
+			809 = {
+				create_unit = {
+					division = "name = \"Reform-Infanteriedivision\" division_template = \"Reichs-Infanteriedivision\" start_equipment_factor = 0.95 start_experience_factor = 0.35"
+					owner = GSP
+					count = 10
+				}
+				create_unit = {
+					division = "name = \"Ruhr-Panzerdivision\" division_template = \"Reichs-Panzerdivision\" start_equipment_factor = 0.95 start_experience_factor = 0.40"
+					owner = GSP
+					count = 4
+				}
+			}
+		}
+
+		GSS = {
+			set_cosmetic_tag = p20_GSS_1950
+			load_focus_tree = { tree = p12_gss_war_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			set_capital = { state = 86 }
+			set_country_flag = p11g_faction
+			set_variable = { gss_himmler_debt = 25 }
+			set_politics = { ruling_party = esoteric_nazism elections_allowed = no }
+			set_popularities = { esoteric_nazism = 78 national_socialism_group = 14 despotism_group = 6 fascist = 2 }
+			if = { limit = { has_character = p11_GSS_Heydrich_1950 } promote_character = p11_GSS_Heydrich_1950 }
+			add_ideas = p11g_gcw_combatant
+			p11g_spawn_faction_corps = yes
+			86 = {
+				create_unit = {
+					division = "name = \"SS-Ostfront-Division\" division_template = \"Reichs-Infanteriedivision\" start_equipment_factor = 0.98 start_experience_factor = 0.48"
+					owner = GSS
+					count = 7
+				}
+				create_unit = {
+					division = "name = \"SS-Panzerdivision\" division_template = \"Reichs-Panzerdivision\" start_equipment_factor = 0.98 start_experience_factor = 0.50"
+					owner = GSS
+					count = 3
+				}
+			}
+			28 = {
+				create_unit = {
+					division = "name = \"SS-Westwall-Division\" division_template = \"Reichs-Infanteriedivision\" start_equipment_factor = 0.98 start_experience_factor = 0.48"
+					owner = GSS
+					count = 4
+				}
+				create_unit = {
+					division = "name = \"SS-Elsass-Panzer\" division_template = \"Reichs-Panzerdivision\" start_equipment_factor = 0.98 start_experience_factor = 0.50"
+					owner = GSS
+					count = 1
+				}
+			}
+		}
+
+		# Bridge Twilight Tree + p8g Succession Crisis bonuses into GCW
+		if = {
+			limit = { OR = { has_global_flag = p11g_prep_bormann_extra check_variable = { global.p15_prep_gbo > 0 } } }
+			GBO = {
+				add_to_variable = { gbo_legitimacy = 15 }
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 8000 producer = GER }
+				52 = {
+					create_unit = {
+						division = "name = \"Partei-Garde-Division\" division_template = \"Reichs-Infanteriedivision\" start_equipment_factor = 1.0 start_experience_factor = 0.45"
+						owner = GBO
+						count = 4
+					}
+				}
+			}
+		}
+		if = {
+			limit = { OR = { has_global_flag = p11g_prep_goring_extra check_variable = { global.p15_prep_ggr > 0 } has_global_flag = p8g_east } }
+			GGR = {
+				add_to_variable = { ggr_momentum = 15 }
+				add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 400 producer = GER }
+				1183 = {
+					create_unit = {
+						division = "name = \"Sturm-Panzerdivision\" division_template = \"Reichs-Panzerdivision\" start_equipment_factor = 1.0 start_experience_factor = 0.50"
+						owner = GGR
+						count = 3
+					}
+				}
+			}
+		}
+		if = {
+			limit = { OR = { has_global_flag = p11g_prep_speer_extra check_variable = { global.p15_prep_gsp > 0 } has_global_flag = p8g_ruhr } }
+			GSP = {
+				add_to_variable = { gsp_reform_zeal = 15 }
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1945 amount = 6000 producer = GER }
+				809 = {
+					create_unit = {
+						division = "name = \"Studenten-Freikorps\" division_template = \"Reichs-Infanteriedivision\" start_equipment_factor = 1.0 start_experience_factor = 0.45"
+						owner = GSP
+						count = 4
+					}
+				}
+			}
+		}
+		if = {
+			limit = { OR = { has_global_flag = p11g_prep_heydrich_extra check_variable = { global.p15_prep_gss > 0 } has_global_flag = p8g_security } }
+			GSS = {
+				add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 350 producer = GER }
+				86 = {
+					create_unit = {
+						division = "name = \"SS-Sonder-Panzerdivision\" division_template = \"Reichs-Panzerdivision\" start_equipment_factor = 1.0 start_experience_factor = 0.55"
+						owner = GSS
+						count = 3
+					}
+				}
+			}
+		}
+
+
+		# [P17_RC6_GCW_LOCK_START]
+		# Layer 2: Lock OBG into French consolidation neutrality & isolate all 5 GCW contenders from foreign factions
+		if = {
+			limit = { country_exists = OBG }
+			OBG = {
+				if = { limit = { is_in_faction = yes } leave_faction = yes }
+				if = { limit = { is_subject_of = GER } GER = { end_puppet = OBG } }
+				if = {
+					limit = { country_exists = GER }
+					diplomatic_relation = { country = GER relation = guarantee active = no }
+					diplomatic_relation = { country = GER relation = military_access active = no }
+					GER = {
+						diplomatic_relation = { country = OBG relation = guarantee active = no }
+						diplomatic_relation = { country = OBG relation = military_access active = no }
+					}
+				}
+				if = {
+					limit = { country_exists = GBO }
+					diplomatic_relation = { country = GBO relation = guarantee active = no }
+					diplomatic_relation = { country = GBO relation = military_access active = no }
+					GBO = {
+						diplomatic_relation = { country = OBG relation = guarantee active = no }
+						diplomatic_relation = { country = OBG relation = military_access active = no }
+					}
+				}
+				if = {
+					limit = { country_exists = GGR }
+					diplomatic_relation = { country = GGR relation = guarantee active = no }
+					diplomatic_relation = { country = GGR relation = military_access active = no }
+					GGR = {
+						diplomatic_relation = { country = OBG relation = guarantee active = no }
+						diplomatic_relation = { country = OBG relation = military_access active = no }
+					}
+				}
+				if = {
+					limit = { country_exists = GSP }
+					diplomatic_relation = { country = GSP relation = guarantee active = no }
+					diplomatic_relation = { country = GSP relation = military_access active = no }
+					GSP = {
+						diplomatic_relation = { country = OBG relation = guarantee active = no }
+						diplomatic_relation = { country = OBG relation = military_access active = no }
+					}
+				}
+				if = {
+					limit = { country_exists = GSS }
+					diplomatic_relation = { country = GSS relation = guarantee active = no }
+					diplomatic_relation = { country = GSS relation = military_access active = no }
+					GSS = {
+						diplomatic_relation = { country = OBG relation = guarantee active = no }
+						diplomatic_relation = { country = OBG relation = military_access active = no }
+					}
+				}
+				if = { limit = { NOT = { has_idea = p17_obg_gcw_french_consolidation } } add_ideas = p17_obg_gcw_french_consolidation }
+				log = "P17_OBG_GCW_NEUTRAL status=locked date=[GetDateText]"
+			}
+		}
+		GER = { if = { limit = { NOT = { has_idea = p17_gcw_internal_struggle_lock } } add_ideas = p17_gcw_internal_struggle_lock } }
+		GBO = { if = { limit = { NOT = { has_idea = p17_gcw_internal_struggle_lock } } add_ideas = p17_gcw_internal_struggle_lock } }
+		GGR = { if = { limit = { NOT = { has_idea = p17_gcw_internal_struggle_lock } } add_ideas = p17_gcw_internal_struggle_lock } }
+		GSP = { if = { limit = { NOT = { has_idea = p17_gcw_internal_struggle_lock } } add_ideas = p17_gcw_internal_struggle_lock } }
+		GSS = { if = { limit = { NOT = { has_idea = p17_gcw_internal_struggle_lock } } add_ideas = p17_gcw_internal_struggle_lock } }
+		# [P17_RC6_GCW_LOCK_END]
+
+		# 6. Declare 4-way civil war (all 6 pairs); neutral GER stays at peace!
+		GBO = {
+			declare_war_on = { target = GGR type = annex_everything }
+			declare_war_on = { target = GSP type = annex_everything }
+			declare_war_on = { target = GSS type = annex_everything }
+
+		}
+		GGR = {
+			declare_war_on = { target = GSP type = annex_everything }
+			declare_war_on = { target = GSS type = annex_everything }
+		}
+		GSP = {
+			declare_war_on = { target = GSS type = annex_everything }
+		}
+
+		p16d_gcw_redeem_prep_ledger = yes
+
+		log = "P11G_GCW_STARTED date=[GetDateText]"
+		p15_rus_smuta_schedule_unlock = yes
+
+		# 7. Player 5-faction choice event (GBO / GGR / GSP / GSS / Stay as Berlin Garrison GER!)
+		if = {
+			limit = { GER = { is_ai = no } }
+			GER = { country_event = { id = p11g.10 } }
+		}
+	}
+}
+
+p11g_check_victory = {
+	if = {
+		limit = {
+			has_global_flag = p11g_active
+			NOT = { has_global_flag = p11g_reclaiming }
+			NOT = { has_global_flag = p11g_settled }
+		}
+		set_temp_variable = { p11g_alive_cnt = 0 }
+		if = { limit = { GBO = { p11g_contender_alive = yes } } add_to_temp_variable = { p11g_alive_cnt = 1 } }
+		if = { limit = { GGR = { p11g_contender_alive = yes } } add_to_temp_variable = { p11g_alive_cnt = 1 } }
+		if = { limit = { GSP = { p11g_contender_alive = yes } } add_to_temp_variable = { p11g_alive_cnt = 1 } }
+		if = { limit = { GSS = { p11g_contender_alive = yes } } add_to_temp_variable = { p11g_alive_cnt = 1 } }
+
+		if = {
+			limit = { check_variable = { p11g_alive_cnt = 0 } country_exists = GER NOT = { has_global_flag = p15_speidel_reclaimed_once } }
+			# Berlin Garrison / Speidel defeated all contenders (via Walkure-Ordnung or Heydrich Final War!)
+			p15_speidel_victory_transition = yes
+		}
+		else_if = {
+			limit = { check_variable = { p11g_alive_cnt = 1 } }
+			if = {
+				limit = { has_global_flag = p15_speidel_intervened GER = { exists = yes has_capitulated = no has_war = yes } }
+				# Speidel actively fighting last contender: do not surrender Berlin peacefully!
+				log = "P15_SPEIDEL_FIGHTING_FINAL_CONTENDER date=[GetDateText]"
+			}
+			else_if = {
+				limit = { GBO = { p11g_contender_alive = yes } }
+				GBO = { country_event = { id = p11g.20 } }
+			}
+			else_if = {
+				limit = { GGR = { p11g_contender_alive = yes } }
+				GGR = { country_event = { id = p11g.20 } }
+			}
+			else_if = {
+				limit = { GSP = { p11g_contender_alive = yes } }
+				GSP = { country_event = { id = p11g.20 } }
+			}
+			else_if = {
+				limit = { GSS = { p11g_contender_alive = yes } }
+				if = {
+					limit = {
+						country_exists = GER
+						GER = { has_capitulated = no owns_state = 1057 }
+						1057 = { is_controlled_by = GER }
+					}
+					if = {
+						limit = { NOT = { has_global_flag = p11g_germania_final_war } }
+						set_global_flag = p11g_germania_final_war
+						GER = {
+							if = { limit = { has_idea = p11g_germania_neutral } remove_ideas = p11g_germania_neutral }
+							declare_war_on = { target = GSS type = annex_everything }
+							# [P19_RC6_WALKURE_FINAL_WAR_START]
+							if = {
+								limit = { has_start_date > 1949.12.31 NOT = { has_country_flag = p19_speidel_walkure_tree_loaded } }
+								set_country_flag = p19_speidel_walkure_tree_loaded
+								load_focus_tree = { tree = p19_ger_speidel_walkure_tree keep_completed = no }
+								mark_focus_tree_layout_dirty = yes
+								log = "P19_SPEIDEL_WALKURE_TREE_LOADED tag=GER date=[GetDateText]"
+							}
+							# [P19_RC6_WALKURE_FINAL_WAR_END]
+
+
+							country_event = { id = p11g.21 }
+						}
+						GSS = { country_event = { id = p11g.21 } }
+						log = "P11G_GERMANIA_FINAL_WAR date=[GetDateText]"
+					}
+				}
+				else = {
+					GSS = { p11g_reclaim_ger_step1 = yes }
+				}
+			}
+		}
+	}
+}
+
+p11g_reclaim_ger_step1 = {
+	if = {
+		limit = {
+			p11g_contender = yes
+			NOT = { has_global_flag = p11g_reclaiming }
+		}
+		set_global_flag = p11g_reclaiming
+		save_global_event_target_as = p11g_victor
+		if = { limit = { tag = GBO } set_variable = { global.p11g_winner_id = 1 } }
+		else_if = { limit = { tag = GGR } set_variable = { global.p11g_winner_id = 2 } }
+		else_if = { limit = { tag = GSP } set_variable = { global.p11g_winner_id = 3 } }
+		else_if = { limit = { tag = GSS } set_variable = { global.p11g_winner_id = 4 } }
+
+		if = {
+			limit = { is_ai = no }
+			set_variable = { global.p11g_human_flag = 1 }
+		}
+		else = {
+			set_variable = { global.p11g_human_flag = 0 }
+		}
+
+		if = {
+			limit = { has_war_with = GER }
+			GER = { white_peace = PREV }
+		}
+		every_enemy_country = {
+			limit = { p11g_contender = yes }
+			white_peace = PREV
+		}
+
+		every_owned_state = {
+			limit = { is_capital = no }
+			transfer_state_to = GER
+			add_core_of = GER
+		}
+
+		GER = {
+			if = { limit = { has_idea = p11g_germania_neutral } remove_ideas = p11g_germania_neutral }
+			if = { limit = { has_idea = p11g_gcw_combatant } remove_ideas = p11g_gcw_combatant }
+			if = { limit = { has_idea = p15_germania_fortress_morale } remove_ideas = p15_germania_fortress_morale }
+			if = { limit = { has_idea = p15_germania_supply_shortage } remove_ideas = p15_germania_supply_shortage }
+			if = { limit = { has_idea = p15_germania_airlift_lifeline } remove_ideas = p15_germania_airlift_lifeline }
+			if = { limit = { has_idea = p15_speidel_order_crusade } remove_ideas = p15_speidel_order_crusade }
+			# [P19_RC6_CLEAR_WALKURE_STEP1_START]
+			if = { limit = { has_idea = p19_walkure_requisition_strain } remove_ideas = p19_walkure_requisition_strain }
+			if = { limit = { has_idea = p19_walkure_fiscal_overdraft } remove_ideas = p19_walkure_fiscal_overdraft }
+			if = { limit = { has_idea = p19_walkure_rational_logistics } remove_ideas = p19_walkure_rational_logistics }
+			if = { limit = { has_idea = p19_walkure_final_push } remove_ideas = p19_walkure_final_push }
+			if = { limit = { has_idea = p19_collapse_authority_erosion } remove_ideas = p19_collapse_authority_erosion }
+			if = { limit = { has_idea = p19_collapse_buffer_truce } remove_ideas = p19_collapse_buffer_truce }
+			clr_country_flag = p19_speidel_walkure_tree_loaded
+			# [P19_RC6_CLEAR_WALKURE_STEP1_END]
+
+			drop_cosmetic_tag = yes
+			set_cosmetic_tag = DHGE_1950_GGR
+			set_capital = { state = 1057 }
+			if = {
+				limit = { check_variable = { global.p11g_winner_id = 1 } }
+				set_politics = { ruling_party = national_socialism_group elections_allowed = no }
+				if = { limit = { has_character = p11_GER_Bormann_1950 } promote_character = p11_GER_Bormann_1950 }
+				set_global_flag = p8_ger_win_ger
+				load_focus_tree = { tree = p16b_ger_bor_phase1_tree keep_completed = no }
+			}
+			else_if = {
+				limit = { check_variable = { global.p11g_winner_id = 2 } }
+				set_politics = { ruling_party = national_socialism_group elections_allowed = no }
+				if = { limit = { has_character = p11_GER_Goring_1950 } promote_character = p11_GER_Goring_1950 }
+				set_global_flag = p8_ger_win_ggr
+				load_focus_tree = { tree = p15_ger_gor_phase1_rebuild_tree keep_completed = no }
+			}
+			else_if = {
+				limit = { check_variable = { global.p11g_winner_id = 3 } }
+				set_politics = { ruling_party = authoritarian elections_allowed = no }
+				if = { limit = { has_character = p11_GER_Speer_1950 } promote_character = p11_GER_Speer_1950 }
+				set_global_flag = p8_ger_win_gsp
+				load_focus_tree = { tree = p16b_ger_spe_phase1_tree keep_completed = no }
+			}
+			else_if = {
+				limit = { check_variable = { global.p11g_winner_id = 4 } }
+				set_politics = { ruling_party = esoteric_nazism elections_allowed = no }
+				if = { limit = { has_character = p11_GER_Heydrich_1950 } promote_character = p11_GER_Heydrich_1950 }
+				set_global_flag = p8_ger_win_gss
+				load_focus_tree = { tree = p16b_ger_hey_phase1_tree keep_completed = no }
+			}
+			mark_focus_tree_layout_dirty = yes
+			p12_ger_refresh_1950_parties = yes
+			country_event = { id = p11g.30 hours = 1 }
+		}
+
+		if = {
+			limit = { is_ai = no }
+			GER = {
+				change_tag_from = PREV
+			}
+		}
+	}
+}
+
+p11g_reclaim_ger_step2 = {
+	GER = {
+		if = {
+			limit = {
+				has_global_flag = p11g_reclaiming
+				NOT = { has_global_flag = p11g_settled }
+			}
+			event_target:p11g_victor = {
+				if = {
+					limit = { exists = yes }
+					if = { limit = { has_idea = p11g_gcw_combatant } remove_ideas = p11g_gcw_combatant }
+					every_owned_state = { add_core_of = GER }
+					GER = {
+						annex_country = {
+							target = PREV
+							transfer_troops = yes
+						}
+					}
+				}
+			}
+			every_country = {
+				limit = { p11g_contender = yes exists = yes }
+				GER = { annex_country = { target = PREV transfer_troops = no } }
+			}
+			set_capital = { state = 1057 }
+			set_stability = 0.48
+			set_war_support = 0.56
+			clr_global_flag = p11g_active
+			clr_global_flag = p11g_reclaiming
+			clr_global_flag = p8_german_war
+			clr_global_flag = p8_german_crisis
+			clr_global_flag = p8g_resolving
+			set_global_flag = p11g_settled
+			set_global_flag = p8_german_settled
+			p12_ger_apply_victor_cabinet = yes
+			if = {
+				limit = { check_variable = { global.p11g_winner_id = 1 } }
+				add_ideas = p11g_bormann_orthodox_order
+				p16b_bor_init_kartenhaus = yes
+			}
+			else_if = {
+				limit = { check_variable = { global.p11g_winner_id = 2 } }
+				add_ideas = p11g_goring_war_economy
+				p15_gor_econ_init = yes
+			}
+			else_if = {
+				limit = { check_variable = { global.p11g_winner_id = 3 } }
+				add_ideas = p11g_speer_zollverein_reform
+				p16b_spe_init_regime = yes
+			}
+			else_if = {
+				limit = { check_variable = { global.p11g_winner_id = 4 } }
+				add_ideas = p11g_heydrich_black_sun
+				p16b_hey_init_ss_civil_war = yes
+			}
+			if = { limit = { has_idea = p11_ger_twilight_stagnation } remove_ideas = p11_ger_twilight_stagnation }
+			# [P17_RC5_CLEAR_GER_DEBUFFS_START]
+			if = { limit = { has_idea = p17_ger_victors_economic_malaise } remove_ideas = p17_ger_victors_economic_malaise }
+			if = { limit = { has_idea = p17_ger_bloated_wehrmacht_rivalry } remove_ideas = p17_ger_bloated_wehrmacht_rivalry }
+			if = { limit = { has_idea = p17_ger_imperial_overstretch } remove_ideas = p17_ger_imperial_overstretch }
+			# [P17_RC5_CLEAR_GER_DEBUFFS_END]
+			# [P17_RC6_GCW_LOCK_CLEAR_START]
+			if = { limit = { has_idea = p17_gcw_internal_struggle_lock } remove_ideas = p17_gcw_internal_struggle_lock }
+			every_country = {
+				limit = { has_idea = p17_gcw_internal_struggle_lock }
+				remove_ideas = p17_gcw_internal_struggle_lock
+			}
+			# [P17_RC6_GCW_LOCK_CLEAR_END]
+			set_country_flag = p11g_can_rebuild_pakt
+			add_ideas = p14b_ger_trauma_3
+			set_country_flag = p14b_ger_in_recovery
+			set_variable = { p14b_ger_trauma_stage = 3 }
+			log = "P14B_GER_TRAUMA stage=3 winner=[?global.p11g_winner_id] date=[GetDateText]"
+			log = "P11G_RECLAIMED winner=[?global.p11g_winner_id] tag=GER human=[?global.p11g_human_flag] states=[?num_owned_states] divs=[?num_divisions] date=[GetDateText]"
+			country_event = { id = p11g.31 hours = 2 }
+		}
+	}
+}
+
+p12_ger_refresh_1950_parties = {
+	GER = {
+		set_party_name = { ideology = national_socialism_group long_name = p12_GER_ns_long name = p12_GER_ns_short }
+		set_party_name = { ideology = esoteric_nazism long_name = p12_GER_eso_long name = p12_GER_eso_short }
+		set_party_name = { ideology = fascist long_name = p12_GER_fas_long name = p12_GER_fas_short }
+		set_party_name = { ideology = despotism_group long_name = p12_GER_desp_long name = p12_GER_desp_short }
+		set_party_name = { ideology = authoritarian long_name = p12_GER_auth_long name = p12_GER_auth_short }
+		set_party_name = { ideology = conservative long_name = p12_GER_con_long name = p12_GER_con_short }
+		set_party_name = { ideology = democratic long_name = p12_GER_dem_long name = p12_GER_dem_short }
+		set_party_name = { ideology = social_democrat long_name = p12_GER_socdem_long name = p12_GER_socdem_short }
+		set_party_name = { ideology = socialist long_name = p12_GER_soc_long name = p12_GER_soc_short }
+		set_party_name = { ideology = communist long_name = p12_GER_com_long name = p12_GER_com_short }
+	}
+}
+
+p12_ger_apply_victor_cabinet = {
+	GER = {
+		p12_ger_refresh_1950_parties = yes
+		p15_ger_clear_all_deputies = yes
+		if = { limit = { has_idea = GER_Martin_Bormann_Deputy } deactivate_advisor = GER_Martin_Bormann_Deputy remove_ideas = GER_Martin_Bormann_Deputy }
+		if = { limit = { has_character = GER_Martin_Bormann } GER_Martin_Bormann = { clr_character_flag = is_incumbent_deputy } }
+
+		if = {
+			limit = { check_variable = { global.p11g_winner_id = 1 } }
+			set_popularities = {
+				national_socialism_group = 66 fascist = 10 despotism_group = 8 authoritarian = 8 esoteric_nazism = 4
+				conservative = 2 democratic = 2 social_democrat = 0 socialist = 0 communist = 0
+			}
+			set_party_name = { ideology = national_socialism_group long_name = p12_GER_bor_party_long name = p12_GER_bor_party_short }
+			add_ideas = p12_GER_Lammers_Deputy
+			p12_GER_Lammers_1950 = {
+				set_character_flag = is_incumbent_deputy
+				set_variable = { character_token = token:p12_GER_Lammers_1950 }
+			}
+		}
+		else_if = {
+			limit = { check_variable = { global.p11g_winner_id = 2 } }
+			set_popularities = {
+				national_socialism_group = 56 despotism_group = 24 fascist = 10 authoritarian = 6 esoteric_nazism = 2
+				conservative = 2 democratic = 0 social_democrat = 0 socialist = 0 communist = 0
+			}
+			set_party_name = { ideology = national_socialism_group long_name = p12_GER_gor_party_long name = p12_GER_gor_party_short }
+			add_ideas = p12_GER_Schorner_Deputy
+			p12_GER_Schorner_1950 = {
+				set_character_flag = is_incumbent_deputy
+				set_variable = { character_token = token:p12_GER_Schorner_1950 }
+			}
+		}
+		else_if = {
+			limit = { check_variable = { global.p11g_winner_id = 3 } }
+			set_popularities = {
+				authoritarian = 46 fascist = 20 conservative = 14 democratic = 10 social_democrat = 5
+				national_socialism_group = 5 despotism_group = 0 esoteric_nazism = 0 socialist = 0 communist = 0
+			}
+			set_party_name = { ideology = authoritarian long_name = p12_GER_spe_party_long name = p12_GER_spe_party_short }
+			add_ideas = p12_GER_Erhard_Deputy
+			p12_GER_Erhard_1950 = {
+				set_character_flag = is_incumbent_deputy
+				set_variable = { character_token = token:p12_GER_Erhard_1950 }
+			}
+		}
+		else_if = {
+			limit = { check_variable = { global.p11g_winner_id = 4 } }
+			set_popularities = {
+				esoteric_nazism = 72 national_socialism_group = 14 despotism_group = 10 fascist = 4 authoritarian = 0
+				conservative = 0 democratic = 0 social_democrat = 0 socialist = 0 communist = 0
+			}
+			set_party_name = { ideology = esoteric_nazism long_name = p12_GER_hey_party_long name = p12_GER_hey_party_short }
+			add_ideas = p12_GER_Kaltenbrunner_Deputy
+			p12_GER_Kaltenbrunner_1950 = {
+				set_character_flag = is_incumbent_deputy
+				set_variable = { character_token = token:p12_GER_Kaltenbrunner_1950 }
+			}
+		}
+		else_if = {
+			limit = { check_variable = { global.p11g_winner_id = 5 } }
+			set_popularities = {
+				despotism_group = 44 authoritarian = 28 conservative = 14 national_socialism_group = 8 democratic = 4
+				fascist = 2 esoteric_nazism = 0 social_democrat = 0 socialist = 0 communist = 0
+			}
+			set_party_name = { ideology = despotism_group long_name = p15_GER_speidel_party_long name = p15_GER_speidel_party_short }
+			p15_ger_install_deputy_tresckow = yes
+		}
+		log = "P12_GER_CABINET winner=[?global.p11g_winner_id] deputy=[?incumbent_deputy_var.GetName] date=[GetDateText]"
+	}
+}

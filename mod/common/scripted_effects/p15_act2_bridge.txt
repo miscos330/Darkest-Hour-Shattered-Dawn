@@ -1,0 +1,181 @@
+# Phase 15A Lane 2: 1950 Act2 Salvage Bridge & Cold War GUI Initializer (Zero on_daily, Zero generate_character!)
+
+p15_act2_bridge_init = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			NOT = { has_global_flag = p15_act2_bridge_ready }
+		}
+		set_global_flag = p15_act2_bridge_ready
+
+		# 1. Initialize core Cold War & Proxy GUI globals safely for 1950 (without enabling 1933 historical CW loops!)
+		set_variable = { global.DHGE_act2_alert_level = 5 }
+		set_variable = { global.DHGE_defcon_level = 5 }
+		set_variable = { global.DHGE_act2_months = 0 }
+		set_variable = { global.DHGE_act2_active_proxies = 0 }
+		set_variable = { global.DHGE_act2_crisis_heat = 15 }
+		set_variable = { global.DHGE_cw_ger_proxy_pts = 0 }
+		set_variable = { global.DHGE_cw_usa_proxy_pts = 0 }
+		set_variable = { global.DHGE_cw_jap_proxy_pts = 0 }
+		set_variable = { global.DHGE_med_usa_inf = 20 }
+		set_variable = { global.DHGE_med_ger_inf = 20 }
+		set_variable = { global.DHGE_med_jap_inf = 15 }
+
+		DHGE_v290_init_all_engines_effect = yes
+		DHGE_v290_init_flashpoints_effect = yes
+		DHGE_act2_recalc_scoreboard_effect = yes
+		DHGE_v290_recalc_superpowers_effect = yes
+		DHGE_v290_px_recount_summary_effect = yes
+
+		every_country = {
+			limit = { is_ai = no }
+			set_variable = { DHGE_act2_ledger_open = 0 }
+			set_variable = { DHGE_act2_gui_dirty = 1 }
+			set_variable = { DHGE_proxy_open = 0 }
+			set_variable = { DHGE_proxy_dirty = 1 }
+		}
+
+		# 2. Initialize country variables & starting ideas expected by the 9 bridged DHGE_act2_* / DHGE_obg_* trees
+		#    STRICTLY preserves 1950 map ownership, 48 Russian warlords, and 12-tier p14_aut_* autonomies!
+		if = {
+			limit = { country_exists = JAP }
+			JAP = {
+				set_country_flag = DHGE_act2_jap_tree_loaded
+				set_country_flag = DHGE_act2_jap_sphere_loaded
+				set_country_flag = DHGE_act2_jap_bubble_crisis_active
+				if = { limit = { NOT = { has_idea = DHGE_act2_jap_bubble_crisis } } add_ideas = DHGE_act2_jap_bubble_crisis }
+			}
+		}
+		if = {
+			limit = { country_exists = WJW }
+			WJW = {
+				set_country_flag = DHGE_act2_wjw_tree_loaded
+				set_variable = { DHGE_wjw_tokyo_suspicion = 15 }
+				set_variable = { DHGE_wjw_war_readiness = 25 }
+				if = { limit = { NOT = { has_idea = DHGE_act2_wjw_unequal_treaty } } add_ideas = DHGE_act2_wjw_unequal_treaty }
+			}
+		}
+		if = {
+			limit = { country_exists = GND }
+			GND = {
+				set_country_flag = DHGE_act2_gnd_tree_loaded
+				set_variable = { DHGE_gnd_prosperity = 50 }
+				set_variable = { DHGE_gnd_unrest = 20 }
+				set_variable = { DHGE_gnd_quarter_tick = 0 }
+				if = { limit = { NOT = { has_idea = DHGE_act2_gnd_corporate_charter } } add_ideas = DHGE_act2_gnd_corporate_charter }
+				if = { limit = { NOT = { has_idea = DHGE_act2_gnd_prosperity_stable } } add_ideas = DHGE_act2_gnd_prosperity_stable }
+			}
+		}
+		if = {
+			limit = { country_exists = USA }
+			USA = { set_country_flag = DHGE_act2_tofa_tree_loaded }
+		}
+		if = {
+			limit = { country_exists = ITA }
+			ITA = { set_country_flag = DHGE_act2_med_tree_loaded }
+		}
+		if = {
+			limit = { country_exists = SAF }
+			SAF = { set_country_flag = DHGE_act2_saf_tree_loaded }
+		}
+		if = {
+			limit = { country_exists = OBG }
+			OBG = {
+				set_variable = { DHGE_obg_secrecy = 80 }
+				set_variable = { DHGE_obg_destabilize_ops = 15 }
+				set_variable = { DHGE_obg_camp_strain = 30 }
+				if = { limit = { NOT = { has_idea = DHGE_act2_obg_secrecy_veil } } add_ideas = DHGE_act2_obg_secrecy_veil }
+			}
+		}
+		every_country = {
+			limit = { OR = { tag = KAZ tag = KZW tag = UZB tag = TMS tag = KYR tag = TAJ } exists = yes }
+			if = { limit = { NOT = { has_idea = DHGE_act2_ca_steppe_buffer } } add_ideas = DHGE_act2_ca_steppe_buffer }
+		}
+		log = "P15_ACT2_BRIDGE_INIT 9_trees_and_cw_gui_ready date=[GetDateText]"
+	}
+}
+
+p15_act2_bridge_wjw_monthly = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			has_country_flag = DHGE_act2_wjw_tree_loaded
+		}
+		clamp_variable = { var = DHGE_wjw_tokyo_suspicion min = 0 max = 100 }
+		clamp_variable = { var = DHGE_wjw_war_readiness min = 0 max = 100 }
+		if = {
+			limit = { check_variable = { DHGE_wjw_war_readiness > 84 } NOT = { has_idea = DHGE_act2_wjw_readiness_tier3 } }
+			remove_ideas = { DHGE_act2_wjw_readiness_tier1 DHGE_act2_wjw_readiness_tier2 }
+			add_ideas = DHGE_act2_wjw_readiness_tier3
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_wjw_war_readiness > 59 } check_variable = { DHGE_wjw_war_readiness < 85 } NOT = { has_idea = DHGE_act2_wjw_readiness_tier2 } }
+			remove_ideas = { DHGE_act2_wjw_readiness_tier1 DHGE_act2_wjw_readiness_tier3 }
+			add_ideas = DHGE_act2_wjw_readiness_tier2
+		}
+		else_if = {
+			limit = { check_variable = { DHGE_wjw_war_readiness > 34 } check_variable = { DHGE_wjw_war_readiness < 60 } NOT = { has_idea = DHGE_act2_wjw_readiness_tier1 } }
+			remove_ideas = { DHGE_act2_wjw_readiness_tier2 DHGE_act2_wjw_readiness_tier3 }
+			add_ideas = DHGE_act2_wjw_readiness_tier1
+		}
+		if = {
+			limit = {
+				JAP = { has_country_flag = DHGE_act2_jap_hardline_path }
+				NOT = { has_global_flag = DHGE_act2_gaw_active }
+				NOT = { has_global_flag = DHGE_act2_gaw_victory_fired }
+			}
+			add_to_variable = { DHGE_wjw_tokyo_suspicion = 2 }
+			add_to_variable = { DHGE_wjw_war_readiness = 1 }
+			clamp_variable = { var = DHGE_wjw_tokyo_suspicion min = 0 max = 100 }
+			clamp_variable = { var = DHGE_wjw_war_readiness min = 0 max = 100 }
+		}
+		if = {
+			limit = {
+				has_global_flag = DHGE_act2_gaw_active
+				NOT = { has_global_flag = DHGE_act2_gaw_victory_fired }
+				has_war_with = JAP
+				613 = { controller = { OR = { tag = WJW is_in_faction_with = WJW is_subject_of = WJW } } }
+				608 = { controller = { OR = { tag = WJW is_in_faction_with = WJW is_subject_of = WJW } } }
+				1387 = { controller = { OR = { tag = WJW is_in_faction_with = WJW is_subject_of = WJW } } }
+				919 = { controller = { OR = { tag = WJW is_in_faction_with = WJW is_subject_of = WJW } } }
+				525 = { controller = { OR = { tag = WJW is_in_faction_with = WJW is_subject_of = WJW } } }
+			}
+			country_event = { id = DHGE_act2_ea.110 days = 2 }
+		}
+	}
+}
+
+p15_act2_bridge_gnd_monthly = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			has_country_flag = DHGE_act2_gnd_tree_loaded
+		}
+		add_to_variable = { DHGE_gnd_quarter_tick = 1 }
+		if = {
+			limit = { check_variable = { DHGE_gnd_quarter_tick > 2 } }
+			set_variable = { DHGE_gnd_quarter_tick = 0 }
+			clamp_variable = { var = DHGE_gnd_prosperity min = 0 max = 100 }
+			clamp_variable = { var = DHGE_gnd_unrest min = 0 max = 100 }
+			if = {
+				limit = { check_variable = { DHGE_gnd_unrest > 69 } }
+				remove_ideas = { DHGE_act2_gnd_prosperity_boom DHGE_act2_gnd_prosperity_stable }
+				if = { limit = { NOT = { has_idea = DHGE_act2_gnd_unrest_strikes } } add_ideas = DHGE_act2_gnd_unrest_strikes }
+				if = {
+					limit = { NOT = { has_country_flag = p15_gnd_strike_warn_cd } }
+					set_country_flag = { flag = p15_gnd_strike_warn_cd days = 270 value = 1 }
+					country_event = { id = p15_act2_bridge.12 days = 2 }
+				}
+			}
+			else_if = {
+				limit = { check_variable = { DHGE_gnd_prosperity > 69 } }
+				remove_ideas = { DHGE_act2_gnd_prosperity_stable DHGE_act2_gnd_unrest_strikes }
+				if = { limit = { NOT = { has_idea = DHGE_act2_gnd_prosperity_boom } } add_ideas = DHGE_act2_gnd_prosperity_boom }
+			}
+			else = {
+				remove_ideas = { DHGE_act2_gnd_prosperity_boom DHGE_act2_gnd_unrest_strikes }
+				if = { limit = { NOT = { has_idea = DHGE_act2_gnd_prosperity_stable } } add_ideas = DHGE_act2_gnd_prosperity_stable }
+			}
+		}
+	}
+}

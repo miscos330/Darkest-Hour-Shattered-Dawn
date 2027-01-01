@@ -1,0 +1,174 @@
+add_namespace = p8u
+country_event = {
+	id = p8u.11
+	title = p8u.11.t
+	desc = p8u.11.d
+	picture = GFX_report_event_generic_conference
+	is_triggered_only = yes
+	timeout_days = 10
+	trigger = {
+		p8u_active = yes has_country_flag = p8_regional
+	}
+	option = {
+		name = p8u.11.a
+		ai_chance = { factor = 65 }
+		hidden_effect = { set_country_flag = p8u_clerk }
+		add_stability = 0.02
+	}
+	option = {
+		name = p8u.11.b
+		ai_chance = { factor = 35 }
+		hidden_effect = { set_country_flag = p8u_rail }
+		army_experience = 8
+	}
+}
+
+country_event = {
+	id = p8u.12
+	title = p8u.12.t
+	desc = p8u.12.d
+	picture = GFX_report_event_soviet_soldiers
+	is_triggered_only = yes
+	timeout_days = 10
+	trigger = {
+		p8u_active = yes has_country_flag = p8_super
+	}
+	option = {
+		name = p8u.12.a
+		ai_chance = { factor = 60 }
+		hidden_effect = { set_country_flag = p8u_home_units }
+		add_war_support = 0.03
+	}
+	option = {
+		name = p8u.12.b
+		ai_chance = { factor = 40 }
+		hidden_effect = { set_country_flag = p8u_colours }
+		add_stability = 0.03
+	}
+}
+
+country_event = {
+	id = p8u.13
+	title = p8u.13.t
+	desc = p8u.13.d
+	picture = GFX_report_event_generic_parliament
+	is_triggered_only = yes
+	timeout_days = 10
+	trigger = {
+		p8u_active = yes has_country_flag = p8_united
+	}
+	option = {
+		name = p8u.13.a
+		ai_chance = { factor = 60 }
+		hidden_effect = { set_country_flag = p8u_council }
+		add_stability = 0.04
+	}
+	option = {
+		name = p8u.13.b
+		ai_chance = { factor = 40 }
+		hidden_effect = { set_country_flag = p8u_staff }
+		army_experience = 12
+	}
+}
+
+country_event = {
+	id = p8u.14
+	title = p8u.14.t
+	desc = p8u.14.d
+	picture = GFX_report_event_generic_conference
+	is_triggered_only = yes
+	timeout_days = 10
+	trigger = {
+		p8u_active = yes
+	}
+	option = {
+		name = p8u.14.a
+		ai_chance = { factor = 100 }
+		hidden_effect = { subtract_from_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate_sub } }
+		custom_effect_tooltip = p9u_tt_refused_after
+		hidden_effect = { p8eco_clamp = yes }
+	}
+}
+
+country_event = {
+	id = p8u.15
+	title = p8u.15.t
+	desc = p8u.15.d
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+	timeout_days = 10
+	trigger = {
+		p8u_active = yes p8u_independent = yes has_country_flag = p8u_received FROM = { p8u_independent = yes has_country_flag = p8u_sent }
+	}
+	option = {
+		name = p8u.15.a
+		ai_chance = {
+			factor = 40
+			modifier = { factor = 1.6 has_country_flag = p9u_hawk }
+			modifier = { factor = 0.6 FROM = { strength_ratio = { tag = ROOT ratio > 2.5 } } }
+		}
+		custom_effect_tooltip = p9u_tt_holdout
+		add_war_support = 0.02
+		hidden_effect = {
+			set_country_flag = { flag = p8u_holdout value = 1 days = 120 }
+			clr_country_flag = p8u_received
+			log = "P8U_REFUSE [ROOT.GetTag] defies cable of [FROM.GetTag] date=[GetDateText]"
+			FROM = {
+				clr_country_flag = p8u_sent
+				set_country_flag = { flag = p9u_spurned value = 1 days = 150 }
+				if = {
+					limit = { is_ai = no }
+					country_event = { id = p9u.9 }
+				}
+			}
+		}
+	}
+	option = {
+		name = p8u.15.b
+		ai_chance = {
+			factor = 60
+			modifier = { factor = 0.6 check_variable = { p8_mandate > 5 } }
+		}
+		custom_effect_tooltip = p9u_tt_lose_state
+		hidden_effect = { FROM = { country_event = { id = p8u.16 } } }
+	}
+}
+
+country_event = {
+	id = p8u.16
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { p8u_active = yes }
+	immediate = {
+		if = {
+			limit = {
+				p9u_still_open = yes
+				has_country_flag = p8u_sent
+				FROM = { has_country_flag = p8u_received }
+			}
+			FROM = { save_event_target_as = p8u_loser }
+			subtract_from_variable = { p8_reserve = 4 }
+			p8eco_clamp = yes
+			clr_country_flag = p8u_sent
+			set_country_flag = p8u_force_now
+			p8u_settle = yes
+		}
+		else = {
+			clr_country_flag = p8u_sent
+			FROM = {
+				clr_country_flag = p8u_received
+				country_event = { id = p9u.7 }
+			}
+			log = "P8U_VOID cable [ROOT.GetTag] to [FROM.GetTag] date=[GetDateText]"
+			country_event = { id = p9u.7 }
+		}
+	}
+}
+
+country_event = {
+	id = p8u.90
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { p8u_active = yes }
+	immediate = { p8u_advance = yes p9u_count_after = yes }
+}

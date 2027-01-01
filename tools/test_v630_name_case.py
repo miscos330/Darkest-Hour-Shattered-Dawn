@@ -23,6 +23,9 @@ MOD = ROOT / "mod"
 DEF_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_@.]*)\s*=\s*\{", re.M)
 USE_RE = re.compile(r"(?<![A-Za-z0-9_@.:])([A-Za-z_][A-Za-z0-9_]*)\s*=")
 COMMENT_RE = re.compile(r"#[^\n]*")
+# Objects of another kind whose own name differs from a scripted trigger only in case: file -> the line that defines it.
+# The game never looks up an AI strategy by the name of a trigger.
+OTHER_DEFINITIONS = {"common/ai_strategy/p9war.txt": "P9WAR_press = {"}
 
 
 def _read(p: Path) -> str:
@@ -53,6 +56,9 @@ def case_mismatches(root: Path) -> dict[str, set[str]]:
     bad: dict[str, set[str]] = defaultdict(set)
     for fp in root.rglob("*.txt"):
         text = COMMENT_RE.sub("", _read(fp))
+        own = OTHER_DEFINITIONS.get(fp.relative_to(root).as_posix())
+        if own is not None:
+            text = re.sub(rf"(?m)^{re.escape(own)}[ \t]*$", "", text, count=1)
         for name in USE_RE.findall(text):
             if name in defs:
                 continue

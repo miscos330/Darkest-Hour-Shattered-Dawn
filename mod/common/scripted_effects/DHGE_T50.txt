@@ -1,0 +1,265 @@
+DHGE_t50_seed_ai = {
+	if = {
+		limit = { has_country_flag = DHGE_t50_seed_pending DHGE_t50_party = yes p8t_office_ai = yes }
+		clr_country_flag = DHGE_t50_seed_pending
+		log = "T50_AI_SEED will=[?DHGE_s50_will] date=[GetDateText]"
+	}
+}
+DHGE_s50_refresh_day = {
+	set_variable = { global.DHGE_s50_day = global.num_days }
+	subtract_from_variable = { global.DHGE_s50_day = global.DHGE_s50_day0 }
+	GER = { DHGE_t50_seed_ai = yes }
+	JAP = { DHGE_t50_seed_ai = yes }
+	USA = { DHGE_t50_seed_ai = yes }
+	SOV = { DHGE_t50_seed_ai = yes }
+}
+DHGE_s50_change_will = {
+	if = {
+		limit = { DHGE_t50_party = yes }
+		DHGE_t50_seed_ai = yes
+		clamp_temp_variable = { var = DHGE_s50_v min = -10 max = 10 }
+		if = {
+			limit = { date > 1950.11.30 check_variable = { DHGE_s50_v > 0 } }
+			set_temp_variable = { DHGE_t50_cap = 15 }
+			subtract_from_temp_variable = { DHGE_t50_cap = DHGE_s50_will_late }
+			if = {
+				limit = { check_variable = { DHGE_s50_v > DHGE_t50_cap } }
+				set_temp_variable = { DHGE_s50_v = DHGE_t50_cap }
+			}
+		}
+		set_temp_variable = { DHGE_t50_net = DHGE_s50_will_m }
+		add_to_temp_variable = { DHGE_t50_net = DHGE_s50_v }
+		clamp_temp_variable = { var = DHGE_t50_net min = -15 max = 15 }
+		set_temp_variable = { DHGE_t50_add = DHGE_t50_net }
+		subtract_from_temp_variable = { DHGE_t50_add = DHGE_s50_will_m }
+		set_variable = { DHGE_s50_will_m = DHGE_t50_net }
+		add_to_variable = { DHGE_s50_will = DHGE_t50_add }
+		clamp_variable = { var = DHGE_s50_will min = 0 max = 100 }
+		if = {
+			limit = { date > 1950.11.30 check_variable = { DHGE_t50_add > 0 } }
+			add_to_variable = { DHGE_s50_will_late = DHGE_t50_add }
+		}
+	}
+}
+DHGE_t50_pay_USA = {
+	if = {
+		limit = { DHGE_t50_party = yes tag = GER date > 1950.11.30 date < 1951.2.14 USA = {
+				DHGE_t50_party = yes p8t_office_ai = yes check_variable = { DHGE_s50_will_late < 15 } check_variable = { DHGE_s50_will < 60 }
+			}
+			check_variable = { DHGE_s50_paid_USA < 2 } DHGE_m50_can_act = yes NOT = { has_country_flag = DHGE_t50_wait_USA } OR = { AND = { check_variable = { DHGE_s50_paid_USA = 0 } check_variable = { DHGE_s50_stock > 0.99 } } AND = { check_variable = { DHGE_s50_paid_USA = 1 } check_variable = { DHGE_s50_stock > 1.99 } } } }
+		if = {
+			limit = { check_variable = { DHGE_s50_paid_USA = 0 } }
+			subtract_from_variable = { DHGE_s50_stock = 1 }
+			USA = {
+				set_temp_variable = { DHGE_s50_v = 8 }
+				DHGE_s50_change_will = yes
+			}
+		}
+		else = {
+			subtract_from_variable = { DHGE_s50_stock = 2 }
+			USA = {
+				set_temp_variable = { DHGE_s50_v = 4 }
+				DHGE_s50_change_will = yes
+			}
+		}
+		add_to_variable = { DHGE_s50_paid_USA = 1 }
+		set_country_flag = { flag = DHGE_t50_wait_USA value = 1 days = 30 }
+		subtract_from_variable = { DHGE_s50_actions = 1 }
+		DHGE_m50_preview = yes
+		log = "T50_PAY USA date=[GetDateText]"
+	}
+}
+DHGE_t50_pay_SOV = {
+	if = {
+		limit = { DHGE_t50_party = yes tag = GER date > 1950.11.30 date < 1951.2.14 SOV = {
+				DHGE_t50_party = yes p8t_office_ai = yes check_variable = { DHGE_s50_will_late < 15 } check_variable = { DHGE_s50_will < 60 }
+			}
+			check_variable = { DHGE_s50_paid_SOV < 2 } DHGE_m50_can_act = yes NOT = { has_country_flag = DHGE_t50_wait_SOV } OR = { AND = { check_variable = { DHGE_s50_paid_SOV = 0 } check_variable = { DHGE_s50_stock > 0.99 } } AND = { check_variable = { DHGE_s50_paid_SOV = 1 } check_variable = { DHGE_s50_stock > 1.99 } } } }
+		if = {
+			limit = { check_variable = { DHGE_s50_paid_SOV = 0 } }
+			subtract_from_variable = { DHGE_s50_stock = 1 }
+			SOV = {
+				set_temp_variable = { DHGE_s50_v = 8 }
+				DHGE_s50_change_will = yes
+			}
+		}
+		else = {
+			subtract_from_variable = { DHGE_s50_stock = 2 }
+			SOV = {
+				set_temp_variable = { DHGE_s50_v = 4 }
+				DHGE_s50_change_will = yes
+			}
+		}
+		add_to_variable = { DHGE_s50_paid_SOV = 1 }
+		set_country_flag = { flag = DHGE_t50_wait_SOV value = 1 days = 30 }
+		subtract_from_variable = { DHGE_s50_actions = 1 }
+		DHGE_m50_preview = yes
+		log = "T50_PAY SOV date=[GetDateText]"
+	}
+}
+DHGE_t50_pay_JAP = {
+	if = {
+		limit = { DHGE_t50_party = yes tag = GER date > 1950.11.30 date < 1951.2.14 JAP = {
+				DHGE_t50_party = yes p8t_office_ai = yes check_variable = { DHGE_s50_will_late < 15 } check_variable = { DHGE_s50_will < 60 }
+			}
+			check_variable = { DHGE_s50_paid_JAP < 2 } DHGE_m50_can_act = yes NOT = { has_country_flag = DHGE_t50_wait_JAP } OR = { AND = { check_variable = { DHGE_s50_paid_JAP = 0 } check_variable = { DHGE_s50_stock > 0.99 } } AND = { check_variable = { DHGE_s50_paid_JAP = 1 } check_variable = { DHGE_s50_stock > 1.99 } } } }
+		if = {
+			limit = { check_variable = { DHGE_s50_paid_JAP = 0 } }
+			subtract_from_variable = { DHGE_s50_stock = 1 }
+			JAP = {
+				set_temp_variable = { DHGE_s50_v = 8 }
+				DHGE_s50_change_will = yes
+			}
+		}
+		else = {
+			subtract_from_variable = { DHGE_s50_stock = 2 }
+			JAP = {
+				set_temp_variable = { DHGE_s50_v = 4 }
+				DHGE_s50_change_will = yes
+			}
+		}
+		add_to_variable = { DHGE_s50_paid_JAP = 1 }
+		set_country_flag = { flag = DHGE_t50_wait_JAP value = 1 days = 30 }
+		subtract_from_variable = { DHGE_s50_actions = 1 }
+		DHGE_m50_preview = yes
+		log = "T50_PAY JAP date=[GetDateText]"
+	}
+}
+DHGE_t50_file_instrument = {
+	if = {
+		limit = { DHGE_t50_party = yes tag = GER date > 1951.1.20 date < 1951.2.14 check_variable = { DHGE_s50_deputy = 0 } NOT = { has_country_flag = DHGE_t50_on_file } NOT = { has_country_flag = DHGE_s50b_leak } }
+		set_temp_variable = { DHGE_t50_weak = 0 }
+		if = {
+			limit = { check_variable = { DHGE_s50_seat_1 < 20 } }
+			add_to_temp_variable = { DHGE_t50_weak = 1 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_s50_seat_2 < 20 } }
+			add_to_temp_variable = { DHGE_t50_weak = 1 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_s50_seat_3 < 20 } }
+			add_to_temp_variable = { DHGE_t50_weak = 1 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_s50_seat_4 < 20 } }
+			add_to_temp_variable = { DHGE_t50_weak = 1 }
+		}
+		if = {
+			limit = { check_variable = { DHGE_t50_weak < 2 } }
+			DHGE_s50_refresh_day = yes
+			set_variable = { DHGE_s50_deputy = 1 }
+			set_variable = { DHGE_s50_deputy_day = global.DHGE_s50_day }
+			set_country_flag = DHGE_t50_on_file
+			log = "T50_FILED date=[GetDateText]"
+		}
+		else = {
+			log = "T50_RETURNED date=[GetDateText]"
+		}
+	}
+}
+DHGE_t50_quarter_GER = {
+	if = {
+		limit = { check_variable = { global.DHGE_s50_rw_ice = 0 } }
+		set_temp_variable = { DHGE_s50_v = 4 }
+		DHGE_s50_change_will = yes
+	}
+	else = {
+		set_temp_variable = { DHGE_s50_v = -4 }
+		DHGE_s50_change_will = yes
+	}
+	if = {
+		limit = { check_variable = { global.DHGE_s50_rw_svd < 2 } }
+		set_temp_variable = { DHGE_s50_v = 3 }
+		DHGE_s50_change_will = yes
+	}
+	else = {
+		set_temp_variable = { DHGE_s50_v = -3 }
+		DHGE_s50_change_will = yes
+	}
+	if = {
+		limit = { check_variable = { global.DHGE_s50_spot_kama = 0 } }
+		set_temp_variable = { DHGE_s50_v = 3 }
+		DHGE_s50_change_will = yes
+	}
+	else = {
+		set_temp_variable = { DHGE_s50_v = -3 }
+		DHGE_s50_change_will = yes
+	}
+}
+DHGE_t50_quarter_JAP = {
+	if = {
+		limit = { check_variable = { DHGE_s50_jap_ships > 39 } NOT = { has_country_flag = DHGE_t50_rice_break } }
+		set_temp_variable = { DHGE_s50_v = 4 }
+		DHGE_s50_change_will = yes
+	}
+	else = {
+		set_temp_variable = { DHGE_s50_v = -4 }
+		DHGE_s50_change_will = yes
+	}
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_t50_tinian_added } }
+		set_temp_variable = { DHGE_s50_v = 3 }
+		DHGE_s50_change_will = yes
+	}
+	else = {
+		set_temp_variable = { DHGE_s50_v = -3 }
+		DHGE_s50_change_will = yes
+	}
+	if = {
+		limit = { date > 1950.6.29 has_global_flag = DHGE_t50_washington_talks }
+		set_temp_variable = { DHGE_s50_v = 3 }
+		DHGE_s50_change_will = yes
+	}
+}
+DHGE_t50_quarter_USA = {
+	if = {
+		limit = { check_variable = { DHGE_s50_usa_mandate > 39 } }
+		set_temp_variable = { DHGE_s50_v = 4 }
+		DHGE_s50_change_will = yes
+	}
+	else = {
+		set_temp_variable = { DHGE_s50_v = -4 }
+		DHGE_s50_change_will = yes
+	}
+	if = {
+		limit = { GER = { check_variable = { DHGE_s50_breach < 3 } } }
+		set_temp_variable = { DHGE_s50_v = 3 }
+		DHGE_s50_change_will = yes
+	}
+	else = {
+		set_temp_variable = { DHGE_s50_v = -3 }
+		DHGE_s50_change_will = yes
+	}
+	if = {
+		limit = { NOT = { has_country_flag = DHGE_t50_exit_credit } GER = { OR = { has_country_flag = DHGE_s50_d1_left has_country_flag = DHGE_s50_d2_left has_country_flag = DHGE_s50_d3_left has_country_flag = DHGE_s50_d4_left has_country_flag = DHGE_s50_d5_left has_country_flag = DHGE_s50_d6_left has_country_flag = DHGE_s50_d7_left has_country_flag = DHGE_s50_d8_left } } }
+		set_temp_variable = { DHGE_s50_v = 6 }
+		DHGE_s50_change_will = yes
+		set_country_flag = DHGE_t50_exit_credit
+	}
+}
+DHGE_t50_quarter_SOV = {
+	if = {
+		limit = { check_variable = { DHGE_s50_sov_grain > 9 } }
+		set_temp_variable = { DHGE_s50_v = 4 }
+		DHGE_s50_change_will = yes
+	}
+	else = {
+		set_temp_variable = { DHGE_s50_v = -4 }
+		DHGE_s50_change_will = yes
+	}
+	if = {
+		limit = { NOT = { has_global_flag = DHGE_t50_ship_held } }
+		set_temp_variable = { DHGE_s50_v = 3 }
+		DHGE_s50_change_will = yes
+	}
+	else = {
+		set_temp_variable = { DHGE_s50_v = -3 }
+		DHGE_s50_change_will = yes
+	}
+	if = {
+		limit = { GER = { has_country_flag = DHGE_s50_d8_left } has_global_flag = DHGE_t50_volga_open }
+		set_temp_variable = { DHGE_s50_v = 4 }
+		DHGE_s50_change_will = yes
+	}
+}

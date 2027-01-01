@@ -1,0 +1,252 @@
+# Phase 16B-1 Lane 3: OBG Conquest of France Dynamic Expansion, Resistance Engine & 3 Endings
+# Cross-lane contract with Lane 2 (common/scripted_effects/p15_scripted_peace.txt):
+#   - OBG = { p16_obg_france_victory_trigger = yes }
+#   - FROM = { p16_obg_defeated_settlement = yes }
+# Tightened G3 gate: requires FRA eliminated, FRA capitulated, OR simultaneous control of all 5 hubs (16+20+26+19+21).
+# Strictly zero >= / <= operators, zero on_daily, zero bare multi-role promote_character.
+
+p16_obg_france_refresh_resistance = {
+	OBG = {
+		clamp_variable = { var = obg_france_resistance min = 0 max = 100 }
+		clamp_variable = { var = obg_west_pressure min = 0 max = 100 }
+		clamp_variable = { var = obg_france_extraction min = 0 max = 100 }
+		if = {
+			limit = { has_global_flag = p16_obg_france_occupied }
+			if = {
+				limit = { check_variable = { obg_france_resistance > 74 } }
+				if = { limit = { has_idea = p16_obg_res_tier_1 } remove_ideas = p16_obg_res_tier_1 }
+				if = { limit = { has_idea = p16_obg_res_tier_2 } remove_ideas = p16_obg_res_tier_2 }
+				if = { limit = { NOT = { has_idea = p16_obg_res_tier_3 } } add_ideas = p16_obg_res_tier_3 }
+			}
+			else_if = {
+				limit = { check_variable = { obg_france_resistance > 44 } }
+				if = { limit = { has_idea = p16_obg_res_tier_1 } remove_ideas = p16_obg_res_tier_1 }
+				if = { limit = { has_idea = p16_obg_res_tier_3 } remove_ideas = p16_obg_res_tier_3 }
+				if = { limit = { NOT = { has_idea = p16_obg_res_tier_2 } } add_ideas = p16_obg_res_tier_2 }
+			}
+			else = {
+				if = { limit = { has_idea = p16_obg_res_tier_2 } remove_ideas = p16_obg_res_tier_2 }
+				if = { limit = { has_idea = p16_obg_res_tier_3 } remove_ideas = p16_obg_res_tier_3 }
+				if = { limit = { NOT = { has_idea = p16_obg_res_tier_1 } } add_ideas = p16_obg_res_tier_1 }
+			}
+		}
+	}
+}
+
+# Entry hook 1: Called by Lane 2 p15_scripted_peace when OBG defeats FRA (and backed by monthly O(1) check)
+p16_obg_france_victory_trigger = {
+	OBG = {
+		if = {
+			limit = {
+				exists = yes
+				NOT = { has_global_flag = p16_obg_france_occupied }
+				OR = {
+					NOT = { country_exists = FRA }
+					FRA = { has_capitulated = yes }
+					AND = {
+						controls_state = 16
+						controls_state = 20
+						controls_state = 26
+						controls_state = 19
+						controls_state = 21
+					}
+				}
+			}
+			set_global_flag = p16_obg_france_occupied
+			set_variable = { obg_france_resistance = 34 }
+			set_variable = { obg_west_pressure = 30 }
+			set_variable = { obg_france_extraction = 25 }
+			add_ideas = p16_obg_france_occupation_burden
+			p16_obg_france_refresh_resistance = yes
+			load_focus_tree = { tree = p16_obg_france_occupied_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			country_event = { id = p16_obg_fra.1 days = 1 }
+			log = "P16_OBG_FRANCE_OCCUPIED states=[?num_owned_states] resistance=[?obg_france_resistance] pressure=[?obg_west_pressure] date=[GetDateText]"
+		}
+	}
+}
+
+# Monthly O(1) engine called from common/on_actions/p16_obg_france.txt
+p16_obg_france_monthly_tick = {
+	OBG = {
+		if = {
+			limit = {
+				exists = yes
+				has_start_date > 1949.12.31
+			}
+			# Backup trigger strictly gated on FRA elimination, FRA capitulation, or 5-hub conquest (16+20+26+19+21)
+			if = {
+				limit = {
+					NOT = { has_global_flag = p16_obg_france_occupied }
+					OR = {
+						NOT = { country_exists = FRA }
+						FRA = { has_capitulated = yes }
+						AND = {
+							controls_state = 16
+							controls_state = 20
+							controls_state = 26
+							controls_state = 19
+							controls_state = 21
+						}
+					}
+				}
+				p16_obg_france_victory_trigger = yes
+			}
+			# Active occupation tick
+			if = {
+				limit = {
+					has_global_flag = p16_obg_france_occupied
+					NOT = { has_global_flag = p16_obg_ending_reached }
+				}
+				if = {
+					limit = { check_variable = { obg_france_extraction > 49 } }
+					add_to_variable = { obg_france_resistance = 3 }
+					add_to_variable = { obg_west_pressure = 2 }
+				}
+				else = {
+					add_to_variable = { obg_france_resistance = 1 }
+				}
+				if = {
+					limit = { has_idea = p16_obg_seine_security_grid }
+					add_to_variable = { obg_france_resistance = -1 }
+				}
+				p16_obg_france_refresh_resistance = yes
+
+				# Threshold alert 1: Resistance >= 80 -> Maquis uprising eruption
+				if = {
+					limit = {
+						check_variable = { obg_france_resistance > 79 }
+						NOT = { has_global_flag = p16_obg_maquis_eruption }
+					}
+					set_global_flag = p16_obg_maquis_eruption
+					country_event = { id = p16_obg_fra.14 days = 2 }
+					log = "P16_OBG_MAQUIS_ERUPTION resistance=[?obg_france_resistance] date=[GetDateText]"
+				}
+
+				# Threshold alert 2: Western/Berlin pressure >= 80 -> Premature Berlin reckoning
+				if = {
+					limit = {
+						check_variable = { obg_west_pressure > 79 }
+						NOT = { has_global_flag = p16_obg_berlin_reckoning }
+					}
+					set_global_flag = p16_obg_berlin_reckoning
+					country_event = { id = p16_obg_fra.15 days = 2 }
+					log = "P16_OBG_BERLIN_RECKONING pressure=[?obg_west_pressure] date=[GetDateText]"
+				}
+			}
+		}
+	}
+}
+
+# Ending 2 executor: French Maquis Uprising shatters Burgundian control across southern/central France
+p16_obg_trigger_french_uprising = {
+	OBG = {
+		if = {
+			limit = { NOT = { has_global_flag = p16_obg_ending_reached } }
+			set_global_flag = p16_obg_ending_reached
+			set_global_flag = p16_obg_ending_uprising
+			add_ideas = p16_obg_ending_uprising_shock
+			add_stability = -0.15
+			every_owned_state = {
+				limit = {
+					OR = {
+						state = 20 state = 21 state = 22 state = 25 state = 26
+						state = 31 state = 33 state = 941 state = 1021 state = 1025
+						state = 1029 state = 1030 state = 19 state = 23 state = 824
+					}
+				}
+				transfer_state_to = FRA
+				add_core_of = FRA
+			}
+			if = {
+				limit = { country_exists = FRA }
+				FRA = {
+					set_capital = { state = 1029 }
+					add_ideas = p16_fra_maquis_liberation_fervor
+					add_manpower = 220000
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 14000 producer = FRA }
+					add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 450 producer = FRA }
+					division_template = {
+						name = "Forces Francaises de l'Interieur"
+						regiments = {
+							infantry = { x = 0 y = 0 }
+							infantry = { x = 0 y = 1 }
+							infantry = { x = 0 y = 2 }
+							infantry = { x = 1 y = 0 }
+							infantry = { x = 1 y = 1 }
+							artillery_battalion = { x = 2 y = 0 }
+						}
+						support = {
+							recon = { x = 0 y = 0 }
+							engineer = { x = 0 y = 1 }
+						}
+					}
+					if = {
+						limit = { owns_state = 1029 }
+						1029 = {
+							create_unit = {
+								division = "name = \"Division Maquis du Rhone\" division_template = \"Forces Francaises de l'Interieur\" start_experience_factor = 0.40 start_equipment_factor = 0.90"
+								owner = FRA
+								count = 6
+							}
+						}
+					}
+					if = {
+						limit = { owns_state = 1030 }
+						1030 = {
+							create_unit = {
+								division = "name = \"Division Liberation Provence\" division_template = \"Forces Francaises de l'Interieur\" start_experience_factor = 0.35 start_equipment_factor = 0.90"
+								owner = FRA
+								count = 4
+							}
+						}
+					}
+					if = {
+						limit = { NOT = { has_war_with = OBG } }
+						declare_war_on = { target = OBG type = annex_everything }
+					}
+				}
+			}
+			log = "P16_OBG_ENDING path=french_uprising resistance=[?obg_france_resistance] date=[GetDateText]"
+		}
+	}
+}
+
+# Ending 3 executor: Premature Berlin-Burgundy Reckoning
+p16_obg_trigger_berlin_reckoning = {
+	OBG = {
+		if = {
+			limit = { NOT = { has_global_flag = p16_obg_ending_reached } }
+			set_global_flag = p16_obg_ending_reached
+			set_global_flag = p16_obg_ending_berlin_clash
+			add_ideas = p16_obg_ending_berlin_showdown
+			if = {
+				limit = { country_exists = GER }
+				if = { limit = { is_subject_of = GER } GER = { end_puppet = OBG } }
+				if = { limit = { is_in_faction_with = GER } leave_faction = yes }
+				GER = {
+					add_opinion_modifier = { target = OBG modifier = large_decrease }
+					create_wargoal = { target = OBG type = annex_everything }
+				}
+			}
+			if = { limit = { country_exists = ITA } ITA = { add_opinion_modifier = { target = OBG modifier = large_decrease } } }
+			if = { limit = { country_exists = USA } USA = { add_opinion_modifier = { target = OBG modifier = large_decrease } } }
+			log = "P16_OBG_ENDING path=berlin_reckoning pressure=[?obg_west_pressure] winner=[?global.p11g_winner_id] date=[GetDateText]"
+		}
+	}
+}
+
+# Entry hook 2: Called by Lane 2 p15_scripted_peace on FROM (victor) when OBG capitulates
+p16_obg_defeated_settlement = {
+	if = {
+		limit = { NOT = { has_global_flag = p16_obg_settled_defeat } }
+		set_global_flag = p16_obg_settled_defeat
+		set_global_flag = p16_obg_ending_reached
+		if = { limit = { has_idea = p16_obg_france_occupation_burden } remove_ideas = p16_obg_france_occupation_burden }
+		if = { limit = { has_idea = p16_obg_res_tier_1 } remove_ideas = p16_obg_res_tier_1 }
+		if = { limit = { has_idea = p16_obg_res_tier_2 } remove_ideas = p16_obg_res_tier_2 }
+		if = { limit = { has_idea = p16_obg_res_tier_3 } remove_ideas = p16_obg_res_tier_3 }
+		country_event = { id = p16_obg_fra.20 days = 1 }
+		log = "P16_OBG_DEFEATED winner=[THIS.GetTag] date=[GetDateText]"
+	}
+}

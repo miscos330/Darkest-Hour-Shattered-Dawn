@@ -1,0 +1,121 @@
+# Phase 15A: Full 16-Role Hard AI Division Limiter & 1950 Russian Warlord AI
+# Enforces p11_army_budget_cap across all 1950 AI tags with zero lag:
+#   - <85% cap: mild recruitment boost when equipped
+#   - >=85% cap (tight): approach damping (-600 force_build_armies, -500 basic roles)
+#   - >=100% cap (hard freeze): -10000 force_build_armies + -2500 across ALL 16 verified roles
+#     (relaxes only to 1.15x cap when at war AND surrender_progress > 0.25)
+
+p11_econ_ai_recruit_boost = {
+	enable = {
+		is_ai = yes
+		has_start_date > 1949.12.31
+		has_country_flag = p11_econ_can_expand
+		check_variable = { p11_army_budget_cap > 0 }
+		check_variable = {
+			var = num_divisions
+			value = p11_cap_mild
+			compare = less_than
+		}
+		has_manpower > 10000
+		has_equipment = { infantry_equipment > 500 }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_build_armies value = 160 }
+	ai_strategy = { type = build_army id = infantry value = 100 }
+}
+
+
+p15_econ_ai_low_div_rebuild = {
+	enable = {
+		is_ai = yes
+		has_start_date > 1949.12.31
+		check_variable = { p11_army_budget_cap > 5 }
+		num_divisions < 4
+		has_manpower > 5000
+		has_equipment = { infantry_equipment > 300 }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_build_armies value = 280 }
+	ai_strategy = { type = build_army id = infantry value = 220 }
+}
+
+p11_econ_ai_tight_damp = {
+	enable = {
+		is_ai = yes
+		has_start_date > 1949.12.31
+		check_variable = { p11_army_budget_cap > 0 }
+		check_variable = {
+			var = num_divisions
+			value = p11_cap_mild
+			compare = greater_than_or_equals
+		}
+		check_variable = {
+			var = num_divisions
+			value = p11_army_budget_cap
+			compare = less_than
+		}
+		NOT = { surrender_progress > 0.25 }
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_build_armies value = -600 }
+	ai_strategy = { type = build_army id = infantry value = -500 }
+	ai_strategy = { type = build_army id = garrison value = -500 }
+	ai_strategy = { type = build_army id = suppression value = -500 }
+	ai_strategy = { type = build_army id = militias value = -500 }
+	ai_strategy = { type = build_army id = cavalry value = -500 }
+}
+
+p11_econ_ai_hard_freeze = {
+	enable = {
+		is_ai = yes
+		has_start_date > 1949.12.31
+		check_variable = { p11_army_budget_cap > 0 }
+		OR = {
+			AND = {
+				check_variable = {
+					var = num_divisions
+					value = p11_army_budget_cap
+					compare = greater_than_or_equals
+				}
+				OR = {
+					has_war = no
+					NOT = { surrender_progress > 0.25 }
+				}
+			}
+			check_variable = {
+				var = num_divisions
+				value = p11_cap_emergency
+				compare = greater_than_or_equals
+			}
+		}
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = force_build_armies value = -10000 }
+	ai_strategy = { type = build_army id = infantry value = -2500 }
+	ai_strategy = { type = build_army id = armor value = -2500 }
+	ai_strategy = { type = build_army id = motorized value = -2500 }
+	ai_strategy = { type = build_army id = mobile value = -2500 }
+	ai_strategy = { type = build_army id = cavalry value = -2500 }
+	ai_strategy = { type = build_army id = garrison value = -2500 }
+	ai_strategy = { type = build_army id = suppression value = -2500 }
+	ai_strategy = { type = build_army id = militias value = -2500 }
+	ai_strategy = { type = build_army id = mountaineers value = -2500 }
+	ai_strategy = { type = build_army id = marines value = -2500 }
+	ai_strategy = { type = build_army id = paratroopers value = -2500 }
+	ai_strategy = { type = build_army id = rangers_role value = -2500 }
+	ai_strategy = { type = build_army id = super_heavy_breakthrough_role value = -2500 }
+	ai_strategy = { type = build_army id = mega_heavy_breakthrough_role value = -2500 }
+	ai_strategy = { type = build_army id = hq_role value = -2500 }
+	ai_strategy = { type = build_army id = colonial_infantry value = -2500 }
+}
+
+p11_rus_warlord_aggression = {
+	allowed = { OR = { original_tag = SOV original_tag = KOM original_tag = VYK original_tag = VGC original_tag = URM original_tag = WCH original_tag = WVO original_tag = WGK original_tag = TAT original_tag = BSH original_tag = WOR original_tag = WVK original_tag = WVG original_tag = OMK original_tag = TYU original_tag = SVD original_tag = SYL original_tag = SKG original_tag = NVS original_tag = TMK original_tag = KRS original_tag = CSB original_tag = TAN original_tag = CNR original_tag = IRK original_tag = BRY original_tag = ECH original_tag = AMR original_tag = MGD original_tag = FES original_tag = YAK original_tag = EKM original_tag = RHR original_tag = RMG original_tag = RDR original_tag = RTB original_tag = ROR original_tag = RKM original_tag = RUG original_tag = RTM original_tag = RKH original_tag = RNV original_tag = RPF original_tag = RYD original_tag = RVC original_tag = RYN original_tag = RCS original_tag = RMW } }
+	enable = {
+		is_ai = yes
+		has_start_date > 1949.12.31
+		has_war = yes
+	}
+	abort_when_not_enabled = yes
+	ai_strategy = { type = front_control state_trigger = { always = yes } priority = 3300 ratio = 0.78 ordertype = front execution_type = rush execute_order = yes }
+}

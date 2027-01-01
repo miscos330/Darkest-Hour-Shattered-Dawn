@@ -1,0 +1,624 @@
+# Phase 16B/16C Lane 2: Bormann / Speer / Heydrich Post-GCW Engines & 5-Way Warlord Anarchy Collapse
+# Strictly zero >= / <= operators, zero bare multi-role promote_character, zero new TAG bloat.
+
+p16b_ger_trauma_step_down = {
+	if = {
+		limit = { has_idea = p14b_ger_trauma_3 }
+		swap_ideas = { remove_idea = p14b_ger_trauma_3 add_idea = p14b_ger_trauma_2 }
+		set_variable = { p14b_ger_trauma_stage = 2 }
+		log = "P14B_GER_TRAUMA stage=2 winner=[?global.p11g_winner_id] date=[GetDateText]"
+	}
+	else_if = {
+		limit = { has_idea = p14b_ger_trauma_2 }
+		swap_ideas = { remove_idea = p14b_ger_trauma_2 add_idea = p14b_ger_trauma_1 }
+		set_variable = { p14b_ger_trauma_stage = 1 }
+		log = "P14B_GER_TRAUMA stage=1 winner=[?global.p11g_winner_id] date=[GetDateText]"
+	}
+	else_if = {
+		limit = { has_idea = p14b_ger_trauma_1 }
+		remove_ideas = p14b_ger_trauma_1
+		clr_country_flag = p14b_ger_in_recovery
+		set_country_flag = p14b_ger_recovered
+		set_variable = { p14b_ger_trauma_stage = 0 }
+		log = "P14B_GER_TRAUMA stage=0 winner=[?global.p11g_winner_id] date=[GetDateText]"
+	}
+}
+
+# --- BORMANN KARTENHAUS ENGINE (Idempotent Day-1 Init on Reclaim + Non-Resetting Focus Boost) ---
+p16b_bor_init_kartenhaus = {
+	GER = {
+		if = {
+			limit = { NOT = { has_country_flag = p16b_bor_kartenhaus_active } }
+			set_country_flag = p16b_bor_kartenhaus_active
+			set_variable = { bor_ortho_pwr = 48 }
+			set_variable = { bor_ref_pwr = 26 }
+			set_variable = { bor_mil_pwr = 26 }
+			add_ideas = p16b_bor_kartenhaus_equilibrium
+			log = "P16B_BOR_KARTENHAUS_INIT ortho=48 ref=26 mil=26 date=[GetDateText]"
+		}
+		else = {
+			add_to_variable = { bor_ortho_pwr = 4 }
+			p16b_bor_clamp_cliques = yes
+		}
+	}
+}
+
+p16b_bor_clamp_cliques = {
+	clamp_variable = { var = bor_ortho_pwr min = 0 max = 100 }
+	clamp_variable = { var = bor_ref_pwr min = 0 max = 100 }
+	clamp_variable = { var = bor_mil_pwr min = 0 max = 100 }
+}
+
+p16b_bor_trigger_collapse = {
+	GER = {
+		if = {
+			limit = { NOT = { has_country_flag = p16b_bor_collapsed } }
+			set_country_flag = p16b_bor_collapsed
+			set_variable = { global.p15_ger_subpath = 19 }
+			if = { limit = { has_idea = p16b_bor_kartenhaus_equilibrium } remove_ideas = p16b_bor_kartenhaus_equilibrium }
+			if = { limit = { has_character = p11_GER_Bormann_1950 } retire_character = p11_GER_Bormann_1950 }
+			set_politics = { ruling_party = national_socialism_group elections_allowed = no }
+			if = {
+				limit = { has_character = p15_GER_Klopfer_1950 }
+				add_country_leader_role = {
+					character = p15_GER_Klopfer_1950
+					promote_leader = yes
+					country_leader = { ideology = p11_orthodox_nazism expire = "1975.1.1.1" }
+				}
+			}
+			p15_ger_install_deputy_gehlen = yes
+			add_ideas = p16b_bor_caretaker_directorate
+			add_stability = -0.14
+			load_focus_tree = { tree = p16b_ger_bor_collapse_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			log = "P16B_BOR_JUMP path=kartenhaus_collapse ortho=[?bor_ortho_pwr] date=[GetDateText]"
+		}
+	}
+}
+
+# --- SPEER ZOLLVEREIN & GO4 ENGINE (Idempotent Day-1 Init on Reclaim + Non-Resetting Focus Boost) ---
+p16b_spe_init_regime = {
+	GER = {
+		if = {
+			limit = { NOT = { has_country_flag = p16b_spe_regime_active } }
+			set_country_flag = p16b_spe_regime_active
+			set_variable = { spe_regime_lean = 10 }
+			set_variable = { spe_g4_influence = 45 }
+			log = "P16B_SPE_INIT lean=10 g4=45 date=[GetDateText]"
+		}
+		else = {
+			add_to_variable = { spe_g4_influence = 3 }
+			p16b_spe_clamp_vars = yes
+		}
+	}
+}
+
+p16b_spe_clamp_vars = {
+	clamp_variable = { var = spe_regime_lean min = -100 max = 100 }
+	clamp_variable = { var = spe_g4_influence min = 0 max = 100 }
+}
+
+p16b_spe_trigger_oberlander_coup = {
+	GER = {
+		if = {
+			limit = { NOT = { has_country_flag = p16b_spe_oberlander_coup } }
+			set_country_flag = p16b_spe_oberlander_coup
+			set_variable = { global.p15_ger_subpath = 33 }
+			if = { limit = { has_idea = p16b_spe_erhard_social_market } remove_ideas = p16b_spe_erhard_social_market }
+			if = { limit = { has_idea = p16b_spe_slave_revolt_crisis } remove_ideas = p16b_spe_slave_revolt_crisis }
+			if = { limit = { has_character = p11_GER_Speer_1950 } retire_character = p11_GER_Speer_1950 }
+			set_politics = { ruling_party = national_socialism_group elections_allowed = no }
+			add_popularity = { ideology = national_socialism_group popularity = 0.35 }
+			if = {
+				limit = { has_character = p16b_GER_Oberlander_1950 }
+				promote_character = { character = p16b_GER_Oberlander_1950 ideology = p11_orthodox_nazism }
+			}
+			p15_ger_install_deputy_klopfer = yes
+			add_ideas = p16b_spe_oberlander_reaction
+			add_stability = -0.12
+			every_subject_country = {
+				limit = {
+					OR = { tag = PBM tag = RND tag = RBF tag = RNR tag = RBR tag = GGP tag = ROS tag = RUK tag = RMO tag = RKA tag = RGO }
+				}
+				GER = { set_autonomy = { target = PREV autonomy_state = p14_aut_ger_rk end_wars = no } }
+			}
+			load_focus_tree = { tree = p16b_ger_spe_oberlander_coup_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			log = "P16B_SPE_JUMP path=oberlander_coup lean=[?spe_regime_lean] date=[GetDateText]"
+		}
+	}
+}
+
+# --- HEYDRICH SS CIVIL WAR & 5-WAY WARLORD ANARCHY COLLAPSE ---
+# Stage 1 (called Day 1 on GER reclaim): unlocks p16b_hey_coalition_cat & initializes 6-faction/nuclear vars while keeping Phase 1 tree!
+# Stage 2 (called by focus p16b_hey1_f18 with p16b_hey_ss_cw_launched): breaks openly with OBG & swaps to p16b_ger_hey_ss_civil_war_tree!
+p16b_hey_init_ss_civil_war = {
+	GER = {
+		if = {
+			limit = { NOT = { has_country_flag = p16b_hey_ss_cw_active } }
+			set_country_flag = p16b_hey_ss_cw_active
+			set_variable = { hey_fac_sponeck = 25 }
+			set_variable = { hey_fac_gehlen = 30 }
+			set_variable = { hey_fac_dietrich = 35 }
+			set_variable = { hey_fac_schorner = 20 }
+			set_variable = { hey_fac_donitz = 30 }
+			set_variable = { hey_fac_peiper = 40 }
+			set_variable = { hey_nuke_control = 35 }
+			set_variable = { obg_nuke_control = 35 }
+			log = "P16B_HEY_COALITION_INIT hey_nukes=35 obg_nukes=35 date=[GetDateText]"
+		}
+		if = {
+			limit = {
+				has_country_flag = p16b_hey_ss_cw_launched
+				NOT = { has_country_flag = p16b_hey_ss_cw_tree_loaded }
+			}
+			set_country_flag = p16b_hey_ss_cw_tree_loaded
+			add_ideas = p16b_hey_ss_civil_war_crusade
+			if = {
+				limit = { country_exists = OBG }
+				if = { limit = { OBG = { is_subject_of = GER } } end_puppet = OBG }
+				if = { limit = { OBG = { is_in_faction_with = GER } } OBG = { leave_faction = yes } }
+				OBG = { add_opinion_modifier = { target = GER modifier = large_decrease } }
+			}
+			load_focus_tree = { tree = p16b_ger_hey_ss_civil_war_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			log = "P16B_HEY_SS_CW_START hey_nukes=[?hey_nuke_control] obg_nukes=[?obg_nuke_control] date=[GetDateText]"
+		}
+	}
+}
+
+p16b_hey_clamp_coalition = {
+	clamp_variable = { var = hey_fac_sponeck min = 0 max = 100 }
+	clamp_variable = { var = hey_fac_gehlen min = 0 max = 100 }
+	clamp_variable = { var = hey_fac_dietrich min = 0 max = 100 }
+	clamp_variable = { var = hey_fac_schorner min = 0 max = 100 }
+	clamp_variable = { var = hey_fac_donitz min = 0 max = 100 }
+	clamp_variable = { var = hey_fac_peiper min = 0 max = 100 }
+	clamp_variable = { var = hey_nuke_control min = 0 max = 100 }
+	clamp_variable = { var = obg_nuke_control min = 0 max = 100 }
+	if = {
+		limit = {
+			has_country_flag = p16b_hey_ss_cw_launched
+			check_variable = { obg_nuke_control > 84 }
+			NOT = { has_global_flag = p16b_ger_anarchy_collapsed }
+		}
+		country_event = { id = p16b_hey.15 days = 1 }
+	}
+}
+
+# Phase 17 RC1 Lane 2: 79-State Exhaustive Zero-Enclave 8-Warlord German Anarchy Collapse
+# Strictly partitions ALL 79 1950 German states across 8 100%-contiguous warlords (GER/GGR/GSP/BAD/GBO/AUS/GSS/SIL) + Crimea -> RUK/UKR!
+p16b_ger_warlord_anarchy_collapse = {
+	GER = {
+		if = {
+			limit = { NOT = { has_global_flag = p16b_ger_anarchy_collapsed } }
+			set_global_flag = p16b_ger_anarchy_collapsed
+			set_variable = { global.p15_ger_subpath = 49 }
+			if = {
+				limit = { has_start_date > 1949.12.31 }
+				set_global_flag = p17_se_trigger_ger_anarchy
+				if = {
+					limit = { NOT = { has_global_flag = p17_se_ger_anarchy_fired } }
+					p17_fire_p17_se_ger_anarchy = yes
+				}
+				if = {
+					limit = { NOT = { has_global_flag = p17_news_9_fired } }
+					set_global_flag = p17_news_9_fired
+					news_event = { id = p17_news.9 days = 1 }
+				}
+			}
+
+			# Clean diplomatic teardown BEFORE splintering so GER's diplomacy bar never fills with compressed stripes
+			drop_cosmetic_tag = yes
+			if = { limit = { is_in_faction = yes } dismantle_faction = yes }
+			every_other_country = {
+				if = { limit = { is_subject_of = GER } GER = { end_puppet = PREV } }
+				if = { limit = { is_in_faction_with = GER } leave_faction = yes }
+				if = { limit = { GER = { has_guaranteed = PREV } } GER = { diplomatic_relation = { country = PREV relation = guarantee active = no } } }
+				if = { limit = { has_guaranteed = GER } diplomatic_relation = { country = GER relation = guarantee active = no } }
+				if = { limit = { GER = { has_military_access_to = PREV } } GER = { diplomatic_relation = { country = PREV relation = military_access active = no } } }
+				if = { limit = { has_military_access_to = GER } diplomatic_relation = { country = GER relation = military_access active = no } }
+				if = { limit = { GER = { has_non_aggression_pact_with = PREV } } GER = { diplomatic_relation = { country = PREV relation = non_aggression_pact active = no } } }
+				if = { limit = { GER = { has_truce_with = PREV } } GER = { set_truce = { target = PREV days = 0 } } }
+			}
+
+			if = { limit = { has_idea = p16b_hey_ss_civil_war_crusade } remove_ideas = p16b_hey_ss_civil_war_crusade }
+			if = { limit = { has_idea = p16b_hey_ss_terror_rule } remove_ideas = p16b_hey_ss_terror_rule }
+			add_ideas = p16b_hey_warlord_anarchy_scar
+			add_stability = -0.25
+
+			# Warlord 1 (Human-controlled GER): Germania Emergency Garrison — STRICTLY 5-state core (1057, 64, 68, 1385, 812)
+			set_cosmetic_tag = p16c_GER_ANARCHY_BERLIN
+			set_country_flag = p16c_anarchy_warlord
+			set_capital = { state = 1057 }
+			set_politics = { ruling_party = esoteric_nazism elections_allowed = no }
+			set_popularities = { esoteric_nazism = 64 despotism_group = 18 national_socialism_group = 12 authoritarian = 6 }
+			set_party_name = { ideology = esoteric_nazism long_name = p16c_GER_anarchy_party_long name = p16c_GER_anarchy_party_short }
+			if = {
+				limit = { has_character = p11_GER_Heydrich_1950 }
+				promote_character = { character = p11_GER_Heydrich_1950 ideology = p11_ss_order_state }
+			}
+			p15_ger_clear_all_deputies = yes
+			if = {
+				limit = { has_character = p12_GER_Kaltenbrunner_1950 }
+				add_ideas = p12_GER_Kaltenbrunner_Deputy
+				p12_GER_Kaltenbrunner_1950 = {
+					set_character_flag = is_incumbent_deputy
+					set_variable = { character_token = token:p12_GER_Kaltenbrunner_1950 }
+				}
+				set_variable = { incumbent_deputy_var = p12_GER_Kaltenbrunner_1950 }
+			}
+
+			# Step A: Return Black Sea Crimea exclaves (137, 196) cleanly to RUK (fallback UKR)
+			every_owned_state = {
+				limit = { OR = { state = 137 state = 196 } }
+				if = {
+					limit = { country_exists = RUK }
+					transfer_state_to = RUK
+					add_core_of = RUK
+				}
+				else_if = {
+					limit = { country_exists = UKR }
+					transfer_state_to = UKR
+					add_core_of = UKR
+				}
+			}
+
+			# Step B: Exhaustively transfer all 72 non-Germania German states across the 7 rival contiguous warlords!
+			# Warlord 2: GGR North Sea Naval Directorate (13 contiguous coastal states)
+			every_owned_state = {
+				limit = { OR = { state = 58 state = 59 state = 61 state = 62 state = 63 state = 56 state = 1182 state = 1183 state = 1505 state = 1523 state = 1579 state = 804 state = 1044 } }
+				transfer_state_to = GGR
+				add_core_of = GGR
+			}
+			# Warlord 3: GSP Rhine-Ruhr Free League (11 contiguous western industrial states)
+			every_owned_state = {
+				limit = { OR = { state = 51 state = 57 state = 809 state = 42 state = 55 state = 808 state = 1160 state = 8 state = 802 state = 806 state = 1498 } }
+				transfer_state_to = GSP
+				add_core_of = GSP
+			}
+			# Warlord 4: BAD Southwest Rhine Defense Junta (7 contiguous Alsace-Baden-Wurttemberg states)
+			every_owned_state = {
+				limit = { OR = { state = 28 state = 1169 state = 807 state = 961 state = 50 state = 962 state = 1586 } }
+				transfer_state_to = BAD
+				add_core_of = BAD
+			}
+			# Warlord 5: GBO Bavaria-Saxony Southern Wehrkreis (9 contiguous Bavaria-Saxony-West Sudeten states)
+			every_owned_state = {
+				limit = { OR = { state = 52 state = 53 state = 54 state = 60 state = 65 state = 69 state = 1225 state = 1406 state = 1471 } }
+				transfer_state_to = GBO
+				add_core_of = GBO
+			}
+			# Warlord 6: AUS Alpine Fortress Republic (14 contiguous Austria-Tyrol-Styria-Carinthia states)
+			every_owned_state = {
+				limit = { OR = { state = 4 state = 152 state = 153 state = 774 state = 973 state = 974 state = 977 state = 1197 state = 1201 state = 1416 state = 1651 state = 1732 state = 102 state = 765 } }
+				transfer_state_to = AUS
+				add_core_of = AUS
+			}
+			# Warlord 7: GSS Silesian SS Garrison (10 contiguous Silesia-East Sudeten-Poznan-Lodz states)
+			every_owned_state = {
+				limit = { OR = { state = 66 state = 67 state = 72 state = 74 state = 1120 state = 1175 state = 766 state = 86 state = 87 state = 1436 } }
+				transfer_state_to = GSS
+				add_core_of = GSS
+			}
+			# Warlord 8: SIL East Prussia Wehrmacht Corps (8 contiguous East Prussia-Danzig-Masuria states)
+			every_owned_state = {
+				limit = { OR = { state = 5 state = 85 state = 798 state = 768 state = 188 state = 97 state = 98 state = 810 } }
+				transfer_state_to = SIL
+				add_core_of = SIL
+			}
+
+			# Step C: Zero-enclave fallback sweep — any extra state GER acquired before collapse transfers to its neighbor!
+			every_owned_state = {
+				limit = {
+					NOT = { OR = { state = 1057 state = 64 state = 68 state = 1385 state = 812 } }
+				}
+				if = {
+					limit = { any_neighbor_state = { NOT = { is_owned_by = GER } } }
+					random_neighbor_state = {
+						limit = { NOT = { is_owned_by = GER } }
+						owner = { save_event_target_as = p17_anarchy_nbr }
+					}
+					transfer_state_to = event_target:p17_anarchy_nbr
+				}
+			}
+
+			# Configure Warlord 2 (GGR): North Sea Naval Directorate — Karl Donitz + Erich Raeder
+			if = {
+				limit = { country_exists = GGR }
+				GGR = {
+					drop_cosmetic_tag = yes
+					set_cosmetic_tag = p16c_GGR_NORTH_NAVY
+					set_country_flag = p16c_anarchy_warlord
+					set_capital = { state = 1183 }
+					if = { limit = { has_character = p11_GGR_Goring_1950 } retire_character = p11_GGR_Goring_1950 }
+					if = { limit = { has_character = DHGE_act2_GGR_Hermann_Goring } retire_character = DHGE_act2_GGR_Hermann_Goring }
+					set_politics = { ruling_party = despotism_group elections_allowed = no }
+					set_popularities = { despotism_group = 66 authoritarian = 20 national_socialism_group = 14 }
+					set_party_name = { ideology = despotism_group long_name = p16c_GGR_anarchy_party_long name = p16c_GGR_anarchy_party_short }
+					if = {
+						limit = { has_character = p16c_GGR_Donitz_1950 }
+						promote_character = { character = p16c_GGR_Donitz_1950 ideology = p11_military_despotism }
+					}
+					every_character = { limit = { has_character_flag = is_incumbent_deputy } clr_character_flag = is_incumbent_deputy }
+					clear_variable = incumbent_deputy_var
+					if = {
+						limit = { has_character = p16c_GGR_Raeder_1950 }
+						add_ideas = p16c_GGR_Raeder_Deputy
+						p16c_GGR_Raeder_1950 = {
+							set_character_flag = is_incumbent_deputy
+							set_variable = { character_token = token:p16c_GGR_Raeder_1950 }
+						}
+						set_variable = { incumbent_deputy_var = p16c_GGR_Raeder_1950 }
+					}
+					add_ideas = p16b_hey_warlord_anarchy_scar
+					add_manpower = 150000
+					p11g_spawn_faction_corps = yes
+					1183 = {
+						create_unit = {
+							division = "name = \"Nordsee-Kriegsmarine Division\" division_template = \"Reichs-Infanteriedivision\" start_experience_factor = 0.32 start_equipment_factor = 0.85"
+							owner = GGR
+							count = 5
+						}
+					}
+				}
+			}
+
+			# Configure Warlord 3 (GSP): Rhine-Ruhr Free League — Reinhard Gehlen + Kurt Georg Kiesinger
+			if = {
+				limit = { country_exists = GSP }
+				GSP = {
+					drop_cosmetic_tag = yes
+					set_cosmetic_tag = p16c_GSP_RHINE_RUHR
+					set_country_flag = p16c_anarchy_warlord
+					set_capital = { state = 51 }
+					if = { limit = { has_character = DHGE_act2_GSP_Albert_Speer } retire_character = DHGE_act2_GSP_Albert_Speer }
+					set_politics = { ruling_party = authoritarian elections_allowed = no }
+					set_popularities = { authoritarian = 54 conservative = 26 democratic = 20 }
+					set_party_name = { ideology = authoritarian long_name = p16c_GSP_anarchy_party_long name = p16c_GSP_anarchy_party_short }
+					if = {
+						limit = { has_character = p16c_GSP_Gehlen_1950 }
+						promote_character = { character = p16c_GSP_Gehlen_1950 ideology = authoritarian_conservatism }
+					}
+					every_character = { limit = { has_character_flag = is_incumbent_deputy } clr_character_flag = is_incumbent_deputy }
+					clear_variable = incumbent_deputy_var
+					if = {
+						limit = { has_character = p16c_GSP_Kiesinger_1950 }
+						add_ideas = p16c_GSP_Kiesinger_Deputy
+						p16c_GSP_Kiesinger_1950 = {
+							set_character_flag = is_incumbent_deputy
+							set_variable = { character_token = token:p16c_GSP_Kiesinger_1950 }
+						}
+						set_variable = { incumbent_deputy_var = p16c_GSP_Kiesinger_1950 }
+					}
+					add_ideas = p16b_hey_warlord_anarchy_scar
+					add_manpower = 150000
+					p11g_spawn_faction_corps = yes
+					51 = {
+						create_unit = {
+							division = "name = \"Rheinland-Selbstschutz Division\" division_template = \"Reichs-Infanteriedivision\" start_experience_factor = 0.32 start_equipment_factor = 0.85"
+							owner = GSP
+							count = 5
+						}
+					}
+				}
+			}
+
+			# Configure Warlord 4 (BAD): Southwest Rhine Defense Junta — Erich von Manstein + Heinz Guderian
+			if = {
+				limit = { country_exists = BAD }
+				BAD = {
+					drop_cosmetic_tag = yes
+					set_cosmetic_tag = p17_BAD_SOUTHWEST_ARMY
+					set_country_flag = p16c_anarchy_warlord
+					set_capital = { state = 50 }
+					set_politics = { ruling_party = despotism_group elections_allowed = no }
+					set_popularities = { despotism_group = 62 authoritarian = 24 conservative = 14 }
+					set_party_name = { ideology = despotism_group long_name = p17_BAD_anarchy_party_long name = p17_BAD_anarchy_party_short }
+					if = {
+						limit = { has_character = p17_BAD_Manstein_1950 }
+						promote_character = { character = p17_BAD_Manstein_1950 ideology = p11_military_despotism }
+					}
+					every_character = { limit = { has_character_flag = is_incumbent_deputy } clr_character_flag = is_incumbent_deputy }
+					clear_variable = incumbent_deputy_var
+					if = {
+						limit = { has_character = p17_BAD_Guderian_1950 }
+						add_ideas = p17_BAD_Guderian_Deputy
+						p17_BAD_Guderian_1950 = {
+							set_character_flag = is_incumbent_deputy
+							set_variable = { character_token = token:p17_BAD_Guderian_1950 }
+						}
+						set_variable = { incumbent_deputy_var = p17_BAD_Guderian_1950 }
+					}
+					add_ideas = p16b_hey_warlord_anarchy_scar
+					add_ideas = p17_bad_rhine_defense_junta
+					add_manpower = 140000
+					p11g_spawn_faction_corps = yes
+					50 = {
+						create_unit = {
+							division = "name = \"Suedwest-Heeresgruppe Division\" division_template = \"Reichs-Infanteriedivision\" start_experience_factor = 0.42 start_equipment_factor = 0.90"
+							owner = BAD
+							count = 4
+						}
+						create_unit = {
+							division = "name = \"Panzerkorps Guderian\" division_template = \"Reichs-Panzerdivision\" start_experience_factor = 0.48 start_equipment_factor = 0.90"
+							owner = BAD
+							count = 1
+						}
+					}
+				}
+			}
+
+			# Configure Warlord 5 (GBO): Bavaria-Saxony Southern Wehrkreis — Ferdinand Schorner + Alfred Jodl
+			if = {
+				limit = { country_exists = GBO }
+				GBO = {
+					drop_cosmetic_tag = yes
+					set_cosmetic_tag = p16c_GBO_ALPINE_WEHRKREIS
+					set_country_flag = p16c_anarchy_warlord
+					set_capital = { state = 52 }
+					if = { limit = { has_character = p11_GBO_Bormann_1950 } retire_character = p11_GBO_Bormann_1950 }
+					if = { limit = { has_character = p11_GBO_Martin_Bormann } retire_character = p11_GBO_Martin_Bormann }
+					set_politics = { ruling_party = despotism_group elections_allowed = no }
+					set_popularities = { despotism_group = 68 national_socialism_group = 18 authoritarian = 14 }
+					set_party_name = { ideology = despotism_group long_name = p16c_GBO_anarchy_party_long name = p16c_GBO_anarchy_party_short }
+					if = {
+						limit = { has_character = p16c_GBO_Schorner_1950 }
+						promote_character = { character = p16c_GBO_Schorner_1950 ideology = p11_military_despotism }
+					}
+					every_character = { limit = { has_character_flag = is_incumbent_deputy } clr_character_flag = is_incumbent_deputy }
+					clear_variable = incumbent_deputy_var
+					if = {
+						limit = { has_character = p16c_GBO_Jodl_1950 }
+						add_ideas = p16c_GBO_Jodl_Deputy
+						p16c_GBO_Jodl_1950 = {
+							set_character_flag = is_incumbent_deputy
+							set_variable = { character_token = token:p16c_GBO_Jodl_1950 }
+						}
+						set_variable = { incumbent_deputy_var = p16c_GBO_Jodl_1950 }
+					}
+					add_ideas = p16b_hey_warlord_anarchy_scar
+					add_manpower = 150000
+					p11g_spawn_faction_corps = yes
+					52 = {
+						create_unit = {
+							division = "name = \"Sued-Wehrkreis Warlord Division\" division_template = \"Reichs-Infanteriedivision\" start_experience_factor = 0.34 start_equipment_factor = 0.85"
+							owner = GBO
+							count = 5
+						}
+					}
+				}
+			}
+
+			# Configure Warlord 6 (AUS): Alpine Fortress Republic — Lothar Rendulic + Leopold Figl
+			if = {
+				limit = { country_exists = AUS }
+				AUS = {
+					drop_cosmetic_tag = yes
+					set_cosmetic_tag = p17_AUS_ALPINE_REPUBLIC
+					set_country_flag = p16c_anarchy_warlord
+					set_capital = { state = 1651 }
+					if = { limit = { has_idea = AUS_Wilhelm_Miklas_Deputy } deactivate_advisor = AUS_Wilhelm_Miklas_Deputy remove_ideas = AUS_Wilhelm_Miklas_Deputy }
+					if = { limit = { has_idea = AUS_Karl_Renner_Deputy } deactivate_advisor = AUS_Karl_Renner_Deputy remove_ideas = AUS_Karl_Renner_Deputy }
+					if = { limit = { has_idea = DHGE_v300_aus_four_power_occupation } remove_ideas = DHGE_v300_aus_four_power_occupation }
+					set_politics = { ruling_party = despotism_group elections_allowed = no }
+					set_popularities = { despotism_group = 48 authoritarian = 28 conservative = 16 democratic = 8 }
+					set_party_name = { ideology = despotism_group long_name = p17_AUS_anarchy_party_long name = p17_AUS_anarchy_party_short }
+					if = {
+						limit = { has_character = p17_AUS_Rendulic_1950 }
+						promote_character = { character = p17_AUS_Rendulic_1950 ideology = p11_military_despotism }
+					}
+					every_character = { limit = { has_character_flag = is_incumbent_deputy } clr_character_flag = is_incumbent_deputy }
+					clear_variable = incumbent_deputy_var
+					if = {
+						limit = { has_character = p17_AUS_Figl_1950 }
+						add_ideas = p17_AUS_Figl_Deputy
+						p17_AUS_Figl_1950 = {
+							set_character_flag = is_incumbent_deputy
+							set_variable = { character_token = token:p17_AUS_Figl_1950 }
+						}
+						set_variable = { incumbent_deputy_var = p17_AUS_Figl_1950 }
+					}
+					add_ideas = p16b_hey_warlord_anarchy_scar
+					add_ideas = p17_aus_alpine_fortress_spirit
+					add_manpower = 140000
+					p11g_spawn_faction_corps = yes
+					1651 = {
+						create_unit = {
+							division = "name = \"Alpenfestung Gebirgsdivision\" division_template = \"Reichs-Infanteriedivision\" start_experience_factor = 0.40 start_equipment_factor = 0.88"
+							owner = AUS
+							count = 5
+						}
+					}
+				}
+			}
+
+			# Configure Warlord 7 (GSS): Silesian SS Garrison — Sepp Dietrich + Paul Hausser (Heydrich REMOVED!)
+			if = {
+				limit = { country_exists = GSS }
+				GSS = {
+					drop_cosmetic_tag = yes
+					set_cosmetic_tag = p16c_GSS_SILESIA_SS
+					set_country_flag = p16c_anarchy_warlord
+					set_capital = { state = 66 }
+					if = { limit = { has_character = p11_GSS_Heydrich_1950 } retire_character = p11_GSS_Heydrich_1950 }
+					if = { limit = { has_character = DHGE_act2_GSS_Reinhard_Heydrich } retire_character = DHGE_act2_GSS_Reinhard_Heydrich }
+					set_politics = { ruling_party = esoteric_nazism elections_allowed = no }
+					set_popularities = { esoteric_nazism = 70 despotism_group = 18 national_socialism_group = 12 }
+					set_party_name = { ideology = esoteric_nazism long_name = p16c_GSS_anarchy_party_long name = p16c_GSS_anarchy_party_short }
+					if = {
+						limit = { has_character = p16c_GSS_Dietrich_1950 }
+						promote_character = { character = p16c_GSS_Dietrich_1950 ideology = p11_ss_order_state }
+					}
+					every_character = { limit = { has_character_flag = is_incumbent_deputy } clr_character_flag = is_incumbent_deputy }
+					clear_variable = incumbent_deputy_var
+					if = {
+						limit = { has_character = p16c_GSS_Hausser_1950 }
+						add_ideas = p16c_GSS_Hausser_Deputy
+						p16c_GSS_Hausser_1950 = {
+							set_character_flag = is_incumbent_deputy
+							set_variable = { character_token = token:p16c_GSS_Hausser_1950 }
+						}
+						set_variable = { incumbent_deputy_var = p16c_GSS_Hausser_1950 }
+					}
+					add_ideas = p16b_hey_warlord_anarchy_scar
+					add_manpower = 150000
+					p11g_spawn_faction_corps = yes
+					66 = {
+						create_unit = {
+							division = "name = \"Schlesien-SS-Restverband\" division_template = \"Reichs-Infanteriedivision\" start_experience_factor = 0.36 start_equipment_factor = 0.85"
+							owner = GSS
+							count = 5
+						}
+					}
+				}
+			}
+
+			# Configure Warlord 8 (SIL): East Prussia Wehrmacht Corps — Walther Wenck + Kurt von Tippelskirch
+			if = {
+				limit = { country_exists = SIL }
+				SIL = {
+					drop_cosmetic_tag = yes
+					set_cosmetic_tag = p17_SIL_EAST_PRUSSIA
+					set_country_flag = p16c_anarchy_warlord
+					set_capital = { state = 5 }
+					set_politics = { ruling_party = despotism_group elections_allowed = no }
+					set_popularities = { despotism_group = 68 authoritarian = 20 national_socialism_group = 12 }
+					set_party_name = { ideology = despotism_group long_name = p17_SIL_anarchy_party_long name = p17_SIL_anarchy_party_short }
+					if = {
+						limit = { has_character = p17_SIL_Wenck_1950 }
+						promote_character = { character = p17_SIL_Wenck_1950 ideology = p11_military_despotism }
+					}
+					every_character = { limit = { has_character_flag = is_incumbent_deputy } clr_character_flag = is_incumbent_deputy }
+					clear_variable = incumbent_deputy_var
+					if = {
+						limit = { has_character = p17_SIL_Tippelskirch_1950 }
+						add_ideas = p17_SIL_Tippelskirch_Deputy
+						p17_SIL_Tippelskirch_1950 = {
+							set_character_flag = is_incumbent_deputy
+							set_variable = { character_token = token:p17_SIL_Tippelskirch_1950 }
+						}
+						set_variable = { incumbent_deputy_var = p17_SIL_Tippelskirch_1950 }
+					}
+					add_ideas = p16b_hey_warlord_anarchy_scar
+					add_ideas = p17_sil_east_prussia_corps_spirit
+					add_manpower = 140000
+					p11g_spawn_faction_corps = yes
+					5 = {
+						create_unit = {
+							division = "name = \"Ostpreussen-Korps Wenck\" division_template = \"Reichs-Infanteriedivision\" start_experience_factor = 0.42 start_equipment_factor = 0.88"
+							owner = SIL
+							count = 5
+						}
+					}
+				}
+			}
+
+			country_event = { id = p17_anarchy.1 days = 3 }
+			country_event = { id = p17_anarchy.2 days = 12 }
+			country_event = { id = p17_anarchy.3 days = 21 }
+
+			log = "P16B_GER_WARLORD_ANARCHY_COLLAPSE splinters=8 tags=GER,GGR,GSP,BAD,GBO,AUS,GSS,SIL ger_states=[?num_owned_states] date=[GetDateText]"
+		}
+	}
+}

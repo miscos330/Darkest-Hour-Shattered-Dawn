@@ -1,0 +1,311 @@
+focus_tree = {
+	id = p9f_usa_mandate_tree
+	country = { factor = 0 }
+	default = no
+	reset_on_civilwar = no
+	continuous_focus_position = { x = 50 y = 1150 }
+
+	focus = {
+		id = p9f_usa_mandate_unvoted_paper
+		available_if_capitulated = yes
+		icon = GFX_USA_1948_Harry_Truman
+		x = 6
+		y = 0
+		cost = 14
+		ai_will_do = { factor = 100 }
+		completion_reward = {
+			add_political_power = 50
+		}
+	}
+
+	focus = {
+		id = p9f_usa_mandate_files_to_hill
+		available_if_capitulated = yes
+		icon = GFX_DHGE_WT_P_USA_USA_Packing_the_Court
+		x = 3
+		y = 1
+		cost = 35
+		prerequisite = { focus = p9f_usa_mandate_unvoted_paper }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_to_variable = { var = DHGE_s50_usa_mandate value = 6 tooltip = p9f_tt_usa_mandate }
+			hidden_effect = { clamp_variable = { var = DHGE_s50_usa_mandate min = 0 max = 100 } }
+			add_stability = 0.02
+			if = { limit = { country_exists = ENG } ENG = { add_opinion_modifier = { target = ROOT modifier = small_decrease } } }
+		}
+	}
+
+	focus = {
+		id = p9f_usa_mandate_eighteen_months
+		available_if_capitulated = yes
+		icon = GFX_DHGE_WT_A_USA_USA_Prepare_to_Federalize_the_National_Guard
+		x = 1
+		y = 2
+		cost = 35
+		prerequisite = { focus = p9f_usa_mandate_files_to_hill }
+		mutually_exclusive = { focus = p9f_usa_mandate_volunteer_pay }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_to_variable = { var = DHGE_s50_usa_mandate value = -4 tooltip = p9f_tt_usa_mandate }
+			hidden_effect = { clamp_variable = { var = DHGE_s50_usa_mandate min = 0 max = 100 } }
+			add_manpower = 80000
+			add_timed_idea = { idea = p9f_usa_draft days = 365 }
+		}
+	}
+
+	focus = {
+		id = p9f_usa_mandate_volunteer_pay
+		available_if_capitulated = yes
+		icon = GFX_USA_US_Army
+		x = 5
+		y = 2
+		cost = 35
+		prerequisite = { focus = p9f_usa_mandate_files_to_hill }
+		mutually_exclusive = { focus = p9f_usa_mandate_eighteen_months }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_to_variable = { var = DHGE_s50_usa_mandate value = 3 tooltip = p9f_tt_usa_mandate }
+			hidden_effect = { clamp_variable = { var = DHGE_s50_usa_mandate min = 0 max = 100 } }
+			add_political_power = -40
+			army_experience = 15
+			add_timed_idea = { idea = p9f_usa_volunteers days = 365 }
+		}
+	}
+
+	focus = {
+		id = p9f_usa_mandate_names_office
+		available_if_capitulated = yes
+		icon = GFX_USA_Prevent_Another_Bonus_Army
+		x = 3
+		y = 3
+		cost = 28
+		prerequisite = { focus = p9f_usa_mandate_eighteen_months focus = p9f_usa_mandate_volunteer_pay }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_to_variable = { var = DHGE_s50_usa_mandate value = 3 tooltip = p9f_tt_usa_mandate }
+			hidden_effect = { clamp_variable = { var = DHGE_s50_usa_mandate min = 0 max = 100 } }
+			add_stability = 0.02
+			custom_effect_tooltip = p9f_tt_will_GER_up1
+			hidden_effect = { if = { limit = { country_exists = GER } GER = { set_temp_variable = { DHGE_s50_v = 1 } DHGE_s50_change_will = yes } } }
+		}
+	}
+
+	focus = {
+		id = p9f_usa_mandate_grain_ships
+		available_if_capitulated = yes
+		icon = GFX_DHGE_WT_E_USA_USA_Food_Stamp_Plan
+		x = 9
+		y = 1
+		cost = 28
+		prerequisite = { focus = p9f_usa_mandate_unvoted_paper }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			custom_effect_tooltip = p9f_tt_will_SOV_up2
+			hidden_effect = { if = { limit = { country_exists = SOV } SOV = { set_temp_variable = { DHGE_s50_v = 2 } DHGE_s50_change_will = yes } } }
+			if = { limit = { country_exists = SOV } SOV = { add_opinion_modifier = { target = ROOT modifier = medium_increase } } }
+			add_equipment_to_stockpile = { type = convoy_1 amount = 20 producer = USA }
+			add_timed_idea = { idea = p9f_usa_grain days = 365 }
+		}
+	}
+
+	focus = {
+		id = p9f_usa_mandate_second_line
+		available_if_capitulated = yes
+		icon = GFX_DHGE_WT_E_ENG_ENG_Assist_the_Manhattan_Project
+		x = 8
+		y = 2
+		cost = 35
+		prerequisite = { focus = p9f_usa_mandate_grain_ships }
+		mutually_exclusive = { focus = p9f_usa_mandate_new_keel }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_tech_bonus = { name = p9f_usa_second_line bonus = 0.75 uses = 1 category = nuclear }
+			custom_effect_tooltip = p9f_tt_will_GER_down1
+			hidden_effect = { if = { limit = { country_exists = GER } GER = { set_temp_variable = { DHGE_s50_v = -1 } DHGE_s50_change_will = yes } } }
+			custom_effect_tooltip = p9f_tt_will_JAP_down1
+			hidden_effect = { if = { limit = { country_exists = JAP } JAP = { set_temp_variable = { DHGE_s50_v = -1 } DHGE_s50_change_will = yes } } }
+			air_experience = 15
+			add_timed_idea = { idea = p9f_usa_line days = 365 }
+		}
+	}
+
+	focus = {
+		id = p9f_usa_mandate_new_keel
+		available_if_capitulated = yes
+		icon = GFX_USA_US_Navy
+		x = 12
+		y = 2
+		cost = 35
+		prerequisite = { focus = p9f_usa_mandate_grain_ships }
+		mutually_exclusive = { focus = p9f_usa_mandate_second_line }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			random_owned_controlled_state = { limit = { is_coastal = yes free_building_slots = { building = dockyard size > 1 include_locked = yes } } add_extra_state_shared_building_slots = 2 add_building_construction = { type = dockyard level = 2 instant_build = yes } }
+			add_tech_bonus = { name = p9f_usa_new_keel bonus = 0.5 uses = 1 category = cv_tech }
+			navy_experience = 20
+			custom_effect_tooltip = p9f_tt_will_JAP_down1
+			hidden_effect = { if = { limit = { country_exists = JAP } JAP = { set_temp_variable = { DHGE_s50_v = -1 } DHGE_s50_change_will = yes } } }
+			add_timed_idea = { idea = p9f_usa_yard days = 365 }
+		}
+	}
+
+	focus = {
+		id = p9f_usa_mandate_civil_lease
+		available_if_capitulated = yes
+		icon = GFX_DHGE_WT_D_USA_USA_The_Good_Neighbor
+		x = 8
+		y = 3
+		cost = 28
+		prerequisite = { focus = p9f_usa_mandate_second_line focus = p9f_usa_mandate_new_keel }
+		mutually_exclusive = { focus = p9f_usa_mandate_longer_runway }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			custom_effect_tooltip = p9f_tt_will_GER_up2
+			hidden_effect = { if = { limit = { country_exists = GER } GER = { set_temp_variable = { DHGE_s50_v = 2 } DHGE_s50_change_will = yes } } }
+			custom_effect_tooltip = p9f_tt_will_SOV_up1
+			hidden_effect = { if = { limit = { country_exists = SOV } SOV = { set_temp_variable = { DHGE_s50_v = 1 } DHGE_s50_change_will = yes } } }
+			if = { limit = { country_exists = ICE } ICE = { add_opinion_modifier = { target = ROOT modifier = medium_increase } } }
+			add_to_variable = { var = DHGE_s50_usa_mandate value = 2 tooltip = p9f_tt_usa_mandate }
+			hidden_effect = { clamp_variable = { var = DHGE_s50_usa_mandate min = 0 max = 100 } }
+			air_experience = 5
+		}
+	}
+
+	focus = {
+		id = p9f_usa_mandate_longer_runway
+		available_if_capitulated = yes
+		icon = GFX_USA_USAF
+		x = 12
+		y = 3
+		cost = 28
+		prerequisite = { focus = p9f_usa_mandate_second_line focus = p9f_usa_mandate_new_keel }
+		mutually_exclusive = { focus = p9f_usa_mandate_civil_lease }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			custom_effect_tooltip = p9f_tt_will_GER_down2
+			hidden_effect = { if = { limit = { country_exists = GER } GER = { set_temp_variable = { DHGE_s50_v = -2 } DHGE_s50_change_will = yes } } }
+			if = { limit = { country_exists = ICE } ICE = { add_opinion_modifier = { target = ROOT modifier = small_decrease } } }
+			add_to_variable = { var = DHGE_s50_usa_mandate value = -2 tooltip = p9f_tt_usa_mandate }
+			hidden_effect = { clamp_variable = { var = DHGE_s50_usa_mandate min = 0 max = 100 } }
+			add_tech_bonus = { name = p9f_usa_longer_runway bonus = 0.5 uses = 1 category = cat_strategic_bomber }
+			air_experience = 20
+		}
+	}
+
+	focus = {
+		id = p9f_usa_mandate_price_list
+		available_if_capitulated = yes
+		icon = GFX_USA_The_War_Plans_Division
+		x = 6
+		y = 4
+		cost = 28
+		prerequisite = { focus = p9f_usa_mandate_names_office }
+		prerequisite = { focus = p9f_usa_mandate_civil_lease focus = p9f_usa_mandate_longer_runway }
+		available = { date > 1950.6.29 }
+		ai_will_do = { factor = 60 }
+		completion_reward = {
+			add_political_power = 75
+		}
+	}
+
+	focus = {
+		id = p9f_usa_mandate_to_the_senate
+		available_if_capitulated = yes
+		icon = GFX_USA_Return_To_Democratic_Establishment
+		x = 2
+		y = 5
+		cost = 35
+		prerequisite = { focus = p9f_usa_mandate_price_list }
+		mutually_exclusive = { focus = p9f_usa_mandate_old_ambassador focus = p9f_usa_mandate_seventy_groups }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			custom_effect_tooltip = p9f_tt_will_USA_up2
+			hidden_effect = { if = { limit = { country_exists = USA } USA = { set_temp_variable = { DHGE_s50_v = 2 } DHGE_s50_change_will = yes } } }
+			custom_effect_tooltip = p9f_tt_will_GER_up1
+			hidden_effect = { if = { limit = { country_exists = GER } GER = { set_temp_variable = { DHGE_s50_v = 1 } DHGE_s50_change_will = yes } } }
+			custom_effect_tooltip = p9f_tt_will_SOV_up1
+			hidden_effect = { if = { limit = { country_exists = SOV } SOV = { set_temp_variable = { DHGE_s50_v = 1 } DHGE_s50_change_will = yes } } }
+			add_to_variable = { var = DHGE_s50_usa_mandate value = -4 tooltip = p9f_tt_usa_mandate }
+			hidden_effect = { clamp_variable = { var = DHGE_s50_usa_mandate min = 0 max = 100 } }
+			add_stability = 0.03
+		}
+	}
+
+	focus = {
+		id = p9f_usa_mandate_seventy_groups
+		available_if_capitulated = yes
+		icon = GFX_USA_Harold_Georges_Bomber_Mafia
+		x = 6
+		y = 5
+		cost = 35
+		prerequisite = { focus = p9f_usa_mandate_price_list }
+		mutually_exclusive = { focus = p9f_usa_mandate_old_ambassador focus = p9f_usa_mandate_to_the_senate }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			custom_effect_tooltip = p9f_tt_will_USA_down2
+			hidden_effect = { if = { limit = { country_exists = USA } USA = { set_temp_variable = { DHGE_s50_v = -2 } DHGE_s50_change_will = yes } } }
+			custom_effect_tooltip = p9f_tt_will_GER_down1
+			hidden_effect = { if = { limit = { country_exists = GER } GER = { set_temp_variable = { DHGE_s50_v = -1 } DHGE_s50_change_will = yes } } }
+			air_experience = 35
+			random_owned_controlled_state = { limit = { free_building_slots = { building = arms_factory size > 1 include_locked = yes } } add_extra_state_shared_building_slots = 2 add_building_construction = { type = arms_factory level = 2 instant_build = yes } }
+			add_war_support = 0.05
+			add_timed_idea = { idea = p9f_usa_groups days = 365 }
+		}
+	}
+
+	focus = {
+		id = p9f_usa_mandate_old_ambassador
+		available_if_capitulated = yes
+		icon = GFX_USA_Peacemaker
+		x = 10
+		y = 5
+		cost = 35
+		prerequisite = { focus = p9f_usa_mandate_price_list }
+		mutually_exclusive = { focus = p9f_usa_mandate_seventy_groups focus = p9f_usa_mandate_to_the_senate }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			custom_effect_tooltip = p9f_tt_will_USA_up1
+			hidden_effect = { if = { limit = { country_exists = USA } USA = { set_temp_variable = { DHGE_s50_v = 1 } DHGE_s50_change_will = yes } } }
+			custom_effect_tooltip = p9f_tt_will_JAP_up2
+			hidden_effect = { if = { limit = { country_exists = JAP } JAP = { set_temp_variable = { DHGE_s50_v = 2 } DHGE_s50_change_will = yes } } }
+			set_global_flag = DHGE_t50_washington_talks
+			custom_effect_tooltip = p9f_tt_talks
+			if = { limit = { country_exists = CHI } CHI = { add_opinion_modifier = { target = ROOT modifier = small_decrease } } }
+		}
+	}
+
+	focus = {
+		id = p9f_usa_mandate_two_speeches
+		available_if_capitulated = yes
+		icon = GFX_USA_Presidential_Elections
+		x = 6
+		y = 6
+		cost = 28
+		prerequisite = { focus = p9f_usa_mandate_to_the_senate focus = p9f_usa_mandate_seventy_groups focus = p9f_usa_mandate_old_ambassador }
+		available = { date > 1950.12.31 }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_to_variable = { var = DHGE_s50_usa_mandate value = 3 tooltip = p9f_tt_usa_mandate }
+			hidden_effect = { clamp_variable = { var = DHGE_s50_usa_mandate min = 0 max = 100 } }
+			add_political_power = 60
+			add_stability = 0.02
+		}
+	}
+
+	focus = {
+		id = p9f_usa_mandate_after_the_date
+		available_if_capitulated = yes
+		icon = GFX_DHGE_WT_A_USA_USA_Eisenhower_Grand_Battleplan
+		x = 6
+		y = 7
+		cost = 35
+		prerequisite = { focus = p9f_usa_mandate_two_speeches }
+		available = { date > 1951.3.15 }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			if = { limit = { has_global_flag = DHGE_s50_outcome_lapsed } add_war_support = 0.05 army_experience = 20 air_experience = 20 add_manpower = 50000 }
+			else = { add_stability = 0.05 add_political_power = 100 }
+		}
+	}
+
+}

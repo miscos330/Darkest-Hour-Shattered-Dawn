@@ -1,0 +1,185 @@
+# Phase 19 RC3 + RC4 + RC5 Lane 2: Burgundy GCW Strict 1->2->3 Westward Expansion Engine (1950-ONLY)
+# Strictly zero >=/<=, zero on_daily, zero bare num_owned_states (ALWAYS check_variable!),
+# Predetermined pixel-verified compact 3-state strip (1025 Ain, 1029 Lyon, 26 Auvergne),
+# preserves OBG neutrality toward all 5 German GCW factions, and enforces MBF buffer truce through 1953.3.1!
+
+p19_obg_west_launch_stage1 = {
+	OBG = {
+		if = {
+			limit = {
+				has_start_date > 1949.12.31
+				exists = yes
+				country_exists = FRA
+				NOT = { has_global_flag = p19_obg_west_stage1_active }
+				NOT = { has_global_flag = p19_obg_west_stage3_done }
+			}
+			set_global_flag = p19_obg_west_stage1_active
+			set_country_flag = { flag = p19_obg_west_war_timer value = 1 days = 120 }
+			add_timed_idea = { idea = p19_obg_west_campaign_drive days = 150 }
+			if = {
+				limit = { has_non_aggression_pact_with = FRA }
+				diplomatic_relation = { country = FRA relation = non_aggression_pact active = no }
+			}
+			if = {
+				limit = { has_truce_with = FRA }
+				set_truce = { target = FRA days = 0 }
+			}
+			if = {
+				limit = { NOT = { has_war_with = FRA } }
+				declare_war_on = { target = FRA type = annex_everything }
+			}
+			FRA = { country_event = { id = p19_obg_west.4 days = 1 } }
+			# Strict 1 -> 2 -> 3 pacing: schedule Stage 2 MBF Paris Standoff at days = 4!
+			if = {
+				limit = { country_exists = MBF NOT = { has_global_flag = p19_obg_west_stage2_done } }
+				country_event = { id = p19_obg_west.2 days = 4 }
+			}
+			log = "P19_OBG_WEST_EXPANSION stage=1 target=FRA date=[GetDateText]"
+		}
+	}
+}
+
+p19_obg_west_mbf_reinforce = {
+	MBF = {
+		if = {
+			limit = {
+				has_start_date > 1949.12.31
+				exists = yes
+				NOT = { has_country_flag = p19_mbf_seine_reinforced }
+			}
+			set_country_flag = p19_mbf_seine_reinforced
+			if = {
+				limit = { NOT = { has_template = "Besatzungs-Infanteriedivision" } }
+				division_template = {
+					name = "Besatzungs-Infanteriedivision"
+					regiments = {
+						infantry = { x = 0 y = 0 }
+						infantry = { x = 0 y = 1 }
+						infantry = { x = 0 y = 2 }
+						infantry = { x = 1 y = 0 }
+						infantry = { x = 1 y = 1 }
+						infantry = { x = 1 y = 2 }
+						artillery_battalion = { x = 2 y = 0 }
+					}
+					support = {
+						recon = { x = 0 y = 0 }
+						engineer = { x = 0 y = 1 }
+					}
+				}
+			}
+			add_manpower = 36000
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 4500 producer = MBF }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 180 producer = MBF }
+			if = {
+				limit = { any_owned_state = { is_fully_controlled_by = PREV } }
+				random_owned_controlled_state = {
+					limit = { is_fully_controlled_by = PREV }
+					create_unit = {
+						division = "name = \"Seine-Notfall-Infanteriedivision\" division_template = \"Besatzungs-Infanteriedivision\" start_experience_factor = 0.35 start_equipment_factor = 0.90"
+						owner = PREV
+						count = 2
+					}
+				}
+			}
+			log = "P19_OBG_WEST_MBF_REINFORCE tag=MBF states=[?num_owned_states] divs=[?num_divisions] date=[GetDateText]"
+		}
+	}
+}
+
+p19_obg_west_fra_partition = {
+	OBG = {
+		if = {
+			limit = {
+				has_start_date > 1949.12.31
+				exists = yes
+				NOT = { has_global_flag = p19_obg_west_stage3_done }
+			}
+			# Enforce strict 1 -> 2 -> 3 chronological order BEFORE Stage 3 resolves if FRA capitulates early!
+			if = {
+				limit = {
+					country_exists = MBF
+					NOT = { has_global_flag = p19_obg_west_stage2_done }
+				}
+				set_global_flag = p19_obg_west_stage2_done
+				set_global_flag = p19_obg_mbf_accord_active
+				p19_obg_west_mbf_reinforce = yes
+				MBF = {
+					if = { limit = { NOT = { has_idea = p19_mbf_seine_buffer_accord } } add_ideas = p19_mbf_seine_buffer_accord }
+					add_stability = 0.04
+				}
+				diplomatic_relation = { country = MBF relation = non_aggression_pact active = yes }
+				set_truce = { target = MBF days = 730 }
+				log = "P19_OBG_WEST_EXPANSION stage=2 outcome=mbf_buffer_accord date=[GetDateText]"
+			}
+
+			set_global_flag = p19_obg_west_stage3_done
+			clr_global_flag = p19_obg_west_stage1_active
+			set_country_flag = p19_obg_west_pacification_open
+			set_variable = { p19_obg_west_pacify_steps = 0 }
+
+			# Predetermined pixel-verified compact 3-state northern Vichy buffer strip:
+			# 1025 (Ain, borders 17 Franche-Comte) + 1029 (Lyon, borders 27 Bourgogne) + 26 (Auvergne, borders 27 Bourgogne)
+			# Leaves all 9 remaining mainland FRA states (33,25,31,941,22,20,1021,21,1030) 100% single-component contiguous!
+			if = {
+				limit = { FRA = { exists = yes check_variable = { num_owned_states > 4 } } 1025 = { is_owned_by = FRA } }
+				1025 = {
+					transfer_state_to = OBG
+					set_state_controller_to = OBG
+				}
+				log = "P19_OBG_WEST_TRANSFER state=1025 from=FRA to=OBG date=[GetDateText]"
+			}
+			if = {
+				limit = { FRA = { exists = yes check_variable = { num_owned_states > 4 } } 1029 = { is_owned_by = FRA } }
+				1029 = {
+					transfer_state_to = OBG
+					set_state_controller_to = OBG
+				}
+				log = "P19_OBG_WEST_TRANSFER state=1029 from=FRA to=OBG date=[GetDateText]"
+			}
+			if = {
+				limit = { FRA = { exists = yes check_variable = { num_owned_states > 4 } } 26 = { is_owned_by = FRA } }
+				26 = {
+					transfer_state_to = OBG
+					set_state_controller_to = OBG
+				}
+				log = "P19_OBG_WEST_TRANSFER state=26 from=FRA to=OBG date=[GetDateText]"
+			}
+
+			# Relocate rump Vichy capital cleanly to southern France (Marseilles 1030 / Provence 21 / Languedoc 22)
+			# and restore full southern Vichy state control + 730-day truce
+			if = {
+				limit = { country_exists = FRA }
+				if = {
+					limit = { has_war_with = FRA }
+					white_peace = FRA
+				}
+				FRA = {
+					if = { limit = { owns_state = 1030 } set_capital = { state = 1030 } }
+					else_if = { limit = { owns_state = 21 } set_capital = { state = 21 } }
+					else_if = { limit = { owns_state = 22 } set_capital = { state = 22 } }
+					every_owned_state = {
+						set_state_controller_to = FRA
+					}
+					add_ideas = p19_fra_humiliated_rump
+					country_event = { id = p19_obg_west.10 days = 2 }
+				}
+				set_truce = { target = FRA days = 730 }
+			}
+
+			# Heavy resistance & internal control backlash on OBG
+			if = {
+				limit = { has_idea = p19_obg_west_campaign_drive }
+				remove_ideas = p19_obg_west_campaign_drive
+			}
+			add_ideas = p19_obg_new_french_resistance
+			add_to_variable = { p18_obg_red_poppy_heat = 20 }
+			add_to_variable = { obg_france_resistance = 30 }
+			clamp_variable = { var = p18_obg_red_poppy_heat min = 0 max = 100 }
+			clamp_variable = { var = obg_france_resistance min = 0 max = 100 }
+
+			country_event = { id = p19_obg_west.5 days = 3 }
+			log = "P19_OBG_WEST_RESISTANCE obg_res=[?obg_france_resistance] red_poppy=[?p18_obg_red_poppy_heat] idea_active=1 date=[GetDateText]"
+			log = "P19_OBG_WEST_EXPANSION stage=3 outcome=fra_partition obg_states=[?OBG.num_owned_states] fra_states=[?FRA.num_owned_states] date=[GetDateText]"
+		}
+	}
+}

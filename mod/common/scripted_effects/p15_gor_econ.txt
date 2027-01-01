@@ -1,0 +1,518 @@
+# Phase 15B: Goring Militarist Plunder-Economy Engine + Berlin Garrison / Speidel Helpers
+# Zero >=/<= operators (uses > / < strictly), zero on_daily, O(1) monthly hook called by p11_econ.txt.
+
+p15_gor_econ_init = {
+	GER = {
+		set_country_flag = p15_gor_econ_active
+		set_variable = { gor_econ_overheat = 25 }
+		if = {
+			limit = { check_variable = { global.p15_ggr_gcw_overheat_carry > 0 } }
+			add_to_variable = { gor_econ_overheat = global.p15_ggr_gcw_overheat_carry }
+		}
+		clamp_variable = { var = gor_econ_overheat min = 0 max = 100 }
+		set_variable = { gor_plunder_reserve = 42 }
+		set_variable = { gor_peace_stagnation_months = 0 }
+		set_variable = { gor_militarist_loyalty = 55 }
+		set_variable = { gor_war_plan_stage = 0 }
+		set_variable = { gor_zero_reserve_months = 0 }
+		set_variable = { gor_failed_deadlines = 0 }
+		set_variable = { gor_overheat_floor = 10 }
+		p15_gor_econ_refresh_spirit = yes
+		log = "P15_GOR_ECON_INIT overheat=[?gor_econ_overheat] reserve=[?gor_plunder_reserve] loyalty=[?gor_militarist_loyalty] date=[GetDateText]"
+	}
+}
+
+p15_gor_econ_refresh_spirit = {
+	clamp_variable = { var = gor_econ_overheat min = 0 max = 100 }
+	clamp_variable = { var = gor_plunder_reserve min = 0 max = 100 }
+	clamp_variable = { var = gor_militarist_loyalty min = 0 max = 100 }
+	clamp_variable = { var = gor_peace_stagnation_months min = 0 max = 36 }
+	if = {
+		limit = {
+			has_country_flag = p15_gor_econ_active
+			check_variable = { gor_war_plan_stage > -1 }
+		}
+		if = {
+			limit = { check_variable = { gor_econ_overheat > 64 } }
+			if = { limit = { has_idea = p15_gor_econ_fueled } remove_ideas = p15_gor_econ_fueled }
+			if = { limit = { has_idea = p15_gor_econ_strained } remove_ideas = p15_gor_econ_strained }
+			if = { limit = { NOT = { has_idea = p15_gor_econ_overheated } } add_ideas = p15_gor_econ_overheated }
+		}
+		else_if = {
+			limit = { check_variable = { gor_econ_overheat > 34 } }
+			if = { limit = { has_idea = p15_gor_econ_fueled } remove_ideas = p15_gor_econ_fueled }
+			if = { limit = { has_idea = p15_gor_econ_overheated } remove_ideas = p15_gor_econ_overheated }
+			if = { limit = { NOT = { has_idea = p15_gor_econ_strained } } add_ideas = p15_gor_econ_strained }
+		}
+		else = {
+			if = { limit = { has_idea = p15_gor_econ_strained } remove_ideas = p15_gor_econ_strained }
+			if = { limit = { has_idea = p15_gor_econ_overheated } remove_ideas = p15_gor_econ_overheated }
+			if = { limit = { NOT = { has_idea = p15_gor_econ_fueled } } add_ideas = p15_gor_econ_fueled }
+		}
+	}
+}
+
+# Called monthly from common/on_actions/p11_econ.txt when global.p11g_winner_id = 2
+p15_gor_econ_monthly_tick = {
+	if = {
+		limit = {
+			tag = GER
+			has_global_flag = p11g_settled
+			check_variable = { global.p11g_winner_id = 2 }
+			has_country_flag = p15_gor_econ_active
+			check_variable = { gor_war_plan_stage > 0 }
+		}
+		if = {
+			limit = { has_war = no }
+			add_to_variable = { gor_peace_stagnation_months = 1 }
+			add_to_variable = { gor_plunder_reserve = -4 }
+			if = {
+				limit = { check_variable = { gor_peace_stagnation_months > 3 } }
+				add_to_variable = { gor_econ_overheat = 5 }
+				add_to_variable = { gor_militarist_loyalty = -4 }
+			}
+			else = {
+				add_to_variable = { gor_econ_overheat = 2 }
+			}
+		}
+		else = {
+			set_variable = { gor_peace_stagnation_months = 0 }
+			add_to_variable = { gor_econ_overheat = 2 }
+			add_to_variable = { gor_plunder_reserve = -2 }
+		}
+
+		if = {
+			limit = { check_variable = { gor_econ_overheat < gor_overheat_floor } }
+			set_variable = { gor_econ_overheat = gor_overheat_floor }
+		}
+
+		if = {
+			limit = { check_variable = { gor_plunder_reserve < 1 } }
+			add_to_variable = { gor_zero_reserve_months = 1 }
+			add_to_variable = { gor_econ_overheat = 6 }
+		}
+		else = {
+			set_variable = { gor_zero_reserve_months = 0 }
+		}
+
+		p15_gor_econ_refresh_spirit = yes
+
+		# Trigger 90-day economic collapse countdown if overheat >= 85 or reserve depleted for 3 months
+		if = {
+			limit = {
+				NOT = { has_country_flag = p15_gor_collapse_imminent }
+				OR = {
+					check_variable = { gor_econ_overheat > 84 }
+					check_variable = { gor_zero_reserve_months > 2 }
+				}
+			}
+			set_country_flag = p15_gor_collapse_imminent
+			activate_mission = p15_gor_collapse_countdown
+			country_event = { id = p15_gor.80 days = 1 }
+			log = "P15_GOR_COLLAPSE_ALERT overheat=[?gor_econ_overheat] reserve=[?gor_plunder_reserve] loyalty=[?gor_militarist_loyalty] date=[GetDateText]"
+		}
+	}
+}
+
+p15_gor_clear_plunder_spirits = {
+	clr_country_flag = p15_gor_econ_active
+	clr_country_flag = p15_gor_collapse_imminent
+	if = { limit = { has_idea = p15_gor_econ_fueled } remove_ideas = p15_gor_econ_fueled }
+	if = { limit = { has_idea = p15_gor_econ_strained } remove_ideas = p15_gor_econ_strained }
+	if = { limit = { has_idea = p15_gor_econ_overheated } remove_ideas = p15_gor_econ_overheated }
+	if = { limit = { has_idea = p15_gor_plunder_economy } remove_ideas = p15_gor_plunder_economy }
+	if = { limit = { has_idea = p15_gor_bogged_down_crisis } remove_ideas = p15_gor_bogged_down_crisis }
+	if = { limit = { has_idea = p11g_goring_war_economy } remove_ideas = p11g_goring_war_economy }
+}
+
+p15_ger_clear_all_deputies = {
+	if = { limit = { has_idea = GER_Martin_Bormann_Deputy } deactivate_advisor = GER_Martin_Bormann_Deputy remove_ideas = GER_Martin_Bormann_Deputy }
+	if = { limit = { has_idea = GER_Kurt_von_Schleicher_Deputy } deactivate_advisor = GER_Kurt_von_Schleicher_Deputy remove_ideas = GER_Kurt_von_Schleicher_Deputy }
+	if = { limit = { has_idea = GER_Hermann_Goring_Deputy } deactivate_advisor = GER_Hermann_Goring_Deputy remove_ideas = GER_Hermann_Goring_Deputy }
+	if = { limit = { has_idea = GER_Albert_Speer_Deputy } deactivate_advisor = GER_Albert_Speer_Deputy remove_ideas = GER_Albert_Speer_Deputy }
+	if = { limit = { has_idea = GER_Heinrich_Himmler_Deputy } deactivate_advisor = GER_Heinrich_Himmler_Deputy remove_ideas = GER_Heinrich_Himmler_Deputy }
+	if = { limit = { has_idea = GER_Joseph_Goebbels_Deputy } deactivate_advisor = GER_Joseph_Goebbels_Deputy remove_ideas = GER_Joseph_Goebbels_Deputy }
+	if = { limit = { has_idea = GER_Rudolf_Hess_Deputy } deactivate_advisor = GER_Rudolf_Hess_Deputy remove_ideas = GER_Rudolf_Hess_Deputy }
+	if = { limit = { has_idea = p12_GER_Lammers_Deputy } deactivate_advisor = p12_GER_Lammers_Deputy remove_ideas = p12_GER_Lammers_Deputy }
+	if = { limit = { has_idea = p12_GER_Schorner_Deputy } deactivate_advisor = p12_GER_Schorner_Deputy remove_ideas = p12_GER_Schorner_Deputy }
+	if = { limit = { has_idea = p12_GER_Erhard_Deputy } deactivate_advisor = p12_GER_Erhard_Deputy remove_ideas = p12_GER_Erhard_Deputy }
+	if = { limit = { has_idea = p12_GER_Kaltenbrunner_Deputy } deactivate_advisor = p12_GER_Kaltenbrunner_Deputy remove_ideas = p12_GER_Kaltenbrunner_Deputy }
+	if = { limit = { has_idea = p15_GER_Tresckow_Deputy } deactivate_advisor = p15_GER_Tresckow_Deputy remove_ideas = p15_GER_Tresckow_Deputy }
+	if = { limit = { has_idea = p15_GER_Gehlen_Deputy } deactivate_advisor = p15_GER_Gehlen_Deputy remove_ideas = p15_GER_Gehlen_Deputy }
+	if = { limit = { has_idea = p15_GER_Schacht_Deputy } deactivate_advisor = p15_GER_Schacht_Deputy remove_ideas = p15_GER_Schacht_Deputy }
+	if = { limit = { has_idea = p15_GER_Klopfer_Deputy } deactivate_advisor = p15_GER_Klopfer_Deputy remove_ideas = p15_GER_Klopfer_Deputy }
+	every_character = {
+		limit = { has_character_flag = is_incumbent_deputy }
+		clr_character_flag = is_incumbent_deputy
+	}
+	clear_variable = incumbent_deputy_var
+}
+
+p15_ger_install_deputy_tresckow = {
+	p15_ger_clear_all_deputies = yes
+	if = {
+		limit = { has_character = p15_GER_Tresckow_1950 }
+		add_ideas = p15_GER_Tresckow_Deputy
+		p15_GER_Tresckow_1950 = {
+			set_character_flag = is_incumbent_deputy
+			set_variable = { character_token = token:p15_GER_Tresckow_1950 }
+		}
+		set_variable = { incumbent_deputy_var = p15_GER_Tresckow_1950 }
+	}
+}
+
+p15_ger_install_deputy_gehlen = {
+	p15_ger_clear_all_deputies = yes
+	if = {
+		limit = { has_character = p15_GER_Gehlen_1950 }
+		add_ideas = p15_GER_Gehlen_Deputy
+		p15_GER_Gehlen_1950 = {
+			set_character_flag = is_incumbent_deputy
+			set_variable = { character_token = token:p15_GER_Gehlen_1950 }
+		}
+		set_variable = { incumbent_deputy_var = p15_GER_Gehlen_1950 }
+	}
+}
+
+p15_ger_install_deputy_schacht = {
+	p15_ger_clear_all_deputies = yes
+	if = {
+		limit = { has_character = p15_GER_Schacht_1950 }
+		add_ideas = p15_GER_Schacht_Deputy
+		p15_GER_Schacht_1950 = {
+			set_character_flag = is_incumbent_deputy
+			set_variable = { character_token = token:p15_GER_Schacht_1950 }
+		}
+		set_variable = { incumbent_deputy_var = p15_GER_Schacht_1950 }
+	}
+}
+
+p15_ger_install_deputy_klopfer = {
+	p15_ger_clear_all_deputies = yes
+	if = {
+		limit = { has_character = p15_GER_Klopfer_1950 }
+		add_ideas = p15_GER_Klopfer_Deputy
+		p15_GER_Klopfer_1950 = {
+			set_character_flag = is_incumbent_deputy
+			set_variable = { character_token = token:p15_GER_Klopfer_1950 }
+		}
+		set_variable = { incumbent_deputy_var = p15_GER_Klopfer_1950 }
+	}
+}
+
+# Goring Route Jump 1: Schorner Militarist Coup
+p15_gor_trigger_schorner_coup = {
+	GER = {
+		p15_gor_clear_plunder_spirits = yes
+		set_variable = { gor_war_plan_stage = -2 }
+		set_variable = { global.p15_ger_subpath = 21 }
+		set_country_flag = p15_gor_schorner_took_over
+		if = { limit = { has_character = p11_GER_Goring_1950 } retire_character = p11_GER_Goring_1950 }
+		set_politics = { ruling_party = despotism_group elections_allowed = no }
+		set_party_name = { ideology = despotism_group long_name = p15_GER_schorner_party_long name = p15_GER_schorner_party_short }
+		add_popularity = { ideology = despotism_group popularity = 0.35 }
+		if = {
+			limit = { has_character = p15_GER_Schorner_Leader_1950 }
+			promote_character = { character = p15_GER_Schorner_Leader_1950 ideology = p11_military_despotism }
+		}
+		else_if = {
+			limit = { has_character = GER_Ferdinand_Schorner }
+			add_country_leader_role = {
+				character = GER_Ferdinand_Schorner
+				promote_leader = yes
+				country_leader = { ideology = p11_military_despotism expire = "1975.1.1.1" }
+			}
+		}
+		p15_ger_install_deputy_klopfer = yes
+		add_ideas = p15_schorner_total_conscription
+		add_stability = -0.10
+		load_focus_tree = { tree = p15_ger_gor_schorner_coup_tree keep_completed = no }
+		mark_focus_tree_layout_dirty = yes
+		log = "P15_GOR_JUMP path=schorner_coup date=[GetDateText]"
+	}
+}
+
+# Goring Route Jump 2: Remer / Hardliner Breakdown
+p15_gor_trigger_remer_breakdown = {
+	GER = {
+		p15_gor_clear_plunder_spirits = yes
+		set_variable = { gor_war_plan_stage = -3 }
+		set_variable = { global.p15_ger_subpath = 22 }
+		set_country_flag = p15_gor_remer_breakdown
+		if = { limit = { has_character = p11_GER_Goring_1950 } retire_character = p11_GER_Goring_1950 }
+		set_politics = { ruling_party = national_socialism_group elections_allowed = no }
+		set_party_name = { ideology = national_socialism_group long_name = p15_GER_remer_party_long name = p15_GER_remer_party_short }
+		if = {
+			limit = { has_character = p15_GER_Remer_1950 }
+			promote_character = { character = p15_GER_Remer_1950 ideology = p11_militarist_nazism }
+		}
+		p15_ger_install_deputy_gehlen = yes
+		add_ideas = p15_remer_militarist_anarchy
+		add_stability = -0.18
+		every_country = {
+			limit = {
+				is_subject_of = GER
+				OR = { tag = RMO tag = RUK tag = ROS tag = RBR tag = FRA }
+			}
+			GER = { end_puppet = PREV }
+			if = { limit = { is_in_faction_with = GER } leave_faction = yes }
+			set_country_flag = p15_remer_broke_free
+		}
+		load_focus_tree = { tree = p15_ger_gor_remer_breakdown_tree keep_completed = no }
+		mark_focus_tree_layout_dirty = yes
+		log = "P15_GOR_JUMP path=remer_breakdown date=[GetDateText]"
+	}
+}
+
+# Goring Route Jump 3: Emergency Economic Brake / Schacht Compromise Bailout
+p15_gor_trigger_econ_brake = {
+	GER = {
+		p15_gor_clear_plunder_spirits = yes
+		set_variable = { gor_war_plan_stage = -1 }
+		set_variable = { global.p15_ger_subpath = 23 }
+		set_country_flag = p15_gor_brake_engaged
+		set_party_name = { ideology = national_socialism_group long_name = p15_GER_brake_party_long name = p15_GER_brake_party_short }
+		p15_ger_install_deputy_schacht = yes
+		add_timed_idea = { idea = p15_gor_debt_restructuring days = 720 }
+		add_war_support = -0.12
+		add_stability = 0.06
+		load_focus_tree = { tree = p15_ger_gor_econ_brake_tree keep_completed = no }
+		mark_focus_tree_layout_dirty = yes
+		log = "P15_GOR_JUMP path=econ_brake date=[GetDateText]"
+	}
+}
+
+# Berlin Garrison Monthly Tick (called during GCW)
+p15_germania_monthly_tick = {
+	if = {
+		limit = {
+			tag = GER
+			has_global_flag = p11g_active
+			NOT = { has_global_flag = p11g_settled }
+		}
+		add_to_variable = { ger_berlin_supply = -3 }
+		if = {
+			limit = { has_idea = p15_germania_airlift_lifeline }
+			add_to_variable = { ger_berlin_supply = 2 }
+		}
+		add_to_variable = { ger_wehrmacht_resolve = 3 }
+		clamp_variable = { var = ger_berlin_supply min = 0 max = 100 }
+		clamp_variable = { var = ger_fortress_readiness min = 0 max = 100 }
+		clamp_variable = { var = ger_wehrmacht_resolve min = 0 max = 100 }
+
+		if = {
+			limit = { check_variable = { ger_berlin_supply < 25 } }
+			if = { limit = { NOT = { has_idea = p15_germania_supply_shortage } } add_ideas = p15_germania_supply_shortage }
+			if = { limit = { has_idea = p15_germania_fortress_morale } remove_ideas = p15_germania_fortress_morale }
+		}
+		else_if = {
+			limit = { check_variable = { ger_berlin_supply > 69 } }
+			if = { limit = { has_idea = p15_germania_supply_shortage } remove_ideas = p15_germania_supply_shortage }
+			if = { limit = { NOT = { has_idea = p15_germania_fortress_morale } } add_ideas = p15_germania_fortress_morale }
+		}
+		else = {
+			if = { limit = { has_idea = p15_germania_supply_shortage } remove_ideas = p15_germania_supply_shortage }
+		}
+
+		if = {
+			limit = {
+				check_variable = { global.p11g_gcw_months > 11 }
+				NOT = { has_global_flag = p15_gcw_stalemate_warned }
+			}
+			set_global_flag = p15_gcw_stalemate_warned
+			country_event = { id = p15_speidel.5 days = 1 }
+		}
+		if = {
+			limit = {
+				check_variable = { global.p11g_gcw_months > 17 }
+				NOT = { has_global_flag = p15_gcw_stalemate_unlocked }
+			}
+			set_global_flag = p15_gcw_stalemate_unlocked
+			add_to_variable = { ger_wehrmacht_resolve = 35 }
+			clamp_variable = { var = ger_wehrmacht_resolve min = 0 max = 100 }
+			country_event = { id = p15_speidel.6 days = 1 }
+			log = "P15_GCW_STALEMATE_THRESHOLD months=[?global.p11g_gcw_months] date=[GetDateText]"
+		}
+	}
+}
+
+# Speidel Operation Walkure-Ordnung Emergency Takeover
+# [P19_RC6_WALKURE_HELPER_START]
+p19_load_speidel_walkure_tree = {
+	GER = {
+		if = {
+			limit = {
+				has_start_date > 1949.12.31
+				has_global_flag = p11g_active
+				NOT = { has_global_flag = p11g_settled }
+				NOT = { has_country_flag = p19_speidel_walkure_tree_loaded }
+			}
+			set_country_flag = p19_speidel_walkure_tree_loaded
+			load_focus_tree = { tree = p19_ger_speidel_walkure_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			log = "P19_SPEIDEL_WALKURE_TREE_LOADED tag=GER date=[GetDateText]"
+		}
+	}
+}
+# [P19_RC6_WALKURE_HELPER_END]
+
+p15_speidel_launch_walkure = {
+	GER = {
+		if = {
+			limit = {
+				has_global_flag = p11g_active
+				NOT = { has_global_flag = p15_speidel_intervened }
+			}
+			set_global_flag = p15_speidel_intervened
+			if = { limit = { has_idea = p11g_germania_neutral } remove_ideas = p11g_germania_neutral }
+			if = { limit = { has_idea = p15_germania_supply_shortage } remove_ideas = p15_germania_supply_shortage }
+			add_ideas = p15_speidel_order_crusade
+			# [P19_RC6_WALKURE_LAUNCH_HOOK_START]
+			if = {
+				limit = { has_start_date > 1949.12.31 NOT = { has_country_flag = p19_speidel_walkure_tree_loaded } }
+				set_country_flag = p19_speidel_walkure_tree_loaded
+				load_focus_tree = { tree = p19_ger_speidel_walkure_tree keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+				log = "P19_SPEIDEL_WALKURE_TREE_LOADED tag=GER date=[GetDateText]"
+			}
+			# [P19_RC6_WALKURE_LAUNCH_HOOK_END]
+
+			division_template = {
+				name = "Wehrmacht-Ordnungs-Panzergrenadier"
+				regiments = {
+					medium_armor = { x = 0 y = 0 }
+					medium_armor = { x = 0 y = 1 }
+					mechanized = { x = 1 y = 0 }
+					mechanized = { x = 1 y = 1 }
+					mechanized = { x = 1 y = 2 }
+					artillery_battalion = { x = 2 y = 0 }
+				}
+				support = {
+					recon = { x = 0 y = 0 }
+					engineer = { x = 0 y = 1 }
+				}
+			}
+			1057 = {
+				create_unit = {
+					division = "name = \"Ordnungs-Division Germania\" division_template = \"Wehrmacht-Ordnungs-Panzergrenadier\" start_experience_factor = 0.55 start_equipment_factor = 0.98"
+					owner = GER
+					count = 6
+				}
+				create_unit = {
+					division = "name = \"Wach-Infanteriedivision Berlin\" division_template = \"Reichs-Infanteriedivision\" start_experience_factor = 0.50 start_equipment_factor = 0.98"
+					owner = GER
+					count = 4
+				}
+			}
+			add_manpower = 320000
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1945 amount = 18000 producer = GER }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 800 producer = GER }
+			every_country = {
+				limit = { p11g_contender_alive = yes }
+				country_event = { id = p15_speidel.10 days = 2 }
+			}
+			log = "P15_SPEIDEL_WALKURE_LAUNCHED months=[?global.p11g_gcw_months] readiness=[?ger_fortress_readiness] date=[GetDateText]"
+		}
+	}
+}
+
+# Speidel Post-War Victory Transition (winner_id = 5)
+p15_speidel_victory_transition = {
+	GER = {
+		if = {
+			limit = {
+				NOT = { has_global_flag = p11g_settled }
+				NOT = { has_global_flag = p15_speidel_reclaimed_once }
+			}
+			set_global_flag = p15_speidel_reclaimed_once
+			set_global_flag = p11g_reclaiming
+			set_variable = { global.p11g_winner_id = 5 }
+			every_country = {
+				limit = { p11g_contender = yes exists = yes }
+				GER = { annex_country = { target = PREV transfer_troops = no } }
+			}
+			every_owned_state = {
+				limit = {
+					OR = { is_core_of = GBO is_core_of = GGR is_core_of = GSP is_core_of = GSS }
+				}
+				add_core_of = GER
+			}
+			if = { limit = { has_idea = p11g_germania_neutral } remove_ideas = p11g_germania_neutral }
+			if = { limit = { has_idea = p15_germania_supply_shortage } remove_ideas = p15_germania_supply_shortage }
+			if = { limit = { has_idea = p15_germania_fortress_morale } remove_ideas = p15_germania_fortress_morale }
+			if = { limit = { has_idea = p15_germania_airlift_lifeline } remove_ideas = p15_germania_airlift_lifeline }
+			if = { limit = { has_idea = p15_speidel_order_crusade } remove_ideas = p15_speidel_order_crusade }
+			# [P19_RC6_WALKURE_VICTORY_CLEAR_START]
+			if = { limit = { has_idea = p19_walkure_requisition_strain } remove_ideas = p19_walkure_requisition_strain }
+			if = { limit = { has_idea = p19_walkure_fiscal_overdraft } remove_ideas = p19_walkure_fiscal_overdraft }
+			if = { limit = { has_idea = p19_walkure_rational_logistics } remove_ideas = p19_walkure_rational_logistics }
+			if = { limit = { has_idea = p19_walkure_final_push } remove_ideas = p19_walkure_final_push }
+			if = { limit = { has_idea = p19_collapse_authority_erosion } remove_ideas = p19_collapse_authority_erosion }
+			if = { limit = { has_idea = p19_collapse_buffer_truce } remove_ideas = p19_collapse_buffer_truce }
+			clr_country_flag = p19_speidel_walkure_tree_loaded
+			68 = { set_demilitarized_zone = no }
+			1385 = { set_demilitarized_zone = no }
+			55 = { set_demilitarized_zone = no }
+			# [P19_RC6_WALKURE_VICTORY_CLEAR_END]
+
+			if = { limit = { has_idea = p11_ger_twilight_stagnation } remove_ideas = p11_ger_twilight_stagnation }
+			# [P17_RC5_CLEAR_GER_DEBUFFS_START]
+			if = { limit = { has_idea = p17_ger_victors_economic_malaise } remove_ideas = p17_ger_victors_economic_malaise }
+			if = { limit = { has_idea = p17_ger_bloated_wehrmacht_rivalry } remove_ideas = p17_ger_bloated_wehrmacht_rivalry }
+			if = { limit = { has_idea = p17_ger_imperial_overstretch } remove_ideas = p17_ger_imperial_overstretch }
+			# [P17_RC5_CLEAR_GER_DEBUFFS_END]
+			# [P17_RC6_GCW_LOCK_CLEAR_START]
+			if = { limit = { has_idea = p17_gcw_internal_struggle_lock } remove_ideas = p17_gcw_internal_struggle_lock }
+			every_country = {
+				limit = { has_idea = p17_gcw_internal_struggle_lock }
+				remove_ideas = p17_gcw_internal_struggle_lock
+			}
+			# [P17_RC6_GCW_LOCK_CLEAR_END]
+			drop_cosmetic_tag = yes
+			set_cosmetic_tag = DHGE_1950_GGR
+			set_capital = { state = 1057 }
+			set_politics = { ruling_party = despotism_group elections_allowed = no }
+			if = {
+				limit = { has_character = p15_GER_Speidel_1950 }
+				promote_character = { character = p15_GER_Speidel_1950 ideology = p11_military_despotism }
+			}
+			else_if = {
+				limit = { has_character = GER_Hans_Speidel }
+				add_country_leader_role = {
+					character = GER_Hans_Speidel
+					promote_leader = yes
+					country_leader = { ideology = p11_military_despotism expire = "1975.1.1.1" }
+				}
+			}
+			set_stability = 0.52
+			set_war_support = 0.54
+			clr_global_flag = p11g_active
+			clr_global_flag = p11g_reclaiming
+			clr_global_flag = p8_german_war
+			clr_global_flag = p8_german_crisis
+			clr_global_flag = p8g_resolving
+			set_global_flag = p11g_settled
+			set_global_flag = p8_german_settled
+			set_global_flag = p15_ger_win_speidel
+			set_variable = { speidel_civilian_trust = 40 }
+			set_variable = { speidel_junta_grip = 45 }
+			add_ideas = p15_speidel_provisional_order
+			add_ideas = p14b_ger_trauma_3
+			set_country_flag = p14b_ger_in_recovery
+			set_country_flag = p11g_can_rebuild_pakt
+			set_variable = { p14b_ger_trauma_stage = 3 }
+			load_focus_tree = { tree = p15_ger_speidel_phase1_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			if = { limit = { has_idea = GER_Martin_Bormann_Deputy } deactivate_advisor = GER_Martin_Bormann_Deputy remove_ideas = GER_Martin_Bormann_Deputy }
+			p15_ger_clear_all_deputies = yes
+			p12_ger_apply_victor_cabinet = yes
+			if = {
+				limit = { NOT = { has_idea = p15_GER_Tresckow_Deputy } }
+				p15_ger_install_deputy_tresckow = yes
+			}
+			log = "P14B_GER_TRAUMA stage=3 winner=5 date=[GetDateText]"
+			log = "P11G_RECLAIMED winner=5 tag=GER path=speidel_garrison states=[?num_owned_states] divs=[?num_divisions] date=[GetDateText]"
+			country_event = { id = p15_speidel.12 hours = 1 }
+		}
+	}
+}

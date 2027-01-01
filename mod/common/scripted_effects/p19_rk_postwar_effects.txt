@@ -1,0 +1,552 @@
+# Phase 19 RC5 Lane 1 — True 7-Theater RK Unification, Anti-Stalemate Reckoning, Pacing & Stage-3 Loaders
+# Strictly has_start_date > 1949.12.31; strictly > / < comparisons; zero bare num_owned_states triggers.
+
+# ---------------------------------------------------------------------
+# 1. TRUE 7-THEATER UNIFICATION CHECK (ALL REGIONAL RIVALS ELIMINATED)
+# ---------------------------------------------------------------------
+p19_rk_check_theater_unified = {
+	clr_country_flag = p19_rk_theater_unified
+	# Theater 1: Moskowien (5-way: RMO, MPR, MVP, MVL, MTR)
+	if = {
+		limit = { OR = { tag = RMO tag = MPR tag = MVP tag = MVL tag = MTR } }
+		if = {
+			limit = {
+				OR = {
+					has_global_flag = p19_moskowien_partition_truce
+					AND = { tag = RMO NOT = { country_exists = MPR } NOT = { country_exists = MVP } NOT = { country_exists = MVL } NOT = { country_exists = MTR } }
+					AND = { tag = MPR NOT = { country_exists = RMO } NOT = { country_exists = MVP } NOT = { country_exists = MVL } NOT = { country_exists = MTR } }
+					AND = { tag = MVP NOT = { country_exists = RMO } NOT = { country_exists = MPR } NOT = { country_exists = MVL } NOT = { country_exists = MTR } }
+					AND = { tag = MVL NOT = { country_exists = RMO } NOT = { country_exists = MPR } NOT = { country_exists = MVP } NOT = { country_exists = MTR } }
+					AND = { tag = MTR NOT = { country_exists = RMO } NOT = { country_exists = MPR } NOT = { country_exists = MVP } NOT = { country_exists = MVL } }
+				}
+			}
+			set_country_flag = p19_rk_theater_unified
+		}
+	}
+	# Theater 2: Ostland (4-way: ROS, OJR, OML, OSL)
+	else_if = {
+		limit = { OR = { tag = ROS tag = OJR tag = OML tag = OSL } }
+		if = {
+			limit = {
+				OR = {
+					has_global_flag = p19_ostland_partition_truce
+					AND = { tag = ROS NOT = { country_exists = OJR } NOT = { country_exists = OML } NOT = { country_exists = OSL } }
+					AND = { tag = OJR NOT = { country_exists = ROS } NOT = { country_exists = OML } NOT = { country_exists = OSL } }
+					AND = { tag = OML NOT = { country_exists = ROS } NOT = { country_exists = OJR } NOT = { country_exists = OSL } }
+					AND = { tag = OSL NOT = { country_exists = ROS } NOT = { country_exists = OJR } NOT = { country_exists = OML } }
+				}
+			}
+			set_country_flag = p19_rk_theater_unified
+		}
+	}
+	# Theater 3: Ukraine (3-way: RUK, UKR, UDN)
+	else_if = {
+		limit = { OR = { tag = RUK tag = UKR tag = UDN } }
+		if = {
+			limit = {
+				OR = {
+					has_global_flag = p19_ukraine_partition_truce
+					AND = { tag = RUK NOT = { country_exists = UKR } NOT = { country_exists = UDN } }
+					AND = { tag = UKR NOT = { country_exists = RUK } NOT = { country_exists = UDN } }
+					AND = { tag = UDN NOT = { country_exists = RUK } NOT = { country_exists = UKR } }
+				}
+			}
+			set_country_flag = p19_rk_theater_unified
+		}
+	}
+	# Theater 4: Kaukasien (2-way: RKA, KGR)
+	else_if = {
+		limit = { OR = { tag = RKA tag = KGR } }
+		if = {
+			limit = {
+				OR = {
+					has_global_flag = p19_kaukasien_partition_truce
+					AND = { tag = RKA NOT = { country_exists = KGR } }
+					AND = { tag = KGR NOT = { country_exists = RKA } }
+				}
+			}
+			set_country_flag = p19_rk_theater_unified
+		}
+	}
+	# Theater 5: Poland (2-way: GGP, POL)
+	else_if = {
+		limit = { OR = { tag = GGP tag = POL } }
+		if = {
+			limit = {
+				OR = {
+					has_global_flag = p19_poland_partition_truce
+					AND = { tag = GGP NOT = { country_exists = POL } }
+					AND = { tag = POL NOT = { country_exists = GGP } }
+				}
+			}
+			set_country_flag = p19_rk_theater_unified
+		}
+	}
+	# Theater 6: Britain (2-way: RBR, FBR)
+	else_if = {
+		limit = { OR = { tag = RBR tag = FBR } }
+		if = {
+			limit = {
+				OR = {
+					has_global_flag = p19_britain_partition_truce
+					AND = { tag = RBR NOT = { country_exists = FBR } }
+					AND = { tag = FBR NOT = { country_exists = RBR } }
+				}
+			}
+			set_country_flag = p19_rk_theater_unified
+		}
+	}
+	# Theater 7: Norway (2-way: RNR, NOR)
+	else_if = {
+		limit = { OR = { tag = RNR tag = NOR } }
+		if = {
+			limit = {
+				OR = {
+					has_global_flag = p19_norway_partition_truce
+					AND = { tag = RNR NOT = { country_exists = NOR } }
+					AND = { tag = NOR NOT = { country_exists = RNR } }
+				}
+			}
+			set_country_flag = p19_rk_theater_unified
+		}
+	}
+	# Western intact mandates (RBF, RND, MBF)
+	else = {
+		set_country_flag = p19_rk_theater_unified
+	}
+}
+
+# ---------------------------------------------------------------------
+# 2. ANTI-STALEMATE FINAL RECKONING DECLARATIONS (ZERO 175-DAY DEAD AIR)
+# ---------------------------------------------------------------------
+p19_rk_declare_moskowien_reckoning = {
+	every_other_country = {
+		limit = { exists = yes OR = { tag = RMO tag = MPR tag = MVP tag = MVL tag = MTR } NOT = { has_war_with = PREV } }
+		PREV = {
+			if = { limit = { has_truce_with = PREV } set_truce = { target = PREV days = 0 } }
+			if = { limit = { has_non_aggression_pact_with = PREV } diplomatic_relation = { country = PREV relation = non_aggression_pact active = no } }
+			declare_war_on = { target = PREV type = annex_everything }
+			log = "P19_RK_THEATER_RECKONING theater=moskowien mode=peace_stalemate initiator=[This.GetTag] target=[Prev.GetTag] date=[GetDateText]"
+		}
+	}
+}
+
+p19_rk_declare_ostland_reckoning = {
+	every_other_country = {
+		limit = { exists = yes OR = { tag = ROS tag = OJR tag = OML tag = OSL } NOT = { has_war_with = PREV } }
+		PREV = {
+			if = { limit = { has_truce_with = PREV } set_truce = { target = PREV days = 0 } }
+			if = { limit = { has_non_aggression_pact_with = PREV } diplomatic_relation = { country = PREV relation = non_aggression_pact active = no } }
+			declare_war_on = { target = PREV type = annex_everything }
+			log = "P19_RK_THEATER_RECKONING theater=ostland mode=peace_stalemate initiator=[This.GetTag] target=[Prev.GetTag] date=[GetDateText]"
+		}
+	}
+}
+
+p19_rk_declare_ukraine_reckoning = {
+	every_other_country = {
+		limit = { exists = yes OR = { tag = RUK tag = UKR tag = UDN } NOT = { has_war_with = PREV } }
+		PREV = {
+			if = { limit = { has_truce_with = PREV } set_truce = { target = PREV days = 0 } }
+			if = { limit = { has_non_aggression_pact_with = PREV } diplomatic_relation = { country = PREV relation = non_aggression_pact active = no } }
+			declare_war_on = { target = PREV type = annex_everything }
+			log = "P19_RK_THEATER_RECKONING theater=ukraine mode=peace_stalemate initiator=[This.GetTag] target=[Prev.GetTag] date=[GetDateText]"
+		}
+	}
+}
+
+p19_rk_declare_pol_kgr_reckoning = {
+	if = {
+		limit = { OR = { tag = GGP tag = POL } }
+		every_other_country = {
+			limit = { exists = yes OR = { tag = GGP tag = POL } NOT = { has_war_with = PREV } }
+			PREV = {
+				if = { limit = { has_truce_with = PREV } set_truce = { target = PREV days = 0 } }
+				declare_war_on = { target = PREV type = annex_everything }
+				log = "P19_RK_THEATER_RECKONING theater=poland mode=peace_stalemate initiator=[This.GetTag] target=[Prev.GetTag] date=[GetDateText]"
+			}
+		}
+	}
+	else_if = {
+		limit = { OR = { tag = RKA tag = KGR } }
+		every_other_country = {
+			limit = { exists = yes OR = { tag = RKA tag = KGR } NOT = { has_war_with = PREV } }
+			PREV = {
+				if = { limit = { has_truce_with = PREV } set_truce = { target = PREV days = 0 } }
+				declare_war_on = { target = PREV type = annex_everything }
+				log = "P19_RK_THEATER_RECKONING theater=kaukasien mode=peace_stalemate initiator=[This.GetTag] target=[Prev.GetTag] date=[GetDateText]"
+			}
+		}
+	}
+}
+
+p19_rk_declare_north_reckoning = {
+	if = {
+		limit = { OR = { tag = RBR tag = FBR } }
+		every_other_country = {
+			limit = { exists = yes OR = { tag = RBR tag = FBR } NOT = { has_war_with = PREV } }
+			PREV = {
+				if = { limit = { has_truce_with = PREV } set_truce = { target = PREV days = 0 } }
+				declare_war_on = { target = PREV type = annex_everything }
+				log = "P19_RK_THEATER_RECKONING theater=britain mode=peace_stalemate initiator=[This.GetTag] target=[Prev.GetTag] date=[GetDateText]"
+			}
+		}
+	}
+	else_if = {
+		limit = { OR = { tag = RNR tag = NOR } }
+		every_other_country = {
+			limit = { exists = yes OR = { tag = RNR tag = NOR } NOT = { has_war_with = PREV } }
+			PREV = {
+				if = { limit = { has_truce_with = PREV } set_truce = { target = PREV days = 0 } }
+				declare_war_on = { target = PREV type = annex_everything }
+				log = "P19_RK_THEATER_RECKONING theater=norway mode=peace_stalemate initiator=[This.GetTag] target=[Prev.GetTag] date=[GetDateText]"
+			}
+		}
+	}
+}
+
+p19_rk_anti_stalemate_reckoning = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			date < 1955.1.1
+			has_war = no
+			NOT = { has_country_flag = p19_rk_theater_unified }
+			NOT = { has_country_flag = p19_rk_reckoning_evt_fired }
+			OR = { has_country_flag = p19_rk_fought_crisis_war date > 1951.3.1 }
+		}
+		set_country_flag = p19_rk_reckoning_evt_fired
+		if = {
+			limit = { OR = { tag = RMO tag = MPR tag = MVP tag = MVL tag = MTR } }
+			country_event = { id = p19_rkpost.21 days = 10 }
+		}
+		else_if = {
+			limit = { OR = { tag = ROS tag = OJR tag = OML tag = OSL } }
+			country_event = { id = p19_rkpost.22 days = 10 }
+		}
+		else_if = {
+			limit = { OR = { tag = RUK tag = UKR tag = UDN } }
+			country_event = { id = p19_rkpost.23 days = 10 }
+		}
+		else_if = {
+			limit = { OR = { tag = GGP tag = POL tag = RKA tag = KGR } }
+			country_event = { id = p19_rkpost.24 days = 12 }
+		}
+		else_if = {
+			limit = { OR = { tag = RBR tag = FBR tag = RNR tag = NOR } }
+			country_event = { id = p19_rkpost.25 days = 12 }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# 3. DECISIVE WAR PACING TICK (CLEARS ONLY ON TRUE THEATER UNIFICATION!)
+# ---------------------------------------------------------------------
+# [P19_RC6_WAR_DEADLOCK_HELPER_START]
+p19_rk_log_war_deadlock_reckoning = {
+	if = {
+		limit = { OR = { tag = RMO tag = MPR tag = MVP tag = MVL tag = MTR } }
+		log = "P19_RK_THEATER_RECKONING theater=moskowien mode=war_deadlock tag=[This.GetTag] months=[?p19_rk_war_months] date=[GetDateText]"
+	}
+	else_if = {
+		limit = { OR = { tag = ROS tag = OJR tag = OML tag = OSL } }
+		log = "P19_RK_THEATER_RECKONING theater=ostland mode=war_deadlock tag=[This.GetTag] months=[?p19_rk_war_months] date=[GetDateText]"
+	}
+	else_if = {
+		limit = { OR = { tag = RUK tag = UKR tag = UDN } }
+		log = "P19_RK_THEATER_RECKONING theater=ukraine mode=war_deadlock tag=[This.GetTag] months=[?p19_rk_war_months] date=[GetDateText]"
+	}
+	else_if = {
+		limit = { OR = { tag = RKA tag = KGR } }
+		log = "P19_RK_THEATER_RECKONING theater=kaukasien mode=war_deadlock tag=[This.GetTag] months=[?p19_rk_war_months] date=[GetDateText]"
+	}
+	else_if = {
+		limit = { OR = { tag = GGP tag = POL } }
+		log = "P19_RK_THEATER_RECKONING theater=poland mode=war_deadlock tag=[This.GetTag] months=[?p19_rk_war_months] date=[GetDateText]"
+	}
+	else_if = {
+		limit = { OR = { tag = RBR tag = FBR } }
+		log = "P19_RK_THEATER_RECKONING theater=britain mode=war_deadlock tag=[This.GetTag] months=[?p19_rk_war_months] date=[GetDateText]"
+	}
+	else_if = {
+		limit = { OR = { tag = RNR tag = NOR } }
+		log = "P19_RK_THEATER_RECKONING theater=norway mode=war_deadlock tag=[This.GetTag] months=[?p19_rk_war_months] date=[GetDateText]"
+	}
+}
+# [P19_RC6_WAR_DEADLOCK_HELPER_END]
+
+p19_rk_war_pacing_tick = {
+	if = {
+		limit = { has_start_date > 1949.12.31 }
+		p19_rk_check_theater_unified = yes
+		if = {
+			limit = {
+				has_war = yes
+				date < 1955.1.1
+			}
+			set_country_flag = p19_rk_fought_crisis_war
+			clr_country_flag = p19_rk_reckoning_evt_fired
+			add_to_variable = { p19_rk_war_months = 1 }
+			# Dual-mode anti-stalemate (mode=war_deadlock): >= 7 months (strictly > 6) -> decisive final reckoning push
+			if = {
+				limit = { check_variable = { p19_rk_war_months > 6 } }
+				if = { limit = { has_idea = p19_rk_decisive_civil_war } remove_ideas = p19_rk_decisive_civil_war }
+				if = { limit = { has_idea = p19_rk_total_breakthrough } remove_ideas = p19_rk_total_breakthrough }
+				if = {
+					limit = { NOT = { has_idea = p19_rk_final_reckoning_push } }
+					add_ideas = p19_rk_final_reckoning_push
+					p19_rk_log_war_deadlock_reckoning = yes
+					log = "P19_RK_PACING tag=[This.GetTag] tier=final_reckoning_push months=[?p19_rk_war_months] date=[GetDateText]"
+				}
+			}
+			else_if = {
+				limit = { check_variable = { p19_rk_war_months > 4 } }
+				if = { limit = { has_idea = p19_rk_decisive_civil_war } remove_ideas = p19_rk_decisive_civil_war }
+				if = {
+					limit = { NOT = { has_idea = p19_rk_total_breakthrough } }
+					add_ideas = p19_rk_total_breakthrough
+					log = "P19_RK_PACING tag=[This.GetTag] tier=total_breakthrough months=[?p19_rk_war_months] date=[GetDateText]"
+				}
+			}
+			else = {
+				if = {
+					limit = {
+						NOT = { has_idea = p19_rk_decisive_civil_war }
+						NOT = { has_idea = p19_rk_total_breakthrough }
+						NOT = { has_idea = p19_rk_final_reckoning_push }
+					}
+					add_ideas = p19_rk_decisive_civil_war
+					log = "P19_RK_PACING tag=[This.GetTag] tier=decisive_civil_war months=[?p19_rk_war_months] date=[GetDateText]"
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				has_war = no
+				has_country_flag = p19_rk_theater_unified
+			}
+			if = { limit = { has_idea = p19_rk_decisive_civil_war } remove_ideas = p19_rk_decisive_civil_war }
+			if = { limit = { has_idea = p19_rk_total_breakthrough } remove_ideas = p19_rk_total_breakthrough }
+			if = { limit = { has_idea = p19_rk_final_reckoning_push } remove_ideas = p19_rk_final_reckoning_push }
+			if = {
+				limit = { check_variable = { p19_rk_war_months > 0 } }
+				set_variable = { p19_rk_war_months = 0 }
+				log = "P19_RK_PACING tag=[This.GetTag] tier=cleared_unified_peacetime date=[GetDateText]"
+			}
+		}
+		else = {
+			# Dual-mode anti-stalemate (mode=peace_stalemate): >=2 rivals at peace -> reckoning showdown!
+			p19_rk_anti_stalemate_reckoning = yes
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# 4. 4-ACT POSTWAR PROGRESSION (STRICTLY REQUIRES p19_rk_theater_unified!)
+# ---------------------------------------------------------------------
+p19_rk_postwar_act_progression = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			has_war = no
+			has_country_flag = p19_rk_theater_unified
+			OR = {
+				has_country_flag = p19_rk_fought_crisis_war
+				AND = {
+					date > 1951.6.1
+					OR = { has_global_flag = p11g_settled has_global_flag = p16b_ger_anarchy_collapsed date > 1952.1.1 }
+				}
+			}
+		}
+		if = {
+			limit = { NOT = { has_country_flag = p19_rk_postwar_unlocked } }
+			set_country_flag = p19_rk_postwar_unlocked
+			log = "P19_RK_POSTWAR_UNLOCKED tag=[This.GetTag] theater_unified=yes date=[GetDateText]"
+		}
+		add_to_variable = { p19_rk_peace_months = 1 }
+
+		if = {
+			limit = { NOT = { has_country_flag = p19_rk_act1_done } }
+			set_country_flag = p19_rk_act1_done
+			if = { limit = { OR = { has_global_flag = p16b_ger_anarchy_collapsed NOT = { country_exists = GER } } } country_event = { id = p19_rkpost.6 days = 3 } }
+			else_if = { limit = { has_global_flag = p11g_victor_speer } country_event = { id = p19_rkpost.1 days = 3 } }
+			else_if = { limit = { has_global_flag = p11g_victor_bormann } country_event = { id = p19_rkpost.2 days = 3 } }
+			else_if = { limit = { has_global_flag = p11g_victor_goring } country_event = { id = p19_rkpost.3 days = 3 } }
+			else_if = { limit = { has_global_flag = p11g_victor_heydrich } country_event = { id = p19_rkpost.4 days = 3 } }
+			else_if = { limit = { has_global_flag = p11g_victor_speidel } country_event = { id = p19_rkpost.5 days = 3 } }
+			else = { country_event = { id = p19_rkpost.6 days = 3 } }
+		}
+
+		if = {
+			limit = { has_country_flag = p19_rk_act1_done NOT = { has_country_flag = p19_rk_act2_done } check_variable = { p19_rk_peace_months > 2 } }
+			set_country_flag = p19_rk_act2_done
+			country_event = { id = p19_rkpost.7 days = 3 }
+			country_event = { id = p19_rkpost.8 days = 28 }
+			country_event = { id = p19_rkpost.9 days = 58 }
+			country_event = { id = p19_rkpost.10 days = 88 }
+		}
+
+		if = {
+			limit = { has_country_flag = p19_rk_act2_done NOT = { has_country_flag = p19_rk_act3_done } date > 1952.1.1 check_variable = { p19_rk_peace_months > 5 } }
+			set_country_flag = p19_rk_act3_done
+			country_event = { id = p19_rkpost.11 days = 4 }
+			country_event = { id = p19_rkpost.12 days = 34 }
+			country_event = { id = p19_rkpost.13 days = 64 }
+			country_event = { id = p19_rkpost.14 days = 94 }
+		}
+
+		if = {
+			limit = { has_country_flag = p19_rk_act3_done NOT = { has_country_flag = p19_rk_act4_done } check_variable = { p19_rk_peace_months > 9 } }
+			set_country_flag = p19_rk_act4_done
+			country_event = { id = p19_rkpost.15 days = 5 }
+			country_event = { id = p19_rkpost.16 days = 35 }
+			country_event = { id = p19_rkpost.17 days = 65 }
+			country_event = { id = p19_rkpost.18 days = 95 }
+			country_event = { id = p19_rkpost.19 days = 125 }
+			country_event = { id = p19_rkpost.20 days = 155 }
+		}
+	}
+}
+
+# ---------------------------------------------------------------------
+# 5. 10 STAGE-3 TREE LOADERS (SEAMLESS STAGE-2 -> STAGE-3 HANDOFF)
+# ---------------------------------------------------------------------
+p19_load_ukr_stage3_tree = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			original_tag = UKR
+			NOT = { has_country_flag = p19_ukr_stage3_loaded }
+		}
+		set_country_flag = p19_ukr_stage3_loaded
+		load_focus_tree = { tree = p19_ukr_stage3_tree keep_completed = no }
+		mark_focus_tree_layout_dirty = yes
+		log = "P19_STAGE3_TREE_LOADED tag=UKR tree=p19_ukr_stage3_tree date=[GetDateText]"
+	}
+}
+
+p19_load_udn_stage3_tree = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			original_tag = UDN
+			NOT = { has_country_flag = p19_udn_stage3_loaded }
+		}
+		set_country_flag = p19_udn_stage3_loaded
+		load_focus_tree = { tree = p19_udn_stage3_tree keep_completed = no }
+		mark_focus_tree_layout_dirty = yes
+		log = "P19_STAGE3_TREE_LOADED tag=UDN tree=p19_udn_stage3_tree date=[GetDateText]"
+	}
+}
+
+p19_load_pol_stage3_tree = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			original_tag = POL
+			NOT = { has_country_flag = p19_pol_stage3_loaded }
+		}
+		set_country_flag = p19_pol_stage3_loaded
+		load_focus_tree = { tree = p19_pol_stage3_tree keep_completed = no }
+		mark_focus_tree_layout_dirty = yes
+		log = "P19_STAGE3_TREE_LOADED tag=POL tree=p19_pol_stage3_tree date=[GetDateText]"
+	}
+}
+
+p19_load_fbr_stage3_tree = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			original_tag = FBR
+			NOT = { has_country_flag = p19_fbr_stage3_loaded }
+		}
+		set_country_flag = p19_fbr_stage3_loaded
+		load_focus_tree = { tree = p19_fbr_stage3_tree keep_completed = no }
+		mark_focus_tree_layout_dirty = yes
+		log = "P19_STAGE3_TREE_LOADED tag=FBR tree=p19_fbr_stage3_tree date=[GetDateText]"
+	}
+}
+
+p19_load_nor_stage3_tree = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			original_tag = NOR
+			NOT = { has_country_flag = p19_nor_stage3_loaded }
+		}
+		set_country_flag = p19_nor_stage3_loaded
+		load_focus_tree = { tree = p19_nor_stage3_tree keep_completed = no }
+		mark_focus_tree_layout_dirty = yes
+		log = "P19_STAGE3_TREE_LOADED tag=NOR tree=p19_nor_stage3_tree date=[GetDateText]"
+	}
+}
+
+p19_load_kgr_stage3_tree = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			original_tag = KGR
+			NOT = { has_country_flag = p19_kgr_stage3_loaded }
+		}
+		set_country_flag = p19_kgr_stage3_loaded
+		load_focus_tree = { tree = p19_kgr_stage3_tree keep_completed = no }
+		mark_focus_tree_layout_dirty = yes
+		log = "P19_STAGE3_TREE_LOADED tag=KGR tree=p19_kgr_stage3_tree date=[GetDateText]"
+	}
+}
+
+p19_load_mvp_stage3_tree = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			original_tag = MVP
+			NOT = { has_country_flag = p19_mvp_stage3_loaded }
+		}
+		set_country_flag = p19_mvp_stage3_loaded
+		load_focus_tree = { tree = p19_mvp_stage3_tree keep_completed = no }
+		mark_focus_tree_layout_dirty = yes
+		log = "P19_STAGE3_TREE_LOADED tag=MVP tree=p19_mvp_stage3_tree date=[GetDateText]"
+	}
+}
+
+p19_load_mvl_stage3_tree = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			original_tag = MVL
+			NOT = { has_country_flag = p19_mvl_stage3_loaded }
+		}
+		set_country_flag = p19_mvl_stage3_loaded
+		load_focus_tree = { tree = p19_mvl_stage3_tree keep_completed = no }
+		mark_focus_tree_layout_dirty = yes
+		log = "P19_STAGE3_TREE_LOADED tag=MVL tree=p19_mvl_stage3_tree date=[GetDateText]"
+	}
+}
+
+p19_load_osl_stage3_tree = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			original_tag = OSL
+			NOT = { has_country_flag = p19_osl_stage3_loaded }
+		}
+		set_country_flag = p19_osl_stage3_loaded
+		load_focus_tree = { tree = p19_osl_stage3_tree keep_completed = no }
+		mark_focus_tree_layout_dirty = yes
+		log = "P19_STAGE3_TREE_LOADED tag=OSL tree=p19_osl_stage3_tree date=[GetDateText]"
+	}
+}
+
+p19_load_oml_stage3_tree = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			original_tag = OML
+			NOT = { has_country_flag = p19_oml_stage3_loaded }
+		}
+		set_country_flag = p19_oml_stage3_loaded
+		load_focus_tree = { tree = p19_oml_stage3_tree keep_completed = no }
+		mark_focus_tree_layout_dirty = yes
+		log = "P19_STAGE3_TREE_LOADED tag=OML tree=p19_oml_stage3_tree date=[GetDateText]"
+	}
+}

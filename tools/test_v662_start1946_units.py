@@ -12,10 +12,10 @@ from pdx_parser import children_of, get_nodes, parse_text, walk_nodes
 STARTS = {1933: (1933, 1, 1), 1938: (1938, 9, 28), 1946: (1946, 1, 1), 1950: (1950, 1, 1)}
 FILES = {"ITA": "ITA - Italy.txt", "ROM": "ROM - Romania.txt", "CZE": "CZE - Czechia.txt", "FRA": "FRA - France.txt"}
 EXPECTED = {
-    "ITA": {1933: "ITA_1933", 1938: "DHGE_1938_ITA", 1946: "DHGE_1946_ITA", 1950: "DHGE_1950_ITA"},
+    "ITA": {1933: "ITA_1933", 1938: "DHGE_1938_ITA", 1946: "DHGE_1946_ITA", 1950: "DHGE_SW50_ITA"},
     "ROM": {1933: "ROM_1933", 1938: "ROM_1933", 1946: "DHGE_1946_ROM", 1950: "ROM_1933"},
     "CZE": {1933: "CZE_1933", 1938: "DHGE_1938_CZE", 1946: "DHGE_1946_CZE", 1950: "CZE_1933"},
-    "FRA": {1933: "FRA_1933", 1938: "DHGE_1938_FRA", 1946: "DHGE_1946_FRA", 1950: "DHGE_1950_FRA"},
+    "FRA": {1933: "FRA_1933", 1938: "DHGE_1938_FRA", 1946: "DHGE_1946_FRA", 1950: "DHGE_SW50_FRA"},
 }
 COUNTS = {"ITA": (39, 123), "ROM": (30, 4), "CZE": (17, 0), "FRA": (99, 56)}
 # France is a guest of the Saigon government, and the overlord of Morocco and Tunisia.

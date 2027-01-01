@@ -1,0 +1,131 @@
+# Phase 16D Lane 3 (Upgraded from 16C): East Asia GAW, India Unification War, FIN Karelian Ceasefire & 2WRW Effects
+
+# Triggers the Great Asian War (GAW) with date > 1953.6.1 realism guard (eliminating premature 1950 lag!)
+p16c_gaw_launch_effect = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			NOT = { has_global_flag = p16c_gaw_active }
+			NOT = { has_global_flag = p16c_gaw_ended }
+			OR = {
+				date > 1953.6.1
+				AND = { is_ai = no has_country_flag = p16d_gaw_ready_override date > 1953.6.1 }
+				AND = { country_exists = WJW country_exists = JAP WJW = { has_war_with = JAP } }
+			}
+		}
+		set_global_flag = p16c_gaw_active
+		if = {
+			limit = { country_exists = WJW WJW = { is_subject_of = JAP } }
+			JAP = { end_puppet = WJW }
+		}
+		if = {
+			limit = { country_exists = WJW WJW = { is_in_faction_with = JAP } }
+			WJW = { leave_faction = yes }
+		}
+		if = {
+			limit = { country_exists = WJW country_exists = JAP NOT = { WJW = { has_war_with = JAP } } }
+			WJW = { declare_war_on = { target = JAP type = annex_everything } }
+		}
+		if = {
+			limit = { country_exists = CHI country_exists = JAP NOT = { CHI = { has_war_with = JAP } } }
+			CHI = { country_event = { id = p16c_gaw.17 days = 2 } }
+		}
+		if = {
+			limit = { country_exists = JAP JAP = { NOT = { has_country_flag = p16c_jap_gaw_tree_loaded } } }
+			JAP = {
+				set_country_flag = p16c_jap_gaw_tree_loaded
+				country_event = { id = p16c_gaw.5 days = 1 }
+			}
+		}
+		if = {
+			limit = { country_exists = WJW WJW = { NOT = { has_country_flag = p16c_wjw_gaw_tree_loaded } } }
+			WJW = {
+				set_country_flag = p16c_wjw_gaw_tree_loaded
+				country_event = { id = p16c_gaw.11 days = 1 }
+			}
+		}
+		p17_fire_p17_se_gaw = yes # [P17_SE_HOOK]
+		log = "P16C_GAW_STARTED date=[GetDateText]"
+	}
+}
+
+# Launches the India Subcontinent Unification War (RAJ <-> BAN, linked to GAW / post-1953.6.1)
+p16d_india_war_launch_effect = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			OR = { date > 1953.6.1 has_global_flag = p16c_gaw_active }
+			NOT = { has_global_flag = p16d_india_war_active }
+			NOT = { has_global_flag = p16d_india_war_ended }
+			country_exists = RAJ
+			country_exists = BAN
+		}
+		set_global_flag = p16d_india_war_active
+		if = {
+			limit = { NOT = { RAJ = { has_war_with = BAN } } }
+			RAJ = { declare_war_on = { target = BAN type = annex_everything } }
+		}
+		log = "P16D_INDIA_WAR_STARTED date=[GetDateText]"
+	}
+}
+
+# Immediate Karelian Border Limited Ceasefire (FIN vs SOV/West Russia)
+# Ensures FIN claims ONLY non-capital Karelian border states (213/215/216) + 3-year truce (1095d)!
+p16d_fin_karelian_ceasefire_effect = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			country_exists = FIN
+			country_exists = SOV
+			FIN = { has_war_with = SOV }
+			NOT = { has_global_flag = p16d_fin_karelian_truce_done }
+		}
+		set_global_flag = p16d_fin_karelian_truce_done
+		SOV = {
+			every_owned_state = {
+				limit = {
+					is_capital = no
+					OR = { state = 213 state = 215 state = 216 }
+				}
+				transfer_state_to = FIN
+			}
+			every_enemy_country = {
+				limit = { OR = { tag = FIN is_in_faction_with = FIN } }
+				white_peace = SOV
+			}
+			set_truce = { target = FIN days = 1095 }
+			p11_econ_recalc = yes
+		}
+		FIN = {
+			set_truce = { target = SOV days = 1095 }
+			p11_econ_recalc = yes
+		}
+		log = "P15_SCRIPTED_PEACE theater=finnish_karelian_border winner=FIN loser=SOV date=[GetDateText]"
+	}
+}
+
+# Universal Russia 2WRW Unifier Dynamic Focus Tree Unlock Effect
+p16c_rus_2wrw_unlock_effect = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			p8_russian = yes
+			exists = yes
+			is_subject = no
+			NOT = { has_country_flag = p16c_rus_2wrw_loaded }
+		}
+		set_country_flag = p16c_rus_2wrw_loaded
+		set_global_flag = p16c_rus_2wrw_tree_unlocked
+		if = {
+			limit = { NOT = { OR = { tag = OMK tag = SVD tag = KRS tag = NVS tag = TMK tag = TYU tag = SOV tag = URM tag = VGC tag = VYK tag = FES tag = AMR tag = IRK tag = MGD } } }
+			load_focus_tree = { tree = p16c_rus_2wrw_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			log = "P16C_RUS_2WRW_TREE_LOADED tag=[THIS.GetTag] date=[GetDateText]"
+		}
+		else = {
+			log = "P16C_RUS_2WRW_TREE_KEPT tag=[THIS.GetTag] date=[GetDateText]"
+		}
+		country_event = { id = p16c_2wrw.1 days = 1 }
+		p17_fire_p17_se_rus_unified = yes # [P17_SE_HOOK]
+	}
+}

@@ -1,0 +1,111 @@
+p9u_free = {
+	NOT = { has_country_flag = p9u_asking }
+	NOT = { has_country_flag = p9u_asked }
+	FROM = {
+		NOT = { has_country_flag = p9u_asking }
+		NOT = { has_country_flag = p9u_asked }
+	}
+}
+
+p9u_no_paper = {
+	custom_trigger_tooltip = {
+		tooltip = p9u_tt_truce
+		FROM = {
+			NOT = { has_truce_with = ROOT }
+			NOT = { has_non_aggression_pact_with = ROOT }
+		}
+	}
+}
+
+p9u_rested = {
+	set_temp_variable = { p9u_left = 0 }
+	if = {
+		limit = { has_country_flag = p8u_rest }
+		set_temp_variable = { p9u_left = p9u_rest_to }
+		subtract_from_temp_variable = { p9u_left = global.num_days }
+	}
+	custom_trigger_tooltip = { tooltip = p9u_tt_rest_own NOT = { has_country_flag = p8u_rest } }
+	set_temp_variable = { p9u_left_other = 0 }
+	if = {
+		limit = { FROM = { has_country_flag = p8u_rest } }
+		set_temp_variable = { p9u_left_other = FROM.p9u_rest_to }
+		subtract_from_temp_variable = { p9u_left_other = global.num_days }
+	}
+	custom_trigger_tooltip = { tooltip = p9u_tt_rest_other FROM = { NOT = { has_country_flag = p8u_rest } } }
+}
+
+p9u_rival = {
+	p8u_active = yes
+	is_subject = no
+	FROM = { exists = yes NOT = { tag = ROOT } p8u_active = yes is_subject = no }
+	p8u_same_round = yes
+}
+
+# Both sides must still be able to sign when the answer arrives days later.
+p9u_still_open = {
+	p8u_independent = yes
+	FROM = { exists = yes p8u_independent = yes }
+	p8u_same_round = yes
+}
+
+# Land contact that troops can really cross. Four neighbouring pairs share only impassable ground.
+p9u_road = {
+	is_neighbor_of = FROM
+}
+
+p9u_west_gone = {
+	NOT = {
+		any_country = {
+			p8u_active = yes
+			has_country_flag = p8u_west
+			exists = yes
+			is_subject = no
+			NOT = { has_country_flag = p8u_absorbed }
+		}
+	}
+}
+
+p9u_wsib_gone = {
+	NOT = {
+		any_country = {
+			p8u_active = yes
+			has_country_flag = p8u_wsib
+			exists = yes
+			is_subject = no
+			NOT = { has_country_flag = p8u_absorbed }
+		}
+	}
+}
+
+p9u_csib_gone = {
+	NOT = {
+		any_country = {
+			p8u_active = yes
+			has_country_flag = p8u_csib
+			exists = yes
+			is_subject = no
+			NOT = { has_country_flag = p8u_absorbed }
+		}
+	}
+}
+
+p9u_east_gone = {
+	NOT = {
+		any_country = {
+			p8u_active = yes
+			has_country_flag = p8u_east
+			exists = yes
+			is_subject = no
+			NOT = { has_country_flag = p8u_absorbed }
+		}
+	}
+}
+
+# THIS is the attacked state, PREV the one that declared.
+p9u_loose_war = {
+	p8u_active = yes
+	is_subject = no
+	is_in_faction = no
+	NOT = { has_country_flag = p9u_in_war }
+	has_defensive_war_with = PREV
+}

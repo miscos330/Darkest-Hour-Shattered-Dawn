@@ -1,0 +1,217 @@
+# Phase 16B-1 Lane 1: ROF Grossafrikanischer Reichsstaat Proclamation, O(1) Devastation & Collapse Engine
+# Strictly guarded by has_start_date > 1949.12.31 (zero 1933 leakage).
+
+p16b_rof_proclaim_reichsstaat_effect = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			tag = ROF
+			NOT = { has_country_flag = p16b_rof_reichsstaat_active }
+			NOT = { has_global_flag = p16b_rof_collapsed }
+		}
+		set_country_flag = p16b_rof_reichsstaat_active
+		set_global_flag = p16b_rof_reichsstaat_formed
+		set_cosmetic_tag = p16b_ROF_REICHSSTAAT
+		set_variable = { rof_devastation = 25 }
+		set_variable = { rof_ss_grip = 65 }
+		# Absorb RZA and RSW if still existing AI commissariats
+		if = {
+			limit = { country_exists = RZA RZA = { is_ai = yes } }
+			annex_country = { target = RZA transfer_troops = no }
+		}
+		if = {
+			limit = { country_exists = RSW RSW = { is_ai = yes } }
+			annex_country = { target = RSW transfer_troops = no }
+		}
+		remove_ideas = { p16b_rof_saw_offensive }
+		if = {
+			limit = { NOT = { has_idea = p16b_rof_devastation_tier1 } }
+			add_ideas = p16b_rof_devastation_tier1
+		}
+		load_focus_tree = { tree = p16b_rof_reichsstaat_tree keep_completed = no }
+		mark_focus_tree_layout_dirty = yes
+		log = "P16B_ROF_REICHSSTAAT_PROCLAIMED devastation=[?rof_devastation] grip=[?rof_ss_grip] date=[GetDateText]"
+	}
+}
+
+p16b_rof_devastation_monthly_tick = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			tag = ROF
+			exists = yes
+			has_country_flag = p16b_rof_reichsstaat_active
+			NOT = { has_global_flag = p16b_rof_collapsed }
+		}
+		# Structural overstretch drift: vast hostile continent relentlessly drains grip and raises devastation
+		add_to_variable = { rof_devastation = 2 }
+		add_to_variable = { rof_ss_grip = -1 }
+		if = {
+			limit = { has_war = yes }
+			add_to_variable = { rof_devastation = 2 }
+			add_to_variable = { rof_ss_grip = -2 }
+		}
+		clamp_variable = { var = rof_devastation min = 0 max = 100 }
+		clamp_variable = { var = rof_ss_grip min = 0 max = 100 }
+
+		# Update devastation tier national spirit
+		if = {
+			limit = { check_variable = { rof_devastation > 69 } }
+			remove_ideas = { p16b_rof_devastation_tier1 p16b_rof_devastation_tier2 }
+			if = { limit = { NOT = { has_idea = p16b_rof_devastation_tier3 } } add_ideas = p16b_rof_devastation_tier3 }
+		}
+		else_if = {
+			limit = { check_variable = { rof_devastation > 44 } }
+			remove_ideas = { p16b_rof_devastation_tier1 p16b_rof_devastation_tier3 }
+			if = { limit = { NOT = { has_idea = p16b_rof_devastation_tier2 } } add_ideas = p16b_rof_devastation_tier2 }
+		}
+		else = {
+			remove_ideas = { p16b_rof_devastation_tier2 p16b_rof_devastation_tier3 }
+			if = { limit = { NOT = { has_idea = p16b_rof_devastation_tier1 } } add_ideas = p16b_rof_devastation_tier1 }
+		}
+
+		# Inevitable collapse trigger when devastation >= 85 or SS grip <= 10
+		if = {
+			limit = {
+				OR = {
+					check_variable = { rof_devastation > 84 }
+					check_variable = { rof_ss_grip < 11 }
+				}
+				NOT = { has_country_flag = p16b_rof_collapse_event_sent }
+			}
+			set_country_flag = p16b_rof_collapse_event_sent
+			country_event = { id = p16b_rof.14 days = 1 }
+		}
+	}
+}
+
+p16b_rof_collapse_effect = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			NOT = { has_global_flag = p16b_rof_collapsed }
+		}
+		set_global_flag = p16b_rof_collapsed
+		ROF = {
+			clr_country_flag = p16b_rof_reichsstaat_active
+			drop_cosmetic_tag = yes
+			set_cosmetic_tag = p20_ROF_1950
+			remove_ideas = {
+				p16b_rof_devastation_tier1
+				p16b_rof_devastation_tier2
+				p16b_rof_devastation_tier3
+				p16b_rof_forced_labor
+				p16b_rof_overstretched_airlift
+				p16b_rof_bleeding_extraction
+			}
+			if = { limit = { NOT = { has_idea = p16b_africa_devastation_scars } } add_ideas = p16b_africa_devastation_scars }
+			if = { limit = { is_in_faction = yes } leave_faction = yes }
+			# End any lingering African wars cleanly without vanilla peace conference
+			every_enemy_country = {
+				limit = { has_war_with = ROF }
+				white_peace = ROF
+			}
+		}
+
+		# Release post-colonial African successor states from ROF-held territories (all verified tags & states)
+		# Kenya (KEN)
+		every_state = {
+			limit = { is_owned_by = ROF OR = { state = 547 state = 1237 state = 1238 state = 1239 } }
+			transfer_state_to = KEN
+			set_state_controller_to = KEN
+			add_core_of = KEN
+		}
+		# Uganda (UGA)
+		every_state = {
+			limit = { is_owned_by = ROF OR = { state = 548 state = 1235 state = 1236 } }
+			transfer_state_to = UGA
+			set_state_controller_to = UGA
+			add_core_of = UGA
+		}
+		# Rwanda & Burundi (RWA / BRD)
+		if = { limit = { 791 = { is_owned_by = ROF } } 791 = { transfer_state_to = RWA set_state_controller_to = RWA add_core_of = RWA } }
+		if = { limit = { 792 = { is_owned_by = ROF } } 792 = { transfer_state_to = BRD set_state_controller_to = BRD add_core_of = BRD } }
+		# Zambia (ZAM) & Malawi (MLW)
+		every_state = {
+			limit = { is_owned_by = ROF OR = { state = 545 state = 1241 state = 1242 state = 1243 } }
+			transfer_state_to = ZAM
+			set_state_controller_to = ZAM
+			add_core_of = ZAM
+		}
+		every_state = {
+			limit = { is_owned_by = ROF OR = { state = 796 state = 1215 } }
+			transfer_state_to = MLW
+			set_state_controller_to = MLW
+			add_core_of = MLW
+		}
+		# Congo (COG), Cameroon (CMR), Gabon (GAB), Central Africa (CAR) from former RZA
+		every_state = {
+			limit = {
+				is_owned_by = ROF
+				OR = {
+					state = 295 state = 538 state = 718 state = 790 state = 1196
+					state = 1376 state = 1377 state = 1378 state = 1379 state = 1380
+					state = 1381 state = 1382 state = 1749 state = 1750 state = 1751
+					state = 1752 state = 1753
+				}
+			}
+			transfer_state_to = COG
+			set_state_controller_to = COG
+			add_core_of = COG
+		}
+		every_state = {
+			limit = { is_owned_by = ROF OR = { state = 789 state = 797 state = 1186 state = 1187 } }
+			transfer_state_to = CMR
+			set_state_controller_to = CMR
+			add_core_of = CMR
+		}
+		every_state = {
+			limit = { is_owned_by = ROF OR = { state = 539 state = 1185 state = 297 state = 1180 } }
+			transfer_state_to = GAB
+			set_state_controller_to = GAB
+			add_core_of = GAB
+		}
+		every_state = {
+			limit = { is_owned_by = ROF OR = { state = 660 state = 1199 state = 1200 state = 1202 state = 1203 } }
+			transfer_state_to = CAR
+			set_state_controller_to = CAR
+			add_core_of = CAR
+		}
+		# Angola (ANG) & Namibia (NAM) from former RSW
+		every_state = {
+			limit = { is_owned_by = ROF OR = { state = 540 state = 1345 state = 1346 state = 1347 state = 1348 state = 1349 state = 1350 } }
+			transfer_state_to = ANG
+			set_state_controller_to = ANG
+			add_core_of = ANG
+		}
+		every_state = {
+			limit = { is_owned_by = ROF OR = { state = 541 state = 952 state = 953 state = 1054 state = 1093 state = 1558 } }
+			transfer_state_to = NAM
+			set_state_controller_to = NAM
+			add_core_of = NAM
+		}
+		# Tanganyika interior (TZN) while leaving ROF coastal remnant (546 Dar es Salaam) so human ROF avoids instant Game Over
+		every_state = {
+			limit = { is_owned_by = ROF OR = { state = 1257 state = 1259 state = 1260 state = 1261 state = 1262 state = 1304 state = 544 state = 1303 state = 1305 } }
+			transfer_state_to = TZN
+			set_state_controller_to = TZN
+			add_core_of = TZN
+		}
+		# Apply regional devastation scars to all newly released states
+		every_country = {
+			limit = {
+				exists = yes
+				OR = { tag = TZN tag = KEN tag = UGA tag = RWA tag = BRD tag = ZAM tag = MLW tag = COG tag = CMR tag = GAB tag = CAR tag = ANG tag = NAM }
+			}
+			if = { limit = { NOT = { has_idea = p16b_africa_devastation_scars } } add_ideas = p16b_africa_devastation_scars }
+			set_stability = 0.35
+		}
+		ROF = {
+			set_stability = 0.20
+			log = "P16B_ROF_COLLAPSE devastation=[?rof_devastation] date=[GetDateText]"
+		}
+		# [P19_LANE3_AFRICA_13_HOOK_START]
+		p19_afr_setup_all_collapsed = yes
+		# [P19_LANE3_AFRICA_13_HOOK_END]
+	}
+}

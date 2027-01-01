@@ -1,0 +1,1418 @@
+add_namespace = p8war
+country_event = {
+	id = p8war.1
+	title = p8war.1.t
+	picture = GFX_report_event_generic_read_write
+	desc = p8war.1.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes NOT = { has_country_flag = p8_peace } NOT = { has_country_flag = p8war_opened }
+	}
+	immediate = {
+		set_country_flag = p8war_opened
+		p9war_measure = yes
+		log = "P8WAR opening actor=[This.GetTag] own=[?p8war_own|0] foe=[?p8war_foe|0] ratio=[?p8war_ratio|0] date=[GetDateText]"
+	}
+	option = {
+		name = p8war.1.a
+		ai_chance = {
+			base = 35
+			modifier = { factor = 2 check_variable = { p8u_pow > 0 } }
+		}
+		hidden_effect = { set_country_flag = p8war_archive }
+		custom_effect_tooltip = p9war_tt_archive
+		hidden_effect = { add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate } }
+		p8eco_clamp = yes
+	}
+	option = {
+		name = p8war.1.b
+		ai_chance = {
+			base = 35
+		}
+		hidden_effect = { set_country_flag = p8war_limited }
+		custom_effect_tooltip = p9war_tt_river
+		add_political_power = 20
+	}
+	option = {
+		name = p8war.1.c
+		ai_chance = {
+			base = 30
+			modifier = { factor = 2 OR = { tag = OMK tag = SVD } }
+		}
+		hidden_effect = { set_country_flag = p8war_rail }
+		hidden_effect = { set_country_flag = p8war_moscow }
+		custom_effect_tooltip = p9war_tt_rail
+		custom_effect_tooltip = p9war_tt_moscow
+		add_stability = -0.01
+	}
+}
+country_event = {
+	id = p8war.5
+	title = p8war.5.t
+	picture = GFX_report_event_generic_read_write
+	desc = p8war.5.d
+	is_triggered_only = yes
+	trigger = {
+		p8war_open = yes
+	}
+	option = {
+		name = p8war.5.a
+		ai_chance = {
+			base = 10
+		}
+		hidden_effect = { add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate } }
+		p8eco_clamp = yes
+	}
+	option = {
+		name = p8war.5.b
+		ai_chance = {
+			base = 10
+		}
+		hidden_effect = { set_country_flag = p8war_contact }
+		custom_effect_tooltip = p9war_tt_contact
+		add_war_support = 0.01
+	}
+}
+country_event = {
+	id = p8war.6
+	title = p8war.6.t
+	picture = GFX_report_event_generic_train
+	desc = {
+		text = p8war.6.d_returned
+		trigger = { has_country_flag = p8war_returned }
+	}
+	desc = {
+		text = p8war.6.d
+		trigger = { NOT = { has_country_flag = p8war_returned } }
+	}
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes has_country_flag = p8_peace
+	}
+	option = {
+		name = p8war.6.a
+		ai_chance = {
+			base = 10
+		}
+		add_stability = 0.01
+	}
+	option = {
+		name = p8war.6.b
+		ai_chance = {
+			base = 10
+		}
+		hidden_effect = { add_to_variable = { var = p8_reserve value = 1 tooltip = p9_tt_reserve } }
+		p8eco_clamp = yes
+	}
+}
+country_event = {
+	id = p8war.7
+	title = p8war.7.t
+	picture = GFX_report_event_generic_conference
+	desc = p8war.7.d
+	is_triggered_only = yes
+	trigger = {
+		p8war_open = yes
+	}
+	option = {
+		name = p8war.7.a
+		ai_chance = {
+			base = 95
+		}
+		hidden_effect = { set_country_flag = p8war_contact }
+		custom_effect_tooltip = p9war_tt_contact
+		hidden_effect = { add_to_variable = { p8war_refusals = 1 } }
+	}
+	option = {
+		name = p8war.7.b
+		ai_chance = {
+			base = 5
+			modifier = { add = 30 check_variable = { p8war_wait > 23 } }
+		}
+		custom_effect_tooltip = p9war_tt_close
+		hidden_effect = { p9war_close = yes }
+	}
+}
+country_event = {
+	id = p8war.8
+	title = p8war.8.t
+	picture = GFX_report_event_generic_sign_treaty1
+	desc = {
+		text = p8war.8.d
+		trigger = { 249 = { p9war_held = yes } }
+	}
+	desc = {
+		text = p8war.8.d_kuibyshev
+		trigger = { NOT = { 249 = { p9war_held = yes } } 251 = { p9war_held = yes } }
+	}
+	desc = {
+		text = p8war.8.d_lists
+		trigger = { NOT = { 249 = { p9war_held = yes } } NOT = { 251 = { p9war_held = yes } } }
+	}
+	is_triggered_only = yes
+	trigger = {
+		p8_enabled = yes OR = { AND = { tag = RMO any_country = { p8_nation = yes NOT = { has_country_flag = p8_peace } has_country_flag = p8war_waiting has_country_flag = p8war_await_RMO RMO = { exists = yes has_capitulated = no } p8war_holder_RMO = yes RMO = { is_subject = no } } } AND = { tag = GER any_country = { p8_nation = yes NOT = { has_country_flag = p8_peace } has_country_flag = p8war_waiting has_country_flag = p8war_await_GER GER = { exists = yes has_capitulated = no } OR = { AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GER } } p8war_holder_GER = yes } } } AND = { tag = GSS any_country = { p8_nation = yes NOT = { has_country_flag = p8_peace } has_country_flag = p8war_waiting has_country_flag = p8war_await_GSS GSS = { exists = yes has_capitulated = no } OR = { AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GSS } } p8war_holder_GSS = yes } } } AND = { tag = GGR any_country = { p8_nation = yes NOT = { has_country_flag = p8_peace } has_country_flag = p8war_waiting has_country_flag = p8war_await_GGR GGR = { exists = yes has_capitulated = no } OR = { AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GGR } } p8war_holder_GGR = yes } } } AND = { tag = GSP any_country = { p8_nation = yes NOT = { has_country_flag = p8_peace } has_country_flag = p8war_waiting has_country_flag = p8war_await_GSP GSP = { exists = yes has_capitulated = no } OR = { AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GSP } } p8war_holder_GSP = yes } } } }
+	}
+	option = {
+		name = p8war.8.b
+		ai_chance = {
+			base = 65
+			modifier = { factor = 3 has_global_flag = p8reich_east_hold }
+			modifier = { factor = 1.5 has_global_flag = p8t_refused }
+			modifier = { factor = 0.8 has_global_flag = p8t_signed }
+		}
+		custom_effect_tooltip = p9war_tt_refuse
+		hidden_effect = { p8war_answer_no = yes }
+	}
+	option = {
+		name = p8war.8.a
+		ai_chance = {
+			base = 0
+			modifier = { add = 60 has_global_flag = p8reich_east_gap }
+			modifier = { add = 45 has_global_flag = p8_german_war }
+			modifier = { add = 20 p9war_thin_east = yes }
+			modifier = { factor = 1.5 any_country = { p8_nation = yes p8war_credible = yes } }
+			modifier = { factor = 1.5 any_country = { p8_nation = yes check_variable = { p8war_ratio > 80 } } }
+			modifier = { factor = 0.4 has_global_flag = p8reich_east_hold }
+			modifier = { factor = 0.3 any_country = { p8_nation = yes check_variable = { p8u_breaches > 2 } } }
+			modifier = { factor = 0.5 has_global_flag = p8t_absent }
+		}
+		if = {
+			limit = { 249 = { p9war_held = yes } }
+			custom_effect_tooltip = p9war_tt_sign_kazan
+		}
+		else_if = {
+			limit = { 251 = { p9war_held = yes } }
+			custom_effect_tooltip = p9war_tt_sign_kuibyshev
+		}
+		custom_effect_tooltip = p9war_tt_sign
+		hidden_effect = { p8war_answer_yes = yes }
+	}
+}
+country_event = {
+	id = p8war.9
+	hidden = yes
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes NOT = { has_country_flag = p8_peace } has_country_flag = p8war_waiting
+	}
+	immediate = {
+		p8war_reset_offer = yes
+		set_country_flag = { flag = p8war_cooldown value = 1 days = 120 }
+		log = "P8WAR no_reply actor=[This.GetTag] date=[GetDateText]"
+		if = {
+			limit = { p8war_front = no }
+			country_event = { id = p8war.7 }
+		}
+	}
+}
+country_event = {
+	id = p8war.11
+	title = p8war.11.t
+	picture = GFX_report_event_generic_parliament
+	desc = p8war.11.d
+	is_triggered_only = yes
+	trigger = {
+		p8war_can_start = yes
+	}
+	immediate = {
+		p9war_measure = yes
+		log = "P8WAR vote actor=[This.GetTag] own=[?p8war_own|0] foe=[?p8war_foe|0] ratio=[?p8war_ratio|0] need=[?p8war_need|0] date=[GetDateText]"
+	}
+	option = {
+		name = p8war.11.c
+		ai_chance = {
+			base = 12
+			modifier = { factor = 2.5 has_war_support < 0.3 }
+			modifier = { factor = 2 has_global_flag = p8t_signed }
+			modifier = { factor = 0.4 has_global_flag = p8_german_war }
+		}
+		hidden_effect = { set_country_flag = { flag = p8war_shelved value = 1 days = 90 } }
+		custom_effect_tooltip = p9war_tt_shelve
+		log = "P8WAR vote_withdrawn actor=[This.GetTag] date=[GetDateText]"
+	}
+	option = {
+		name = p8war.11.a
+		ai_chance = {
+			base = 45
+			modifier = { factor = 1.6 check_variable = { p8war_ratio < 80 } }
+			modifier = { factor = 1.4 check_variable = { p8u_breaches > 1 } }
+		}
+		hidden_effect = { clr_country_flag = p8war_moscow }
+		hidden_effect = { set_country_flag = p8war_limited }
+		custom_effect_tooltip = p9war_tt_river
+		p8war_deploy = yes
+	}
+	option = {
+		name = p8war.11.b
+		ai_chance = {
+			base = 40
+			modifier = { factor = 0.3 check_variable = { p8war_ratio < 60 } }
+			modifier = { factor = 1.5 check_variable = { p8war_ratio > 100 } }
+			modifier = { factor = 2 has_country_flag = p8war_moscow }
+			modifier = { factor = 1.3 has_global_flag = p8_german_crisis }
+		}
+		hidden_effect = { clr_country_flag = p8war_limited }
+		hidden_effect = { set_country_flag = p8war_moscow }
+		custom_effect_tooltip = p9war_tt_moscow
+		p8war_deploy = yes
+	}
+}
+country_event = {
+	id = p8war.12
+	hidden = yes
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes NOT = { has_country_flag = p8_peace } has_country_flag = p8war_active NOT = { has_country_flag = p8war_engaged }
+		NOT = { has_global_flag = p11_2wrw_active }
+	}
+	immediate = {
+		if = {
+			limit = { p8war_front = yes }
+			p8war_allocate = yes
+		}
+		else = {
+			clr_country_flag = p8war_active
+			log = "P8WAR declaration_not_confirmed actor=[This.GetTag] date=[GetDateText]"
+			set_country_flag = { flag = p8war_shelved value = 1 days = 90 }
+		}
+	}
+}
+country_event = {
+	id = p8war.13
+	title = p8war.13.t
+	picture = GFX_report_event_soviet_invasion_map
+	desc = p8war.13.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes NOT = { has_country_flag = p8_peace } p8war_front = yes has_country_flag = p8war_engaged NOT = { has_country_flag = p8war_settling }
+		NOT = { has_global_flag = p11_2wrw_active }
+	}
+	option = {
+		name = p8war.13.c
+		ai_chance = {
+			base = 10
+		}
+		hidden_effect = { set_country_flag = { flag = p8war_retry value = 1 days = 55 } }
+		custom_effect_tooltip = p9war_tt_later
+		log = "P8WAR postpone actor=[This.GetTag] load=[?p8war_load|0] date=[GetDateText]"
+	}
+	option = {
+		name = p8war.13.a
+		ai_chance = {
+			base = 50
+			modifier = { factor = 2 has_country_flag = p8war_limited }
+			modifier = { factor = 2 check_variable = { p8war_ratio < 70 } }
+			modifier = { factor = 1.5 surrender_progress > 0.15 }
+		}
+		custom_effect_tooltip = p9war_tt_cease
+		hidden_effect = { p8war_cease = yes }
+	}
+	option = {
+		name = p8war.13.b
+		trigger = {
+			check_variable = { p8_mandate > 0 } check_variable = { p8war_round < 3 }
+		}
+		ai_chance = {
+			base = 50
+			modifier = { factor = 2 tag = OMK }
+			modifier = { factor = 2 check_variable = { p8war_ratio > 100 } }
+			modifier = { factor = 0.4 check_variable = { p8war_ratio < 70 } }
+			modifier = { factor = 0.5 tag = TMK }
+		}
+		if = {
+			limit = { check_variable = { p8_mandate > 0 } check_variable = { p8war_round < 3 } }
+			add_to_variable = { var = p8_mandate value = -1 tooltip = p9_tt_mandate }
+			add_to_variable = { p8war_round = 1 }
+			add_to_variable = { var = p8war_load value = 1 tooltip = p9war_tt_load }
+			clr_country_flag = p8war_limited
+			set_country_flag = p8war_moscow
+			custom_effect_tooltip = p9war_tt_moscow
+			log = "P8WAR extend actor=[This.GetTag] own=[?p8war_own|0] foe=[?p8war_foe|0] ratio=[?p8war_ratio|0] date=[GetDateText]"
+		}
+	}
+}
+country_event = {
+	id = p8war.14
+	title = p8war.14.t
+	picture = GFX_report_event_generic_train
+	desc = p8war.14.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes NOT = { has_country_flag = p8_peace } p8war_front = yes has_country_flag = p8war_engaged NOT = { has_country_flag = p8war_settling }
+		NOT = { has_global_flag = p11_2wrw_active }
+	}
+	option = {
+		name = p8war.14.c
+		trigger = {
+			check_variable = { p8war_months < 18 } surrender_progress < 0.35
+		}
+		ai_chance = {
+			base = 5
+		}
+		add_stability = -0.015
+		add_war_support = -0.01
+		custom_effect_tooltip = p9war_tt_month
+	}
+	option = {
+		name = p8war.14.a
+		custom_effect_tooltip = p20n_ev_front
+		ai_chance = {
+			base = 72
+			modifier = { factor = 2 check_variable = { p8war_ratio < 60 } }
+			modifier = { factor = 1.5 has_war_support < 0.25 }
+		}
+		custom_effect_tooltip = p9war_tt_cease
+		hidden_effect = { p8war_cease = yes }
+	}
+	option = {
+		name = p8war.14.b
+		trigger = {
+			check_variable = { p8_reserve > 1 } check_variable = { p8war_months < 18 } surrender_progress < 0.35
+		}
+		ai_chance = {
+			base = 28
+			modifier = { factor = 2 check_variable = { p8war_ratio > 90 } }
+			modifier = { factor = 1.5 controls_state = 219 }
+		}
+		if = {
+			limit = { check_variable = { p8_reserve > 1 } check_variable = { p8war_months < 18 } surrender_progress < 0.35 }
+			add_to_variable = { var = p8_reserve value = -2 tooltip = p9_tt_reserve }
+			add_to_variable = { var = p8war_load value = 3 tooltip = p9war_tt_load }
+			add_stability = -0.02
+			hidden_effect = { log = "P8WAR requisition actor=[This.GetTag] own=[?p8war_own|0] foe=[?p8war_foe|0] ratio=[?p8war_ratio|0] load=[?p8war_load|0] date=[GetDateText]" }
+		}
+	}
+}
+country_event = {
+	id = p8war.15
+	title = p8war.15.t
+	picture = GFX_report_event_generic_ruins
+	desc = p8war.15.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes controls_state = 219
+	}
+	immediate = {
+		country_event = { id = p8war.16 days = 14 }
+	}
+	option = {
+		name = p8war.15.a
+		trigger = {
+			check_variable = { p8_reserve > 0 }
+		}
+		ai_chance = {
+			base = 10
+		}
+		if = {
+			limit = { check_variable = { p8_reserve > 0 } }
+			set_country_flag = p8war_heat
+			add_to_variable = { var = p8_reserve value = -1 tooltip = p9_tt_reserve }
+			add_stability = 0.02
+		}
+	}
+	option = {
+		name = p8war.15.b
+		ai_chance = {
+			base = 10
+		}
+		hidden_effect = { set_country_flag = p8war_bread }
+		add_political_power = -20
+	}
+}
+country_event = {
+	id = p8war.16
+	title = p8war.16.t
+	picture = GFX_report_event_generic_read_write
+	desc = p8war.16.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes controls_state = 219
+	}
+	option = {
+		name = p8war.16.a
+		ai_chance = {
+			base = 10
+		}
+		hidden_effect = { set_country_flag = p8war_papers }
+		hidden_effect = { add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate } }
+		p8eco_clamp = yes
+		add_political_power = -15
+	}
+	option = {
+		name = p8war.16.b
+		ai_chance = {
+			base = 10
+		}
+		hidden_effect = { set_country_flag = p8war_ledger }
+		add_stability = -0.01
+		add_political_power = 20
+	}
+}
+country_event = {
+	id = p8war.30
+	hidden = yes
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes NOT = { has_country_flag = p8_peace } has_country_flag = p8war_settling
+	}
+	immediate = {
+		if = {
+			limit = { has_global_flag = p11_2wrw_active }
+			clr_country_flag = p8war_settling
+			p8war_clear_claims = yes
+		}
+		else_if = {
+			limit = { p8war_front = no }
+			p9war_sweep = yes
+			p8war_ratify = yes
+		}
+		else = {
+			clr_country_flag = p8war_settling
+			p8war_clear_claims = yes
+			set_country_flag = { flag = p8war_retry value = 1 days = 45 }
+			log = "P8WAR still_at_war actor=[This.GetTag] date=[GetDateText]"
+		}
+	}
+}
+country_event = {
+	id = p8war.31
+	title = p8war.31.t
+	picture = GFX_report_event_generic_train
+	desc = p8war.31.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes has_country_flag = p8_peace has_country_flag = p8_victory
+	}
+	option = {
+		name = p8war.31.a
+		ai_chance = {
+			base = 10
+		}
+		add_political_power = -20
+		add_stability = 0.02
+		hidden_effect = { set_country_flag = p8war_cabinet }
+	}
+	option = {
+		name = p8war.31.b
+		ai_chance = {
+			base = 10
+		}
+		hidden_effect = { add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate } }
+		p8eco_clamp = yes
+		add_war_support = -0.02
+		hidden_effect = { set_country_flag = p8war_councils }
+	}
+}
+country_event = {
+	id = p8war.32
+	title = p8war.32.t
+	picture = GFX_report_event_generic_handshake
+	desc = p8war.32.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes has_country_flag = p8_peace has_country_flag = p8_compromise
+	}
+	option = {
+		name = p8war.32.a
+		ai_chance = {
+			base = 10
+		}
+		add_political_power = -20
+		add_stability = 0.02
+		hidden_effect = { set_country_flag = p8war_cabinet }
+	}
+	option = {
+		name = p8war.32.b
+		ai_chance = {
+			base = 10
+		}
+		hidden_effect = { add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate } }
+		p8eco_clamp = yes
+		add_war_support = -0.02
+		hidden_effect = { set_country_flag = p8war_councils }
+	}
+}
+country_event = {
+	id = p8war.33
+	title = p8war.33.t
+	picture = GFX_report_event_soviet_soldiers
+	desc = p8war.33.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes has_country_flag = p8_peace has_country_flag = p8_defeat
+	}
+	option = {
+		name = p8war.33.a
+		ai_chance = {
+			base = 10
+		}
+		add_political_power = -20
+		add_stability = 0.02
+		hidden_effect = { set_country_flag = p8war_cabinet }
+	}
+	option = {
+		name = p8war.33.b
+		ai_chance = {
+			base = 10
+		}
+		hidden_effect = { add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate } }
+		p8eco_clamp = yes
+		add_war_support = -0.02
+		hidden_effect = { set_country_flag = p8war_councils }
+	}
+}
+country_event = {
+	id = p8war.41
+	title = p8war.41.t
+	picture = GFX_report_event_generic_read_write
+	desc = p8war.41.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes has_country_flag = p8_peace
+	}
+	option = {
+		name = p8war.41.a
+		ai_chance = {
+			base = 10
+		}
+		hidden_effect = { add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate } }
+		p8eco_clamp = yes
+		hidden_effect = { set_country_flag = p8war_family }
+		add_political_power = -15
+	}
+	option = {
+		name = p8war.41.b
+		trigger = {
+			has_country_flag = p8war_archive
+		}
+		ai_chance = {
+			base = 10
+		}
+		if = {
+			limit = { has_country_flag = p8war_archive }
+			set_country_flag = p8war_reunion
+			add_stability = 0.025
+		}
+	}
+	option = {
+		name = p8war.41.c
+		ai_chance = {
+			base = 10
+		}
+		hidden_effect = { set_country_flag = p8war_veterans }
+		add_war_support = 0.02
+	}
+}
+country_event = {
+	id = p8war.42
+	title = p8war.42.t
+	picture = GFX_report_event_generic_factory
+	desc = p8war.42.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes has_country_flag = p8_peace
+	}
+	option = {
+		name = p8war.42.a
+		trigger = {
+			check_variable = { p8_reserve > 1 }
+		}
+		ai_chance = {
+			base = 10
+		}
+		if = {
+			limit = { check_variable = { p8_reserve > 1 } }
+			add_to_variable = { var = p8_reserve value = -2 tooltip = p9_tt_reserve }
+			set_country_flag = p8war_paid
+			add_stability = 0.025
+		}
+	}
+	option = {
+		name = p8war.42.b
+		ai_chance = {
+			base = 10
+		}
+		hidden_effect = { set_country_flag = p8war_deferred }
+		add_political_power = -10
+		if = {
+			limit = { OR = { has_country_flag = p8war_aid check_variable = { p8u_contracts > 0 } } }
+			add_political_power = -25
+			add_stability = -0.015
+		}
+	}
+}
+country_event = {
+	id = p8war.43
+	title = p8war.43.t
+	picture = GFX_report_event_generic_conference
+	desc = p8war.43.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes has_country_flag = p8_peace
+	}
+	immediate = {
+		if = {
+			limit = { OR = { has_country_flag = p8war_paid has_country_flag = p8war_family } }
+			add_stability = 0.01
+		}
+		log = "P8WAR reconstruction actor=[This.GetTag] date=[GetDateText]"
+	}
+	option = {
+		name = p8war.43.a
+		trigger = {
+			owns_state = 219 controls_state = 219 NOT = { capital_scope = { state = 219 } }
+		}
+		ai_chance = {
+			base = 5
+			modifier = { factor = 5 tag = SOV }
+		}
+		if = {
+			limit = { owns_state = 219 controls_state = 219 NOT = { capital_scope = { state = 219 } } }
+			set_capital = { state = 219 }
+			set_country_flag = p8war_return
+			add_political_power = -35
+		}
+	}
+	option = {
+		name = p8war.43.b
+		ai_chance = {
+			base = 10
+		}
+		hidden_effect = { set_country_flag = p8war_office }
+		hidden_effect = { add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate } }
+		p8eco_clamp = yes
+	}
+}
+country_event = {
+	id = p8war.101
+	title = p8war.101.t
+	picture = GFX_report_event_generic_read_write
+	desc = p8war.101.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes has_country_flag = p8_peace tag = SOV
+	}
+	immediate = {
+		if = {
+			limit = { has_country_flag = p8_defeat has_country_flag = p8war_deferred }
+			add_political_power = -10
+		}
+		log = "P8WAR legacy_SOV actor=[This.GetTag] date=[GetDateText]"
+	}
+	option = {
+		name = p8war.101.a
+		ai_chance = {
+			base = 55
+			modifier = { factor = 2 has_country_flag = p8_defeat }
+		}
+		hidden_effect = { set_country_flag = p8war_civil_SOV }
+		add_stability = 0.025
+		hidden_effect = { add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate } }
+		p8eco_clamp = yes
+	}
+	option = {
+		name = p8war.101.b
+		ai_chance = {
+			base = 45
+			modifier = { factor = 1.5 has_country_flag = p8_victory }
+		}
+		hidden_effect = { set_country_flag = p8war_office_SOV }
+		add_political_power = 35
+		hidden_effect = { add_to_variable = { var = p8_reserve value = 1 tooltip = p9_tt_reserve } }
+		p8eco_clamp = yes
+	}
+}
+country_event = {
+	id = p8war.102
+	title = p8war.102.t
+	picture = GFX_report_event_generic_parliament
+	desc = p8war.102.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes has_country_flag = p8_peace tag = VYK
+	}
+	immediate = {
+		if = {
+			limit = { has_country_flag = p8_defeat has_country_flag = p8war_deferred }
+			add_political_power = -10
+		}
+		log = "P8WAR legacy_VYK actor=[This.GetTag] date=[GetDateText]"
+	}
+	option = {
+		name = p8war.102.a
+		ai_chance = {
+			base = 55
+			modifier = { factor = 2 has_country_flag = p8_defeat }
+		}
+		hidden_effect = { set_country_flag = p8war_civil_VYK }
+		add_stability = 0.02
+		hidden_effect = { add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate } }
+		p8eco_clamp = yes
+	}
+	option = {
+		name = p8war.102.b
+		ai_chance = {
+			base = 45
+			modifier = { factor = 1.5 has_country_flag = p8_victory }
+		}
+		hidden_effect = { set_country_flag = p8war_office_VYK }
+		add_political_power = -20
+		add_war_support = 0.02
+		hidden_effect = { add_to_variable = { var = p8_reserve value = 1 tooltip = p9_tt_reserve } }
+		p8eco_clamp = yes
+	}
+}
+country_event = {
+	id = p8war.103
+	title = p8war.103.t
+	picture = GFX_report_event_generic_read_write
+	desc = p8war.103.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes has_country_flag = p8_peace tag = VGC
+	}
+	immediate = {
+		if = {
+			limit = { has_country_flag = p8_defeat has_country_flag = p8war_deferred }
+			add_political_power = -10
+		}
+		log = "P8WAR legacy_VGC actor=[This.GetTag] date=[GetDateText]"
+	}
+	option = {
+		name = p8war.103.a
+		ai_chance = {
+			base = 55
+			modifier = { factor = 2 has_country_flag = p8_defeat }
+		}
+		hidden_effect = { set_country_flag = p8war_civil_VGC }
+		add_political_power = -15
+		add_stability = 0.025
+		hidden_effect = { add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate } }
+		p8eco_clamp = yes
+	}
+	option = {
+		name = p8war.103.b
+		ai_chance = {
+			base = 45
+			modifier = { factor = 1.5 has_country_flag = p8_victory }
+		}
+		hidden_effect = { set_country_flag = p8war_office_VGC }
+		add_stability = -0.01
+		add_political_power = 40
+		hidden_effect = { add_to_variable = { var = p8_reserve value = 1 tooltip = p9_tt_reserve } }
+		p8eco_clamp = yes
+	}
+}
+country_event = {
+	id = p8war.104
+	title = p8war.104.t
+	picture = GFX_report_event_generic_construction_site
+	desc = p8war.104.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes has_country_flag = p8_peace tag = URM
+	}
+	immediate = {
+		if = {
+			limit = { has_country_flag = p8_defeat has_country_flag = p8war_deferred }
+			add_political_power = -10
+		}
+		log = "P8WAR legacy_URM actor=[This.GetTag] date=[GetDateText]"
+	}
+	option = {
+		name = p8war.104.a
+		ai_chance = {
+			base = 55
+			modifier = { factor = 2 has_country_flag = p8_defeat }
+		}
+		hidden_effect = { set_country_flag = p8war_civil_URM }
+		add_stability = 0.02
+		hidden_effect = { add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate } }
+		p8eco_clamp = yes
+	}
+	option = {
+		name = p8war.104.b
+		ai_chance = {
+			base = 45
+			modifier = { factor = 1.5 has_country_flag = p8_victory }
+		}
+		hidden_effect = { set_country_flag = p8war_office_URM }
+		add_political_power = -15
+		army_experience = 15
+		hidden_effect = { add_to_variable = { var = p8_reserve value = 1 tooltip = p9_tt_reserve } }
+		p8eco_clamp = yes
+	}
+}
+country_event = {
+	id = p8war.105
+	title = p8war.105.t
+	picture = GFX_report_event_worker_protests
+	desc = p8war.105.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes has_country_flag = p8_peace tag = SVD
+	}
+	immediate = {
+		if = {
+			limit = { has_country_flag = p8_defeat has_country_flag = p8war_deferred }
+			add_political_power = -10
+		}
+		log = "P8WAR legacy_SVD actor=[This.GetTag] date=[GetDateText]"
+	}
+	option = {
+		name = p8war.105.a
+		ai_chance = {
+			base = 55
+			modifier = { factor = 2 has_country_flag = p8_defeat }
+		}
+		hidden_effect = { set_country_flag = p8war_civil_SVD }
+		add_stability = 0.03
+		add_war_support = -0.01
+		hidden_effect = { add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate } }
+		p8eco_clamp = yes
+	}
+	option = {
+		name = p8war.105.b
+		ai_chance = {
+			base = 45
+			modifier = { factor = 1.5 has_country_flag = p8_victory }
+		}
+		hidden_effect = { set_country_flag = p8war_office_SVD }
+		army_experience = 20
+		add_stability = -0.01
+		hidden_effect = { add_to_variable = { var = p8_reserve value = 1 tooltip = p9_tt_reserve } }
+		p8eco_clamp = yes
+	}
+}
+country_event = {
+	id = p8war.106
+	title = p8war.106.t
+	picture = GFX_report_event_generic_factory
+	desc = p8war.106.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes has_country_flag = p8_peace tag = TYU
+	}
+	immediate = {
+		if = {
+			limit = { has_country_flag = p8_defeat has_country_flag = p8war_deferred }
+			add_political_power = -10
+		}
+		log = "P8WAR legacy_TYU actor=[This.GetTag] date=[GetDateText]"
+	}
+	option = {
+		name = p8war.106.a
+		ai_chance = {
+			base = 55
+			modifier = { factor = 2 has_country_flag = p8_defeat }
+		}
+		hidden_effect = { set_country_flag = p8war_civil_TYU }
+		add_stability = 0.03
+		add_political_power = -15
+		hidden_effect = { add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate } }
+		p8eco_clamp = yes
+	}
+	option = {
+		name = p8war.106.b
+		ai_chance = {
+			base = 45
+			modifier = { factor = 1.5 has_country_flag = p8_victory }
+		}
+		hidden_effect = { set_country_flag = p8war_office_TYU }
+		add_political_power = 20
+		hidden_effect = { add_to_variable = { var = p8_reserve value = 1 tooltip = p9_tt_reserve } }
+		p8eco_clamp = yes
+	}
+}
+country_event = {
+	id = p8war.107
+	title = p8war.107.t
+	picture = GFX_report_event_generic_parliament
+	desc = p8war.107.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes has_country_flag = p8_peace tag = OMK
+	}
+	immediate = {
+		if = {
+			limit = { has_country_flag = p8_defeat has_country_flag = p8war_deferred }
+			add_political_power = -10
+		}
+		log = "P8WAR legacy_OMK actor=[This.GetTag] date=[GetDateText]"
+	}
+	option = {
+		name = p8war.107.a
+		ai_chance = {
+			base = 55
+			modifier = { factor = 2 has_country_flag = p8_defeat }
+		}
+		hidden_effect = { set_country_flag = p8war_civil_OMK }
+		add_stability = 0.03
+		add_war_support = -0.02
+		hidden_effect = { add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate } }
+		p8eco_clamp = yes
+	}
+	option = {
+		name = p8war.107.b
+		ai_chance = {
+			base = 45
+			modifier = { factor = 1.5 has_country_flag = p8_victory }
+		}
+		hidden_effect = { set_country_flag = p8war_office_OMK }
+		add_political_power = -15
+		add_war_support = 0.025
+		hidden_effect = { add_to_variable = { var = p8_reserve value = 1 tooltip = p9_tt_reserve } }
+		p8eco_clamp = yes
+	}
+}
+country_event = {
+	id = p8war.108
+	title = p8war.108.t
+	picture = GFX_report_event_generic_train
+	desc = p8war.108.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes has_country_flag = p8_peace tag = NVS
+	}
+	immediate = {
+		if = {
+			limit = { has_country_flag = p8_defeat has_country_flag = p8war_deferred }
+			add_political_power = -10
+		}
+		log = "P8WAR legacy_NVS actor=[This.GetTag] date=[GetDateText]"
+	}
+	option = {
+		name = p8war.108.a
+		ai_chance = {
+			base = 55
+			modifier = { factor = 2 has_country_flag = p8_defeat }
+		}
+		hidden_effect = { set_country_flag = p8war_civil_NVS }
+		add_political_power = -25
+		add_stability = 0.035
+		hidden_effect = { add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate } }
+		p8eco_clamp = yes
+	}
+	option = {
+		name = p8war.108.b
+		ai_chance = {
+			base = 45
+			modifier = { factor = 1.5 has_country_flag = p8_victory }
+		}
+		hidden_effect = { set_country_flag = p8war_office_NVS }
+		add_political_power = 30
+		hidden_effect = { add_to_variable = { var = p8_reserve value = 1 tooltip = p9_tt_reserve } }
+		p8eco_clamp = yes
+	}
+}
+country_event = {
+	id = p8war.109
+	title = p8war.109.t
+	picture = GFX_report_event_generic_parliament
+	desc = p8war.109.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes has_country_flag = p8_peace tag = TMK
+	}
+	immediate = {
+		if = {
+			limit = { has_country_flag = p8_defeat has_country_flag = p8war_deferred }
+			add_political_power = -10
+		}
+		log = "P8WAR legacy_TMK actor=[This.GetTag] date=[GetDateText]"
+	}
+	option = {
+		name = p8war.109.a
+		ai_chance = {
+			base = 55
+			modifier = { factor = 2 has_country_flag = p8_defeat }
+		}
+		hidden_effect = { set_country_flag = p8war_civil_TMK }
+		add_stability = 0.025
+		hidden_effect = { add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate } }
+		p8eco_clamp = yes
+	}
+	option = {
+		name = p8war.109.b
+		ai_chance = {
+			base = 45
+			modifier = { factor = 1.5 has_country_flag = p8_victory }
+		}
+		hidden_effect = { set_country_flag = p8war_office_TMK }
+		add_political_power = 30
+		add_war_support = -0.015
+		hidden_effect = { add_to_variable = { var = p8_reserve value = 1 tooltip = p9_tt_reserve } }
+		p8eco_clamp = yes
+	}
+}
+country_event = {
+	id = p8war.110
+	title = p8war.110.t
+	picture = GFX_report_event_generic_army
+	desc = p8war.110.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes has_country_flag = p8_peace tag = KRS
+	}
+	immediate = {
+		if = {
+			limit = { has_country_flag = p8_defeat has_country_flag = p8war_deferred }
+			add_political_power = -10
+		}
+		log = "P8WAR legacy_KRS actor=[This.GetTag] date=[GetDateText]"
+	}
+	option = {
+		name = p8war.110.a
+		ai_chance = {
+			base = 55
+			modifier = { factor = 2 has_country_flag = p8_defeat }
+		}
+		hidden_effect = { set_country_flag = p8war_civil_KRS }
+		add_stability = 0.03
+		hidden_effect = { add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate } }
+		p8eco_clamp = yes
+	}
+	option = {
+		name = p8war.110.b
+		ai_chance = {
+			base = 45
+			modifier = { factor = 1.5 has_country_flag = p8_victory }
+		}
+		hidden_effect = { set_country_flag = p8war_office_KRS }
+		army_experience = 18
+		add_stability = -0.01
+		hidden_effect = { add_to_variable = { var = p8_reserve value = 1 tooltip = p9_tt_reserve } }
+		p8eco_clamp = yes
+	}
+}
+country_event = {
+	id = p8war.111
+	title = p8war.111.t
+	picture = GFX_report_event_generic_conference
+	desc = p8war.111.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes has_country_flag = p8_peace tag = IRK
+	}
+	immediate = {
+		if = {
+			limit = { has_country_flag = p8_defeat has_country_flag = p8war_deferred }
+			add_political_power = -10
+		}
+		log = "P8WAR legacy_IRK actor=[This.GetTag] date=[GetDateText]"
+	}
+	option = {
+		name = p8war.111.a
+		ai_chance = {
+			base = 55
+			modifier = { factor = 2 has_country_flag = p8_defeat }
+		}
+		hidden_effect = { set_country_flag = p8war_civil_IRK }
+		add_political_power = -15
+		add_stability = 0.025
+		hidden_effect = { add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate } }
+		p8eco_clamp = yes
+	}
+	option = {
+		name = p8war.111.b
+		ai_chance = {
+			base = 45
+			modifier = { factor = 1.5 has_country_flag = p8_victory }
+		}
+		hidden_effect = { set_country_flag = p8war_office_IRK }
+		add_war_support = 0.02
+		hidden_effect = { add_to_variable = { var = p8_reserve value = 1 tooltip = p9_tt_reserve } }
+		p8eco_clamp = yes
+	}
+}
+country_event = {
+	id = p8war.112
+	title = p8war.112.t
+	picture = GFX_report_event_merchant_ship_01
+	desc = p8war.112.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes has_country_flag = p8_peace tag = FES
+	}
+	immediate = {
+		if = {
+			limit = { has_country_flag = p8_defeat has_country_flag = p8war_deferred }
+			add_political_power = -10
+		}
+		log = "P8WAR legacy_FES actor=[This.GetTag] date=[GetDateText]"
+	}
+	option = {
+		name = p8war.112.a
+		ai_chance = {
+			base = 55
+			modifier = { factor = 2 has_country_flag = p8_defeat }
+		}
+		hidden_effect = { set_country_flag = p8war_civil_FES }
+		navy_experience = 20
+		hidden_effect = { add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate } }
+		p8eco_clamp = yes
+	}
+	option = {
+		name = p8war.112.b
+		ai_chance = {
+			base = 45
+			modifier = { factor = 1.5 has_country_flag = p8_victory }
+		}
+		hidden_effect = { set_country_flag = p8war_office_FES }
+		add_stability = 0.02
+		hidden_effect = { add_to_variable = { var = p8_reserve value = 1 tooltip = p9_tt_reserve } }
+		p8eco_clamp = yes
+	}
+}
+country_event = {
+	id = p8war.113
+	title = p8war.113.t
+	picture = GFX_report_event_generic_handshake
+	desc = p8war.113.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes has_country_flag = p8_peace tag = AMR
+	}
+	immediate = {
+		if = {
+			limit = { has_country_flag = p8_defeat has_country_flag = p8war_deferred }
+			add_political_power = -10
+		}
+		log = "P8WAR legacy_AMR actor=[This.GetTag] date=[GetDateText]"
+	}
+	option = {
+		name = p8war.113.a
+		ai_chance = {
+			base = 55
+			modifier = { factor = 2 has_country_flag = p8_defeat }
+		}
+		hidden_effect = { set_country_flag = p8war_civil_AMR }
+		add_stability = 0.03
+		add_political_power = -20
+		hidden_effect = { add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate } }
+		p8eco_clamp = yes
+	}
+	option = {
+		name = p8war.113.b
+		ai_chance = {
+			base = 45
+			modifier = { factor = 1.5 has_country_flag = p8_victory }
+		}
+		hidden_effect = { set_country_flag = p8war_office_AMR }
+		army_experience = 10
+		hidden_effect = { add_to_variable = { var = p8_reserve value = 1 tooltip = p9_tt_reserve } }
+		p8eco_clamp = yes
+	}
+}
+country_event = {
+	id = p8war.114
+	title = p8war.114.t
+	picture = GFX_report_event_merchant_ship_01
+	desc = p8war.114.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes has_country_flag = p8_peace tag = MGD
+	}
+	immediate = {
+		if = {
+			limit = { has_country_flag = p8_defeat has_country_flag = p8war_deferred }
+			add_political_power = -10
+		}
+		log = "P8WAR legacy_MGD actor=[This.GetTag] date=[GetDateText]"
+	}
+	option = {
+		name = p8war.114.a
+		ai_chance = {
+			base = 55
+			modifier = { factor = 2 has_country_flag = p8_defeat }
+		}
+		hidden_effect = { set_country_flag = p8war_civil_MGD }
+		add_stability = 0.025
+		hidden_effect = { add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate } }
+		p8eco_clamp = yes
+	}
+	option = {
+		name = p8war.114.b
+		ai_chance = {
+			base = 45
+			modifier = { factor = 1.5 has_country_flag = p8_victory }
+		}
+		hidden_effect = { set_country_flag = p8war_office_MGD }
+		navy_experience = 12
+		add_political_power = 10
+		hidden_effect = { add_to_variable = { var = p8_reserve value = 1 tooltip = p9_tt_reserve } }
+		p8eco_clamp = yes
+	}
+}
+country_event = {
+	id = p8war.17
+	title = p8war.17.t
+	picture = GFX_report_event_soviet_invasion_map
+	desc = p8war.17.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes NOT = { has_country_flag = p8_peace } p8war_front = yes has_country_flag = p8war_engaged NOT = { has_country_flag = p8war_settling } p8war_western = yes
+		NOT = { has_global_flag = p11_2wrw_active }
+	}
+	option = {
+		name = p8war.13.c
+		ai_chance = {
+			base = 5
+		}
+		hidden_effect = { set_country_flag = { flag = p8war_retry value = 1 days = 55 } }
+		custom_effect_tooltip = p9war_tt_later
+		log = "P8WAR postpone actor=[This.GetTag] load=[?p8war_load|0] date=[GetDateText]"
+	}
+	option = {
+		name = p8war.17.a
+		ai_chance = {
+			base = 65
+			modifier = { factor = 2 check_variable = { p8war_ratio < 100 } }
+		}
+		hidden_effect = { set_country_flag = p8war_western_limit }
+		custom_effect_tooltip = p9war_tt_cease
+		hidden_effect = { p8war_cease = yes }
+	}
+	option = {
+		name = p8war.17.b
+		trigger = {
+			check_variable = { p8_mandate > 1 } OR = { has_war_with = GER has_war_with = GSS has_war_with = GGR has_war_with = GSP }
+		}
+		ai_chance = {
+			base = 35
+			modifier = { factor = 1.5 check_variable = { p8war_ratio > 130 } }
+		}
+		if = {
+			limit = { check_variable = { p8_mandate > 1 } OR = { has_war_with = GER has_war_with = GSS has_war_with = GGR has_war_with = GSP } }
+			set_country_flag = p8war_europe
+			custom_effect_tooltip = p9war_tt_europe
+			set_variable = { p8war_round = 3 }
+			add_to_variable = { var = p8_mandate value = -2 tooltip = p9_tt_mandate }
+			add_to_variable = { var = p8war_load value = 1 tooltip = p9war_tt_load }
+			add_stability = -0.02
+		}
+	}
+}
+country_event = {
+	id = p8war.18
+	title = p8war.18.t
+	picture = GFX_report_event_generic_train
+	desc = p8war.18.d
+	is_triggered_only = yes
+	trigger = {
+		p8_nation = yes NOT = { has_country_flag = p8_peace } p8war_front = yes has_country_flag = p8war_engaged NOT = { has_country_flag = p8war_settling } controls_state = 1057
+		NOT = { has_global_flag = p11_2wrw_active }
+	}
+	option = {
+		name = p8war.18.a
+		ai_chance = {
+			base = 10
+		}
+		hidden_effect = { set_country_flag = p8war_junction }
+		custom_effect_tooltip = p9war_tt_cease
+		hidden_effect = { p8war_cease = yes }
+	}
+}
+country_event = {
+	id = p8war.10
+	title = p8war.10.t
+	picture = GFX_report_event_generic_sign_treaty2
+	desc = {
+		text = p8war.10.d_met
+		trigger = { p9war_claim_met = yes }
+	}
+	desc = {
+		text = p8war.10.d
+		trigger = { p9war_claim_met = no NOT = { has_country_flag = p8war_lists_only } }
+	}
+	desc = {
+		text = p8war.10.d_lists
+		trigger = { p9war_claim_met = no has_country_flag = p8war_lists_only }
+	}
+	is_triggered_only = yes
+	trigger = {
+		p8war_open = yes has_country_flag = p8war_paused
+	}
+	option = {
+		name = p8war.10.a
+		trigger = {
+			p9war_claim_met = no
+		}
+		ai_chance = {
+			base = 95
+		}
+		custom_effect_tooltip = p9war_tt_pause
+		hidden_effect = { add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate } }
+		p8eco_clamp = yes
+	}
+	option = {
+		name = p8war.10.b
+		trigger = {
+			p9war_claim_met = yes
+		}
+		ai_chance = {
+			base = 85
+		}
+		custom_effect_tooltip = p9war_tt_met
+		hidden_effect = { p9war_settled = yes }
+	}
+	option = {
+		name = p8war.10.c
+		trigger = {
+			p9war_claim_met = yes check_variable = { p8_mandate > 0 }
+		}
+		ai_chance = {
+			base = 15
+			modifier = { factor = 3 check_variable = { p8war_ratio > 100 } }
+			modifier = { factor = 2 tag = OMK }
+		}
+		hidden_effect = { add_to_variable = { var = p8_mandate value = -1 tooltip = p9_tt_mandate } }
+		hidden_effect = { clr_country_flag = p8war_limited }
+		hidden_effect = { set_country_flag = p8war_moscow }
+		custom_effect_tooltip = p9war_tt_moscow
+		custom_effect_tooltip = p9war_tt_pause
+		log = "P8WAR claim_moscow actor=[This.GetTag] date=[GetDateText]"
+	}
+	option = {
+		name = p8war.10.e
+		trigger = {
+			p9war_claim_met = no
+		}
+		ai_chance = {
+			base = 5
+		}
+		custom_effect_tooltip = p9war_tt_close
+		hidden_effect = { p9war_close = yes }
+	}
+}
+country_event = {
+	id = p8war.20
+	title = p8war.20.t
+	picture = GFX_report_event_generic_parliament
+	desc = p8war.20.d
+	is_triggered_only = yes
+	trigger = {
+		p8war_open = yes NOT = { has_country_flag = p8war_paused }
+	}
+	immediate = {
+		p9war_measure = yes
+		log = "P8WAR truce_over actor=[This.GetTag] own=[?p8war_own|0] foe=[?p8war_foe|0] ratio=[?p8war_ratio|0] need=[?p8war_need|0] date=[GetDateText]"
+	}
+	option = {
+		name = p8war.20.a
+		ai_chance = {
+			base = 90
+		}
+		add_political_power = 15
+	}
+	option = {
+		name = p8war.20.b
+		ai_chance = {
+			base = 10
+			modifier = { factor = 3 check_variable = { p8war_ratio < 60 } }
+		}
+		custom_effect_tooltip = p9war_tt_close
+		hidden_effect = { p9war_close = yes }
+	}
+}

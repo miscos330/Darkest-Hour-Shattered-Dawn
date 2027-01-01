@@ -1,0 +1,58 @@
+p8reich_start = {
+    if = {
+        limit = { p8_enabled = yes OR = { has_country_flag = p8g_army has_country_flag = p8g_party has_country_flag = p8g_arms has_country_flag = p8g_occupation } NOT = { has_country_flag = p8reich_started } NOT = { has_country_flag = p8reich_cabinet } }
+        set_variable = { p8reich_works = 0 } set_variable = { p8reich_support = 1 } set_variable = { p8reich_bills = 1 }
+        set_country_flag = p8reich_started
+        if = { limit = { has_country_flag = p8g_army } country_event = { id = p8reich.1 hours = 6 } }
+        if = { limit = { has_country_flag = p8g_party } country_event = { id = p8reich.2 hours = 6 } }
+        if = { limit = { has_country_flag = p8g_arms } country_event = { id = p8reich.3 hours = 6 } }
+        if = { limit = { has_country_flag = p8g_occupation } country_event = { id = p8reich.4 hours = 6 } }
+        if = { limit = { NOT = { has_global_flag = p8reich_notified } } set_global_flag = p8reich_notified if = { limit = { has_global_flag = p8g_east_open } set_global_flag = p8reich_east_gap }
+        if = { limit = { country_exists = MBF } MBF = { if = { limit = { OR = { is_subject_of = GER is_subject_of = GGR is_subject_of = GSP is_subject_of = GSS } } country_event = { id = p8reich.31 hours = 12 } } } }
+        if = { limit = { country_exists = RBF } RBF = { if = { limit = { OR = { is_subject_of = GER is_subject_of = GGR is_subject_of = GSP is_subject_of = GSS } } country_event = { id = p8reich.32 hours = 17 } } } }
+        if = { limit = { country_exists = RND } RND = { if = { limit = { OR = { is_subject_of = GER is_subject_of = GGR is_subject_of = GSP is_subject_of = GSS } } country_event = { id = p8reich.33 hours = 22 } } } }
+        if = { limit = { country_exists = GGP } GGP = { if = { limit = { OR = { is_subject_of = GER is_subject_of = GGR is_subject_of = GSP is_subject_of = GSS } } country_event = { id = p8reich.34 hours = 27 } } } }
+        if = { limit = { country_exists = RUK } RUK = { if = { limit = { OR = { is_subject_of = GER is_subject_of = GGR is_subject_of = GSP is_subject_of = GSS } } country_event = { id = p8reich.35 hours = 32 } } } }
+        if = { limit = { country_exists = RMO } RMO = { if = { limit = { OR = { is_subject_of = GER is_subject_of = GGR is_subject_of = GSP is_subject_of = GSS } } country_event = { id = p8reich.36 hours = 37 } } } } }
+    }
+}
+p8reich_withdraw = {
+    if = {
+        limit = { p8_enabled = yes has_country_flag = p8reich_cabinet NOT = { has_country_flag = p8reich_left } }
+        set_country_flag = p8reich_left clr_country_flag = p8reich_holding
+        clr_global_flag = p8reich_east_hold
+        set_global_flag = p8reich_east_gap
+        add_war_support = -0.025 add_stability = 0.03
+        if = { limit = { country_exists = RMO } RMO = { if = { limit = { is_subject_of = ROOT } add_autonomy_score = { value = 100 localization = p8reich_home_rule } add_stability = 0.01 } } } if = { limit = { country_exists = RUK } RUK = { if = { limit = { is_subject_of = ROOT } add_autonomy_score = { value = 100 localization = p8reich_home_rule } add_stability = 0.01 } } } if = { limit = { country_exists = GGP } GGP = { if = { limit = { is_subject_of = ROOT } add_autonomy_score = { value = 100 localization = p8reich_home_rule } add_stability = 0.01 } } }
+        every_country = { limit = { p8_nation = yes } country_event = { id = p8reich.48 hours = 24 } }
+        log = "P8REICH_EAST [ROOT.GetTag] withdraw"
+    }
+}
+p8reich_fortify = {
+    if = {
+        limit = { p8_enabled = yes has_country_flag = p8reich_cabinet NOT = { has_country_flag = p8reich_left } NOT = { has_country_flag = p8reich_holding } }
+        set_country_flag = p8reich_holding
+        clr_global_flag = p8reich_east_gap
+        set_global_flag = p8reich_east_hold
+        add_war_support = 0.035
+        add_ideas = p8reich_patrol
+        country_event = { id = p8reich.45 hours = 2160 }
+        log = "P8REICH_EAST [ROOT.GetTag] hold"
+    }
+}
+p8reich_won = {
+    if = {
+        limit = { p8_enabled = yes OR = { has_country_flag = p8g_army has_country_flag = p8g_party has_country_flag = p8g_arms has_country_flag = p8g_occupation } NOT = { has_country_flag = p8reich_cabinet } }
+        set_country_flag = p8reich_cabinet
+        if = { limit = { NOT = { has_country_flag = p8reich_started } } set_variable = { p8reich_works = 0 } set_variable = { p8reich_support = 2 } set_variable = { p8reich_bills = 0 } }
+        if = { limit = { OR = { check_variable = { DHGE_s50_ger_owed > 0 } check_variable = { DHGE_s50_arrears > 0 } check_variable = { DHGE_s50_ger_loans > 0 } } } set_country_flag = p8reich_audit add_stability = -0.02 }
+        if = { limit = { has_country_flag = p8g_army } country_event = { id = p8reich.11 hours = 12 } }
+        if = { limit = { has_country_flag = p8g_party } country_event = { id = p8reich.12 hours = 12 } }
+        if = { limit = { has_country_flag = p8g_arms } country_event = { id = p8reich.13 hours = 12 } }
+        if = { limit = { has_country_flag = p8g_occupation } country_event = { id = p8reich.14 hours = 12 } }
+        if = { limit = { NOT = { has_country_flag = p8reich_started } has_global_flag = p8g_east_open } set_global_flag = p8reich_east_gap }
+        log = "P8REICH_WIN [THIS.GetTag] support=[?p8reich_support] bills=[?p8reich_bills]"
+        if = { limit = { country_exists = MBF } MBF = { if = { limit = { OR = { has_country_flag = p8reich_pledged has_country_flag = p8reich_neutral has_country_flag = p8reich_apart has_country_flag = p8reich_charter } } country_event = { id = p8reich.44 hours = 48 } } } } if = { limit = { country_exists = RBF } RBF = { if = { limit = { OR = { has_country_flag = p8reich_pledged has_country_flag = p8reich_neutral has_country_flag = p8reich_apart has_country_flag = p8reich_charter } } country_event = { id = p8reich.44 hours = 48 } } } } if = { limit = { country_exists = RND } RND = { if = { limit = { OR = { has_country_flag = p8reich_pledged has_country_flag = p8reich_neutral has_country_flag = p8reich_apart has_country_flag = p8reich_charter } } country_event = { id = p8reich.44 hours = 48 } } } } if = { limit = { country_exists = GGP } GGP = { if = { limit = { OR = { has_country_flag = p8reich_pledged has_country_flag = p8reich_neutral has_country_flag = p8reich_apart has_country_flag = p8reich_charter } } country_event = { id = p8reich.44 hours = 48 } } } } if = { limit = { country_exists = RUK } RUK = { if = { limit = { OR = { has_country_flag = p8reich_pledged has_country_flag = p8reich_neutral has_country_flag = p8reich_apart has_country_flag = p8reich_charter } } country_event = { id = p8reich.44 hours = 48 } } } } if = { limit = { country_exists = RMO } RMO = { if = { limit = { OR = { has_country_flag = p8reich_pledged has_country_flag = p8reich_neutral has_country_flag = p8reich_apart has_country_flag = p8reich_charter } } country_event = { id = p8reich.44 hours = 48 } } } }
+        if = { limit = { has_country_flag = p8reich_started } country_event = { id = p8reich.42 hours = 72 } }
+    }
+}

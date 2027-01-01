@@ -1,0 +1,1756 @@
+p8_war_init = {
+	if = {
+		limit = { p8_enabled = yes p8_russian = yes NOT = { has_country_flag = p8war_init } }
+		set_country_flag = p8war_init
+		set_variable = { p8war_months = 0 }
+		set_variable = { p8war_round = 0 }
+		set_variable = { p8war_load = 0 }
+		set_variable = { p8war_own = 0 }
+		set_variable = { p8war_foe = 0 }
+		set_variable = { p8war_ratio = 0 }
+		set_variable = { p8war_need = 0 }
+		set_variable = { p8war_ready = 0 }
+		set_variable = { p8war_loss = 0 }
+		set_variable = { p8war_council = 0 }
+		set_variable = { p8war_wait = 0 }
+		set_variable = { p8war_refusals = 0 }
+		set_variable = { p8war_rounds = 0 }
+	}
+}
+p8war_after = {
+	if = {
+		limit = { p8_nation = yes has_country_flag = p8_peace NOT = { has_country_flag = p8war_protected } }
+		set_country_flag = p8war_protected
+		country_event = { id = p8war.41 days = 7 }
+		country_event = { id = p8war.42 days = 32 }
+		if = {
+			limit = { tag = SOV }
+			country_event = { id = p8war.101 days = 65 }
+		}
+		if = {
+			limit = { tag = VYK }
+			country_event = { id = p8war.102 days = 65 }
+		}
+		if = {
+			limit = { tag = VGC }
+			country_event = { id = p8war.103 days = 65 }
+		}
+		if = {
+			limit = { tag = URM }
+			country_event = { id = p8war.104 days = 65 }
+		}
+		if = {
+			limit = { tag = SVD }
+			country_event = { id = p8war.105 days = 65 }
+		}
+		if = {
+			limit = { tag = TYU }
+			country_event = { id = p8war.106 days = 65 }
+		}
+		if = {
+			limit = { tag = OMK }
+			country_event = { id = p8war.107 days = 65 }
+		}
+		if = {
+			limit = { tag = NVS }
+			country_event = { id = p8war.108 days = 65 }
+		}
+		if = {
+			limit = { tag = TMK }
+			country_event = { id = p8war.109 days = 65 }
+		}
+		if = {
+			limit = { tag = KRS }
+			country_event = { id = p8war.110 days = 65 }
+		}
+		if = {
+			limit = { tag = IRK }
+			country_event = { id = p8war.111 days = 65 }
+		}
+		if = {
+			limit = { tag = FES }
+			country_event = { id = p8war.112 days = 65 }
+		}
+		if = {
+			limit = { tag = AMR }
+			country_event = { id = p8war.113 days = 65 }
+		}
+		if = {
+			limit = { tag = MGD }
+			country_event = { id = p8war.114 days = 65 }
+		}
+		country_event = { id = p8war.43 days = 95 }
+	}
+}
+p8war_victory = {
+	if = {
+		limit = { p8_nation = yes NOT = { has_country_flag = p8_peace } p8war_front = no }
+		set_country_flag = p8_peace
+		set_country_flag = p8_victory
+		add_stability = 0.03
+		clr_country_flag = p8war_waiting
+		clr_country_flag = p8war_settling
+		clr_country_flag = p8war_active
+		clr_country_flag = p8war_paused
+		log = "P8WAR victory actor=[This.GetTag] own=[?p8war_own|0] foe=[?p8war_foe|0] months=[?p8war_months|0] rounds=[?p8war_rounds|0] loss_k=[?p8war_loss|0] date=[GetDateText]"
+		p8war_after = yes
+	}
+}
+p8war_compromise = {
+	if = {
+		limit = { p8_nation = yes NOT = { has_country_flag = p8_peace } p8war_front = no }
+		set_country_flag = p8_peace
+		set_country_flag = p8_compromise
+		add_political_power = 25
+		clr_country_flag = p8war_waiting
+		clr_country_flag = p8war_settling
+		clr_country_flag = p8war_active
+		clr_country_flag = p8war_paused
+		log = "P8WAR compromise actor=[This.GetTag] own=[?p8war_own|0] foe=[?p8war_foe|0] months=[?p8war_months|0] rounds=[?p8war_rounds|0] loss_k=[?p8war_loss|0] date=[GetDateText]"
+		p8war_after = yes
+	}
+}
+p8war_defeat = {
+	if = {
+		limit = { p8_nation = yes NOT = { has_country_flag = p8_peace } p8war_front = no }
+		set_country_flag = p8_peace
+		set_country_flag = p8_defeat
+		add_war_support = -0.05
+		clr_country_flag = p8war_waiting
+		clr_country_flag = p8war_settling
+		clr_country_flag = p8war_active
+		clr_country_flag = p8war_paused
+		log = "P8WAR defeat actor=[This.GetTag] own=[?p8war_own|0] foe=[?p8war_foe|0] months=[?p8war_months|0] rounds=[?p8war_rounds|0] loss_k=[?p8war_loss|0] date=[GetDateText]"
+		p8war_after = yes
+	}
+}
+p8war_send = {
+	if = {
+		limit = { p8war_ready_talk = yes }
+		p9war_measure = yes
+		log = "P8WAR envoy_terms actor=[This.GetTag] own=[?p8war_own|0] foe=[?p8war_foe|0] ratio=[?p8war_ratio|0] ready=[?p8war_ready|0] date=[GetDateText]"
+		set_country_flag = p8war_waiting
+		country_event = { id = p8war.9 days = 40 }
+		if = {
+			limit = { p8war_holder_RMO = yes RMO = { is_subject_of = GER } GER = { exists = yes has_capitulated = no } }
+			set_country_flag = p8war_await_GER
+			GER = {
+				country_event = { id = p8war.8 days = 2 }
+			}
+			log = "P8WAR envoy_GER actor=[This.GetTag] date=[GetDateText]"
+		}
+		else_if = {
+			limit = { p8war_holder_RMO = yes RMO = { is_subject_of = GSS } GSS = { exists = yes has_capitulated = no } }
+			set_country_flag = p8war_await_GSS
+			GSS = {
+				country_event = { id = p8war.8 days = 2 }
+			}
+			log = "P8WAR envoy_GSS actor=[This.GetTag] date=[GetDateText]"
+		}
+		else_if = {
+			limit = { p8war_holder_RMO = yes RMO = { is_subject_of = GGR } GGR = { exists = yes has_capitulated = no } }
+			set_country_flag = p8war_await_GGR
+			GGR = {
+				country_event = { id = p8war.8 days = 2 }
+			}
+			log = "P8WAR envoy_GGR actor=[This.GetTag] date=[GetDateText]"
+		}
+		else_if = {
+			limit = { p8war_holder_RMO = yes RMO = { is_subject_of = GSP } GSP = { exists = yes has_capitulated = no } }
+			set_country_flag = p8war_await_GSP
+			GSP = {
+				country_event = { id = p8war.8 days = 2 }
+			}
+			log = "P8WAR envoy_GSP actor=[This.GetTag] date=[GetDateText]"
+		}
+		else_if = {
+			limit = { RMO = { exists = yes has_capitulated = no } p8war_holder_RMO = yes RMO = { is_subject = no } }
+			set_country_flag = p8war_await_RMO
+			RMO = {
+				country_event = { id = p8war.8 days = 2 }
+			}
+			log = "P8WAR envoy_RMO actor=[This.GetTag] date=[GetDateText]"
+		}
+		else_if = {
+			limit = { GER = { exists = yes has_capitulated = no } OR = { AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GER } } p8war_holder_GER = yes } GER = { p8g_leading = yes } }
+			set_country_flag = p8war_await_GER
+			GER = {
+				country_event = { id = p8war.8 days = 2 }
+			}
+			log = "P8WAR envoy_GER actor=[This.GetTag] date=[GetDateText]"
+		}
+		else_if = {
+			limit = { GSS = { exists = yes has_capitulated = no } OR = { AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GSS } } p8war_holder_GSS = yes } GSS = { p8g_leading = yes } }
+			set_country_flag = p8war_await_GSS
+			GSS = {
+				country_event = { id = p8war.8 days = 2 }
+			}
+			log = "P8WAR envoy_GSS actor=[This.GetTag] date=[GetDateText]"
+		}
+		else_if = {
+			limit = { GGR = { exists = yes has_capitulated = no } OR = { AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GGR } } p8war_holder_GGR = yes } GGR = { p8g_leading = yes } }
+			set_country_flag = p8war_await_GGR
+			GGR = {
+				country_event = { id = p8war.8 days = 2 }
+			}
+			log = "P8WAR envoy_GGR actor=[This.GetTag] date=[GetDateText]"
+		}
+		else_if = {
+			limit = { GSP = { exists = yes has_capitulated = no } OR = { AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GSP } } p8war_holder_GSP = yes } GSP = { p8g_leading = yes } }
+			set_country_flag = p8war_await_GSP
+			GSP = {
+				country_event = { id = p8war.8 days = 2 }
+			}
+			log = "P8WAR envoy_GSP actor=[This.GetTag] date=[GetDateText]"
+		}
+		else_if = {
+			limit = { GER = { exists = yes has_capitulated = no } OR = { AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GER } } p8war_holder_GER = yes } }
+			set_country_flag = p8war_await_GER
+			GER = {
+				country_event = { id = p8war.8 days = 2 }
+			}
+			log = "P8WAR envoy_GER actor=[This.GetTag] date=[GetDateText]"
+		}
+		else_if = {
+			limit = { GSS = { exists = yes has_capitulated = no } OR = { AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GSS } } p8war_holder_GSS = yes } }
+			set_country_flag = p8war_await_GSS
+			GSS = {
+				country_event = { id = p8war.8 days = 2 }
+			}
+			log = "P8WAR envoy_GSS actor=[This.GetTag] date=[GetDateText]"
+		}
+		else_if = {
+			limit = { GGR = { exists = yes has_capitulated = no } OR = { AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GGR } } p8war_holder_GGR = yes } }
+			set_country_flag = p8war_await_GGR
+			GGR = {
+				country_event = { id = p8war.8 days = 2 }
+			}
+			log = "P8WAR envoy_GGR actor=[This.GetTag] date=[GetDateText]"
+		}
+		else_if = {
+			limit = { GSP = { exists = yes has_capitulated = no } OR = { AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GSP } } p8war_holder_GSP = yes } }
+			set_country_flag = p8war_await_GSP
+			GSP = {
+				country_event = { id = p8war.8 days = 2 }
+			}
+			log = "P8WAR envoy_GSP actor=[This.GetTag] date=[GetDateText]"
+		}
+		else = {
+			clr_country_flag = p8war_waiting
+			set_country_flag = { flag = p8war_cooldown value = 1 days = 120 }
+			log = "P8WAR envoy_nobody actor=[This.GetTag] date=[GetDateText]"
+			country_event = { id = p8war.7 }
+		}
+	}
+}
+p8war_reset_offer = {
+	clr_country_flag = p8war_waiting
+	clr_country_flag = p8war_await_RMO
+	clr_country_flag = p8war_await_GER
+	clr_country_flag = p8war_await_GSS
+	clr_country_flag = p8war_await_GGR
+	clr_country_flag = p8war_await_GSP
+}
+p8war_answer_yes = {
+	if = {
+		limit = { tag = RMO }
+		every_country = {
+			limit = { p8_nation = yes NOT = { has_country_flag = p8_peace } has_country_flag = p8war_waiting has_country_flag = p8war_await_RMO RMO = { exists = yes has_capitulated = no } p8war_holder_RMO = yes RMO = { is_subject = no } p8war_front = no }
+			p9war_handover = yes
+		}
+	}
+	if = {
+		limit = { tag = GER }
+		every_country = {
+			limit = { p8_nation = yes NOT = { has_country_flag = p8_peace } has_country_flag = p8war_waiting has_country_flag = p8war_await_GER GER = { exists = yes has_capitulated = no } OR = { AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GER } } p8war_holder_GER = yes } p8war_front = no }
+			p9war_handover = yes
+		}
+	}
+	if = {
+		limit = { tag = GSS }
+		every_country = {
+			limit = { p8_nation = yes NOT = { has_country_flag = p8_peace } has_country_flag = p8war_waiting has_country_flag = p8war_await_GSS GSS = { exists = yes has_capitulated = no } OR = { AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GSS } } p8war_holder_GSS = yes } p8war_front = no }
+			p9war_handover = yes
+		}
+	}
+	if = {
+		limit = { tag = GGR }
+		every_country = {
+			limit = { p8_nation = yes NOT = { has_country_flag = p8_peace } has_country_flag = p8war_waiting has_country_flag = p8war_await_GGR GGR = { exists = yes has_capitulated = no } OR = { AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GGR } } p8war_holder_GGR = yes } p8war_front = no }
+			p9war_handover = yes
+		}
+	}
+	if = {
+		limit = { tag = GSP }
+		every_country = {
+			limit = { p8_nation = yes NOT = { has_country_flag = p8_peace } has_country_flag = p8war_waiting has_country_flag = p8war_await_GSP GSP = { exists = yes has_capitulated = no } OR = { AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GSP } } p8war_holder_GSP = yes } p8war_front = no }
+			p9war_handover = yes
+		}
+	}
+}
+p8war_answer_no = {
+	if = {
+		limit = { tag = RMO }
+		every_country = {
+			limit = { p8_nation = yes NOT = { has_country_flag = p8_peace } has_country_flag = p8war_waiting has_country_flag = p8war_await_RMO RMO = { exists = yes has_capitulated = no } p8war_holder_RMO = yes RMO = { is_subject = no } p8war_front = no }
+			p9war_rebuff = yes
+		}
+	}
+	if = {
+		limit = { tag = GER }
+		every_country = {
+			limit = { p8_nation = yes NOT = { has_country_flag = p8_peace } has_country_flag = p8war_waiting has_country_flag = p8war_await_GER GER = { exists = yes has_capitulated = no } OR = { AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GER } } p8war_holder_GER = yes } p8war_front = no }
+			p9war_rebuff = yes
+		}
+	}
+	if = {
+		limit = { tag = GSS }
+		every_country = {
+			limit = { p8_nation = yes NOT = { has_country_flag = p8_peace } has_country_flag = p8war_waiting has_country_flag = p8war_await_GSS GSS = { exists = yes has_capitulated = no } OR = { AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GSS } } p8war_holder_GSS = yes } p8war_front = no }
+			p9war_rebuff = yes
+		}
+	}
+	if = {
+		limit = { tag = GGR }
+		every_country = {
+			limit = { p8_nation = yes NOT = { has_country_flag = p8_peace } has_country_flag = p8war_waiting has_country_flag = p8war_await_GGR GGR = { exists = yes has_capitulated = no } OR = { AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GGR } } p8war_holder_GGR = yes } p8war_front = no }
+			p9war_rebuff = yes
+		}
+	}
+	if = {
+		limit = { tag = GSP }
+		every_country = {
+			limit = { p8_nation = yes NOT = { has_country_flag = p8_peace } has_country_flag = p8war_waiting has_country_flag = p8war_await_GSP GSP = { exists = yes has_capitulated = no } OR = { AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GSP } } p8war_holder_GSP = yes } p8war_front = no }
+			p9war_rebuff = yes
+		}
+	}
+}
+p8war_deploy = {
+	if = {
+		limit = { p8war_can_start = yes }
+		p9war_measure = yes
+		if = {
+			limit = { p8war_attack_RMO = yes }
+			set_country_flag = p8war_active
+			log = "P8WAR declare_RMO actor=[This.GetTag] own=[?p8war_own|0] foe=[?p8war_foe|0] ratio=[?p8war_ratio|0] need=[?p8war_need|0] ready=[?p8war_ready|0] date=[GetDateText]"
+			declare_war_on = { target = RMO type = annex_everything }
+			hidden_effect = { country_event = { id = p8war.12 days = 2 } }
+		}
+		else_if = {
+			limit = { p8war_attack_GER = yes }
+			set_country_flag = p8war_active
+			log = "P8WAR declare_GER actor=[This.GetTag] own=[?p8war_own|0] foe=[?p8war_foe|0] ratio=[?p8war_ratio|0] need=[?p8war_need|0] ready=[?p8war_ready|0] date=[GetDateText]"
+			declare_war_on = { target = GER type = annex_everything }
+			hidden_effect = { country_event = { id = p8war.12 days = 2 } }
+		}
+		else_if = {
+			limit = { p8war_attack_GSS = yes }
+			set_country_flag = p8war_active
+			log = "P8WAR declare_GSS actor=[This.GetTag] own=[?p8war_own|0] foe=[?p8war_foe|0] ratio=[?p8war_ratio|0] need=[?p8war_need|0] ready=[?p8war_ready|0] date=[GetDateText]"
+			declare_war_on = { target = GSS type = annex_everything }
+			hidden_effect = { country_event = { id = p8war.12 days = 2 } }
+		}
+		else_if = {
+			limit = { p8war_attack_GGR = yes }
+			set_country_flag = p8war_active
+			log = "P8WAR declare_GGR actor=[This.GetTag] own=[?p8war_own|0] foe=[?p8war_foe|0] ratio=[?p8war_ratio|0] need=[?p8war_need|0] ready=[?p8war_ready|0] date=[GetDateText]"
+			declare_war_on = { target = GGR type = annex_everything }
+			hidden_effect = { country_event = { id = p8war.12 days = 2 } }
+		}
+		else_if = {
+			limit = { p8war_attack_GSP = yes }
+			set_country_flag = p8war_active
+			log = "P8WAR declare_GSP actor=[This.GetTag] own=[?p8war_own|0] foe=[?p8war_foe|0] ratio=[?p8war_ratio|0] need=[?p8war_need|0] ready=[?p8war_ready|0] date=[GetDateText]"
+			declare_war_on = { target = GSP type = annex_everything }
+			hidden_effect = { country_event = { id = p8war.12 days = 2 } }
+		}
+		else = {
+			log = "P8WAR lost_target actor=[This.GetTag] date=[GetDateText]"
+		}
+	}
+}
+p8war_allocate = {
+	set_variable = { p8war_load = 4 }
+	if = {
+		limit = { has_country_flag = p8war_rail }
+		add_to_variable = { p8war_load = 2 }
+	}
+	if = {
+		limit = { has_country_flag = p8war_contact }
+		add_to_variable = { p8war_load = 1 }
+	}
+	if = {
+		limit = { has_country_flag = p8war_aid }
+		add_to_variable = { p8war_load = 2 }
+	}
+	if = {
+		limit = { has_country_flag = p8_prepared }
+		add_to_variable = { p8war_load = 2 }
+	}
+	if = {
+		limit = { has_global_flag = p8_german_war }
+		add_to_variable = { p8war_load = 1 }
+	}
+	if = {
+		limit = { has_global_flag = p8reich_east_hold }
+		add_to_variable = { p8war_load = -1 }
+	}
+	if = {
+		limit = { check_variable = { p8u_armies > 2 } }
+		add_to_variable = { p8war_load = -1 }
+	}
+	if = {
+		limit = { check_variable = { p8u_contracts > 1 } }
+		add_to_variable = { p8war_load = -1 }
+	}
+	if = {
+		limit = { OR = { tag = TYU tag = URM tag = KRS } }
+		add_to_variable = { p8war_load = 1 }
+	}
+	if = {
+		limit = { check_variable = { p8_reserve > 1 } }
+		add_to_variable = { p8_reserve = -2 }
+	}
+	else = {
+		add_to_variable = { p8war_load = -1 }
+	}
+	set_variable = { p8war_months = 0 }
+	set_country_flag = p8war_engaged
+	clr_country_flag = p8war_paused
+	p9war_measure = yes
+	log = "P8WAR front_start actor=[This.GetTag] load=[?p8war_load|0] own=[?p8war_own|0] foe=[?p8war_foe|0] ratio=[?p8war_ratio|0] date=[GetDateText]"
+}
+p8war_cease = {
+	if = {
+		limit = { p8_nation = yes NOT = { has_country_flag = p8_peace } has_country_flag = p8war_engaged p8war_front = yes NOT = { has_country_flag = p8war_settling } NOT = { has_global_flag = p11_2wrw_active } }
+		set_country_flag = p8war_settling
+		if = {
+			limit = { controls_state = 249 RMO = { owns_state = 249 } has_war_with = RMO }
+			set_country_flag = p8war_claim_249_RMO
+		}
+		if = {
+			limit = { controls_state = 249 GER = { owns_state = 249 } has_war_with = GER }
+			set_country_flag = p8war_claim_249_GER
+		}
+		if = {
+			limit = { controls_state = 249 GSS = { owns_state = 249 } has_war_with = GSS }
+			set_country_flag = p8war_claim_249_GSS
+		}
+		if = {
+			limit = { controls_state = 249 GGR = { owns_state = 249 } has_war_with = GGR }
+			set_country_flag = p8war_claim_249_GGR
+		}
+		if = {
+			limit = { controls_state = 249 GSP = { owns_state = 249 } has_war_with = GSP }
+			set_country_flag = p8war_claim_249_GSP
+		}
+		if = {
+			limit = { controls_state = 250 RMO = { owns_state = 250 } has_war_with = RMO }
+			set_country_flag = p8war_claim_250_RMO
+		}
+		if = {
+			limit = { controls_state = 250 GER = { owns_state = 250 } has_war_with = GER }
+			set_country_flag = p8war_claim_250_GER
+		}
+		if = {
+			limit = { controls_state = 250 GSS = { owns_state = 250 } has_war_with = GSS }
+			set_country_flag = p8war_claim_250_GSS
+		}
+		if = {
+			limit = { controls_state = 250 GGR = { owns_state = 250 } has_war_with = GGR }
+			set_country_flag = p8war_claim_250_GGR
+		}
+		if = {
+			limit = { controls_state = 250 GSP = { owns_state = 250 } has_war_with = GSP }
+			set_country_flag = p8war_claim_250_GSP
+		}
+		if = {
+			limit = { controls_state = 251 RMO = { owns_state = 251 } has_war_with = RMO }
+			set_country_flag = p8war_claim_251_RMO
+		}
+		if = {
+			limit = { controls_state = 251 GER = { owns_state = 251 } has_war_with = GER }
+			set_country_flag = p8war_claim_251_GER
+		}
+		if = {
+			limit = { controls_state = 251 GSS = { owns_state = 251 } has_war_with = GSS }
+			set_country_flag = p8war_claim_251_GSS
+		}
+		if = {
+			limit = { controls_state = 251 GGR = { owns_state = 251 } has_war_with = GGR }
+			set_country_flag = p8war_claim_251_GGR
+		}
+		if = {
+			limit = { controls_state = 251 GSP = { owns_state = 251 } has_war_with = GSP }
+			set_country_flag = p8war_claim_251_GSP
+		}
+		if = {
+			limit = { controls_state = 252 RMO = { owns_state = 252 } has_war_with = RMO }
+			set_country_flag = p8war_claim_252_RMO
+		}
+		if = {
+			limit = { controls_state = 252 GER = { owns_state = 252 } has_war_with = GER }
+			set_country_flag = p8war_claim_252_GER
+		}
+		if = {
+			limit = { controls_state = 252 GSS = { owns_state = 252 } has_war_with = GSS }
+			set_country_flag = p8war_claim_252_GSS
+		}
+		if = {
+			limit = { controls_state = 252 GGR = { owns_state = 252 } has_war_with = GGR }
+			set_country_flag = p8war_claim_252_GGR
+		}
+		if = {
+			limit = { controls_state = 252 GSP = { owns_state = 252 } has_war_with = GSP }
+			set_country_flag = p8war_claim_252_GSP
+		}
+		if = {
+			limit = { controls_state = 253 RMO = { owns_state = 253 } has_war_with = RMO }
+			set_country_flag = p8war_claim_253_RMO
+		}
+		if = {
+			limit = { controls_state = 253 GER = { owns_state = 253 } has_war_with = GER }
+			set_country_flag = p8war_claim_253_GER
+		}
+		if = {
+			limit = { controls_state = 253 GSS = { owns_state = 253 } has_war_with = GSS }
+			set_country_flag = p8war_claim_253_GSS
+		}
+		if = {
+			limit = { controls_state = 253 GGR = { owns_state = 253 } has_war_with = GGR }
+			set_country_flag = p8war_claim_253_GGR
+		}
+		if = {
+			limit = { controls_state = 253 GSP = { owns_state = 253 } has_war_with = GSP }
+			set_country_flag = p8war_claim_253_GSP
+		}
+		if = {
+			limit = { controls_state = 254 RMO = { owns_state = 254 } has_war_with = RMO }
+			set_country_flag = p8war_claim_254_RMO
+		}
+		if = {
+			limit = { controls_state = 254 GER = { owns_state = 254 } has_war_with = GER }
+			set_country_flag = p8war_claim_254_GER
+		}
+		if = {
+			limit = { controls_state = 254 GSS = { owns_state = 254 } has_war_with = GSS }
+			set_country_flag = p8war_claim_254_GSS
+		}
+		if = {
+			limit = { controls_state = 254 GGR = { owns_state = 254 } has_war_with = GGR }
+			set_country_flag = p8war_claim_254_GGR
+		}
+		if = {
+			limit = { controls_state = 254 GSP = { owns_state = 254 } has_war_with = GSP }
+			set_country_flag = p8war_claim_254_GSP
+		}
+		if = {
+			limit = { controls_state = 255 RMO = { owns_state = 255 } has_war_with = RMO }
+			set_country_flag = p8war_claim_255_RMO
+		}
+		if = {
+			limit = { controls_state = 255 GER = { owns_state = 255 } has_war_with = GER }
+			set_country_flag = p8war_claim_255_GER
+		}
+		if = {
+			limit = { controls_state = 255 GSS = { owns_state = 255 } has_war_with = GSS }
+			set_country_flag = p8war_claim_255_GSS
+		}
+		if = {
+			limit = { controls_state = 255 GGR = { owns_state = 255 } has_war_with = GGR }
+			set_country_flag = p8war_claim_255_GGR
+		}
+		if = {
+			limit = { controls_state = 255 GSP = { owns_state = 255 } has_war_with = GSP }
+			set_country_flag = p8war_claim_255_GSP
+		}
+		if = {
+			limit = { controls_state = 256 RMO = { owns_state = 256 } has_war_with = RMO }
+			set_country_flag = p8war_claim_256_RMO
+		}
+		if = {
+			limit = { controls_state = 256 GER = { owns_state = 256 } has_war_with = GER }
+			set_country_flag = p8war_claim_256_GER
+		}
+		if = {
+			limit = { controls_state = 256 GSS = { owns_state = 256 } has_war_with = GSS }
+			set_country_flag = p8war_claim_256_GSS
+		}
+		if = {
+			limit = { controls_state = 256 GGR = { owns_state = 256 } has_war_with = GGR }
+			set_country_flag = p8war_claim_256_GGR
+		}
+		if = {
+			limit = { controls_state = 256 GSP = { owns_state = 256 } has_war_with = GSP }
+			set_country_flag = p8war_claim_256_GSP
+		}
+		if = {
+			limit = { controls_state = 573 RMO = { owns_state = 573 } has_war_with = RMO }
+			set_country_flag = p8war_claim_573_RMO
+		}
+		if = {
+			limit = { controls_state = 573 GER = { owns_state = 573 } has_war_with = GER }
+			set_country_flag = p8war_claim_573_GER
+		}
+		if = {
+			limit = { controls_state = 573 GSS = { owns_state = 573 } has_war_with = GSS }
+			set_country_flag = p8war_claim_573_GSS
+		}
+		if = {
+			limit = { controls_state = 573 GGR = { owns_state = 573 } has_war_with = GGR }
+			set_country_flag = p8war_claim_573_GGR
+		}
+		if = {
+			limit = { controls_state = 573 GSP = { owns_state = 573 } has_war_with = GSP }
+			set_country_flag = p8war_claim_573_GSP
+		}
+		if = {
+			limit = { controls_state = 219 RMO = { owns_state = 219 } has_war_with = RMO }
+			set_country_flag = p8war_claim_219_RMO
+		}
+		if = {
+			limit = { controls_state = 219 GER = { owns_state = 219 } has_war_with = GER }
+			set_country_flag = p8war_claim_219_GER
+		}
+		if = {
+			limit = { controls_state = 219 GSS = { owns_state = 219 } has_war_with = GSS }
+			set_country_flag = p8war_claim_219_GSS
+		}
+		if = {
+			limit = { controls_state = 219 GGR = { owns_state = 219 } has_war_with = GGR }
+			set_country_flag = p8war_claim_219_GGR
+		}
+		if = {
+			limit = { controls_state = 219 GSP = { owns_state = 219 } has_war_with = GSP }
+			set_country_flag = p8war_claim_219_GSP
+		}
+		if = {
+			limit = { controls_state = 243 RMO = { owns_state = 243 } has_war_with = RMO }
+			set_country_flag = p8war_claim_243_RMO
+		}
+		if = {
+			limit = { controls_state = 243 GER = { owns_state = 243 } has_war_with = GER }
+			set_country_flag = p8war_claim_243_GER
+		}
+		if = {
+			limit = { controls_state = 243 GSS = { owns_state = 243 } has_war_with = GSS }
+			set_country_flag = p8war_claim_243_GSS
+		}
+		if = {
+			limit = { controls_state = 243 GGR = { owns_state = 243 } has_war_with = GGR }
+			set_country_flag = p8war_claim_243_GGR
+		}
+		if = {
+			limit = { controls_state = 243 GSP = { owns_state = 243 } has_war_with = GSP }
+			set_country_flag = p8war_claim_243_GSP
+		}
+		if = {
+			limit = { controls_state = 242 RMO = { owns_state = 242 } has_war_with = RMO }
+			set_country_flag = p8war_claim_242_RMO
+		}
+		if = {
+			limit = { controls_state = 242 GER = { owns_state = 242 } has_war_with = GER }
+			set_country_flag = p8war_claim_242_GER
+		}
+		if = {
+			limit = { controls_state = 242 GSS = { owns_state = 242 } has_war_with = GSS }
+			set_country_flag = p8war_claim_242_GSS
+		}
+		if = {
+			limit = { controls_state = 242 GGR = { owns_state = 242 } has_war_with = GGR }
+			set_country_flag = p8war_claim_242_GGR
+		}
+		if = {
+			limit = { controls_state = 242 GSP = { owns_state = 242 } has_war_with = GSP }
+			set_country_flag = p8war_claim_242_GSP
+		}
+		if = {
+			limit = { controls_state = 248 RMO = { owns_state = 248 } has_war_with = RMO }
+			set_country_flag = p8war_claim_248_RMO
+		}
+		if = {
+			limit = { controls_state = 248 GER = { owns_state = 248 } has_war_with = GER }
+			set_country_flag = p8war_claim_248_GER
+		}
+		if = {
+			limit = { controls_state = 248 GSS = { owns_state = 248 } has_war_with = GSS }
+			set_country_flag = p8war_claim_248_GSS
+		}
+		if = {
+			limit = { controls_state = 248 GGR = { owns_state = 248 } has_war_with = GGR }
+			set_country_flag = p8war_claim_248_GGR
+		}
+		if = {
+			limit = { controls_state = 248 GSP = { owns_state = 248 } has_war_with = GSP }
+			set_country_flag = p8war_claim_248_GSP
+		}
+		if = {
+			limit = { controls_state = 239 RMO = { owns_state = 239 } has_war_with = RMO }
+			set_country_flag = p8war_claim_239_RMO
+		}
+		if = {
+			limit = { controls_state = 239 GER = { owns_state = 239 } has_war_with = GER }
+			set_country_flag = p8war_claim_239_GER
+		}
+		if = {
+			limit = { controls_state = 239 GSS = { owns_state = 239 } has_war_with = GSS }
+			set_country_flag = p8war_claim_239_GSS
+		}
+		if = {
+			limit = { controls_state = 239 GGR = { owns_state = 239 } has_war_with = GGR }
+			set_country_flag = p8war_claim_239_GGR
+		}
+		if = {
+			limit = { controls_state = 239 GSP = { owns_state = 239 } has_war_with = GSP }
+			set_country_flag = p8war_claim_239_GSP
+		}
+		if = {
+			limit = { controls_state = 217 RMO = { owns_state = 217 } has_war_with = RMO }
+			set_country_flag = p8war_claim_217_RMO
+		}
+		if = {
+			limit = { controls_state = 217 GER = { owns_state = 217 } has_war_with = GER }
+			set_country_flag = p8war_claim_217_GER
+		}
+		if = {
+			limit = { controls_state = 217 GSS = { owns_state = 217 } has_war_with = GSS }
+			set_country_flag = p8war_claim_217_GSS
+		}
+		if = {
+			limit = { controls_state = 217 GGR = { owns_state = 217 } has_war_with = GGR }
+			set_country_flag = p8war_claim_217_GGR
+		}
+		if = {
+			limit = { controls_state = 217 GSP = { owns_state = 217 } has_war_with = GSP }
+			set_country_flag = p8war_claim_217_GSP
+		}
+		if = {
+			limit = { controls_state = 195 RMO = { owns_state = 195 } has_war_with = RMO }
+			set_country_flag = p8war_claim_195_RMO
+		}
+		if = {
+			limit = { controls_state = 195 GER = { owns_state = 195 } has_war_with = GER }
+			set_country_flag = p8war_claim_195_GER
+		}
+		if = {
+			limit = { controls_state = 195 GSS = { owns_state = 195 } has_war_with = GSS }
+			set_country_flag = p8war_claim_195_GSS
+		}
+		if = {
+			limit = { controls_state = 195 GGR = { owns_state = 195 } has_war_with = GGR }
+			set_country_flag = p8war_claim_195_GGR
+		}
+		if = {
+			limit = { controls_state = 195 GSP = { owns_state = 195 } has_war_with = GSP }
+			set_country_flag = p8war_claim_195_GSP
+		}
+		if = {
+			limit = { controls_state = 257 RMO = { owns_state = 257 } has_war_with = RMO }
+			set_country_flag = p8war_claim_257_RMO
+		}
+		if = {
+			limit = { controls_state = 257 GER = { owns_state = 257 } has_war_with = GER }
+			set_country_flag = p8war_claim_257_GER
+		}
+		if = {
+			limit = { controls_state = 257 GSS = { owns_state = 257 } has_war_with = GSS }
+			set_country_flag = p8war_claim_257_GSS
+		}
+		if = {
+			limit = { controls_state = 257 GGR = { owns_state = 257 } has_war_with = GGR }
+			set_country_flag = p8war_claim_257_GGR
+		}
+		if = {
+			limit = { controls_state = 257 GSP = { owns_state = 257 } has_war_with = GSP }
+			set_country_flag = p8war_claim_257_GSP
+		}
+		if = {
+			limit = { controls_state = 258 RMO = { owns_state = 258 } has_war_with = RMO }
+			set_country_flag = p8war_claim_258_RMO
+		}
+		if = {
+			limit = { controls_state = 258 GER = { owns_state = 258 } has_war_with = GER }
+			set_country_flag = p8war_claim_258_GER
+		}
+		if = {
+			limit = { controls_state = 258 GSS = { owns_state = 258 } has_war_with = GSS }
+			set_country_flag = p8war_claim_258_GSS
+		}
+		if = {
+			limit = { controls_state = 258 GGR = { owns_state = 258 } has_war_with = GGR }
+			set_country_flag = p8war_claim_258_GGR
+		}
+		if = {
+			limit = { controls_state = 258 GSP = { owns_state = 258 } has_war_with = GSP }
+			set_country_flag = p8war_claim_258_GSP
+		}
+		if = {
+			limit = { controls_state = 260 RMO = { owns_state = 260 } has_war_with = RMO }
+			set_country_flag = p8war_claim_260_RMO
+		}
+		if = {
+			limit = { controls_state = 260 GER = { owns_state = 260 } has_war_with = GER }
+			set_country_flag = p8war_claim_260_GER
+		}
+		if = {
+			limit = { controls_state = 260 GSS = { owns_state = 260 } has_war_with = GSS }
+			set_country_flag = p8war_claim_260_GSS
+		}
+		if = {
+			limit = { controls_state = 260 GGR = { owns_state = 260 } has_war_with = GGR }
+			set_country_flag = p8war_claim_260_GGR
+		}
+		if = {
+			limit = { controls_state = 260 GSP = { owns_state = 260 } has_war_with = GSP }
+			set_country_flag = p8war_claim_260_GSP
+		}
+		if = {
+			limit = { controls_state = 263 RMO = { owns_state = 263 } has_war_with = RMO }
+			set_country_flag = p8war_claim_263_RMO
+		}
+		if = {
+			limit = { controls_state = 263 GER = { owns_state = 263 } has_war_with = GER }
+			set_country_flag = p8war_claim_263_GER
+		}
+		if = {
+			limit = { controls_state = 263 GSS = { owns_state = 263 } has_war_with = GSS }
+			set_country_flag = p8war_claim_263_GSS
+		}
+		if = {
+			limit = { controls_state = 263 GGR = { owns_state = 263 } has_war_with = GGR }
+			set_country_flag = p8war_claim_263_GGR
+		}
+		if = {
+			limit = { controls_state = 263 GSP = { owns_state = 263 } has_war_with = GSP }
+			set_country_flag = p8war_claim_263_GSP
+		}
+		if = {
+			limit = { controls_state = 580 RMO = { owns_state = 580 } has_war_with = RMO }
+			set_country_flag = p8war_claim_580_RMO
+		}
+		if = {
+			limit = { controls_state = 580 GER = { owns_state = 580 } has_war_with = GER }
+			set_country_flag = p8war_claim_580_GER
+		}
+		if = {
+			limit = { controls_state = 580 GSS = { owns_state = 580 } has_war_with = GSS }
+			set_country_flag = p8war_claim_580_GSS
+		}
+		if = {
+			limit = { controls_state = 580 GGR = { owns_state = 580 } has_war_with = GGR }
+			set_country_flag = p8war_claim_580_GGR
+		}
+		if = {
+			limit = { controls_state = 580 GSP = { owns_state = 580 } has_war_with = GSP }
+			set_country_flag = p8war_claim_580_GSP
+		}
+		if = {
+			limit = { controls_state = 399 RMO = { owns_state = 399 } has_war_with = RMO }
+			set_country_flag = p8war_claim_399_RMO
+		}
+		if = {
+			limit = { controls_state = 399 GER = { owns_state = 399 } has_war_with = GER }
+			set_country_flag = p8war_claim_399_GER
+		}
+		if = {
+			limit = { controls_state = 399 GSS = { owns_state = 399 } has_war_with = GSS }
+			set_country_flag = p8war_claim_399_GSS
+		}
+		if = {
+			limit = { controls_state = 399 GGR = { owns_state = 399 } has_war_with = GGR }
+			set_country_flag = p8war_claim_399_GGR
+		}
+		if = {
+			limit = { controls_state = 399 GSP = { owns_state = 399 } has_war_with = GSP }
+			set_country_flag = p8war_claim_399_GSP
+		}
+		if = {
+			limit = { controls_state = 400 RMO = { owns_state = 400 } has_war_with = RMO }
+			set_country_flag = p8war_claim_400_RMO
+		}
+		if = {
+			limit = { controls_state = 400 GER = { owns_state = 400 } has_war_with = GER }
+			set_country_flag = p8war_claim_400_GER
+		}
+		if = {
+			limit = { controls_state = 400 GSS = { owns_state = 400 } has_war_with = GSS }
+			set_country_flag = p8war_claim_400_GSS
+		}
+		if = {
+			limit = { controls_state = 400 GGR = { owns_state = 400 } has_war_with = GGR }
+			set_country_flag = p8war_claim_400_GGR
+		}
+		if = {
+			limit = { controls_state = 400 GSP = { owns_state = 400 } has_war_with = GSP }
+			set_country_flag = p8war_claim_400_GSP
+		}
+		if = {
+			limit = { controls_state = 1491 RMO = { owns_state = 1491 } has_war_with = RMO }
+			set_country_flag = p8war_claim_1491_RMO
+		}
+		if = {
+			limit = { controls_state = 1491 GER = { owns_state = 1491 } has_war_with = GER }
+			set_country_flag = p8war_claim_1491_GER
+		}
+		if = {
+			limit = { controls_state = 1491 GSS = { owns_state = 1491 } has_war_with = GSS }
+			set_country_flag = p8war_claim_1491_GSS
+		}
+		if = {
+			limit = { controls_state = 1491 GGR = { owns_state = 1491 } has_war_with = GGR }
+			set_country_flag = p8war_claim_1491_GGR
+		}
+		if = {
+			limit = { controls_state = 1491 GSP = { owns_state = 1491 } has_war_with = GSP }
+			set_country_flag = p8war_claim_1491_GSP
+		}
+		p9war_peace = yes
+		country_event = { id = p8war.30 days = 1 }
+		log = "P8WAR cease_requested actor=[This.GetTag] own=[?p8war_own|0] foe=[?p8war_foe|0] ratio=[?p8war_ratio|0] loss_k=[?p8war_loss|0] load=[?p8war_load|0] month=[?p8war_months|0] date=[GetDateText]"
+	}
+}
+p8war_ratify = {
+	if = {
+		limit = { p8_nation = yes NOT = { has_country_flag = p8_peace } has_country_flag = p8war_settling p8war_front = no }
+		if = {
+			limit = { has_country_flag = p8war_claim_249_RMO 249 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 249
+			log = "P8WAR recovered_249 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_249_GER 249 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 249
+			log = "P8WAR recovered_249 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_249_GSS 249 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 249
+			log = "P8WAR recovered_249 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_249_GGR 249 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 249
+			log = "P8WAR recovered_249 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_249_GSP 249 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 249
+			log = "P8WAR recovered_249 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_250_RMO 250 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 250
+			log = "P8WAR recovered_250 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_250_GER 250 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 250
+			log = "P8WAR recovered_250 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_250_GSS 250 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 250
+			log = "P8WAR recovered_250 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_250_GGR 250 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 250
+			log = "P8WAR recovered_250 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_250_GSP 250 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 250
+			log = "P8WAR recovered_250 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_251_RMO 251 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 251
+			log = "P8WAR recovered_251 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_251_GER 251 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 251
+			log = "P8WAR recovered_251 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_251_GSS 251 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 251
+			log = "P8WAR recovered_251 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_251_GGR 251 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 251
+			log = "P8WAR recovered_251 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_251_GSP 251 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 251
+			log = "P8WAR recovered_251 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_252_RMO 252 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 252
+			log = "P8WAR recovered_252 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_252_GER 252 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 252
+			log = "P8WAR recovered_252 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_252_GSS 252 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 252
+			log = "P8WAR recovered_252 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_252_GGR 252 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 252
+			log = "P8WAR recovered_252 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_252_GSP 252 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 252
+			log = "P8WAR recovered_252 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_253_RMO 253 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 253
+			log = "P8WAR recovered_253 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_253_GER 253 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 253
+			log = "P8WAR recovered_253 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_253_GSS 253 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 253
+			log = "P8WAR recovered_253 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_253_GGR 253 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 253
+			log = "P8WAR recovered_253 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_253_GSP 253 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 253
+			log = "P8WAR recovered_253 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_254_RMO 254 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 254
+			log = "P8WAR recovered_254 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_254_GER 254 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 254
+			log = "P8WAR recovered_254 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_254_GSS 254 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 254
+			log = "P8WAR recovered_254 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_254_GGR 254 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 254
+			log = "P8WAR recovered_254 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_254_GSP 254 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 254
+			log = "P8WAR recovered_254 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_255_RMO 255 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 255
+			log = "P8WAR recovered_255 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_255_GER 255 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 255
+			log = "P8WAR recovered_255 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_255_GSS 255 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 255
+			log = "P8WAR recovered_255 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_255_GGR 255 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 255
+			log = "P8WAR recovered_255 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_255_GSP 255 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 255
+			log = "P8WAR recovered_255 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_256_RMO 256 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 256
+			log = "P8WAR recovered_256 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_256_GER 256 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 256
+			log = "P8WAR recovered_256 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_256_GSS 256 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 256
+			log = "P8WAR recovered_256 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_256_GGR 256 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 256
+			log = "P8WAR recovered_256 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_256_GSP 256 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 256
+			log = "P8WAR recovered_256 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_573_RMO 573 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 573
+			log = "P8WAR recovered_573 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_573_GER 573 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 573
+			log = "P8WAR recovered_573 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_573_GSS 573 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 573
+			log = "P8WAR recovered_573 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_573_GGR 573 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 573
+			log = "P8WAR recovered_573 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_573_GSP 573 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 573
+			log = "P8WAR recovered_573 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_219_RMO 219 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 219
+			log = "P8WAR recovered_219 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_219_GER 219 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 219
+			log = "P8WAR recovered_219 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_219_GSS 219 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 219
+			log = "P8WAR recovered_219 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_219_GGR 219 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 219
+			log = "P8WAR recovered_219 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_219_GSP 219 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 219
+			log = "P8WAR recovered_219 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_243_RMO 243 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 243
+			log = "P8WAR recovered_243 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_243_GER 243 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 243
+			log = "P8WAR recovered_243 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_243_GSS 243 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 243
+			log = "P8WAR recovered_243 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_243_GGR 243 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 243
+			log = "P8WAR recovered_243 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_243_GSP 243 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 243
+			log = "P8WAR recovered_243 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_242_RMO 242 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 242
+			log = "P8WAR recovered_242 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_242_GER 242 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 242
+			log = "P8WAR recovered_242 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_242_GSS 242 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 242
+			log = "P8WAR recovered_242 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_242_GGR 242 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 242
+			log = "P8WAR recovered_242 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_242_GSP 242 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 242
+			log = "P8WAR recovered_242 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_248_RMO 248 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 248
+			log = "P8WAR recovered_248 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_248_GER 248 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 248
+			log = "P8WAR recovered_248 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_248_GSS 248 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 248
+			log = "P8WAR recovered_248 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_248_GGR 248 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 248
+			log = "P8WAR recovered_248 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_248_GSP 248 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 248
+			log = "P8WAR recovered_248 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_239_RMO 239 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 239
+			log = "P8WAR recovered_239 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_239_GER 239 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 239
+			log = "P8WAR recovered_239 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_239_GSS 239 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 239
+			log = "P8WAR recovered_239 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_239_GGR 239 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 239
+			log = "P8WAR recovered_239 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_239_GSP 239 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 239
+			log = "P8WAR recovered_239 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_217_RMO 217 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 217
+			log = "P8WAR recovered_217 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_217_GER 217 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 217
+			log = "P8WAR recovered_217 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_217_GSS 217 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 217
+			log = "P8WAR recovered_217 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_217_GGR 217 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 217
+			log = "P8WAR recovered_217 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_217_GSP 217 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 217
+			log = "P8WAR recovered_217 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_195_RMO 195 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 195
+			log = "P8WAR recovered_195 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_195_GER 195 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 195
+			log = "P8WAR recovered_195 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_195_GSS 195 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 195
+			log = "P8WAR recovered_195 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_195_GGR 195 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 195
+			log = "P8WAR recovered_195 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_195_GSP 195 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 195
+			log = "P8WAR recovered_195 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_257_RMO 257 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 257
+			log = "P8WAR recovered_257 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_257_GER 257 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 257
+			log = "P8WAR recovered_257 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_257_GSS 257 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 257
+			log = "P8WAR recovered_257 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_257_GGR 257 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 257
+			log = "P8WAR recovered_257 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_257_GSP 257 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 257
+			log = "P8WAR recovered_257 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_258_RMO 258 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 258
+			log = "P8WAR recovered_258 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_258_GER 258 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 258
+			log = "P8WAR recovered_258 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_258_GSS 258 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 258
+			log = "P8WAR recovered_258 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_258_GGR 258 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 258
+			log = "P8WAR recovered_258 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_258_GSP 258 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 258
+			log = "P8WAR recovered_258 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_260_RMO 260 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 260
+			log = "P8WAR recovered_260 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_260_GER 260 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 260
+			log = "P8WAR recovered_260 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_260_GSS 260 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 260
+			log = "P8WAR recovered_260 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_260_GGR 260 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 260
+			log = "P8WAR recovered_260 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_260_GSP 260 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 260
+			log = "P8WAR recovered_260 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_263_RMO 263 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 263
+			log = "P8WAR recovered_263 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_263_GER 263 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 263
+			log = "P8WAR recovered_263 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_263_GSS 263 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 263
+			log = "P8WAR recovered_263 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_263_GGR 263 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 263
+			log = "P8WAR recovered_263 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_263_GSP 263 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 263
+			log = "P8WAR recovered_263 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_580_RMO 580 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 580
+			log = "P8WAR recovered_580 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_580_GER 580 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 580
+			log = "P8WAR recovered_580 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_580_GSS 580 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 580
+			log = "P8WAR recovered_580 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_580_GGR 580 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 580
+			log = "P8WAR recovered_580 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_580_GSP 580 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 580
+			log = "P8WAR recovered_580 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_399_RMO 399 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 399
+			log = "P8WAR recovered_399 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_399_GER 399 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 399
+			log = "P8WAR recovered_399 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_399_GSS 399 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 399
+			log = "P8WAR recovered_399 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_399_GGR 399 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 399
+			log = "P8WAR recovered_399 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_399_GSP 399 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 399
+			log = "P8WAR recovered_399 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_400_RMO 400 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 400
+			log = "P8WAR recovered_400 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_400_GER 400 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 400
+			log = "P8WAR recovered_400 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_400_GSS 400 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 400
+			log = "P8WAR recovered_400 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_400_GGR 400 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 400
+			log = "P8WAR recovered_400 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_400_GSP 400 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 400
+			log = "P8WAR recovered_400 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_1491_RMO 1491 = { is_owned_by = RMO is_controlled_by = RMO } }
+			transfer_state = 1491
+			log = "P8WAR recovered_1491 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_1491_GER 1491 = { is_owned_by = GER is_controlled_by = GER } }
+			transfer_state = 1491
+			log = "P8WAR recovered_1491 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_1491_GSS 1491 = { is_owned_by = GSS is_controlled_by = GSS } }
+			transfer_state = 1491
+			log = "P8WAR recovered_1491 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_1491_GGR 1491 = { is_owned_by = GGR is_controlled_by = GGR } }
+			transfer_state = 1491
+			log = "P8WAR recovered_1491 actor=[This.GetTag] date=[GetDateText]"
+		}
+		if = {
+			limit = { has_country_flag = p8war_claim_1491_GSP 1491 = { is_owned_by = GSP is_controlled_by = GSP } }
+			transfer_state = 1491
+			log = "P8WAR recovered_1491 actor=[This.GetTag] date=[GetDateText]"
+		}
+		p8war_clear_claims = yes
+		p9war_truces = yes
+		p8war_finish = yes
+	}
+}
+p8war_finish = {
+	if = {
+		limit = { p8_nation = yes NOT = { has_country_flag = p8_peace } p8war_front = no }
+		if = {
+			limit = { controls_state = 219 owns_state = 219 }
+			p8war_victory = yes
+			country_event = { id = p8war.31 }
+		}
+		else_if = {
+			limit = { p8war_bridge = yes }
+			p8war_compromise = yes
+			country_event = { id = p8war.32 }
+		}
+		else = {
+			p8war_defeat = yes
+			country_event = { id = p8war.33 }
+		}
+	}
+}
+p8war_clear_claims = {
+	clr_country_flag = p8war_claim_249_RMO
+	clr_country_flag = p8war_claim_249_GER
+	clr_country_flag = p8war_claim_249_GSS
+	clr_country_flag = p8war_claim_249_GGR
+	clr_country_flag = p8war_claim_249_GSP
+	clr_country_flag = p8war_claim_250_RMO
+	clr_country_flag = p8war_claim_250_GER
+	clr_country_flag = p8war_claim_250_GSS
+	clr_country_flag = p8war_claim_250_GGR
+	clr_country_flag = p8war_claim_250_GSP
+	clr_country_flag = p8war_claim_251_RMO
+	clr_country_flag = p8war_claim_251_GER
+	clr_country_flag = p8war_claim_251_GSS
+	clr_country_flag = p8war_claim_251_GGR
+	clr_country_flag = p8war_claim_251_GSP
+	clr_country_flag = p8war_claim_252_RMO
+	clr_country_flag = p8war_claim_252_GER
+	clr_country_flag = p8war_claim_252_GSS
+	clr_country_flag = p8war_claim_252_GGR
+	clr_country_flag = p8war_claim_252_GSP
+	clr_country_flag = p8war_claim_253_RMO
+	clr_country_flag = p8war_claim_253_GER
+	clr_country_flag = p8war_claim_253_GSS
+	clr_country_flag = p8war_claim_253_GGR
+	clr_country_flag = p8war_claim_253_GSP
+	clr_country_flag = p8war_claim_254_RMO
+	clr_country_flag = p8war_claim_254_GER
+	clr_country_flag = p8war_claim_254_GSS
+	clr_country_flag = p8war_claim_254_GGR
+	clr_country_flag = p8war_claim_254_GSP
+	clr_country_flag = p8war_claim_255_RMO
+	clr_country_flag = p8war_claim_255_GER
+	clr_country_flag = p8war_claim_255_GSS
+	clr_country_flag = p8war_claim_255_GGR
+	clr_country_flag = p8war_claim_255_GSP
+	clr_country_flag = p8war_claim_256_RMO
+	clr_country_flag = p8war_claim_256_GER
+	clr_country_flag = p8war_claim_256_GSS
+	clr_country_flag = p8war_claim_256_GGR
+	clr_country_flag = p8war_claim_256_GSP
+	clr_country_flag = p8war_claim_573_RMO
+	clr_country_flag = p8war_claim_573_GER
+	clr_country_flag = p8war_claim_573_GSS
+	clr_country_flag = p8war_claim_573_GGR
+	clr_country_flag = p8war_claim_573_GSP
+	clr_country_flag = p8war_claim_219_RMO
+	clr_country_flag = p8war_claim_219_GER
+	clr_country_flag = p8war_claim_219_GSS
+	clr_country_flag = p8war_claim_219_GGR
+	clr_country_flag = p8war_claim_219_GSP
+	clr_country_flag = p8war_claim_243_RMO
+	clr_country_flag = p8war_claim_243_GER
+	clr_country_flag = p8war_claim_243_GSS
+	clr_country_flag = p8war_claim_243_GGR
+	clr_country_flag = p8war_claim_243_GSP
+	clr_country_flag = p8war_claim_242_RMO
+	clr_country_flag = p8war_claim_242_GER
+	clr_country_flag = p8war_claim_242_GSS
+	clr_country_flag = p8war_claim_242_GGR
+	clr_country_flag = p8war_claim_242_GSP
+	clr_country_flag = p8war_claim_248_RMO
+	clr_country_flag = p8war_claim_248_GER
+	clr_country_flag = p8war_claim_248_GSS
+	clr_country_flag = p8war_claim_248_GGR
+	clr_country_flag = p8war_claim_248_GSP
+	clr_country_flag = p8war_claim_239_RMO
+	clr_country_flag = p8war_claim_239_GER
+	clr_country_flag = p8war_claim_239_GSS
+	clr_country_flag = p8war_claim_239_GGR
+	clr_country_flag = p8war_claim_239_GSP
+	clr_country_flag = p8war_claim_217_RMO
+	clr_country_flag = p8war_claim_217_GER
+	clr_country_flag = p8war_claim_217_GSS
+	clr_country_flag = p8war_claim_217_GGR
+	clr_country_flag = p8war_claim_217_GSP
+	clr_country_flag = p8war_claim_195_RMO
+	clr_country_flag = p8war_claim_195_GER
+	clr_country_flag = p8war_claim_195_GSS
+	clr_country_flag = p8war_claim_195_GGR
+	clr_country_flag = p8war_claim_195_GSP
+	clr_country_flag = p8war_claim_257_RMO
+	clr_country_flag = p8war_claim_257_GER
+	clr_country_flag = p8war_claim_257_GSS
+	clr_country_flag = p8war_claim_257_GGR
+	clr_country_flag = p8war_claim_257_GSP
+	clr_country_flag = p8war_claim_258_RMO
+	clr_country_flag = p8war_claim_258_GER
+	clr_country_flag = p8war_claim_258_GSS
+	clr_country_flag = p8war_claim_258_GGR
+	clr_country_flag = p8war_claim_258_GSP
+	clr_country_flag = p8war_claim_260_RMO
+	clr_country_flag = p8war_claim_260_GER
+	clr_country_flag = p8war_claim_260_GSS
+	clr_country_flag = p8war_claim_260_GGR
+	clr_country_flag = p8war_claim_260_GSP
+	clr_country_flag = p8war_claim_263_RMO
+	clr_country_flag = p8war_claim_263_GER
+	clr_country_flag = p8war_claim_263_GSS
+	clr_country_flag = p8war_claim_263_GGR
+	clr_country_flag = p8war_claim_263_GSP
+	clr_country_flag = p8war_claim_580_RMO
+	clr_country_flag = p8war_claim_580_GER
+	clr_country_flag = p8war_claim_580_GSS
+	clr_country_flag = p8war_claim_580_GGR
+	clr_country_flag = p8war_claim_580_GSP
+	clr_country_flag = p8war_claim_399_RMO
+	clr_country_flag = p8war_claim_399_GER
+	clr_country_flag = p8war_claim_399_GSS
+	clr_country_flag = p8war_claim_399_GGR
+	clr_country_flag = p8war_claim_399_GSP
+	clr_country_flag = p8war_claim_400_RMO
+	clr_country_flag = p8war_claim_400_GER
+	clr_country_flag = p8war_claim_400_GSS
+	clr_country_flag = p8war_claim_400_GGR
+	clr_country_flag = p8war_claim_400_GSP
+	clr_country_flag = p8war_claim_1491_RMO
+	clr_country_flag = p8war_claim_1491_GER
+	clr_country_flag = p8war_claim_1491_GSS
+	clr_country_flag = p8war_claim_1491_GGR
+	clr_country_flag = p8war_claim_1491_GSP
+}
+p8war_campaign = {
+	add_to_variable = { p8war_months = 1 }
+	add_to_variable = { p8war_load = -1 }
+	p9war_measure = yes
+	if = {
+		limit = { p8war_bridge = yes NOT = { has_country_flag = p8war_station } }
+		set_country_flag = p8war_station
+		add_to_variable = { p8war_load = 2 }
+		log = "P8WAR railhead actor=[This.GetTag] date=[GetDateText]"
+	}
+	if = {
+		limit = { controls_state = 219 NOT = { has_country_flag = p8war_city } }
+		set_country_flag = p8war_city
+		country_event = { id = p8war.15 days = 1 }
+	}
+	if = {
+		limit = { p8war_western = yes NOT = { has_country_flag = p8war_west } }
+		set_country_flag = p8war_west
+		log = "P8WAR west actor=[This.GetTag] own=[?p8war_own|0] foe=[?p8war_foe|0] date=[GetDateText]"
+	}
+	log = "P8WAR front load=[?p8war_load] month=[?p8war_months] actor=[This.GetTag] own=[?p8war_own|0] foe=[?p8war_foe|0] ratio=[?p8war_ratio|0] loss_k=[?p8war_loss|0] reserve=[?p8_reserve|0] date=[GetDateText]"
+	if = {
+		limit = { NOT = { has_country_flag = p8war_retry } }
+		if = {
+			limit = { controls_state = 1057 has_country_flag = p8war_europe NOT = { has_country_flag = p8war_junction } }
+			country_event = { id = p8war.18 }
+		}
+		else_if = {
+			limit = { OR = { surrender_progress > 0.34 check_variable = { p8war_months > 17 } check_variable = { p8war_load < 1 } } }
+			country_event = { id = p8war.14 }
+		}
+		else_if = {
+			limit = { has_country_flag = p8war_limited check_variable = { p8war_round = 0 } OR = { AND = { controls_state = 249 controls_state = 251 } AND = { p8war_bridge = yes check_variable = { p8war_months > 5 } } } }
+			country_event = { id = p8war.13 }
+		}
+		else_if = {
+			limit = { controls_state = 219 check_variable = { p8war_round < 2 } }
+			set_variable = { p8war_round = 1 }
+			country_event = { id = p8war.13 }
+		}
+		else_if = {
+			limit = { p8war_western = yes check_variable = { p8war_round = 2 } }
+			country_event = { id = p8war.17 }
+		}
+		else = {
+			log = "P8WAR hold actor=[This.GetTag] date=[GetDateText]"
+		}
+	}
+}
+p8war_tick = {
+	if = {
+		limit = { p8_nation = yes NOT = { has_country_flag = p8_peace } has_country_flag = p8war_opened NOT = { has_global_flag = p11_2wrw_active } }
+		if = {
+			limit = { has_country_flag = p8war_settling }
+			log = "P8WAR verify actor=[This.GetTag] date=[GetDateText]"
+			country_event = { id = p8war.30 days = 1 }
+		}
+		else_if = {
+			limit = { p8war_front = yes NOT = { has_country_flag = p8war_engaged } }
+			p8war_reset_offer = yes
+			set_country_flag = p8war_active
+			p8war_allocate = yes
+		}
+		else_if = {
+			limit = { p8war_front = yes has_country_flag = p8war_engaged }
+			p8war_campaign = yes
+		}
+		else_if = {
+			limit = { p8war_front = no has_country_flag = p8war_engaged }
+			log = "P8WAR front_closed actor=[This.GetTag] date=[GetDateText]"
+			p9war_sweep = yes
+			p8war_finish = yes
+		}
+		else_if = {
+			limit = { p8war_open = yes p9war_claim_met = yes NOT = { has_country_flag = p8war_paused } }
+			p9war_measure = yes
+			p9war_settled = yes
+		}
+		else_if = {
+			limit = { p8war_open = yes }
+			p9war_measure = yes
+			add_to_variable = { p8war_council = 1 }
+			if = {
+				limit = { p8t_can_cross = yes NOT = { has_country_flag = p8war_paused } }
+				add_to_variable = { p8war_wait = 1 }
+			}
+			if = {
+				limit = { is_ai = yes }
+				p9war_council = yes
+			}
+		}
+		else = {
+			log = "P8WAR reply_pending actor=[This.GetTag] date=[GetDateText]"
+		}
+	}
+}

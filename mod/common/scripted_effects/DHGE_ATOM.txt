@@ -1,0 +1,64 @@
+DHGE_s50_atom_lock = {
+    if = {
+        limit = { DHGE_s50_atom_live = yes }
+        if = {
+            limit = { has_dynamic_modifier = { modifier = DHGE_s50_atom_zero } }
+            remove_dynamic_modifier = { modifier = DHGE_s50_atom_zero }
+            force_update_dynamic_modifier = yes
+        }
+        set_variable = { DHGE_s50_atom_offset = -1 }
+        subtract_from_variable = { DHGE_s50_atom_offset = modifier@nuclear_production_factor }
+        set_variable = { DHGE_s50_atom_alt_offset = -1 }
+        subtract_from_variable = { DHGE_s50_atom_alt_offset = modifier@thermonuclear_production_factor }
+        add_dynamic_modifier = { modifier = DHGE_s50_atom_zero }
+        force_update_dynamic_modifier = yes
+    }
+}
+DHGE_s50_authorise_bomb = {
+    if = {
+        limit = { DHGE_s50_atom_live = yes }
+        if = {
+            limit = { DHGE_s50_atom_domestic = yes num_of_nukes > 0 }
+            set_country_flag = DHGE_s50_bomb_ok
+            set_global_flag = DHGE_defcon_1_mad_authorized
+        }
+        else = { DHGE_s50_atom_revoke = yes }
+    }
+}
+DHGE_s50_atom_revoke = {
+    clr_country_flag = DHGE_s50_bomb_ok
+    if = {
+        limit = {
+            NOT = { USA = { has_country_flag = DHGE_s50_bomb_ok } }
+            NOT = { GER = { has_country_flag = DHGE_s50_bomb_ok } }
+        }
+        clr_global_flag = DHGE_defcon_1_mad_authorized
+    }
+}
+DHGE_s50_atom_spent = {
+    if = {
+        limit = { DHGE_s50_atom_live = yes }
+        DHGE_s50_atom_revoke = yes
+        if = {
+            limit = { tag = USA }
+            country_event = { id = DHGE_s50_atom.6 days = 120 }
+        }
+        log = "S50_ATOM spent=[This.GetTag] date=[GetDateText]"
+    }
+}
+DHGE_s50_atom_audit = {
+    if = {
+        limit = { DHGE_s50_atom_live = yes }
+        if = {
+            limit = { has_tech = Nuclear_Bomb_Tech }
+            DHGE_s50_atom_lock = yes
+        }
+        if = {
+            limit = { has_country_flag = DHGE_s50_bomb_ok DHGE_s50_atom_domestic = no }
+            DHGE_s50_atom_revoke = yes
+        }
+        set_temp_variable = { DHGE_s50_a_count = num_of_nukes }
+        set_temp_variable = { DHGE_s50_a_rate = modifier@nuclear_production_factor }
+        log = "S50_ATOM monthly=[This.GetTag] stock=[?DHGE_s50_a_count] factor=[?DHGE_s50_a_rate] date=[GetDateText]"
+    }
+}

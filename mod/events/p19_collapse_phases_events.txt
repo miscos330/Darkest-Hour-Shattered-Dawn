@@ -1,0 +1,141 @@
+# Phase 19 RC6 Lane 1 — 4-Phase Imperial Collapse & RK Disintegration Narrative with Event-Driven DMZ
+# Strictly preserves natural Hitler death (p8g.1), 361h mourning (p8g.439), and 1950 peace!
+add_namespace = p19_collapse
+
+# Phase 1 (1950.04+): Imperial authority erosion & factional friction
+country_event = {
+	id = p19_collapse.1
+	title = p19_collapse.1.t
+	desc = p19_collapse.1.d
+	picture = GFX_report_GER_Reichstag
+	is_triggered_only = yes
+	immediate = {
+		hidden_effect = {
+			set_global_flag = p19_collapse_phase1_done
+			if = {
+				limit = { NOT = { has_global_flag = p11g_active } NOT = { has_idea = p19_collapse_authority_erosion } }
+				add_ideas = p19_collapse_authority_erosion
+			}
+			log = "P19_COLLAPSE_PHASE phase=1 date=[GetDateText]"
+		}
+	}
+	option = {
+		name = p19_collapse.1.a
+		ai_chance = { base = 60 }
+		add_political_power = -45
+		add_stability = 0.03
+		add_command_power = 20
+	}
+	option = {
+		name = p19_collapse.1.b
+		ai_chance = { base = 40 }
+		add_political_power = 35
+		add_stability = -0.04
+		add_war_support = 0.03
+	}
+}
+
+# Phase 2 (1950.07+): Administrative paralysis & event-driven DMZ buffer on states 68, 1385, 55
+country_event = {
+	id = p19_collapse.2
+	title = p19_collapse.2.t
+	desc = p19_collapse.2.d
+	picture = GFX_report_GER_The_Berlin_Wall
+	is_triggered_only = yes
+	immediate = {
+		hidden_effect = {
+			set_global_flag = p19_collapse_phase2_done
+			if = {
+				limit = { NOT = { has_global_flag = p11g_active } NOT = { has_global_flag = p11g_settled } }
+				set_global_flag = p19_collapse_dmz_active
+				if = { limit = { owns_state = 68 } 68 = { set_demilitarized_zone = yes } }
+				if = { limit = { owns_state = 1385 } 1385 = { set_demilitarized_zone = yes } }
+				if = { limit = { owns_state = 55 } 55 = { set_demilitarized_zone = yes } }
+			}
+			log = "P19_COLLAPSE_PHASE phase=2 dmz=1 date=[GetDateText]"
+		}
+	}
+	option = {
+		name = p19_collapse.2.a
+		ai_chance = { base = 70 }
+		if = {
+			limit = { NOT = { has_global_flag = p11g_active } NOT = { has_idea = p19_collapse_buffer_truce } }
+			add_ideas = p19_collapse_buffer_truce
+		}
+		add_political_power = -25
+	}
+	option = {
+		name = p19_collapse.2.b
+		ai_chance = { base = 30 }
+		add_political_power = -70
+		add_stability = -0.05
+		add_war_support = 0.05
+		add_command_power = 30
+	}
+}
+
+# Phase 3 (1950.10+): Regional RK disobedience & pre-crisis tremors (NO early wars!)
+country_event = {
+	id = p19_collapse.3
+	title = p19_collapse.3.t
+	desc = p19_collapse.3.d
+	picture = GFX_report_GER_Stirrings_in_the_Wehrmacht
+	is_triggered_only = yes
+	trigger = {
+		NOT = { has_global_flag = p11g_active }
+		NOT = { has_global_flag = p11g_settled }
+	}
+	immediate = {
+		hidden_effect = {
+			set_global_flag = p19_collapse_phase3_done
+			log = "P19_COLLAPSE_PHASE phase=3 date=[GetDateText]"
+			every_country = {
+				limit = {
+					exists = yes
+					has_war = no
+					OR = { tag = RMO tag = RUK tag = ROS tag = GGP tag = RKA tag = RBR tag = RNR }
+					NOT = { has_country_flag = p19_collapse_rk_tremor_seen }
+				}
+				set_country_flag = p19_collapse_rk_tremor_seen
+				country_event = { id = p19_collapse.4 days = 4 }
+			}
+		}
+	}
+	option = {
+		name = p19_collapse.3.a
+		ai_chance = { base = 65 }
+		add_political_power = -35
+		add_stability = -0.02
+	}
+	option = {
+		name = p19_collapse.3.b
+		ai_chance = { base = 35 }
+		add_war_support = 0.04
+		add_stability = -0.04
+	}
+}
+
+# Phase 3 Echo to RKs: Pre-crisis colonial disobedience tremor (strictly peaceful)
+country_event = {
+	id = p19_collapse.4
+	title = p19_collapse.4.t
+	desc = p19_collapse.4.d
+	picture = GFX_report_GER_Axis_Diplomats
+	is_triggered_only = yes
+	trigger = {
+		NOT = { has_global_flag = p11g_active }
+		NOT = { has_global_flag = p11g_settled }
+	}
+	option = {
+		name = p19_collapse.4.a
+		ai_chance = { base = 60 }
+		add_political_power = 30
+		add_stability = -0.03
+	}
+	option = {
+		name = p19_collapse.4.b
+		ai_chance = { base = 40 }
+		add_war_support = 0.04
+		add_command_power = 15
+	}
+}

@@ -29,8 +29,28 @@ scripted_gui = {
 						}
 						set_variable = { dh_subject_manager_selected_tab = 1 }
 					}
+					# [P15C_EMPTY_SM_GUARD] Clear stale or detached subject selection before opening
 					if = {
 						limit = {
+							has_variable = dh_subject_manager_selected_subject
+							OR = {
+								num_subjects < 1
+								NOT = {
+									var:dh_subject_manager_selected_subject = {
+										exists = yes
+										is_subject_of = ROOT
+									}
+								}
+							}
+						}
+						clear_variable = dh_subject_manager_selected_subject
+						clear_array = dh_subject_manager_actions_array
+						clear_variable = dh_subject_manager_pick_action_target_action_id
+						clear_array = dh_subject_manager_pick_action_target_array
+					}
+					if = {
+						limit = {
+							num_subjects > 0
 							has_variable = dh_subject_manager_selected_subject
 						}
 						subject_manager_populate_actions_array_for_selected_tab = yes
@@ -229,7 +249,16 @@ scripted_gui = {
 		dirty = dh_subject_manager_update_var
 
 		visible = {
-			NOT = { has_variable = dh_subject_manager_selected_subject }
+			OR = {
+				num_subjects < 1
+				NOT = { has_variable = dh_subject_manager_selected_subject }
+				NOT = {
+					var:dh_subject_manager_selected_subject = {
+						exists = yes
+						is_subject_of = ROOT
+					}
+				}
+			}
 		}
 
 		effects = {
@@ -474,7 +503,12 @@ scripted_gui = {
 		dirty = dh_subject_manager_update_var
 
 		visible = {
+			num_subjects > 0
 			has_variable = dh_subject_manager_selected_subject
+			var:dh_subject_manager_selected_subject = {
+				exists = yes
+				is_subject_of = ROOT
+			}
 		}
 
 		effects = {

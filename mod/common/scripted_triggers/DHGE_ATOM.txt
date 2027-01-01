@@ -1,0 +1,64 @@
+DHGE_s50_atom_setup = {
+    has_start_date > 1949.12.31
+    has_start_date < 1950.1.2
+    OR = {
+        has_game_rule = { rule = DHGE_M50_MODE option = M50_MANUAL }
+        has_game_rule = { rule = DHGE_M50_MODE option = M50_AUTO }
+    }
+}
+DHGE_s50_atom_live = {
+    DHGE_s50_atom_setup = yes
+    has_global_flag = DHGE_s50_world
+    has_global_flag = DHGE_s50_atom_staged
+}
+DHGE_s50_atom_clock = {
+    OR = {
+        AND = { tag = USA has_global_flag = DHGE_s50_reach_rung }
+        AND = {
+            tag = GER
+            has_global_flag = DHGE_s50_build_rung
+            has_country_flag = DHGE_s50_atom_first
+            NOT = { has_country_flag = DHGE_m50_reactor_stopped }
+        }
+    }
+}
+DHGE_s50_atom_research = {
+    OR = {
+        DHGE_s50_atom_live = no
+        DHGE_s50_atom_clock = yes
+    }
+}
+DHGE_s50_atom_domestic = {
+    has_war = yes
+    DHGE_s50_atom_clock = yes
+    OR = {
+        is_ai = no
+        has_country_flag = DHGE_s50_atom_war90
+    }
+    OR = {
+        AND = {
+            tag = USA
+            has_variable = DHGE_s50_usa_mandate
+            NOT = { check_variable = { DHGE_s50_usa_mandate < 50 } }
+            OR = {
+                AND = { has_variable = global.DHGE_s50_usa_quebec check_variable = { global.DHGE_s50_usa_quebec = 0 } }
+                has_country_flag = DHGE_s50_atom_consent
+            }
+        }
+        AND = {
+            tag = GER
+            has_country_flag = DHGE_s50_atom_signer
+            NOT = { has_country_flag = DHGE_s50_atom_showdown }
+        }
+    }
+}
+DHGE_s50_atom_access = {
+    OR = {
+        DHGE_s50_atom_live = no
+        AND = {
+            has_country_flag = DHGE_s50_bomb_ok
+            has_war_with = FROM
+            DHGE_s50_atom_domestic = yes
+        }
+    }
+}

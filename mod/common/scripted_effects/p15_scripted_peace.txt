@@ -1,0 +1,850 @@
+# Phase 16A Lane 2 (F4): Unified Single 1950 TNO-Style Scripted Peace Engine
+# Runs inside on_capitulation_immediate strictly for has_start_date > 1949.12.31 (1933-1945 100% untouched!).
+# ROOT = capitulating loser, FROM = primary captor / victor.
+# Consolidates all Russian 48-warlord post-annex ledger cleanup, OBG<->France hooks (Lane 3),
+# MPR/RMO/12-Rebel victory transitions (Lane 2), SAW, 2WRW, GER Continental/Goring, East Asia, and Global Fallback.
+
+p15_scripted_peace_handle = {
+	# Strictly 1950 scenario only; never touch 1933-1945 vanilla peace conferences!
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			ROOT = {
+				exists = yes
+				check_variable = { num_owned_states > 0 }
+				NOT = { has_country_flag = p15_peace_processing }
+				NOT = { has_country_flag = p15_peace_handled }
+			}
+			FROM = {
+				exists = yes
+				NOT = { tag = ROOT }
+			}
+			# Exclusion Guard: NEVER interfere with German Civil War 5-way handover (owned by p11g_check_victory!)
+			NOT = {
+				AND = {
+					has_global_flag = p11g_active
+					ROOT = { OR = { p11g_contender = yes tag = GER } }
+					FROM = { OR = { p11g_contender = yes tag = GER } }
+				}
+			}
+		}
+
+		# Strict idempotency lock (prevents double firing or multi-tag race conditions)
+		ROOT = {
+			set_country_flag = { flag = p15_peace_processing value = 1 days = 3 }
+			set_country_flag = { flag = p15_peace_handled value = 1 days = 3 }
+		}
+
+		# [P19_RC4_OBG_WEST_PEACE_START]
+		# Priority 0A-1 (RC4+RC5+RC6): During OBG GCW Stage 1 Westward Expansion, NEVER insta-annex FRA!
+		# Enforces strict 1->2->3 order & compact 3-state northern Vichy partition (1025, 1029, 26).
+		if = {
+			limit = {
+				OBG = { exists = yes }
+				FROM = { OR = { tag = OBG is_subject_of = OBG is_in_faction_with = OBG } }
+				ROOT = { tag = FRA }
+				has_global_flag = p19_obg_west_stage1_active
+				NOT = { has_global_flag = p19_obg_west_stage3_done }
+			}
+			ROOT = {
+				every_enemy_country = {
+					limit = { NOT = { tag = OBG } }
+					white_peace = ROOT
+				}
+			}
+			p19_obg_west_fra_partition = yes
+			OBG = { p11_econ_recalc = yes }
+			log = "P15_SCRIPTED_PEACE theater=obg_west_stage3_partition winner=[FROM.GetTag] loser=FRA date=[GetDateText]"
+		}
+		# Priority 0A-2 (RC4+RC5+RC6): Protect all 11 contiguous MBF northern France states through 1953.3.1!
+		else_if = {
+			limit = {
+				OBG = { exists = yes }
+				FROM = { OR = { tag = OBG is_subject_of = OBG is_in_faction_with = OBG } }
+				ROOT = { tag = MBF }
+				OR = {
+					has_global_flag = p19_obg_west_stage1_active
+					has_global_flag = p19_obg_mbf_limited_clash
+					has_global_flag = p19_obg_mbf_accord_active
+					date < 1953.3.1
+				}
+			}
+			if = {
+				limit = {
+					MBF = {
+						check_variable = { num_owned_states > 11 }
+						any_owned_state = { any_neighbor_state = { is_owned_by = OBG } }
+					}
+				}
+				MBF = {
+					random_owned_state = {
+						limit = { any_neighbor_state = { is_owned_by = OBG } }
+						transfer_state_to = OBG
+						set_state_controller_to = OBG
+					}
+				}
+			}
+			MBF = {
+				every_enemy_country = { white_peace = MBF }
+				every_owned_state = { set_state_controller_to = MBF }
+			}
+			OBG = {
+				set_truce = { target = MBF days = 730 }
+				p11_econ_recalc = yes
+			}
+			clr_global_flag = p19_obg_mbf_limited_clash
+			log = "P19_OBG_WEST_EXPANSION stage=2 outcome=mbf_peace_safeguard mbf_states=[?MBF.num_owned_states] date=[GetDateText]"
+			log = "P15_SCRIPTED_PEACE theater=obg_mbf_limited_standoff winner=[FROM.GetTag] loser=MBF mbf_states=[?MBF.num_owned_states] date=[GetDateText]"
+		}
+		# [P19_RC4_OBG_WEST_PEACE_END]
+		# ---------------------------------------------------------------------
+		# THEATER 0A: OBG Conquest of France / MBF (Post-GCW Full Conquest Fallback)
+		# ---------------------------------------------------------------------
+		else_if = {
+			limit = {
+				OBG = { exists = yes }
+				FROM = { OR = { tag = OBG is_subject_of = OBG is_in_faction_with = OBG } }
+				ROOT = { OR = { tag = FRA tag = MBF } }
+			}
+			ROOT = {
+				every_enemy_country = { white_peace = ROOT }
+				every_subject_country = {
+					limit = { has_war_with = OBG }
+					every_enemy_country = { white_peace = PREV }
+				}
+			}
+			OBG = {
+				set_country_flag = { flag = p14b_annex_reorg_grace value = 1 days = 180 }
+				annex_country = { target = ROOT transfer_troops = no }
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 3000 producer = ROOT }
+				add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 120 producer = ROOT }
+				p11_econ_recalc = yes
+				p16_obg_france_victory_trigger = yes
+			}
+			log = "P15_SCRIPTED_PEACE theater=obg_france_conquest winner=[FROM.GetTag] loser=[ROOT.GetTag] date=[GetDateText]"
+		}
+
+		# ---------------------------------------------------------------------
+		# THEATER 0B: OBG Defeated Settlement (Cross-Lane Hook -> Lane 3)
+		# ---------------------------------------------------------------------
+		else_if = {
+			limit = {
+				ROOT = { tag = OBG }
+			}
+			ROOT = {
+				every_enemy_country = { white_peace = ROOT }
+				every_subject_country = {
+					every_enemy_country = { white_peace = PREV }
+				}
+			}
+			FROM = {
+				set_country_flag = { flag = p14b_annex_reorg_grace value = 1 days = 180 }
+				annex_country = { target = ROOT transfer_troops = no }
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 3500 producer = ROOT }
+				if = {
+					limit = {
+						OR = { tag = GER is_in_faction_with = GER }
+						GER = { exists = yes check_variable = { global.p11g_winner_id = 2 } }
+					}
+					GER = {
+						add_to_variable = { gor_plunder_reserve = 15 }
+						clamp_variable = { var = gor_plunder_reserve min = 0 max = 100 }
+						subtract_from_variable = { gor_econ_overheat = 10 }
+						clamp_variable = { var = gor_econ_overheat min = 0 max = 100 }
+						set_variable = { gor_peace_stagnation_months = 0 }
+					}
+				}
+				p11_econ_recalc = yes
+				p16_obg_defeated_settlement = yes
+			}
+			log = "P15_SCRIPTED_PEACE theater=obg_defeated winner=[FROM.GetTag] loser=[ROOT.GetTag] date=[GetDateText]"
+		}
+
+		# ---------------------------------------------------------------------
+		# THEATER 1: Russian 48-Warlord Unification Wars (Unified p8u + p15)
+		# ---------------------------------------------------------------------
+		else_if = {
+			limit = {
+				ROOT = { p8_russian = yes }
+				FROM = { p8_russian = yes }
+			}
+			ROOT = {
+				save_event_target_as = p8u_loser
+				set_country_flag = p8u_absorbed
+				clr_country_flag = p9u_asking
+				clr_country_flag = p9u_asked
+				p8u_clear_pair = yes
+				p9u_campaign_over = yes
+				# Multi-party occupancy handling: neighboring third-party Russian controllers receive occupied states cleanly
+				every_owned_state = {
+					if = {
+						limit = {
+							NOT = { is_controlled_by = ROOT }
+							NOT = { is_controlled_by = FROM }
+							controller = {
+								p8_russian = yes
+								has_war_with = ROOT
+								is_neighbor_of = ROOT
+							}
+						}
+						controller = {
+							add_state_core = PREV
+							transfer_state = PREV
+						}
+					}
+					else = {
+						add_core_of = FROM
+					}
+				}
+				every_enemy_country = {
+					white_peace = ROOT
+				}
+				every_subject_country = {
+					every_enemy_country = { white_peace = PREV }
+				}
+			}
+			FROM = {
+				set_country_flag = p8u_force_now
+				p8u_record = yes
+				p8eco_inherit = yes
+				ROOT = { p9u_empty_books = yes }
+				p8u_clear_pair = yes
+				p9u_campaign_over = yes
+				clr_country_flag = p8u_force_now
+				clr_country_flag = p9u_asking
+				clr_country_flag = p9u_asked
+				clr_country_flag = p9u_spurned
+				set_variable = { p9u_refusals = 0 }
+				set_country_flag = { flag = p14b_annex_reorg_grace value = 1 days = 180 }
+				# Annex with transfer_troops = no (prevents division snowball lag) + equipment salvage
+				annex_country = { target = ROOT transfer_troops = no }
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 1800 producer = ROOT }
+				add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 60 producer = ROOT }
+				add_equipment_to_stockpile = { type = Support_equipment_1 amount = 50 producer = ROOT }
+				p9u_rest_merger = yes
+				p9u_count_after = yes
+				p15_rus_check_region_unification = yes
+				p8u_advance = yes
+				p16e_dynamic_rename_check = yes
+				if = {
+					limit = {
+						NOT = { has_country_flag = p16c_rus_2wrw_loaded }
+						OR = {
+							has_country_flag = p8_united
+							AND = { has_country_flag = p8_super check_variable = { num_owned_states > 45 } NOT = { OR = { tag = OMK tag = SVD tag = KRS tag = NVS tag = TMK tag = TYU tag = SOV tag = URM tag = VGC tag = VYK tag = FES tag = AMR tag = IRK tag = MGD } } }
+						}
+					}
+					p16c_rus_2wrw_unlock_effect = yes
+				}
+				p11_econ_recalc = yes
+				if = {
+					limit = { is_ai = no }
+					country_event = { id = p15_peace.1 days = 1 }
+				}
+			}
+			log = "P15_SCRIPTED_PEACE theater=russia_warlord winner=[FROM.GetTag] loser=[ROOT.GetTag] date=[GetDateText]"
+		}
+
+		# ---------------------------------------------------------------------
+		# THEATER 2: European RK Rebellions & British Civil War + Victory Tree Swaps
+		# (GGP/POL, ROS/OJR/OSL/OML, RUK/UKR/UDN, RMO/MPR/MVP/MVL/MTR, RBR/FBR/ENG, RNR/NOR, RKA/KGR)
+		# ---------------------------------------------------------------------
+		else_if = {
+			limit = {
+				OR = {
+					AND = {
+						ROOT = { OR = { tag = GGP tag = POL } }
+						FROM = { OR = { tag = GGP tag = POL } }
+					}
+					AND = {
+						ROOT = { OR = { tag = ROS tag = OJR tag = OSL tag = OML } }
+						FROM = { OR = { tag = ROS tag = OJR tag = OSL tag = OML } }
+					}
+					AND = {
+						ROOT = { OR = { tag = RUK tag = UKR tag = UDN } }
+						FROM = { OR = { tag = RUK tag = UKR tag = UDN } }
+					}
+					AND = {
+						ROOT = { OR = { tag = RMO tag = MPR tag = MVP tag = MVL tag = MTR } }
+						FROM = { OR = { tag = RMO tag = MPR tag = MVP tag = MVL tag = MTR } }
+					}
+					AND = {
+						ROOT = { OR = { tag = RBR tag = FBR tag = ENG } }
+						FROM = { OR = { tag = RBR tag = FBR tag = ENG } }
+					}
+					AND = {
+						ROOT = { OR = { tag = RNR tag = NOR } }
+						FROM = { OR = { tag = RNR tag = NOR } }
+					}
+					AND = {
+						ROOT = { OR = { tag = RKA tag = KGR } }
+						FROM = { OR = { tag = RKA tag = KGR } }
+					}
+				}
+			}
+			ROOT = {
+				every_owned_state = {
+					add_core_of = FROM
+				}
+				every_enemy_country = {
+					white_peace = ROOT
+				}
+				every_subject_country = {
+					every_enemy_country = { white_peace = PREV }
+				}
+			}
+			FROM = {
+				set_country_flag = { flag = p14b_annex_reorg_grace value = 1 days = 180 }
+				annex_country = { target = ROOT transfer_troops = no }
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 2200 producer = ROOT }
+				add_stability = 0.05
+				if = {
+					limit = { has_war = no }
+					if = { limit = { has_idea = p11_crisis_turmoil } remove_ideas = p11_crisis_turmoil }
+					if = { limit = { has_idea = p11_rbr_civil_turmoil } remove_ideas = p11_rbr_civil_turmoil }
+				}
+				p11_econ_recalc = yes
+				# Demo Loop 2 (G3 Tightened): MPR requires full Moskowien resolution (RMO gone AND MVP/MVL/MTR gone or allied)
+				if = {
+					limit = {
+						tag = MPR
+						NOT = { country_exists = RMO }
+						OR = { NOT = { country_exists = MVP } is_in_faction_with = MVP }
+						OR = { NOT = { country_exists = MVL } is_in_faction_with = MVL }
+						OR = { NOT = { country_exists = MTR } is_in_faction_with = MTR }
+						NOT = { has_country_flag = p16_mpr_postwar_unlocked }
+					}
+					set_country_flag = p16_mpr_postwar_unlocked
+					set_country_flag = p16_rebel_won_war
+					MPR = { country_event = { id = p16_mpr.10 days = 1 } }
+				}
+				# Demo Loop 3: RMO crushes all Moskowien rebels -> load p16_rmo_postwar_tree via p16_rmo.10
+				else_if = {
+					limit = {
+						tag = RMO
+						NOT = { country_exists = MPR }
+						NOT = { country_exists = MVP }
+						NOT = { country_exists = MVL }
+						NOT = { country_exists = MTR }
+						NOT = { has_country_flag = p16_rmo_postwar_unlocked }
+					}
+					set_country_flag = p16_rmo_postwar_unlocked
+					RMO = { country_event = { id = p16_rmo.10 days = 1 } }
+				}
+				# Phase 16B: RUK crushes UKR + UDN -> load p16b_ruk_postwar_tree via p16b_ruk.10
+				else_if = {
+					limit = {
+						tag = RUK
+						NOT = { country_exists = UKR }
+						NOT = { country_exists = UDN }
+						NOT = { has_country_flag = p16b_ruk_postwar_unlocked }
+					}
+					set_country_flag = p16b_ruk_postwar_unlocked
+					RUK = { country_event = { id = p16b_ruk.10 days = 1 } }
+				}
+				# Phase 16B: ROS crushes OJR + OSL + OML -> load p16b_ros_postwar_tree via p16b_ros.10
+				else_if = {
+					limit = {
+						tag = ROS
+						NOT = { country_exists = OJR }
+						NOT = { country_exists = OSL }
+						NOT = { country_exists = OML }
+						NOT = { has_country_flag = p16b_ros_postwar_unlocked }
+					}
+					set_country_flag = p16b_ros_postwar_unlocked
+					ROS = { country_event = { id = p16b_ros.10 days = 1 } }
+				}
+				# Other 12 Crisis Rebels victory notifications
+				else_if = {
+					limit = { tag = POL NOT = { country_exists = GGP } NOT = { has_country_flag = p16_rebel_won_war } }
+					set_country_flag = p16_rebel_won_war
+					country_event = { id = p16_rebels.1 days = 1 }
+				}
+				else_if = {
+					limit = { OR = { tag = UKR tag = UDN } NOT = { country_exists = RUK } NOT = { has_country_flag = p16_rebel_won_war } }
+					set_country_flag = p16_rebel_won_war
+					country_event = { id = p16_rebels.4 days = 1 }
+				}
+				else_if = {
+					limit = { tag = FBR NOT = { country_exists = RBR } NOT = { has_country_flag = p16_rebel_won_war } }
+					set_country_flag = p16_rebel_won_war
+					country_event = { id = p16_rebels.7 days = 1 }
+				}
+				else_if = {
+					limit = { OR = { tag = MVP tag = MVL tag = MTR } NOT = { country_exists = RMO } NOT = { has_country_flag = p16_rebel_won_war } }
+					set_country_flag = p16_rebel_won_war
+					country_event = { id = p16_rebels.10 days = 1 }
+				}
+				else_if = {
+					limit = { OR = { tag = OJR tag = OSL tag = OML } NOT = { country_exists = ROS } NOT = { has_country_flag = p16_rebel_won_war } }
+					set_country_flag = p16_rebel_won_war
+					country_event = { id = p16_rebels.12 days = 1 }
+				}
+				else_if = {
+					limit = { tag = NOR NOT = { country_exists = RNR } NOT = { has_country_flag = p16_rebel_won_war } }
+					set_country_flag = p16_rebel_won_war
+					country_event = { id = p16_rebels.14 days = 1 }
+				}
+				else_if = {
+					limit = { tag = KGR NOT = { country_exists = RKA } NOT = { has_country_flag = p16_rebel_won_war } }
+					set_country_flag = p16_rebel_won_war
+					country_event = { id = p16_rebels.15 days = 1 }
+				}
+				else_if = {
+					limit = { is_ai = no }
+					country_event = { id = p15_peace.2 days = 1 }
+				}
+			}
+			FROM = { p16e_dynamic_rename_check = yes }
+			log = "P15_SCRIPTED_PEACE theater=rk_rebellion_bcw winner=[FROM.GetTag] loser=[ROOT.GetTag] date=[GetDateText]"
+		}
+
+		# ---------------------------------------------------------------------
+		# THEATER 2B (Phase 16C P1): Finnish-Karelian Border Truce (Prevents FIN annexing SOV/West Russia!)
+		# ---------------------------------------------------------------------
+		else_if = {
+			limit = {
+				FROM = { tag = FIN }
+				ROOT = { p8_russian = yes }
+			}
+			ROOT = {
+				every_owned_state = {
+					limit = {
+						is_capital = no
+						OR = { state = 213 state = 215 state = 216 }
+					}
+					transfer_state_to = FIN
+				}
+				every_enemy_country = {
+					limit = { OR = { tag = FIN is_in_faction_with = FIN } }
+					white_peace = ROOT
+				}
+				set_truce = { target = FIN days = 1095 }
+				p11_econ_recalc = yes
+			}
+			FIN = {
+				set_truce = { target = ROOT days = 1095 }
+				p11_econ_recalc = yes
+			}
+			log = "P15_SCRIPTED_PEACE theater=finnish_karelian_border winner=[FROM.GetTag] loser=[ROOT.GetTag] date=[GetDateText]"
+		}
+
+		# ---------------------------------------------------------------------
+		# THEATER 4A: South African War (p11_saw)
+		# ---------------------------------------------------------------------
+		else_if = {
+			limit = {
+				has_global_flag = p11_saw_active
+				OR = {
+					ROOT = { tag = SAF }
+					ROOT = { p11_saw_afrika_schild = yes }
+				}
+			}
+			p11_saw_check_outcome = yes
+			if = {
+				limit = {
+					has_global_flag = p11_saw_active
+					ROOT = { exists = yes }
+				}
+				ROOT = {
+					every_enemy_country = { white_peace = ROOT }
+				}
+				FROM = {
+					annex_country = { target = ROOT transfer_troops = no }
+				}
+			}
+			if = {
+				limit = {
+					country_exists = ROF
+					ROF = { NOT = { has_country_flag = p16b_rof_reichsstaat_unlocked } }
+					OR = {
+						AND = { has_global_flag = p11_saw_ended check_variable = { global.p11_saw_outcome = 1 } }
+						AND = { NOT = { country_exists = RZA } NOT = { country_exists = RSW } }
+					}
+				}
+				ROF = { set_country_flag = p16b_rof_reichsstaat_unlocked country_event = { id = p16b_rof.10 days = 1 } }
+			}
+			log = "P15_SCRIPTED_PEACE theater=saw winner=[FROM.GetTag] loser=[ROOT.GetTag] date=[GetDateText]"
+		}
+
+		# ---------------------------------------------------------------------
+		# THEATER 4B: Second West Russian War (p11_2wrw)
+		# ---------------------------------------------------------------------
+		else_if = {
+			limit = {
+				has_global_flag = p11_2wrw_active
+				OR = {
+					ROOT = { has_country_flag = p11_2wrw_leader }
+					ROOT = { tag = GER }
+					ROOT = { tag = RMO }
+					ROOT = { tag = RKA }
+					ROOT = { tag = RUK }
+					ROOT = { tag = ROS }
+					ROOT = { tag = RGO }
+				}
+			}
+			p11_2wrw_check_outcome = yes
+			if = {
+				limit = {
+					has_global_flag = p11_2wrw_active
+					ROOT = { exists = yes }
+				}
+				if = {
+					limit = { ROOT = { tag = GER } }
+					p11_2wrw_enforce_russian_triumph = yes
+				}
+				else_if = {
+					limit = { ROOT = { has_country_flag = p11_2wrw_leader } }
+					set_global_flag = p11_2wrw_ended
+					clr_global_flag = p11_2wrw_active
+					set_variable = { global.p11_2wrw_outcome = 3 }
+					set_global_flag = p8_peace
+					ROOT = {
+						set_country_flag = p8_peace
+						clr_country_flag = p8_victory
+						clr_country_flag = p8_compromise
+						clr_country_flag = p8_defeat
+						set_country_flag = p8_defeat
+						p8war_after = yes
+						every_enemy_country = { white_peace = ROOT }
+						if = { limit = { has_idea = p11w3_2wrw_great_liberation } remove_ideas = p11w3_2wrw_great_liberation }
+						add_stability = -0.20
+					}
+					if = {
+						limit = { country_exists = GER }
+						GER = {
+							if = { limit = { has_idea = p11w3_2wrw_berlin_shield } remove_ideas = p11w3_2wrw_berlin_shield }
+							add_stability = 0.10
+						}
+					}
+					log = "P11_2WRW_END tier=3_german_victory date=[GetDateText]"
+				}
+				else_if = {
+					limit = { ROOT = { OR = { tag = RMO tag = RKA tag = RUK tag = ROS tag = RGO } } }
+					ROOT = {
+						every_enemy_country = { white_peace = ROOT }
+					}
+					FROM = {
+						annex_country = { target = ROOT transfer_troops = no }
+					}
+				}
+			}
+			log = "P15_SCRIPTED_PEACE theater=second_west_russian_war winner=[FROM.GetTag] loser=[ROOT.GetTag] date=[GetDateText]"
+		}
+
+		# ---------------------------------------------------------------------
+		# THEATER 3: German Continental Campaigns & Goring War Plans
+		# ---------------------------------------------------------------------
+		else_if = {
+			limit = {
+				FROM = {
+					OR = {
+						tag = GER
+						is_subject_of = GER
+						is_in_faction_with = GER
+					}
+				}
+				GER = { exists = yes has_war_with = ROOT }
+			}
+			ROOT = {
+				every_enemy_country = { white_peace = ROOT }
+				every_subject_country = {
+					limit = { has_war_with = GER }
+					every_enemy_country = { white_peace = PREV }
+				}
+			}
+			if = {
+				limit = {
+					ROOT = {
+						is_ai = yes
+						OR = {
+							tag = MBF tag = POL tag = UKR tag = UDN tag = NOR tag = KGR tag = FBR
+							tag = OJR tag = OSL tag = OML tag = MPR tag = MVP tag = MVL tag = MTR
+						}
+					}
+				}
+				GER = {
+					set_country_flag = { flag = p14b_annex_reorg_grace value = 1 days = 180 }
+					annex_country = { target = ROOT transfer_troops = no }
+				}
+			}
+			else = {
+				GER = {
+					if = {
+						limit = { check_variable = { global.p11g_winner_id = 2 } }
+						set_autonomy = { target = ROOT autonomy_state = p14_aut_ger_mil_admin end_wars = yes }
+					}
+					else_if = {
+						limit = { check_variable = { global.p11g_winner_id = 3 } }
+						set_autonomy = { target = ROOT autonomy_state = p14_aut_ger_collab end_wars = yes }
+					}
+					else_if = {
+						limit = { check_variable = { global.p11g_winner_id = 5 } }
+						set_autonomy = { target = ROOT autonomy_state = p14_aut_ger_treaty_ally end_wars = yes }
+					}
+					else = {
+						set_autonomy = { target = ROOT autonomy_state = p14_aut_ger_rk end_wars = yes }
+					}
+					if = {
+						limit = { is_faction_leader = yes NOT = { is_in_faction_with = ROOT } }
+						add_to_faction = ROOT
+					}
+				}
+			}
+			GER = {
+				if = {
+					limit = { check_variable = { global.p11g_winner_id = 2 } }
+					add_to_variable = { gor_plunder_reserve = 15 }
+					clamp_variable = { var = gor_plunder_reserve min = 0 max = 100 }
+					subtract_from_variable = { gor_econ_overheat = 10 }
+					clamp_variable = { var = gor_econ_overheat min = 0 max = 100 }
+					set_variable = { gor_peace_stagnation_months = 0 }
+				}
+				p11_econ_recalc = yes
+				if = {
+					limit = { is_ai = no }
+					country_event = { id = p15_peace.3 days = 1 }
+				}
+			}
+			log = "P15_SCRIPTED_PEACE theater=ger_continental winner=[FROM.GetTag] loser=[ROOT.GetTag] date=[GetDateText]"
+		}
+
+		# ---------------------------------------------------------------------
+		# THEATER 4C: East Asia & Greater Asian War (GAW)
+		# ---------------------------------------------------------------------
+		else_if = {
+			limit = {
+				OR = {
+					ROOT = { OR = { tag = JAP tag = WJW tag = CHI tag = PRC tag = MAN tag = GND tag = YUN tag = XSM tag = XIJ tag = MEN tag = DEI tag = PHC tag = BRC tag = VIN tag = SIA tag = AHD } }
+					FROM = { OR = { tag = JAP tag = WJW tag = CHI tag = PRC tag = MAN tag = GND tag = YUN tag = XSM tag = XIJ tag = MEN tag = DEI tag = PHC tag = BRC tag = VIN tag = SIA tag = AHD } }
+				}
+			}
+			ROOT = {
+				every_enemy_country = { white_peace = ROOT }
+				every_subject_country = {
+					every_enemy_country = { white_peace = PREV }
+				}
+			}
+			if = {
+				limit = {
+					ROOT = { OR = { tag = WJW tag = CHI tag = PRC tag = MAN tag = GND tag = YUN tag = XSM tag = XIJ tag = MEN } }
+					FROM = { OR = { tag = WJW tag = CHI tag = PRC tag = MAN tag = GND tag = YUN tag = XSM tag = XIJ } }
+				}
+				ROOT = {
+					every_owned_state = { add_core_of = FROM }
+				}
+				FROM = {
+					set_country_flag = { flag = p14b_annex_reorg_grace value = 1 days = 180 }
+					annex_country = { target = ROOT transfer_troops = no }
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 2500 producer = ROOT }
+					p11_econ_recalc = yes
+				}
+			}
+			else_if = {
+				limit = {
+					FROM = { OR = { tag = JAP is_subject_of = JAP is_in_faction_with = JAP } }
+					JAP = { exists = yes }
+				}
+				JAP = {
+					set_autonomy = { target = ROOT autonomy_state = p14_aut_jap_collab end_wars = yes }
+					if = { limit = { is_faction_leader = yes NOT = { is_in_faction_with = ROOT } } add_to_faction = ROOT }
+					p11_econ_recalc = yes
+				}
+			}
+			else = {
+				if = {
+					limit = { ROOT = { is_ai = yes } }
+					FROM = {
+						set_country_flag = { flag = p14b_annex_reorg_grace value = 1 days = 180 }
+						annex_country = { target = ROOT transfer_troops = no }
+						p11_econ_recalc = yes
+					}
+				}
+				else = {
+					FROM = { set_truce = { target = ROOT days = 365 } }
+				}
+			}
+			if = {
+				limit = { FROM = { is_ai = no } }
+				FROM = { country_event = { id = p15_peace.4 days = 1 } }
+			}
+			if = {
+				limit = {
+					has_global_flag = p16c_gaw_active
+					NOT = { has_global_flag = p16c_gaw_ended }
+				}
+				if = {
+					limit = { ROOT = { tag = JAP } FROM = { OR = { tag = WJW tag = CHI tag = PRC } } }
+					set_global_flag = p16c_gaw_ended
+					clr_global_flag = p16c_gaw_active
+					FROM = { country_event = { id = p16c_gaw.20 days = 1 } }
+				}
+				else_if = {
+					limit = { FROM = { tag = JAP } ROOT = { OR = { tag = WJW tag = CHI } } }
+					if = {
+						limit = { NOT = { WJW = { has_war_with = JAP } } NOT = { CHI = { has_war_with = JAP } } }
+						set_global_flag = p16c_gaw_ended
+						clr_global_flag = p16c_gaw_active
+						JAP = { country_event = { id = p16c_gaw.21 days = 1 } }
+					}
+				}
+			}
+			FROM = { p16e_dynamic_rename_check = yes }
+			log = "P15_SCRIPTED_PEACE theater=east_asia_gaw winner=[FROM.GetTag] loser=[ROOT.GetTag] date=[GetDateText]"
+		}
+
+		# ---------------------------------------------------------------------
+		# THEATER 4D (Phase 16D): India Subcontinent Unification War (RAJ <-> BAN <-> PAK)
+		# ---------------------------------------------------------------------
+		else_if = {
+			limit = {
+				ROOT = { OR = { tag = RAJ tag = BAN tag = PAK } }
+				FROM = { OR = { tag = RAJ tag = BAN tag = PAK tag = JAP is_in_faction_with = JAP } }
+			}
+			ROOT = {
+				every_enemy_country = { white_peace = ROOT }
+				every_subject_country = { every_enemy_country = { white_peace = PREV } }
+			}
+			if = {
+				limit = { ROOT = { tag = BAN } FROM = { tag = RAJ } }
+				ROOT = { every_owned_state = { add_core_of = RAJ } }
+				RAJ = {
+					set_country_flag = { flag = p14b_annex_reorg_grace value = 1 days = 180 }
+					annex_country = { target = BAN transfer_troops = no }
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 3000 producer = BAN }
+					p11_econ_recalc = yes
+					country_event = { id = p16d_ind.13 days = 1 }
+				}
+				set_global_flag = p16d_india_war_ended
+				clr_global_flag = p16d_india_war_active
+			}
+			else_if = {
+				limit = { ROOT = { tag = RAJ } FROM = { OR = { tag = BAN tag = JAP is_in_faction_with = JAP } } }
+				ROOT = { every_owned_state = { add_core_of = BAN } }
+				if = {
+					limit = { country_exists = BAN }
+					BAN = {
+						set_country_flag = { flag = p14b_annex_reorg_grace value = 1 days = 180 }
+						annex_country = { target = RAJ transfer_troops = no }
+						if = { limit = { owns_state = 439 } set_capital = { state = 439 } }
+						p11_econ_recalc = yes
+						country_event = { id = p16d_ind.13 days = 1 }
+					}
+				}
+				else = {
+					FROM = { annex_country = { target = RAJ transfer_troops = no } p11_econ_recalc = yes }
+				}
+				set_global_flag = p16d_india_war_ended
+				clr_global_flag = p16d_india_war_active
+			}
+			else_if = {
+				limit = { ROOT = { tag = RAJ } FROM = { tag = PAK } }
+				RAJ = {
+					every_owned_state = {
+						limit = { is_capital = no OR = { state = 441 state = 1336 state = 1519 } }
+						transfer_state_to = PAK
+					}
+					set_truce = { target = PAK days = 1095 }
+				}
+				PAK = { set_truce = { target = RAJ days = 1095 } p11_econ_recalc = yes }
+			}
+			else = {
+				FROM = {
+					set_country_flag = { flag = p14b_annex_reorg_grace value = 1 days = 180 }
+					annex_country = { target = ROOT transfer_troops = no }
+					p11_econ_recalc = yes
+				}
+			}
+			FROM = { p16e_dynamic_rename_check = yes }
+			log = "P15_SCRIPTED_PEACE theater=india_unification_war winner=[FROM.GetTag] loser=[ROOT.GetTag] date=[GetDateText]"
+		}
+
+		# ---------------------------------------------------------------------
+		# THEATER 5: Universal 1950 Fallback Catch-All (ZERO vanilla peace conferences!)
+		# ---------------------------------------------------------------------
+		else = {
+			ROOT = {
+				every_enemy_country = { white_peace = ROOT }
+				every_subject_country = {
+					every_enemy_country = { white_peace = PREV }
+				}
+			}
+			if = {
+				limit = {
+					FROM = { OR = { tag = USA is_in_faction_with = USA } }
+					USA = { exists = yes }
+				}
+				USA = {
+					set_autonomy = { target = ROOT autonomy_state = p14_aut_usa_protectorate end_wars = yes }
+					if = { limit = { is_faction_leader = yes NOT = { is_in_faction_with = ROOT } } add_to_faction = ROOT }
+					p11_econ_recalc = yes
+				}
+			}
+			else_if = {
+				limit = {
+					FROM = { OR = { tag = JAP is_in_faction_with = JAP } }
+					JAP = { exists = yes }
+				}
+				JAP = {
+					set_autonomy = { target = ROOT autonomy_state = p14_aut_jap_collab end_wars = yes }
+					if = { limit = { is_faction_leader = yes NOT = { is_in_faction_with = ROOT } } add_to_faction = ROOT }
+					p11_econ_recalc = yes
+				}
+			}
+			# [P17_RC6_OBG_FALLBACK_GUARD_START]
+			else_if = {
+				limit = {
+					has_global_flag = p11g_active
+					FROM = { tag = OBG }
+					ROOT = { OR = { tag = GER tag = GBO tag = GGR tag = GSP tag = GSS } }
+				}
+				ROOT = { set_truce = { target = FROM days = 365 } }
+				FROM = { set_truce = { target = ROOT days = 365 } p11_econ_recalc = yes }
+			}
+			else_if = {
+				limit = {
+					ROOT = { is_ai = yes }
+					NOT = {
+						AND = {
+							has_global_flag = p11g_active
+							FROM = { tag = OBG }
+							ROOT = { OR = { tag = GER tag = GBO tag = GGR tag = GSP tag = GSS } }
+						}
+					}
+				}
+				FROM = {
+					set_country_flag = { flag = p14b_annex_reorg_grace value = 1 days = 180 }
+					annex_country = { target = ROOT transfer_troops = no }
+					p11_econ_recalc = yes
+				}
+			}
+			# [P17_RC6_OBG_FALLBACK_GUARD_END]
+			else = {
+				ROOT = {
+					every_owned_state = {
+						limit = { is_capital = no is_controlled_by = FROM }
+						transfer_state_to = FROM
+					}
+					set_truce = { target = FROM days = 365 }
+				}
+				FROM = {
+					set_truce = { target = ROOT days = 365 }
+					p11_econ_recalc = yes
+				}
+			}
+			if = {
+				limit = { FROM = { is_ai = no } }
+				FROM = { country_event = { id = p15_peace.4 days = 1 } }
+			}
+			if = {
+				limit = {
+					FROM = { tag = ROF NOT = { has_country_flag = p16b_rof_reichsstaat_unlocked } }
+					NOT = { country_exists = RZA }
+					NOT = { country_exists = RSW }
+				}
+				ROF = { set_country_flag = p16b_rof_reichsstaat_unlocked country_event = { id = p16b_rof.10 days = 1 } }
+			}
+			log = "P15_SCRIPTED_PEACE theater=global_fallback winner=[FROM.GetTag] loser=[ROOT.GetTag] date=[GetDateText]"
+		}
+	}
+}

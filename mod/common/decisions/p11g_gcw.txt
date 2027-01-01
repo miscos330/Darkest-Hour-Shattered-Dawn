@@ -1,0 +1,309 @@
+# Phase 15B Unified Post-GCW Sphere Diplomacy Decisions
+# - Goring (winner_id = 2) War Plans 0/A/B/C are now driven by dynamic focus trees + p15_gor_warplans_cat!
+# - Retains 14B recovery-gated 3D diplomacy for Bormann (1), Speer (3), Heydrich (4), and adds Speidel (5).
+
+p11g_sphere_cat = {
+	# =========================================================================
+	# PATH 1: BORMANN ORTHODOXY (winner_id = 1) — Restore the Einheitspakt
+	# =========================================================================
+	p11g_bor_restore_pakt = {
+		icon = generic_political_discourse
+		visible = { check_variable = { global.p11g_winner_id = 1 } }
+		cost = 25
+		fire_only_once = yes
+		available = {
+			has_war = no
+			NOT = { has_idea = p14b_ger_trauma_3 }
+		}
+		complete_effect = {
+			if = {
+				limit = { is_in_faction = no }
+				create_faction_from_template = { template = faction_template_act2_continental_pact name = DHGE_ACT2_FACTION_CONTINENTAL_PACT }
+			}
+			set_country_flag = p11g_sphere_stage1
+			add_stability = 0.04
+			log = "P11G_SPHERE path=bormann stage=pakt date=[GetDateText]"
+		}
+		ai_will_do = { base = 100 }
+	}
+	p11g_bor_reclaim_central_west = {
+		icon = generic_operation
+		visible = { check_variable = { global.p11g_winner_id = 1 } has_country_flag = p11g_sphere_stage1 }
+		available = {
+			NOT = { has_idea = p14b_ger_trauma_3 }
+			NOT = { has_idea = p14b_ger_trauma_2 }
+		}
+		cost = 35
+		days_remove = 28
+		fire_only_once = yes
+		remove_effect = {
+			set_country_flag = p11g_sphere_stage2
+			custom_effect_tooltip = p14b_tt_diplomatic_note_west
+			every_country = {
+				limit = {
+					OR = { tag = PBM tag = SLO tag = DEN tag = RND tag = RBF tag = MBF tag = FRA }
+					exists = yes is_subject = no NOT = { is_in_faction_with = GER }
+				}
+				country_event = { id = p14b_sph.1 days = 2 }
+			}
+			log = "P11G_SPHERE path=bormann stage=central_west date=[GetDateText]"
+		}
+		ai_will_do = { base = 90 }
+	}
+	p11g_bor_reclaim_nordic_britain = {
+		icon = generic_naval
+		visible = { check_variable = { global.p11g_winner_id = 1 } has_country_flag = p11g_sphere_stage2 }
+		available = { has_country_flag = p14b_ger_recovered }
+		cost = 40
+		days_remove = 28
+		fire_only_once = yes
+		remove_effect = {
+			set_country_flag = p11g_sphere_stage3
+			custom_effect_tooltip = p14b_tt_diplomatic_note_west
+			every_country = {
+				limit = { OR = { tag = RNR tag = RBR } exists = yes is_subject = no NOT = { is_in_faction_with = GER } }
+				country_event = { id = p14b_sph.1 days = 2 }
+			}
+			if = { limit = { country_exists = NOR } GER = { create_wargoal = { target = NOR type = annex_everything } } }
+			log = "P11G_SPHERE path=bormann stage=nordic_britain date=[GetDateText]"
+		}
+		ai_will_do = { base = 85 }
+	}
+	p11g_bor_reclaim_east_rks = {
+		icon = generic_prepare_civil_war
+		visible = { check_variable = { global.p11g_winner_id = 1 } has_country_flag = p11g_sphere_stage3 }
+		available = { has_country_flag = p14b_ger_recovered }
+		cost = 45
+		days_remove = 35
+		fire_only_once = yes
+		remove_effect = {
+			set_country_flag = p11g_sphere_stage4
+			custom_effect_tooltip = p14b_tt_diplomatic_note_east
+			every_country = {
+				limit = { OR = { tag = GGP tag = ROS tag = RUK tag = RMO tag = RKA tag = RGO } exists = yes is_subject = no NOT = { is_in_faction_with = GER } }
+				country_event = { id = p14b_sph.5 days = 2 }
+			}
+			every_country = {
+				limit = { OR = { tag = POL tag = UKR } exists = yes NOT = { is_in_faction_with = GER } }
+				GER = { create_wargoal = { target = PREV type = annex_everything } }
+			}
+			log = "P11G_SPHERE path=bormann stage=east_rks date=[GetDateText]"
+		}
+		ai_will_do = { base = 85 }
+	}
+	p11g_bor_contain_burgundy = {
+		icon = generic_break_treaty
+		visible = { check_variable = { global.p11g_winner_id = 1 } has_country_flag = p11g_sphere_stage4 country_exists = OBG }
+		available = { has_country_flag = p14b_ger_recovered }
+		cost = 35
+		fire_only_once = yes
+		complete_effect = {
+			add_stability = 0.05
+			add_war_support = 0.04
+			country_event = { id = p11g_sph.10 }
+		}
+		ai_will_do = { base = 60 }
+	}
+
+	# =========================================================================
+	# PATH 3: SPEER REFORMISM (winner_id = 3) — Zollverein & Treaty Partners
+	# =========================================================================
+	p11g_spe_found_zollverein = {
+		icon = generic_political_discourse
+		visible = { check_variable = { global.p11g_winner_id = 3 } }
+		cost = 25
+		fire_only_once = yes
+		available = {
+			has_war = no
+			NOT = { has_idea = p14b_ger_trauma_3 }
+		}
+		complete_effect = {
+			if = {
+				limit = { is_in_faction = no }
+				create_faction_from_template = { template = faction_template_act2_continental_pact name = p11_faction_zollverein }
+			}
+			set_country_flag = p11g_spe_stage1
+			add_stability = 0.05
+			log = "P11G_SPHERE path=speer stage=zollverein date=[GetDateText]"
+		}
+		ai_will_do = { base = 100 }
+	}
+	p11g_spe_west_autonomous_partners = {
+		icon = generic_political_discourse
+		visible = { check_variable = { global.p11g_winner_id = 3 } has_country_flag = p11g_spe_stage1 }
+		available = {
+			NOT = { has_idea = p14b_ger_trauma_3 }
+			NOT = { has_idea = p14b_ger_trauma_2 }
+		}
+		cost = 35
+		days_remove = 28
+		fire_only_once = yes
+		remove_effect = {
+			set_country_flag = p11g_spe_stage2
+			custom_effect_tooltip = p14b_tt_diplomatic_note_west
+			every_country = {
+				limit = { OR = { tag = PBM tag = SLO tag = DEN tag = RND tag = RBF tag = MBF tag = FRA tag = RNR tag = RBR } exists = yes is_subject = no NOT = { is_in_faction_with = GER } }
+				country_event = { id = p14b_sph.1 days = 2 }
+			}
+			add_stability = 0.03
+			log = "P11G_SPHERE path=speer stage=west_partners date=[GetDateText]"
+		}
+		ai_will_do = { base = 90 }
+	}
+	p11g_spe_east_reform_rks = {
+		icon = generic_operation
+		visible = { check_variable = { global.p11g_winner_id = 3 } has_country_flag = p11g_spe_stage2 }
+		available = { has_country_flag = p14b_ger_recovered }
+		cost = 40
+		days_remove = 35
+		fire_only_once = yes
+		remove_effect = {
+			set_country_flag = p11g_spe_stage3
+			custom_effect_tooltip = p14b_tt_diplomatic_note_east
+			every_country = {
+				limit = { OR = { tag = GGP tag = ROS tag = RUK tag = RMO tag = RKA tag = RGO } exists = yes is_subject = no NOT = { is_in_faction_with = GER } }
+				country_event = { id = p14b_sph.5 days = 2 }
+			}
+			every_country = {
+				limit = { OR = { tag = POL tag = UKR } exists = yes is_subject = no }
+				country_event = { id = p14b_sph.5 days = 3 }
+			}
+			country_event = { id = p11g_sph.30 }
+			log = "P11G_SPHERE path=speer stage=east_reform date=[GetDateText]"
+		}
+		ai_will_do = { base = 85 }
+	}
+	p11g_spe_isolate_burgundy = {
+		icon = generic_break_treaty
+		visible = { check_variable = { global.p11g_winner_id = 3 } has_country_flag = p11g_spe_stage3 country_exists = OBG }
+		available = { has_country_flag = p14b_ger_recovered }
+		cost = 35
+		fire_only_once = yes
+		complete_effect = {
+			add_stability = 0.04
+			if = { limit = { country_exists = USA } add_opinion_modifier = { target = USA modifier = medium_increase } }
+			OBG = { add_stability = -0.10 }
+			log = "P11G_SPHERE path=speer stage=isolate_obg date=[GetDateText]"
+		}
+		ai_will_do = { base = 70 }
+	}
+
+	# =========================================================================
+	# PATH 4: HEYDRICH SS ORDER (winner_id = 4) — Black Sun & GER vs OBG
+	# =========================================================================
+	p11g_hey_annex_central_poland = {
+		icon = generic_prepare_civil_war
+		visible = { check_variable = { global.p11g_winner_id = 4 } }
+		available = {
+			NOT = { has_idea = p14b_ger_trauma_3 }
+			NOT = { has_idea = p14b_ger_trauma_2 }
+		}
+		cost = 25
+		days_remove = 21
+		fire_only_once = yes
+		remove_effect = {
+			set_country_flag = p11g_hey_stage1
+			add_threat = 10
+			every_country = {
+				limit = { OR = { tag = PBM tag = DEN tag = RND tag = RBF tag = MBF tag = GGP } exists = yes is_subject = no has_war = no }
+				GER = { set_autonomy = { target = PREV autonomy_state = p14_aut_ger_mil_admin end_wars = no } }
+			}
+			if = { limit = { country_exists = POL } GER = { create_wargoal = { target = POL type = annex_everything } } }
+			log = "P11G_SPHERE path=heydrich stage=annex_central date=[GetDateText]"
+		}
+		ai_will_do = { base = 100 }
+	}
+	p11g_hey_scorched_east = {
+		icon = generic_operation
+		visible = { check_variable = { global.p11g_winner_id = 4 } has_country_flag = p11g_hey_stage1 }
+		available = { has_country_flag = p14b_ger_recovered }
+		cost = 35
+		days_remove = 28
+		fire_only_once = yes
+		remove_effect = {
+			set_country_flag = p11g_hey_stage2
+			add_threat = 14
+			every_country = {
+				limit = { OR = { tag = ROS tag = RUK tag = UKR tag = RMO tag = RKA tag = RGO } exists = yes NOT = { is_subject_of = GER } }
+				GER = { create_wargoal = { target = PREV type = annex_everything } }
+			}
+			if = { limit = { country_exists = ROS } GER = { declare_war_on = { target = ROS type = annex_everything } } }
+			log = "P11G_SPHERE path=heydrich stage=scorched_east date=[GetDateText]"
+		}
+		ai_will_do = { base = 90 }
+	}
+	p11g_hey_west_expansion = {
+		icon = generic_army_support
+		visible = { check_variable = { global.p11g_winner_id = 4 } has_country_flag = p11g_hey_stage2 }
+		available = { has_country_flag = p14b_ger_recovered }
+		cost = 40
+		days_remove = 28
+		fire_only_once = yes
+		remove_effect = {
+			set_country_flag = p11g_hey_stage3
+			add_threat = 15
+			every_country = {
+				limit = { OR = { tag = FRA tag = RBR tag = RNR tag = NOR tag = SWI } exists = yes NOT = { is_subject_of = GER } }
+				GER = { create_wargoal = { target = PREV type = annex_everything } }
+			}
+			log = "P11G_SPHERE path=heydrich stage=west_expansion date=[GetDateText]"
+		}
+		ai_will_do = { base = 85 }
+	}
+	p11g_hey_burgundy_showdown = {
+		icon = generic_prepare_civil_war
+		visible = { check_variable = { global.p11g_winner_id = 4 } has_country_flag = p11g_hey_stage3 country_exists = OBG }
+		available = { has_country_flag = p14b_ger_recovered }
+		cost = 30
+		fire_only_once = yes
+		complete_effect = {
+			country_event = { id = p11g_sph.40 }
+			log = "P11G_SPHERE path=heydrich stage=obg_showdown date=[GetDateText]"
+		}
+		ai_will_do = { base = 100 }
+	}
+
+	# =========================================================================
+	# PATH 5: SPEIDEL GARRISON (winner_id = 5) — Pragmatic European Security Pact
+	# =========================================================================
+	p15_spd_invite_central_west = {
+		icon = generic_political_discourse
+		visible = { check_variable = { global.p11g_winner_id = 5 } has_country_flag = p15_speidel_envoys_unlocked }
+		available = {
+			has_war = no
+			NOT = { has_idea = p14b_ger_trauma_3 }
+			NOT = { has_idea = p14b_ger_trauma_2 }
+		}
+		cost = 30
+		days_remove = 28
+		fire_only_once = yes
+		remove_effect = {
+			set_country_flag = p15_spd_west_sent
+			custom_effect_tooltip = p14b_tt_diplomatic_note_west
+			every_country = {
+				limit = { OR = { tag = PBM tag = SLO tag = DEN tag = RND tag = RBF tag = MBF tag = FRA tag = RNR tag = RBR } exists = yes is_subject = no has_war = no NOT = { is_in_faction_with = GER } }
+				country_event = { id = p14b_sph.1 days = 2 }
+			}
+			log = "P11G_SPHERE path=speidel stage=central_west date=[GetDateText]"
+		}
+		ai_will_do = { base = 90 }
+	}
+	p15_spd_invite_east_buffer = {
+		icon = generic_operation
+		visible = { check_variable = { global.p11g_winner_id = 5 } has_country_flag = p15_spd_west_sent }
+		available = { has_country_flag = p14b_ger_recovered }
+		cost = 35
+		days_remove = 35
+		fire_only_once = yes
+		remove_effect = {
+			set_country_flag = p15_spd_east_sent
+			custom_effect_tooltip = p14b_tt_diplomatic_note_east
+			every_country = {
+				limit = { OR = { tag = GGP tag = ROS tag = RUK tag = RMO tag = RKA tag = RGO } exists = yes is_subject = no has_war = no NOT = { is_in_faction_with = GER } }
+				country_event = { id = p14b_sph.5 days = 2 }
+			}
+			log = "P11G_SPHERE path=speidel stage=east_buffer date=[GetDateText]"
+		}
+		ai_will_do = { base = 85 }
+	}
+}

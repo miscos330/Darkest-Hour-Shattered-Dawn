@@ -1,0 +1,126 @@
+p15_econ_cat = {
+	p15_econ_budget_up = {
+		icon = generic_army_support
+		cost = 25
+		days_re_enable = 60
+		available = {
+			check_variable = { p15_mil_budget_tier < 5 }
+			OR = {
+				check_variable = { p15_mil_budget_tier < 4 }
+				has_war = yes
+				has_war_support > 0.65
+			}
+		}
+		complete_effect = {
+			add_to_variable = { p15_mil_budget_tier = 1 }
+			clamp_variable = { var = p15_mil_budget_tier min = 1 max = 5 }
+			custom_effect_tooltip = p15_econ_budget_up_tt
+			hidden_effect = { p11_econ_recalc = yes }
+		}
+		ai_will_do = { base = 0 }
+	}
+
+	p15_econ_budget_down = {
+		icon = generic_construction
+		cost = 20
+		days_re_enable = 60
+		available = {
+			check_variable = { p15_mil_budget_tier > 1 }
+		}
+		complete_effect = {
+			add_to_variable = { p15_mil_budget_tier = -1 }
+			clamp_variable = { var = p15_mil_budget_tier min = 1 max = 5 }
+			custom_effect_tooltip = p15_econ_budget_down_tt
+			hidden_effect = { p11_econ_recalc = yes }
+		}
+		ai_will_do = { base = 0 }
+	}
+
+	p15_econ_austerity_drive = {
+		icon = generic_political_discourse
+		cost = 35
+		days_remove = 120
+		days_re_enable = 180
+		available = {
+			check_variable = { p15_debt > 15 }
+		}
+		modifier = {
+			consumer_goods_factor = 0.05
+			production_speed_buildings_factor = -0.05
+		}
+		remove_effect = {
+			add_to_variable = { p15_debt = -18 }
+			clamp_variable = { var = p15_debt min = 0 max = 2000 }
+			add_to_variable = { p15_inflation = -2.5 }
+			clamp_variable = { var = p15_inflation min = 0 max = 40 }
+			custom_effect_tooltip = p15_econ_austerity_tt
+			hidden_effect = { p11_econ_recalc = yes }
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 20
+				check_variable = { p15_debt_ratio > 95 }
+				has_war = no
+			}
+		}
+	}
+
+	p15_econ_debt_restructure = {
+		icon = generic_construction
+		cost = 50
+		days_remove = 90
+		days_re_enable = 240
+		available = {
+			check_variable = { p15_debt_ratio > 80 }
+		}
+		complete_effect = {
+			add_stability = -0.03
+		}
+		remove_effect = {
+			multiply_variable = { p15_debt = 0.78 }
+			round_variable = p15_debt
+			add_to_variable = { p15_inflation = -1.5 }
+			clamp_variable = { var = p15_inflation min = 0 max = 40 }
+			custom_effect_tooltip = p15_econ_restructure_tt
+			hidden_effect = { p11_econ_recalc = yes }
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 25
+				check_variable = { p15_debt_ratio > 115 }
+			}
+		}
+	}
+
+	p15_econ_war_demobilize = {
+		icon = generic_political_discourse
+		cost = 25
+		days_remove = 60
+		days_re_enable = 180
+		available = {
+			has_war = no
+			check_variable = { p15_war_exhaustion > 15 }
+		}
+		remove_effect = {
+			add_to_variable = { p15_war_exhaustion = -25 }
+			clamp_variable = { var = p15_war_exhaustion min = 0 max = 100 }
+			add_stability = 0.04
+			if = {
+				limit = { check_variable = { p15_mil_budget_tier > 3 } }
+				set_variable = { p15_mil_budget_tier = 3 }
+			}
+			custom_effect_tooltip = p15_econ_demobilize_tt
+			hidden_effect = { p11_econ_recalc = yes }
+		}
+		ai_will_do = {
+			base = 0
+			modifier = {
+				add = 30
+				has_war = no
+				check_variable = { p15_war_exhaustion > 35 }
+			}
+		}
+	}
+}

@@ -34,7 +34,8 @@ CARD = "common/bookmarks/DHGE_1938.txt"
 LOC = {lang: f"localisation/{lang}/DHGE_s38_oldevents_l_{lang}.yml" for lang in ("simp_chinese", "english")}
 
 S38 = (1938, 9, 28)
-OLD_STARTS = ((1933, 1, 1), (1946, 1, 1), (1950, 6, 25))
+S50 = (1950, 1, 1)
+OLD_STARTS = ((1933, 1, 1), (1946, 1, 1), S50)
 
 
 @lru_cache(maxsize=None)
@@ -157,15 +158,17 @@ class SpanishSpirits(unittest.TestCase):
                 self.assertEqual(not second_phase, self.pulse("remove_ideas", start, today, 0.39, held=True), (start, today))
 
     def test_urban_defence_ends_with_the_phase(self):
-        first = get_nodes(part(MONTHLY, "on_monthly_SPA", "effect"), "if")[0]
+        # v7.1.0 wraps the whole monthly effect in one condition that keeps it out of the 1950 start
+        gate, = get_nodes(part(MONTHLY, "on_monthly_SPA", "effect"), "if")
+        first = get_nodes(children_of(gate), "if")[0]
         self.assertEqual({"DHGE_SPA_no_pasaran_attrition"}, set(words([first], "add_ideas")))
-        limit = children_of(get_nodes(children_of(first), "limit")[0])
+        limit = [n for block in (gate, first) for n in children_of(get_nodes(children_of(block), "limit")[0])]
         facts = {"has_cosmetic_tag SPN": False, "is_ai yes": True, "has_idea SPA_La_Guerra_Civil": True, "any_enemy_country": True}
         for today, wanted in (((1938, 10, 1), True), ((1938, 11, 1), True), ((1938, 12, 1), False)):
             self.assertEqual(wanted, holds(limit, S38, today, facts), today)
         for start in OLD_STARTS:
             for today in ((1937, 12, 1), (1938, 10, 1), (1938, 11, 1), (1938, 12, 1)):
-                self.assertEqual(today < (1938, 11, 1), holds(limit, start, today, facts), (start, today))
+                self.assertEqual(start != S50 and today < (1938, 11, 1), holds(limit, start, today, facts), (start, today))
         self.assertIn("DHGE_SPA_no_pasaran_attrition",
                       words(definition(SPAIN, "DHGE_s38_spain_brakes_off_effect"), "remove_ideas"))
 
@@ -181,8 +184,10 @@ class ChineseDecisions(unittest.TestCase):
                 self.assertFalse(holds(available, S38, today, self.SHORT), (tag, today))
             self.assertTrue(holds(available, S38, (*last[:2], 2), self.SHORT), tag)
             for start in OLD_STARTS:
-                for today in ((1936, 6, 1), (1936, 6, 2), S38, (1943, 1, 1)):
-                    self.assertEqual(today > (1936, 6, 1), holds(available, start, today, self.SHORT), (tag, start, today))
+                for today in ((1936, 6, 1), (1936, 6, 2), S38, (1943, 1, 1), (1951, 1, 1)):
+                    # the 1950 start has its own China content: the warlord decisions stay closed there since v7.1.0
+                    wanted = start != S50 and today > (1936, 6, 1)
+                    self.assertEqual(wanted, holds(available, start, today, self.SHORT), (tag, start, today))
 
     def test_the_price_still_counts(self):
         for tag in self.OPENS:
@@ -197,8 +202,8 @@ class ChineseDecisions(unittest.TestCase):
         for today in (S38, (1941, 6, 2), self.OPENS["XIJ"], (1942, 6, 2)):
             self.assertEqual(today > self.OPENS["XIJ"], holds(visible, S38, today, facts), today)
         for start in OLD_STARTS:
-            for today in ((1941, 6, 1), (1941, 6, 2), (1942, 6, 2)):
-                self.assertEqual(today > (1941, 6, 1), holds(visible, start, today, facts), (start, today))
+            for today in ((1941, 6, 1), (1941, 6, 2), (1942, 6, 2), (1951, 1, 1)):
+                self.assertEqual(start != S50 and today > (1941, 6, 1), holds(visible, start, today, facts), (start, today))
 
     def test_the_long_march_is_over(self):
         visible = part(CATEGORIES, "PRC_Long_March", "visible")

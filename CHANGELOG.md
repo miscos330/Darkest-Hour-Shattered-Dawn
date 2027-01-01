@@ -1,5 +1,99 @@
 # Changelog / 更新日志
 
+## [v7.1.0] - 2027-01-01 (Public Release)
+
+### 中文
+
+破碎黎明 v7.1.0：继续扩充 1950 年「停战世界」开局，并修复了玩到后期会遇到的多处问题。
+
+#### 1950 年开局：德国和西欧
+- **第二次德国内战**：继承人打赢内战以后，还可能爆发第二次德国内战。守在日耳曼尼亚的中立部队一旦参战，会换上新的国策树。
+- **帝国崩解**：分四个阶段展开，四位继承人战后的国策都带有各自的制度代价。
+- **勃艮第**：德国内战期间会分三步向西扩张，对德国各派仍然中立。也有可能按兵不动。
+- **总督辖区**：党卫军可能夺权。新增克里米亚的专员辖区。欧洲复国势力、波罗的海各派和德国崩解后的各邦，都有战后国策树。
+- **英国**：开局国策重做并增加了新国策，改革和民族两条路线会带来新的领导班子。
+
+#### 1950 年开局：俄国和非洲
+- **俄国**：14 家主要势力统一全国后保留自己的国策树，并有 13 张不同的统一画面。
+- **非洲**：大非洲崩解后的 13 个国家有了国策树、领导人和部队，国策树按四个地区划分。
+- **科技**：1950 年开局的起始科技按国力重新分档。
+
+#### 画面和界面
+- 1950 年的国策图标和一批旗帜全部换成我们自己的作品，新增事件配图和 9 张加载图（四个开局都会出现）。超级事件从 12 个增加到 20 个。
+- 1950 年的决议和面板会写出当前数值和要求。
+
+#### 修复
+- **第二次西俄战争**：战败和妥协都能正常结算，不再被二战旧事件打断。
+- **战败国的国策**：停战后仍然存在的战败国，例如维希法国，不再一直不能选国策。
+- **二战旧内容**：一批二战事件和决议不再出现在 1950 年。
+- **新闻和名称**：1950 年的世界新闻，正文不再压在照片上；附属国名称不再被图标盖住；伊丽莎白继位的事件有了 1950 年版正文。
+- **所有开局**：一批政治事件的标题和选项改得和正文、效果一致；主菜单显示正确的版本号。
+
+#### 已知问题
+- **请开新局：1950 年的旧存档不能在 v7.1.0 里接着玩，v6.4.0 及更早版本的存档也不再支持。**
+- 1950 年开局里，日本和一部分俄国势力在开局几个月到一年多以后，会有一段时间没有新国策。
+- 9 张新加载图随机出现。如果发现变形或模糊，请告诉我们。
+- 1939 年以后的游戏仍然偏慢，我们会继续优化。
+
+### English
+
+Darkest Hour: Shattered Dawn v7.1.0 keeps expanding the 1950 start and fixes several problems that showed up later in a campaign.
+
+#### The 1950 start: Germany and Western Europe
+- **A second German civil war**: after an heir wins the civil war, a second one can break out. When the neutral garrison in Germania enters the war, it gets a new focus tree.
+- **The collapse of the Reich** unfolds in four phases, and the postwar focuses of the four heirs each come with a price.
+- **Burgundy**: during the German civil war it expands west in three steps, while staying neutral towards the German factions. It may also stay at home.
+- **Reichskommissariats**: the SS can seize power. Crimea is now a separate commissariat. European resistance states, the Baltic factions and the states of a broken-up Germany have postwar focus trees.
+- **Britain**: reworked and expanded opening focuses; the reform and nationalist routes bring new leadership.
+
+#### The 1950 start: Russia and Africa
+- **Russia**: the 14 main contenders keep their own focus tree after unifying the country, with 13 different unification pictures.
+- **Africa**: the 13 countries that follow the African collapse now have focus trees (one for each of four regions), leaders and troops.
+- **Technology**: starting technologies in 1950 are graded by each country's strength.
+
+#### Art and interface
+- All 1950 focus icons and a set of flags are now our own artwork, with new event pictures and 9 loading screens (used in all four starts). Super events grow from 12 to 20.
+- 1950 decisions and panels show current values and requirements.
+
+#### Fixes
+- **Second West Russian War**: defeat and compromise now resolve properly and are no longer cut short by a WW2 event.
+- **Focuses of defeated countries**: defeated countries that survive a peace, such as Vichy France, are no longer locked out of their focuses.
+- **WW2 content**: a set of WW2 events and decisions no longer appears in 1950.
+- **News and names**: world news texts in 1950 no longer sit on top of the photo, subject names are no longer covered by icons, and the succession of Elizabeth II has a 1950 version of its text.
+- **All starts**: the titles and options of a set of political events now match their texts and effects, and the main menu shows the correct version.
+
+#### Known issues
+- **Please start a new game: 1950 saves from older versions do not work with v7.1.0, and saves from v6.4.0 or earlier are not supported.**
+- In the 1950 start, Japan and some Russian states run out of new focuses for a while, from a few months to over a year in.
+- The 9 new loading screens appear at random. Tell us if one looks stretched or blurry.
+- The game is still slow from 1939 onwards, and we keep working on it.
+
+## [v6.9.0] - 2026-12-31 (Workshop only)
+
+### 中文
+
+破碎黎明 v6.9.0：重做 1950 年开局的世界格局。这一版只在创意工坊发布，源码随 v7.1.0 一起进入仓库。
+
+- **德国**：新增继承危机和按局势切换的国策，开局补充后勤库存，并带有三项战后遗留问题。
+- **俄国**：分裂成许多地方势力，可以和平发展，也可以先统一一个地区，再争夺全国。
+- **东亚、印度和欧洲**：东亚和印度换成新的格局，欧洲总督辖区和抵抗势力有了战后重建内容。
+- **勃艮第和法国**：勃艮第在德国内战期间保持中立，维希法国裁军，驻法军管区的兵力重新平衡。
+- **画面和界面**：新增随政权变化的国名和旗帜、超级事件和世界新闻，地图模式、资源条和外交界面也有改进。
+- **修复**：1950 年不再过早爆发战争，也不再出现异常吞并；改正舰船名称的报错。
+- **所有开局都受影响的改动**：意识形态从五组细分为十组，德国、英国、法国、美国、苏联、意大利、日本和中华民国的党派支持率跟着重新划分；西伯利亚和兴安一带的 39 个地区从不可通行改为可以通行；26 个国家的地区架空决议，以及架空美国或俄国提前进入冷战的决议，不再出现。
+
+### English
+
+Darkest Hour: Shattered Dawn v6.9.0 rebuilds the world of the 1950 start. It was released on the Workshop only; its sources enter the repository together with v7.1.0.
+
+- **Germany**: a succession crisis and focuses that change with the situation, extra equipment at the start and three postwar burdens.
+- **Russia**: split into many regional powers that can develop in peace, or unify a region first and then fight for the whole country.
+- **East Asia, India and Europe**: a new order in East Asia and India, and postwar reconstruction for the commissariats and the resistance in Europe.
+- **Burgundy and France**: Burgundy stays neutral during the German civil war, Vichy France is partly disarmed, and the forces of the military administration in France are rebalanced.
+- **Art and interface**: country names and flags that change with the government, super events and world news, and better map modes, resource bar and diplomacy windows.
+- **Fixes**: no more premature wars or unintended annexations in 1950, and no more errors from ship names.
+- **Changes that reach every start**: ideologies are divided into ten groups instead of five, and party support in Germany, Britain, France, the United States, the Soviet Union, Italy, Japan and China is split accordingly; 39 states in Siberia and the Khingan region can now be entered; the regional alternate-history decisions of 26 countries, and the decision that opens the Cold War early for an alternate United States or Russia, no longer appear.
+
 ## [v6.7.0] - 2026-12-27 (Public Release)
 
 ### 中文

@@ -1,0 +1,58 @@
+# Phase 14A Module 3: 1950 East Asia Armed Armistice Order & Manchuria Opportunity Engine
+
+p14_ea_1950_init_effect = {
+	if = {
+		limit = { has_start_date > 1949.12.31 NOT = { has_global_flag = p14_ea_armistice_init } }
+		set_global_flag = p14_ea_armistice_init
+		# Apply 1950 Armed Armistice Line across all 8 Chinese powers & Tokyo/Manchuria
+		every_country = {
+			limit = {
+				exists = yes
+				OR = { tag = CHI tag = PRC tag = WJW tag = GND tag = YUN tag = XSM tag = XIJ }
+			}
+			add_ideas = p14_ea_1950_armistice_line
+		}
+		# Formal 1950 ceasefire / non-aggression lines preventing suicidal March 1950 full war
+		if = {
+			limit = { country_exists = JAP }
+			if = { limit = { country_exists = CHI } JAP = { diplomatic_relation = { country = CHI relation = non_aggression_pact active = yes } } }
+			if = { limit = { country_exists = PRC } JAP = { diplomatic_relation = { country = PRC relation = non_aggression_pact active = yes } } }
+			if = { limit = { country_exists = YUN } JAP = { diplomatic_relation = { country = YUN relation = non_aggression_pact active = yes } } }
+			if = { limit = { country_exists = XSM } JAP = { diplomatic_relation = { country = XSM relation = non_aggression_pact active = yes } } }
+			if = { limit = { country_exists = XIJ } JAP = { diplomatic_relation = { country = XIJ relation = non_aggression_pact active = yes } } }
+		}
+		if = {
+			limit = { country_exists = WJW }
+			if = { limit = { country_exists = CHI } WJW = { diplomatic_relation = { country = CHI relation = non_aggression_pact active = yes } } }
+			if = { limit = { country_exists = PRC } WJW = { diplomatic_relation = { country = PRC relation = non_aggression_pact active = yes } } }
+			if = { limit = { country_exists = YUN } WJW = { diplomatic_relation = { country = YUN relation = non_aggression_pact active = yes } } }
+		}
+		if = {
+			limit = { country_exists = MAN }
+			if = { limit = { country_exists = CHI } MAN = { diplomatic_relation = { country = CHI relation = non_aggression_pact active = yes } } }
+			if = { limit = { country_exists = PRC } MAN = { diplomatic_relation = { country = PRC relation = non_aggression_pact active = yes } } }
+		}
+		# Schedule staggered domestic political dilemma events across 1950 (zero on_daily!)
+		if = { limit = { country_exists = CHI } CHI = { country_event = { id = p14_ea.1 days = 35 } } }
+		if = { limit = { country_exists = WJW } WJW = { country_event = { id = p14_ea.2 days = 50 } } }
+		if = { limit = { country_exists = PRC } PRC = { country_event = { id = p14_ea.3 days = 65 } } }
+		if = { limit = { country_exists = GND } GND = { country_event = { id = p14_ea.4 days = 80 } } }
+		if = { limit = { country_exists = YUN } YUN = { country_event = { id = p14_ea.5 days = 95 } } }
+		if = { limit = { country_exists = XSM } XSM = { country_event = { id = p14_ea.6 days = 110 } } }
+		if = { limit = { country_exists = XIJ } XIJ = { country_event = { id = p14_ea.7 days = 125 } } }
+		if = { limit = { country_exists = MAN } MAN = { country_event = { id = p14_man.1 days = 42 } } }
+		log = "P14_EA_ARMISTICE_INIT date=[GetDateText]"
+	}
+}
+
+p14_ea_break_armistice_effect = {
+	if = {
+		limit = { NOT = { has_global_flag = p14_ea_armistice_broken } }
+		set_global_flag = p14_ea_armistice_broken
+		every_country = {
+			limit = { has_idea = p14_ea_1950_armistice_line }
+			remove_ideas = p14_ea_1950_armistice_line
+		}
+		log = "P14_EA_ARMISTICE_BROKEN by=[This.GetTag] date=[GetDateText]"
+	}
+}

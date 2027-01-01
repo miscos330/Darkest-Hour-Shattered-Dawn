@@ -1,0 +1,207 @@
+# Phase 11 Wave 3: Second West Russian War (2WRW) Engine — Zero on_daily, 3-tier dynamic peace settlement!
+
+p11_2wrw_launch = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = p11_2wrw_active }
+			NOT = { has_global_flag = p11_2wrw_ended }
+		}
+		set_global_flag = p11_2wrw_active
+		set_variable = { global.p11_2wrw_months = 0 }
+		save_global_event_target_as = p11_2wrw_russia
+		clr_country_flag = p8war_engaged
+		clr_country_flag = p8war_settling
+		p8war_clear_claims = yes
+		set_country_flag = p11_2wrw_leader
+		if = { limit = { NOT = { has_idea = p11w3_2wrw_great_liberation } } add_ideas = p11w3_2wrw_great_liberation }
+		# Add claims on Moskowien & Eastern RKs so AI drives hard
+		every_state = {
+			limit = { OR = { is_owned_by = RMO is_owned_by = RKA is_owned_by = RUK is_owned_by = ROS is_owned_by = RGO } }
+			add_claim_by = event_target:p11_2wrw_russia
+		}
+		# Launch war against RMO & GER (and rally Eastern Pakt RKs)
+		if = { limit = { country_exists = RMO } declare_war_on = { target = RMO type = annex_everything } }
+		if = { limit = { country_exists = GER } declare_war_on = { target = GER type = annex_everything } }
+		if = { limit = { country_exists = RKA } declare_war_on = { target = RKA type = annex_everything } }
+		if = { limit = { country_exists = RUK } declare_war_on = { target = RUK type = annex_everything } }
+		if = { limit = { country_exists = ROS } declare_war_on = { target = ROS type = annex_everything } }
+		if = { limit = { country_exists = RGO } declare_war_on = { target = RGO type = annex_everything } }
+		if = {
+			limit = { country_exists = GER }
+			GER = {
+				add_ideas = p11w3_2wrw_berlin_shield
+				country_event = { id = p11w3.22 days = 1 }
+			}
+		}
+		country_event = { id = p11w3.21 days = 1 }
+		log = "P11_2WRW_STARTED rus=[THIS.GetTag] date=[GetDateText]"
+	}
+}
+
+p11_2wrw_enforce_russian_triumph = {
+	if = {
+		limit = {
+			has_global_flag = p11_2wrw_active
+			NOT = { has_global_flag = p11_2wrw_ended }
+		}
+		set_global_flag = p11_2wrw_ended
+		clr_global_flag = p11_2wrw_active
+		set_variable = { global.p11_2wrw_outcome = 1 }
+		set_global_flag = p8_peace
+		event_target:p11_2wrw_russia = {
+			set_country_flag = p8_peace
+			clr_country_flag = p8_victory
+			clr_country_flag = p8_compromise
+			clr_country_flag = p8_defeat
+			set_country_flag = p8_victory
+			p8war_after = yes
+			every_country = {
+				limit = { has_war_with = PREV }
+				white_peace = PREV
+			}
+			# Full reclamation of Moskowien + Caucasus + any captured Ukraine/Ostland states
+			if = { limit = { country_exists = RMO } annex_country = { target = RMO transfer_troops = no } }
+			if = { limit = { country_exists = RKA } annex_country = { target = RKA transfer_troops = no } }
+			every_state = {
+				limit = {
+					OR = { is_owned_by = RUK is_owned_by = ROS is_owned_by = GER is_owned_by = RGO }
+					OR = { is_controlled_by = PREV is_core_of = SOV is_core_of = RUK is_core_of = ROS }
+					NOT = { is_core_of = GER }
+					NOT = { state = 10 }
+				}
+				transfer_state_to = PREV
+			}
+			if = {
+				limit = { owns_state = 219 }
+				set_capital = { state = 219 }
+			}
+			every_owned_state = {
+				limit = { OR = { is_core_of = RMO is_core_of = SOV } }
+				add_core_of = PREV
+			}
+			remove_ideas = p11w3_2wrw_great_liberation
+			p11_econ_recalc = yes
+			country_event = { id = p11w3.23 }
+		}
+		if = {
+			limit = { country_exists = GER }
+			GER = {
+				remove_ideas = p11w3_2wrw_berlin_shield
+				add_stability = -0.15
+				country_event = { id = p11w3.24 }
+			}
+		}
+		log = "P11_2WRW_END tier=1_russian_triumph date=[GetDateText]"
+	}
+}
+
+p11_2wrw_check_outcome = {
+	if = {
+		limit = {
+			has_global_flag = p11_2wrw_active
+			NOT = { has_global_flag = p11_2wrw_ended }
+			event_target:p11_2wrw_russia = { exists = yes }
+		}
+		# Tier 1: Total Russian Triumph (Moscow 219 + Leningrad 195 + Stalingrad 217 + pressure on Kiev 202 or Riga 12 or RMO gone)
+		if = {
+			limit = {
+				event_target:p11_2wrw_russia = {
+					controls_state = 219
+					controls_state = 195
+					controls_state = 217
+					OR = {
+						controls_state = 202
+						controls_state = 12
+						NOT = { country_exists = RMO }
+						RMO = { has_capitulated = yes }
+					}
+				}
+			}
+			p11_2wrw_enforce_russian_triumph = yes
+		}
+		# Tier 3: German Counter-Victory (Russia capitulated)
+		else_if = {
+			limit = {
+				event_target:p11_2wrw_russia = { has_capitulated = yes }
+			}
+			set_global_flag = p11_2wrw_ended
+			clr_global_flag = p11_2wrw_active
+			set_variable = { global.p11_2wrw_outcome = 3 }
+			set_global_flag = p8_peace
+			event_target:p11_2wrw_russia = {
+				set_country_flag = p8_peace
+				clr_country_flag = p8_victory
+				clr_country_flag = p8_compromise
+				clr_country_flag = p8_defeat
+				set_country_flag = p8_defeat
+				p8war_after = yes
+				every_country = { limit = { has_war_with = PREV } white_peace = PREV }
+				remove_ideas = p11w3_2wrw_great_liberation
+				add_stability = -0.20
+			}
+			if = {
+				limit = { country_exists = GER }
+				GER = {
+					remove_ideas = p11w3_2wrw_berlin_shield
+					add_stability = 0.10
+					country_event = { id = p11w3.26 }
+				}
+			}
+			log = "P11_2WRW_END tier=3_german_victory date=[GetDateText]"
+		}
+		# Tier 2: Moscow Armistice after 18 months grinding war with Moscow liberated
+		else_if = {
+			limit = {
+				check_variable = { global.p11_2wrw_months > 17 }
+				event_target:p11_2wrw_russia = { controls_state = 219 }
+			}
+			set_global_flag = p11_2wrw_ended
+			clr_global_flag = p11_2wrw_active
+			set_variable = { global.p11_2wrw_outcome = 2 }
+			set_global_flag = p8_peace
+			event_target:p11_2wrw_russia = {
+				set_country_flag = p8_peace
+				clr_country_flag = p8_victory
+				clr_country_flag = p8_compromise
+				clr_country_flag = p8_defeat
+				set_country_flag = p8_compromise
+				p8war_after = yes
+				every_country = { limit = { has_war_with = PREV } white_peace = PREV }
+				if = { limit = { country_exists = RMO } annex_country = { target = RMO transfer_troops = no } }
+				if = { limit = { owns_state = 219 } set_capital = { state = 219 } }
+				remove_ideas = p11w3_2wrw_great_liberation
+				p11_econ_recalc = yes
+				country_event = { id = p11w3.25 }
+			}
+			if = {
+				limit = { country_exists = GER }
+				GER = {
+					remove_ideas = p11w3_2wrw_berlin_shield
+					add_stability = -0.08
+				}
+			}
+			log = "P11_2WRW_END tier=2_moscow_armistice date=[GetDateText]"
+		}
+	}
+	# The leading Russia is gone without a capitulation: close the war instead of leaving it open for ever
+	if = {
+		limit = {
+			has_global_flag = p11_2wrw_active
+			NOT = { has_global_flag = p11_2wrw_ended }
+			NOT = { event_target:p11_2wrw_russia = { exists = yes } }
+		}
+		set_global_flag = p11_2wrw_ended
+		clr_global_flag = p11_2wrw_active
+		set_variable = { global.p11_2wrw_outcome = 3 }
+		set_global_flag = p8_peace
+		if = {
+			limit = { country_exists = GER }
+			GER = {
+				remove_ideas = p11w3_2wrw_berlin_shield
+				add_stability = 0.10
+				country_event = { id = p11w3.26 }
+			}
+		}
+		log = "P11_2WRW_END tier=3_russia_gone date=[GetDateText]"
+	}
+}

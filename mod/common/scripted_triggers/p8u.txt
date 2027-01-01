@@ -1,0 +1,243 @@
+p8u_active = {
+	p8_enabled = yes p8_russian = yes has_country_flag = p8u_registered
+}
+
+p8u_eligible = {
+	OR = { NOT = { tag = SOV } AND = { date > 1951.3.15 has_global_flag = DHGE_t50_counted } }
+}
+
+p8u_independent = {
+	p8u_active = yes exists = yes has_war = no is_subject = no is_in_faction = no NOT = { has_country_flag = p8_united } p8u_eligible = yes
+}
+
+p8u_remote = {
+	NOT = { AND = { is_neighbor_of = FROM p9u_road = yes } }
+}
+
+p8u_pressure = {
+	p8u_pair = yes
+	custom_trigger_tooltip = { tooltip = p9u_tt_free p9u_free = yes }
+	custom_trigger_tooltip = { tooltip = p9u_tt_cable_date date > 1951.3.15 }
+	custom_trigger_tooltip = { tooltip = p9u_tt_cable_remote p8u_remote = yes }
+	custom_trigger_tooltip = { tooltip = p9u_tt_cable_army num_divisions > 2 strength_ratio = { tag = FROM ratio > 1.5 } }
+	custom_trigger_tooltip = { tooltip = p9u_tt_cable_stock check_variable = { p8_reserve > 5 } check_variable = { p8_mandate > 2 } }
+	custom_trigger_tooltip = { tooltip = p9u_tt_cable_hungry FROM = { check_variable = { p8_reserve < 3 } } }
+	custom_trigger_tooltip = { tooltip = p9u_tt_cable_holdout FROM = { NOT = { has_country_flag = p8u_holdout } } }
+	p9u_no_paper = yes
+}
+
+p8u_same_round = {
+	OR = {
+		AND = {
+			NOT = { has_country_flag = p8_regional }
+			FROM = {
+				NOT = { has_country_flag = p8_regional }
+			}
+			OR = {
+				AND = {
+					has_country_flag = p8u_west
+					FROM = { has_country_flag = p8u_west }
+				}
+				AND = {
+					has_country_flag = p8u_wsib
+					FROM = { has_country_flag = p8u_wsib }
+				}
+				AND = {
+					has_country_flag = p8u_csib
+					FROM = { has_country_flag = p8u_csib }
+				}
+				AND = {
+					has_country_flag = p8u_east
+					FROM = { has_country_flag = p8u_east }
+				}
+			}
+		}
+		AND = {
+			has_country_flag = p8_regional
+			NOT = { has_country_flag = p8_super }
+			FROM = {
+				has_country_flag = p8_regional NOT = { has_country_flag = p8_super }
+			}
+			OR = {
+				AND = {
+					has_country_flag = p8u_ural
+					FROM = { has_country_flag = p8u_ural }
+					OR = {
+						AND = { has_global_flag = p8u_west_done has_global_flag = p8u_wsib_done }
+						date > 1954.1.1
+					}
+				}
+				AND = {
+					has_country_flag = p8u_baikal
+					FROM = { has_country_flag = p8u_baikal }
+					OR = {
+						AND = { has_global_flag = p8u_csib_done has_global_flag = p8u_east_done }
+						date > 1954.1.1
+					}
+				}
+			}
+		}
+		AND = {
+			has_country_flag = p8_super
+			FROM = { has_country_flag = p8_super }
+			has_global_flag = p8u_ural_done
+			has_global_flag = p8u_baikal_done
+			NOT = { OR = {
+				AND = {
+					has_country_flag = p8u_ural
+					FROM = { has_country_flag = p8u_ural }
+				}
+				AND = {
+					has_country_flag = p8u_baikal
+					FROM = { has_country_flag = p8u_baikal }
+				}
+			} }
+		}
+	}
+}
+
+p8u_pair = {
+	custom_trigger_tooltip = {
+		tooltip = p15_rus_tt_smuta_open
+		has_global_flag = p15_rus_smuta_unlocked
+	}
+	if = {
+		limit = { OR = { tag = SOV FROM = { tag = SOV } } }
+		custom_trigger_tooltip = {
+			tooltip = p9u_tt_centre
+			p8u_eligible = yes
+			FROM = { p8u_eligible = yes }
+		}
+	}
+	custom_trigger_tooltip = {
+		tooltip = p9u_tt_calm
+		p8u_independent = yes
+		FROM = { exists = yes NOT = { tag = ROOT } p8u_independent = yes }
+	}
+	custom_trigger_tooltip = { tooltip = p9u_tt_round p8u_same_round = yes }
+	p9u_rested = yes
+}
+
+p8u_battle = {
+	p8u_pair = yes
+	custom_trigger_tooltip = { tooltip = p9u_tt_free p9u_free = yes }
+	custom_trigger_tooltip = { tooltip = p9u_tt_road p8u_remote = no }
+	p9u_no_paper = yes
+	custom_trigger_tooltip = {
+		tooltip = p9u_tt_grace
+		FROM = { OR = { is_ai = yes date > 1951.3.15 } }
+	}
+	custom_trigger_tooltip = { tooltip = p9u_tt_need_one check_variable = { p8_reserve > 0 } }
+	custom_trigger_tooltip = {
+		tooltip = p9u_tt_sponsor
+		FROM = { NOT = { any_other_country = { p8_russian = no has_guaranteed = PREV } } }
+	}
+}
+
+p8u_bargain = {
+	p8u_pair = yes
+	custom_trigger_tooltip = { tooltip = p9u_tt_free p9u_free = yes }
+	set_temp_variable = { p9u_left_talks = 0 }
+	if = {
+		limit = { has_country_flag = p9u_talks_off }
+		set_temp_variable = { p9u_left_talks = p9u_off_to }
+		subtract_from_temp_variable = { p9u_left_talks = global.num_days }
+	}
+	custom_trigger_tooltip = { tooltip = p9u_tt_off NOT = { has_country_flag = p9u_talks_off } }
+	custom_trigger_tooltip = { tooltip = p9u_tt_shut FROM = { NOT = { has_country_flag = p9u_shut_@ROOT } } }
+	custom_trigger_tooltip = { tooltip = p9u_tt_need_two check_variable = { p8_reserve > 1 } check_variable = { p8_mandate > 1 } }
+}
+
+p8u_war_pair = {
+	ROOT = { has_country_flag = p8u_against_@FROM }
+	FROM = { has_country_flag = p8u_against_@ROOT }
+}
+
+p8u_west_alone = {
+	has_country_flag = p8u_west
+	NOT = {
+		any_other_country = {
+			p8u_active = yes
+			has_country_flag = p8u_west
+			exists = yes
+			is_subject = no
+			NOT = { has_country_flag = p8u_absorbed }
+		}
+	}
+}
+
+p8u_wsib_alone = {
+	has_country_flag = p8u_wsib
+	NOT = {
+		any_other_country = {
+			p8u_active = yes
+			has_country_flag = p8u_wsib
+			exists = yes
+			is_subject = no
+			NOT = { has_country_flag = p8u_absorbed }
+		}
+	}
+}
+
+p8u_csib_alone = {
+	has_country_flag = p8u_csib
+	NOT = {
+		any_other_country = {
+			p8u_active = yes
+			has_country_flag = p8u_csib
+			exists = yes
+			is_subject = no
+			NOT = { has_country_flag = p8u_absorbed }
+		}
+	}
+}
+
+p8u_east_alone = {
+	has_country_flag = p8u_east
+	NOT = {
+		any_other_country = {
+			p8u_active = yes
+			has_country_flag = p8u_east
+			exists = yes
+			is_subject = no
+			NOT = { has_country_flag = p8u_absorbed }
+		}
+	}
+}
+
+p8u_ural_alone = {
+	has_country_flag = p8u_ural
+	NOT = {
+		any_other_country = {
+			p8u_active = yes
+			has_country_flag = p8u_ural
+			exists = yes
+			is_subject = no
+			NOT = { has_country_flag = p8u_absorbed }
+		}
+	}
+}
+
+p8u_baikal_alone = {
+	has_country_flag = p8u_baikal
+	NOT = {
+		any_other_country = {
+			p8u_active = yes
+			has_country_flag = p8u_baikal
+			exists = yes
+			is_subject = no
+			NOT = { has_country_flag = p8u_absorbed }
+		}
+	}
+}
+
+p8u_alone = {
+	NOT = {
+		any_other_country = {
+			p8u_active = yes
+			exists = yes
+			is_subject = no
+			NOT = { has_country_flag = p8u_absorbed }
+		}
+	}
+}

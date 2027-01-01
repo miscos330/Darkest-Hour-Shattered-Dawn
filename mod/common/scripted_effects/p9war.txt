@@ -1,0 +1,317 @@
+# Scope is the unified state. Divisions of both sides, and the share of the other side's strength the staff asks for.
+p9war_measure = {
+	hidden_effect = {
+		set_variable = { p8war_own = num_divisions }
+		set_variable = { p8war_foe = 0 }
+		every_country = {
+			limit = { exists = yes NOT = { tag = PREV } OR = { is_subject_of = PREV is_in_faction_with = PREV } NOT = { p9war_side = yes } }
+			set_variable = { p8war_count = num_divisions }
+			PREV = {
+				add_to_variable = { p8war_own = PREV.p8war_count }
+			}
+		}
+		every_country = {
+			limit = { p9war_side = yes NOT = { tag = PREV } }
+			set_variable = { p8war_count = num_divisions }
+			# A centre fighting its rivals can only send about half of its army east.
+			if = {
+				limit = { has_global_flag = p8_german_war OR = { tag = GER tag = GSS tag = GGR tag = GSP } }
+				multiply_variable = { p8war_count = 0.5 }
+			}
+			PREV = {
+				add_to_variable = { p8war_foe = PREV.p8war_count }
+			}
+		}
+		if = {
+			limit = { check_variable = { p8war_foe < 1 } }
+			set_variable = { p8war_foe = 1 }
+		}
+		round_variable = p8war_foe
+		set_variable = { p8war_ratio = p8war_own }
+		multiply_variable = { p8war_ratio = 100 }
+		divide_variable = { p8war_ratio = p8war_foe }
+		round_variable = p8war_ratio
+		clamp_variable = { var = p8war_ratio min = 0 max = 999 }
+		set_variable = { p8war_loss = casualties_k }
+		set_variable = { p8war_ready = 0 }
+		if = {
+			limit = { has_country_flag = p8war_rail }
+			add_to_variable = { p8war_ready = 1 }
+		}
+		if = {
+			limit = { has_country_flag = p8war_contact }
+			add_to_variable = { p8war_ready = 1 }
+		}
+		if = {
+			limit = { has_country_flag = p8war_aid }
+			add_to_variable = { p8war_ready = 1 }
+		}
+		if = {
+			limit = { has_country_flag = p8war_archive }
+			add_to_variable = { p8war_ready = 1 }
+		}
+		if = {
+			limit = { has_country_flag = p8_prepared }
+			add_to_variable = { p8war_ready = 1 }
+		}
+		if = {
+			limit = { check_variable = { p8_reserve > 7 } }
+			add_to_variable = { p8war_ready = 1 }
+		}
+		if = {
+			limit = { check_variable = { p8_mandate > 5 } }
+			add_to_variable = { p8war_ready = 1 }
+		}
+		set_variable = { p8war_need = p8war_ready }
+		multiply_variable = { p8war_need = -5 }
+		add_to_variable = { p8war_need = 105 }
+		if = {
+			limit = { has_global_flag = p8_german_war }
+			add_to_variable = { p8war_need = -12 }
+		}
+		if = {
+			limit = { has_global_flag = p8reich_east_gap }
+			add_to_variable = { p8war_need = -10 }
+		}
+		if = {
+			limit = { has_global_flag = p8reich_east_hold }
+			add_to_variable = { p8war_need = 12 }
+		}
+		if = {
+			limit = { check_variable = { p8u_breaches > 1 } }
+			add_to_variable = { p8war_need = 6 }
+		}
+		if = {
+			limit = { check_variable = { p8leg_walkouts > 2 } }
+			add_to_variable = { p8war_need = 6 }
+		}
+		if = {
+			limit = { check_variable = { p8leg_honoured > 3 } }
+			add_to_variable = { p8war_need = -4 }
+		}
+		if = {
+			limit = { has_global_flag = p8t_signed }
+			add_to_variable = { p8war_need = 6 }
+		}
+		if = {
+			limit = { check_variable = { p8war_loss > 150 } }
+			add_to_variable = { p8war_need = 8 }
+		}
+		if = {
+			limit = { check_variable = { p8war_rounds > 0 } }
+			add_to_variable = { p8war_need = 5 }
+		}
+		if = {
+			limit = { has_war_support > 0.6 }
+			add_to_variable = { p8war_need = -6 }
+		}
+		else_if = {
+			limit = { has_war_support < 0.3 }
+			add_to_variable = { p8war_need = 8 }
+		}
+		if = {
+			limit = { has_country_flag = p8war_moscow }
+			add_to_variable = { p8war_need = -4 }
+		}
+	}
+}
+# Monthly decision of an AI government. One exit per month, every exit logged.
+p9war_council = {
+	log = "P8WAR council actor=[This.GetTag] own=[?p8war_own|0] foe=[?p8war_foe|0] ratio=[?p8war_ratio|0] need=[?p8war_need|0] ready=[?p8war_ready|0] date=[GetDateText]"
+	log = "P8WAR council_state actor=[This.GetTag] month=[?p8war_council|0] wait=[?p8war_wait|0] refusals=[?p8war_refusals|0] rounds=[?p8war_rounds|0] loss_k=[?p8war_loss|0]"
+	if = {
+		limit = { has_country_flag = p8war_paused }
+		log = "P8WAR choice_truce actor=[This.GetTag] date=[GetDateText]"
+	}
+	else_if = {
+		limit = { p9war_exhausted = yes }
+		log = "P8WAR choice_standdown_last actor=[This.GetTag] date=[GetDateText]"
+		p9war_close = yes
+	}
+	else_if = {
+		limit = { OR = { check_variable = { p8war_council < 3 } AND = { check_variable = { p8war_ready < 3 } check_variable = { p8war_council < 10 } } } }
+		log = "P8WAR choice_prepare actor=[This.GetTag] date=[GetDateText]"
+	}
+	else_if = {
+		limit = { p8war_can_start = yes check_variable = { p8war_ratio > p8war_need } }
+		if = {
+			limit = { p9war_talk_chance = yes }
+			random_list = {
+				62 = {
+					modifier = { factor = 1.5 OR = { tag = OMK tag = SVD } }
+					modifier = { factor = 1.5 has_global_flag = p8_german_war }
+					modifier = { factor = 1.5 has_country_flag = p8war_moscow }
+					log = "P8WAR choice_vote actor=[This.GetTag] date=[GetDateText]"
+					country_event = { id = p8war.11 }
+				}
+				38 = {
+					modifier = { factor = 2 OR = { tag = VYK tag = TMK } }
+					log = "P8WAR choice_talk actor=[This.GetTag] date=[GetDateText]"
+					p8war_send = yes
+				}
+			}
+		}
+		else = {
+			log = "P8WAR choice_vote actor=[This.GetTag] date=[GetDateText]"
+			country_event = { id = p8war.11 }
+		}
+	}
+	else_if = {
+		limit = { p9war_talk_chance = yes }
+		random_list = {
+			60 = {
+				modifier = { factor = 1.5 OR = { tag = VYK tag = TMK } }
+				log = "P8WAR choice_talk actor=[This.GetTag] date=[GetDateText]"
+				p8war_send = yes
+			}
+			40 = {
+				log = "P8WAR choice_wait actor=[This.GetTag] date=[GetDateText]"
+			}
+		}
+	}
+	else_if = {
+		limit = { p9war_tired = yes }
+		random_list = {
+			25 = {
+				log = "P8WAR choice_standdown actor=[This.GetTag] date=[GetDateText]"
+				p9war_close = yes
+			}
+			75 = {
+				log = "P8WAR choice_wait actor=[This.GetTag] date=[GetDateText]"
+			}
+		}
+	}
+	else_if = {
+		limit = { p8war_ready_talk = yes p9war_can_cede = yes check_variable = { p8war_refusals < 1 } }
+		random_list = {
+			15 = {
+				log = "P8WAR choice_probe actor=[This.GetTag] date=[GetDateText]"
+				p8war_send = yes
+			}
+			85 = {
+				log = "P8WAR choice_wait actor=[This.GetTag] date=[GetDateText]"
+			}
+		}
+	}
+	else = {
+		log = "P8WAR wait actor=[This.GetTag] date=[GetDateText]"
+	}
+}
+# Scope is the unified state, ROOT the German government that signed.
+p9war_handover = {
+	p8war_reset_offer = yes
+	clr_country_flag = p8war_lists_only
+	if = {
+		limit = { 249 = { p9war_held = yes } }
+		transfer_state = 249
+		set_country_flag = p8war_returned
+		log = "P8WAR ceded_249 actor=[This.GetTag] by=[ROOT.GetTag] date=[GetDateText]"
+		# 580 is the only land link between Kazan and the Russian side.
+		if = {
+			limit = { 580 = { p9war_held = yes } }
+			transfer_state = 580
+			log = "P8WAR ceded_580 actor=[This.GetTag] by=[ROOT.GetTag] date=[GetDateText]"
+		}
+	}
+	else_if = {
+		limit = { 251 = { p9war_held = yes } }
+		transfer_state = 251
+		set_country_flag = p8war_returned
+		log = "P8WAR ceded_251 actor=[This.GetTag] by=[ROOT.GetTag] date=[GetDateText]"
+	}
+	else = {
+		set_country_flag = p8war_lists_only
+		log = "P8WAR ceded_none actor=[This.GetTag] by=[ROOT.GetTag] date=[GetDateText]"
+	}
+	set_truce = { target = ROOT days = 730 }
+	ROOT = {
+		set_truce = { target = PREV days = 730 }
+	}
+	if = {
+		limit = { RMO = { exists = yes NOT = { tag = ROOT } } }
+		set_truce = { target = RMO days = 730 }
+		RMO = {
+			set_truce = { target = PREV days = 730 }
+		}
+	}
+	set_country_flag = p8war_protocol
+	set_country_flag = { flag = p8war_paused value = 1 days = 730 }
+	add_to_variable = { p8war_rounds = 1 }
+	set_variable = { p8war_refusals = 0 }
+	set_variable = { p8war_wait = 0 }
+	log = "P8WAR truce_730 actor=[This.GetTag] by=[ROOT.GetTag] own=[?p8war_own|0] foe=[?p8war_foe|0] round=[?p8war_rounds|0] date=[GetDateText]"
+	country_event = { id = p8war.10 }
+	country_event = { id = p8war.20 days = 732 }
+}
+p9war_rebuff = {
+	p8war_reset_offer = yes
+	set_country_flag = { flag = p8war_cooldown value = 1 days = 120 }
+	add_to_variable = { p8war_refusals = 1 }
+	log = "P8WAR refused actor=[This.GetTag] by=[ROOT.GetTag] own=[?p8war_own|0] foe=[?p8war_foe|0] refusals=[?p8war_refusals|0] date=[GetDateText]"
+	country_event = { id = p8war.5 }
+}
+# The actor itself gives up the campaign. This is the only peaceful way to set p8_peace before the claim is met.
+p9war_close = {
+	if = {
+		limit = { p8war_open = yes }
+		set_country_flag = p8war_renounced
+		log = "P8WAR renounced actor=[This.GetTag] own=[?p8war_own|0] foe=[?p8war_foe|0] ratio=[?p8war_ratio|0] rounds=[?p8war_rounds|0] date=[GetDateText]"
+		p8war_compromise = yes
+		country_event = { id = p8war.6 }
+	}
+}
+p9war_settled = {
+	if = {
+		limit = { p8war_open = yes p9war_claim_met = yes }
+		if = {
+			limit = { owns_state = 219 controls_state = 219 }
+			p8war_victory = yes
+			country_event = { id = p8war.31 }
+		}
+		else = {
+			log = "P8WAR claim_met actor=[This.GetTag] rounds=[?p8war_rounds|0] date=[GetDateText]"
+			p8war_compromise = yes
+			country_event = { id = p8war.6 }
+		}
+	}
+}
+# white_peace works between two countries only. Overlords go first: a separate peace can detach a subject from them.
+p9war_peace = {
+	if = {
+		limit = { has_war_with = GER }
+		white_peace = GER
+	}
+	if = {
+		limit = { has_war_with = GSS }
+		white_peace = GSS
+	}
+	if = {
+		limit = { has_war_with = GGR }
+		white_peace = GGR
+	}
+	if = {
+		limit = { has_war_with = GSP }
+		white_peace = GSP
+	}
+	if = {
+		limit = { has_war_with = RMO }
+		white_peace = RMO
+	}
+	p9war_sweep = yes
+}
+p9war_sweep = {
+	every_enemy_country = {
+		limit = { p9war_german = yes }
+		log = "P8WAR peace_with [This.GetTag] actor=[PREV.GetTag] date=[GetDateText]"
+		white_peace = PREV
+	}
+}
+p9war_truces = {
+	every_country = {
+		limit = { exists = yes OR = { tag = RMO tag = GER tag = GSS tag = GGR tag = GSP } NOT = { has_war_with = PREV } }
+		set_truce = { target = PREV days = 730 }
+		PREV = {
+			set_truce = { target = PREV days = 730 }
+		}
+	}
+}

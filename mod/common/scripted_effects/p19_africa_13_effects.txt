@@ -1,0 +1,735 @@
+# Phase 19 RC4 Lane 3: Post-ROF Collapse Africa-13 Setup, Passable Controlled Spawning, Real Deputies & Decolonized Names (Strictly 1950-ONLY)
+
+p19_afr_bootstrap_defense = {
+	if = {
+		limit = { has_start_date > 1949.12.31 NOT = { has_country_flag = p19_afr_army_seeded } }
+		if = {
+			limit = {
+				any_owned_state = {
+					is_fully_controlled_by = PREV
+					NOT = { OR = { state = 1185 state = 1749 state = 1199 state = 1093 } }
+				}
+			}
+			add_manpower = 45000
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 4500 producer = THIS }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 120 producer = THIS }
+			add_equipment_to_stockpile = { type = Support_equipment_1 amount = 150 producer = THIS }
+			division_template = {
+				name = "National Liberation Brigade"
+				regiments = {
+					infantry = { x = 0 y = 0 }
+					infantry = { x = 0 y = 1 }
+					infantry = { x = 0 y = 2 }
+					infantry = { x = 1 y = 0 }
+					infantry = { x = 1 y = 1 }
+				}
+			}
+			if = {
+				limit = {
+					capital_scope = {
+						is_fully_controlled_by = PREV
+						NOT = { OR = { state = 1185 state = 1749 state = 1199 state = 1093 } }
+					}
+				}
+				capital_scope = {
+					create_unit = { division = "name = \"1st National Liberation Brigade\" division_template = \"National Liberation Brigade\" start_equipment_factor = 0.85 start_experience_factor = 0.25" owner = PREV count = 2 }
+				}
+			}
+			else = {
+				random_owned_controlled_state = {
+					limit = {
+						is_fully_controlled_by = PREV
+						NOT = { OR = { state = 1185 state = 1749 state = 1199 state = 1093 } }
+					}
+					create_unit = { division = "name = \"1st National Liberation Brigade\" division_template = \"National Liberation Brigade\" start_equipment_factor = 0.85 start_experience_factor = 0.25" owner = PREV count = 2 }
+				}
+			}
+			set_country_flag = p19_afr_army_seeded
+			log = "P19_AFRICA_SPAWN tag=[This.GetTag] states=[?num_owned_states] divs=[?num_divisions] date=[GetDateText]"
+		}
+		else = {
+			log = "P19_AFRICA_SPAWN_SKIP tag=[This.GetTag] reason=no_passable_controlled_state date=[GetDateText]"
+		}
+	}
+}
+
+p19_afr_init_cog = {
+	COG = {
+		if = {
+			limit = {
+				exists = yes
+				has_start_date > 1949.12.31
+				NOT = { has_country_flag = p19_afr_cog_initialized }
+			}
+			set_country_flag = p19_afr_cog_initialized
+			set_country_flag = p19_africa_13_member
+			drop_cosmetic_tag = yes
+			set_cosmetic_tag = p19_COG_FREE_REPUBLIC
+			if = { limit = { owns_state = 295 } set_capital = { state = 295 } }
+			set_politics = { ruling_party = social_democrat elections_allowed = no }
+			set_popularities = {
+				social_democrat = 62
+				democratic = 14
+				conservative = 12
+				socialist = 12
+			}
+			set_party_name = { ideology = social_democrat long_name = p19_COG_party_long name = p19_COG_party_short }
+			if = {
+				limit = { has_character = p19_COG_Lumumba_1950 }
+				promote_character = { character = p19_COG_Lumumba_1950 ideology = p11_social_democracy }
+			}
+			else = {
+				create_country_leader = {
+					name = p19_COG_Lumumba_1950_name
+					picture = "GFX_P_Africa_1"
+					ideology = p11_social_democracy
+					expire = "1975.1.1.1"
+				}
+			}
+			every_character = { clr_character_flag = is_incumbent_deputy }
+			if = {
+				limit = { has_character = p19_COG_KasaVubu_1950 }
+				if = { limit = { NOT = { has_idea = p19_COG_KasaVubu_1950_Deputy } } add_ideas = p19_COG_KasaVubu_1950_Deputy }
+				p19_COG_KasaVubu_1950 = {
+					set_character_flag = is_incumbent_deputy
+					set_variable = { character_token = token:p19_COG_KasaVubu_1950 }
+				}
+				set_variable = { incumbent_deputy_var = p19_COG_KasaVubu_1950 }
+			}
+			load_focus_tree = { tree = p19_afr_congo_basin_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			p19_afr_bootstrap_defense = yes
+			log = "P19_AFRICA_INIT tag=COG tree=p19_afr_congo_basin_tree leader=p19_COG_Lumumba_1950 deputy=p19_COG_KasaVubu_1950 date=[GetDateText]"
+		}
+	}
+}
+
+p19_afr_init_gab = {
+	GAB = {
+		if = {
+			limit = {
+				exists = yes
+				has_start_date > 1949.12.31
+				NOT = { has_country_flag = p19_afr_gab_initialized }
+			}
+			set_country_flag = p19_afr_gab_initialized
+			set_country_flag = p19_africa_13_member
+			drop_cosmetic_tag = yes
+			if = { limit = { owns_state = 539 } set_capital = { state = 539 } }
+			set_politics = { ruling_party = conservative elections_allowed = no }
+			set_popularities = {
+				conservative = 62
+				democratic = 14
+				authoritarian = 12
+				socialist = 12
+			}
+			set_party_name = { ideology = conservative long_name = p19_GAB_party_long name = p19_GAB_party_short }
+			if = {
+				limit = { has_character = p19_GAB_Mba_1950 }
+				promote_character = { character = p19_GAB_Mba_1950 ideology = p11_national_conservatism }
+			}
+			else = {
+				create_country_leader = {
+					name = p19_GAB_Mba_1950_name
+					picture = "gfx/leaders/Generic/P_Africa_2.png"
+					ideology = p11_national_conservatism
+					expire = "1975.1.1.1"
+				}
+			}
+			every_character = { clr_character_flag = is_incumbent_deputy }
+			if = {
+				limit = { has_character = p19_GAB_Aubame_1950 }
+				if = { limit = { NOT = { has_idea = p19_GAB_Aubame_1950_Deputy } } add_ideas = p19_GAB_Aubame_1950_Deputy }
+				p19_GAB_Aubame_1950 = {
+					set_character_flag = is_incumbent_deputy
+					set_variable = { character_token = token:p19_GAB_Aubame_1950 }
+				}
+				set_variable = { incumbent_deputy_var = p19_GAB_Aubame_1950 }
+			}
+			load_focus_tree = { tree = p19_afr_congo_basin_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			p19_afr_bootstrap_defense = yes
+			log = "P19_AFRICA_INIT tag=GAB tree=p19_afr_congo_basin_tree leader=p19_GAB_Mba_1950 deputy=p19_GAB_Aubame_1950 date=[GetDateText]"
+		}
+	}
+}
+
+p19_afr_init_car = {
+	CAR = {
+		if = {
+			limit = {
+				exists = yes
+				has_start_date > 1949.12.31
+				NOT = { has_country_flag = p19_afr_car_initialized }
+			}
+			set_country_flag = p19_afr_car_initialized
+			set_country_flag = p19_africa_13_member
+			drop_cosmetic_tag = yes
+			if = { limit = { owns_state = 660 } set_capital = { state = 660 } }
+			set_politics = { ruling_party = democratic elections_allowed = no }
+			set_popularities = {
+				democratic = 62
+				social_democrat = 14
+				conservative = 12
+				socialist = 12
+			}
+			set_party_name = { ideology = democratic long_name = p19_CAR_party_long name = p19_CAR_party_short }
+			if = {
+				limit = { has_character = p19_CAR_Boganda_1950 }
+				promote_character = { character = p19_CAR_Boganda_1950 ideology = social_liberalism }
+			}
+			else = {
+				create_country_leader = {
+					name = p19_CAR_Boganda_1950_name
+					picture = "gfx/leaders/Generic/P_Africa_3.png"
+					ideology = social_liberalism
+					expire = "1975.1.1.1"
+				}
+			}
+			every_character = { clr_character_flag = is_incumbent_deputy }
+			if = {
+				limit = { has_character = p19_CAR_Dacko_1950 }
+				if = { limit = { NOT = { has_idea = p19_CAR_Dacko_1950_Deputy } } add_ideas = p19_CAR_Dacko_1950_Deputy }
+				p19_CAR_Dacko_1950 = {
+					set_character_flag = is_incumbent_deputy
+					set_variable = { character_token = token:p19_CAR_Dacko_1950 }
+				}
+				set_variable = { incumbent_deputy_var = p19_CAR_Dacko_1950 }
+			}
+			load_focus_tree = { tree = p19_afr_congo_basin_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			p19_afr_bootstrap_defense = yes
+			log = "P19_AFRICA_INIT tag=CAR tree=p19_afr_congo_basin_tree leader=p19_CAR_Boganda_1950 deputy=p19_CAR_Dacko_1950 date=[GetDateText]"
+		}
+	}
+}
+
+p19_afr_init_cmr = {
+	CMR = {
+		if = {
+			limit = {
+				exists = yes
+				has_start_date > 1949.12.31
+				NOT = { has_country_flag = p19_afr_cmr_initialized }
+			}
+			set_country_flag = p19_afr_cmr_initialized
+			set_country_flag = p19_africa_13_member
+			drop_cosmetic_tag = yes
+			if = { limit = { owns_state = 789 } set_capital = { state = 789 } }
+			set_politics = { ruling_party = authoritarian elections_allowed = no }
+			set_popularities = {
+				authoritarian = 62
+				democratic = 14
+				conservative = 12
+				socialist = 12
+			}
+			set_party_name = { ideology = authoritarian long_name = p19_CMR_party_long name = p19_CMR_party_short }
+			if = {
+				limit = { has_character = p19_CMR_Ahidjo_1950 }
+				promote_character = { character = p19_CMR_Ahidjo_1950 ideology = authoritarian_conservatism }
+			}
+			else = {
+				create_country_leader = {
+					name = p19_CMR_Ahidjo_1950_name
+					picture = "gfx/leaders/CMR/P_Ahmadou_Ahidjo.png"
+					ideology = authoritarian_conservatism
+					expire = "1975.1.1.1"
+				}
+			}
+			every_character = { clr_character_flag = is_incumbent_deputy }
+			if = {
+				limit = { has_character = p19_CMR_UmNyobe_1950 }
+				if = { limit = { NOT = { has_idea = p19_CMR_UmNyobe_1950_Deputy } } add_ideas = p19_CMR_UmNyobe_1950_Deputy }
+				p19_CMR_UmNyobe_1950 = {
+					set_character_flag = is_incumbent_deputy
+					set_variable = { character_token = token:p19_CMR_UmNyobe_1950 }
+				}
+				set_variable = { incumbent_deputy_var = p19_CMR_UmNyobe_1950 }
+			}
+			load_focus_tree = { tree = p19_afr_congo_basin_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			p19_afr_bootstrap_defense = yes
+			log = "P19_AFRICA_INIT tag=CMR tree=p19_afr_congo_basin_tree leader=p19_CMR_Ahidjo_1950 deputy=p19_CMR_UmNyobe_1950 date=[GetDateText]"
+		}
+	}
+}
+
+p19_afr_init_ken = {
+	KEN = {
+		if = {
+			limit = {
+				exists = yes
+				has_start_date > 1949.12.31
+				NOT = { has_country_flag = p19_afr_ken_initialized }
+			}
+			set_country_flag = p19_afr_ken_initialized
+			set_country_flag = p19_africa_13_member
+			drop_cosmetic_tag = yes
+			if = { limit = { owns_state = 547 } set_capital = { state = 547 } }
+			set_politics = { ruling_party = authoritarian elections_allowed = no }
+			set_popularities = {
+				authoritarian = 62
+				democratic = 14
+				conservative = 12
+				socialist = 12
+			}
+			set_party_name = { ideology = authoritarian long_name = p19_KEN_party_long name = p19_KEN_party_short }
+			if = {
+				limit = { has_character = p19_KEN_Kenyatta_1950 }
+				promote_character = { character = p19_KEN_Kenyatta_1950 ideology = guided_democracy }
+			}
+			else = {
+				create_country_leader = {
+					name = p19_KEN_Kenyatta_1950_name
+					picture = "gfx/leaders/GHA/P_Kofi_Busia.png"
+					ideology = guided_democracy
+					expire = "1975.1.1.1"
+				}
+			}
+			every_character = { clr_character_flag = is_incumbent_deputy }
+			if = {
+				limit = { has_character = p19_KEN_Odinga_1950 }
+				if = { limit = { NOT = { has_idea = p19_KEN_Odinga_1950_Deputy } } add_ideas = p19_KEN_Odinga_1950_Deputy }
+				p19_KEN_Odinga_1950 = {
+					set_character_flag = is_incumbent_deputy
+					set_variable = { character_token = token:p19_KEN_Odinga_1950 }
+				}
+				set_variable = { incumbent_deputy_var = p19_KEN_Odinga_1950 }
+			}
+			load_focus_tree = { tree = p19_afr_east_lakes_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			p19_afr_bootstrap_defense = yes
+			log = "P19_AFRICA_INIT tag=KEN tree=p19_afr_east_lakes_tree leader=p19_KEN_Kenyatta_1950 deputy=p19_KEN_Odinga_1950 date=[GetDateText]"
+		}
+	}
+}
+
+p19_afr_init_tzn = {
+	TZN = {
+		if = {
+			limit = {
+				exists = yes
+				has_start_date > 1949.12.31
+				NOT = { has_country_flag = p19_afr_tzn_initialized }
+			}
+			set_country_flag = p19_afr_tzn_initialized
+			set_country_flag = p19_africa_13_member
+			drop_cosmetic_tag = yes
+			set_cosmetic_tag = p19_TZN_FREE_REPUBLIC
+			if = { limit = { owns_state = 1257 } set_capital = { state = 1257 } }
+			set_politics = { ruling_party = social_democrat elections_allowed = no }
+			set_popularities = {
+				social_democrat = 62
+				democratic = 14
+				conservative = 12
+				socialist = 12
+			}
+			set_party_name = { ideology = social_democrat long_name = p19_TZN_party_long name = p19_TZN_party_short }
+			if = {
+				limit = { has_character = p19_TZN_Nyerere_1950 }
+				promote_character = { character = p19_TZN_Nyerere_1950 ideology = p11_agrarian_social_democracy }
+			}
+			else = {
+				create_country_leader = {
+					name = p19_TZN_Nyerere_1950_name
+					picture = "gfx/leaders/SAF/P_Zacharias_Richard_Mahabane.png"
+					ideology = p11_agrarian_social_democracy
+					expire = "1975.1.1.1"
+				}
+			}
+			every_character = { clr_character_flag = is_incumbent_deputy }
+			if = {
+				limit = { has_character = p19_TZN_Kawawa_1950 }
+				if = { limit = { NOT = { has_idea = p19_TZN_Kawawa_1950_Deputy } } add_ideas = p19_TZN_Kawawa_1950_Deputy }
+				p19_TZN_Kawawa_1950 = {
+					set_character_flag = is_incumbent_deputy
+					set_variable = { character_token = token:p19_TZN_Kawawa_1950 }
+				}
+				set_variable = { incumbent_deputy_var = p19_TZN_Kawawa_1950 }
+			}
+			load_focus_tree = { tree = p19_afr_east_lakes_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			p19_afr_bootstrap_defense = yes
+			log = "P19_AFRICA_INIT tag=TZN tree=p19_afr_east_lakes_tree leader=p19_TZN_Nyerere_1950 deputy=p19_TZN_Kawawa_1950 date=[GetDateText]"
+		}
+	}
+}
+
+p19_afr_init_uga = {
+	UGA = {
+		if = {
+			limit = {
+				exists = yes
+				has_start_date > 1949.12.31
+				NOT = { has_country_flag = p19_afr_uga_initialized }
+			}
+			set_country_flag = p19_afr_uga_initialized
+			set_country_flag = p19_africa_13_member
+			drop_cosmetic_tag = yes
+			if = { limit = { owns_state = 548 } set_capital = { state = 548 } }
+			set_politics = { ruling_party = socialist elections_allowed = no }
+			set_popularities = {
+				socialist = 62
+				democratic = 14
+				conservative = 12
+				despotism_group = 12
+			}
+			set_party_name = { ideology = socialist long_name = p19_UGA_party_long name = p19_UGA_party_short }
+			if = {
+				limit = { has_character = p19_UGA_Obote_1950 }
+				promote_character = { character = p19_UGA_Obote_1950 ideology = reformist_socialism }
+			}
+			else = {
+				create_country_leader = {
+					name = p19_UGA_Obote_1950_name
+					picture = "gfx/leaders/Generic/P_Africa_4.png"
+					ideology = reformist_socialism
+					expire = "1975.1.1.1"
+				}
+			}
+			every_character = { clr_character_flag = is_incumbent_deputy }
+			if = {
+				limit = { has_character = p19_UGA_Mutesa_1950 }
+				if = { limit = { NOT = { has_idea = p19_UGA_Mutesa_1950_Deputy } } add_ideas = p19_UGA_Mutesa_1950_Deputy }
+				p19_UGA_Mutesa_1950 = {
+					set_character_flag = is_incumbent_deputy
+					set_variable = { character_token = token:p19_UGA_Mutesa_1950 }
+				}
+				set_variable = { incumbent_deputy_var = p19_UGA_Mutesa_1950 }
+			}
+			load_focus_tree = { tree = p19_afr_east_lakes_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			p19_afr_bootstrap_defense = yes
+			log = "P19_AFRICA_INIT tag=UGA tree=p19_afr_east_lakes_tree leader=p19_UGA_Obote_1950 deputy=p19_UGA_Mutesa_1950 date=[GetDateText]"
+		}
+	}
+}
+
+p19_afr_init_rwa = {
+	RWA = {
+		if = {
+			limit = {
+				exists = yes
+				has_start_date > 1949.12.31
+				NOT = { has_country_flag = p19_afr_rwa_initialized }
+			}
+			set_country_flag = p19_afr_rwa_initialized
+			set_country_flag = p19_africa_13_member
+			drop_cosmetic_tag = yes
+			if = { limit = { owns_state = 791 } set_capital = { state = 791 } }
+			set_politics = { ruling_party = conservative elections_allowed = no }
+			set_popularities = {
+				conservative = 62
+				democratic = 14
+				authoritarian = 12
+				socialist = 12
+			}
+			set_party_name = { ideology = conservative long_name = p19_RWA_party_long name = p19_RWA_party_short }
+			if = {
+				limit = { has_character = p19_RWA_Kayibanda_1950 }
+				promote_character = { character = p19_RWA_Kayibanda_1950 ideology = p11_constitutional_conservatism }
+			}
+			else = {
+				create_country_leader = {
+					name = p19_RWA_Kayibanda_1950_name
+					picture = "gfx/leaders/Generic/P_Africa_5.png"
+					ideology = p11_constitutional_conservatism
+					expire = "1975.1.1.1"
+				}
+			}
+			every_character = { clr_character_flag = is_incumbent_deputy }
+			if = {
+				limit = { has_character = p19_RWA_Mbonyumutwa_1950 }
+				if = { limit = { NOT = { has_idea = p19_RWA_Mbonyumutwa_1950_Deputy } } add_ideas = p19_RWA_Mbonyumutwa_1950_Deputy }
+				p19_RWA_Mbonyumutwa_1950 = {
+					set_character_flag = is_incumbent_deputy
+					set_variable = { character_token = token:p19_RWA_Mbonyumutwa_1950 }
+				}
+				set_variable = { incumbent_deputy_var = p19_RWA_Mbonyumutwa_1950 }
+			}
+			load_focus_tree = { tree = p19_afr_east_lakes_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			p19_afr_bootstrap_defense = yes
+			log = "P19_AFRICA_INIT tag=RWA tree=p19_afr_east_lakes_tree leader=p19_RWA_Kayibanda_1950 deputy=p19_RWA_Mbonyumutwa_1950 date=[GetDateText]"
+		}
+	}
+}
+
+p19_afr_init_brd = {
+	BRD = {
+		if = {
+			limit = {
+				exists = yes
+				has_start_date > 1949.12.31
+				NOT = { has_country_flag = p19_afr_brd_initialized }
+			}
+			set_country_flag = p19_afr_brd_initialized
+			set_country_flag = p19_africa_13_member
+			drop_cosmetic_tag = yes
+			if = { limit = { owns_state = 792 } set_capital = { state = 792 } }
+			set_politics = { ruling_party = democratic elections_allowed = no }
+			set_popularities = {
+				democratic = 62
+				social_democrat = 14
+				conservative = 12
+				socialist = 12
+			}
+			set_party_name = { ideology = democratic long_name = p19_BRD_party_long name = p19_BRD_party_short }
+			if = {
+				limit = { has_character = p19_BRD_Rwagasore_1950 }
+				promote_character = { character = p19_BRD_Rwagasore_1950 ideology = progressive_democracy }
+			}
+			else = {
+				create_country_leader = {
+					name = p19_BRD_Rwagasore_1950_name
+					picture = "gfx/leaders/Generic/P_Africa_6.png"
+					ideology = progressive_democracy
+					expire = "1975.1.1.1"
+				}
+			}
+			every_character = { clr_character_flag = is_incumbent_deputy }
+			if = {
+				limit = { has_character = p19_BRD_Muhirwa_1950 }
+				if = { limit = { NOT = { has_idea = p19_BRD_Muhirwa_1950_Deputy } } add_ideas = p19_BRD_Muhirwa_1950_Deputy }
+				p19_BRD_Muhirwa_1950 = {
+					set_character_flag = is_incumbent_deputy
+					set_variable = { character_token = token:p19_BRD_Muhirwa_1950 }
+				}
+				set_variable = { incumbent_deputy_var = p19_BRD_Muhirwa_1950 }
+			}
+			load_focus_tree = { tree = p19_afr_east_lakes_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			p19_afr_bootstrap_defense = yes
+			log = "P19_AFRICA_INIT tag=BRD tree=p19_afr_east_lakes_tree leader=p19_BRD_Rwagasore_1950 deputy=p19_BRD_Muhirwa_1950 date=[GetDateText]"
+		}
+	}
+}
+
+p19_afr_init_ang = {
+	ANG = {
+		if = {
+			limit = {
+				exists = yes
+				has_start_date > 1949.12.31
+				NOT = { has_country_flag = p19_afr_ang_initialized }
+			}
+			set_country_flag = p19_afr_ang_initialized
+			set_country_flag = p19_africa_13_member
+			drop_cosmetic_tag = yes
+			if = { limit = { owns_state = 540 } set_capital = { state = 540 } }
+			set_politics = { ruling_party = socialist elections_allowed = no }
+			set_popularities = {
+				socialist = 62
+				democratic = 14
+				conservative = 12
+				despotism_group = 12
+			}
+			set_party_name = { ideology = socialist long_name = p19_ANG_party_long name = p19_ANG_party_short }
+			if = {
+				limit = { has_character = p19_ANG_Neto_1950 }
+				promote_character = { character = p19_ANG_Neto_1950 ideology = socialism }
+			}
+			else = {
+				create_country_leader = {
+					name = p19_ANG_Neto_1950_name
+					picture = "gfx/leaders/SAF/P_Moses_Mauane_Kotane.png"
+					ideology = socialism
+					expire = "1975.1.1.1"
+				}
+			}
+			every_character = { clr_character_flag = is_incumbent_deputy }
+			if = {
+				limit = { has_character = p19_ANG_Roberto_1950 }
+				if = { limit = { NOT = { has_idea = p19_ANG_Roberto_1950_Deputy } } add_ideas = p19_ANG_Roberto_1950_Deputy }
+				p19_ANG_Roberto_1950 = {
+					set_character_flag = is_incumbent_deputy
+					set_variable = { character_token = token:p19_ANG_Roberto_1950 }
+				}
+				set_variable = { incumbent_deputy_var = p19_ANG_Roberto_1950 }
+			}
+			load_focus_tree = { tree = p19_afr_atlantic_west_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			p19_afr_bootstrap_defense = yes
+			log = "P19_AFRICA_INIT tag=ANG tree=p19_afr_atlantic_west_tree leader=p19_ANG_Neto_1950 deputy=p19_ANG_Roberto_1950 date=[GetDateText]"
+		}
+	}
+}
+
+p19_afr_init_nam = {
+	NAM = {
+		if = {
+			limit = {
+				exists = yes
+				has_start_date > 1949.12.31
+				NOT = { has_country_flag = p19_afr_nam_initialized }
+			}
+			set_country_flag = p19_afr_nam_initialized
+			set_country_flag = p19_africa_13_member
+			drop_cosmetic_tag = yes
+			if = { limit = { owns_state = 541 } set_capital = { state = 541 } }
+			set_politics = { ruling_party = social_democrat elections_allowed = no }
+			set_popularities = {
+				social_democrat = 62
+				democratic = 14
+				conservative = 12
+				socialist = 12
+			}
+			set_party_name = { ideology = social_democrat long_name = p19_NAM_party_long name = p19_NAM_party_short }
+			if = {
+				limit = { has_character = p19_NAM_Nujoma_1950 }
+				promote_character = { character = p19_NAM_Nujoma_1950 ideology = p11_progressive_social_democracy }
+			}
+			else = {
+				create_country_leader = {
+					name = p19_NAM_Nujoma_1950_name
+					picture = "gfx/leaders/SOM/P_Siad_Barre.png"
+					ideology = p11_progressive_social_democracy
+					expire = "1975.1.1.1"
+				}
+			}
+			every_character = { clr_character_flag = is_incumbent_deputy }
+			if = {
+				limit = { has_character = p19_NAM_Toivo_1950 }
+				if = { limit = { NOT = { has_idea = p19_NAM_Toivo_1950_Deputy } } add_ideas = p19_NAM_Toivo_1950_Deputy }
+				p19_NAM_Toivo_1950 = {
+					set_character_flag = is_incumbent_deputy
+					set_variable = { character_token = token:p19_NAM_Toivo_1950 }
+				}
+				set_variable = { incumbent_deputy_var = p19_NAM_Toivo_1950 }
+			}
+			load_focus_tree = { tree = p19_afr_atlantic_west_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			p19_afr_bootstrap_defense = yes
+			log = "P19_AFRICA_INIT tag=NAM tree=p19_afr_atlantic_west_tree leader=p19_NAM_Nujoma_1950 deputy=p19_NAM_Toivo_1950 date=[GetDateText]"
+		}
+	}
+}
+
+p19_afr_init_zam = {
+	ZAM = {
+		if = {
+			limit = {
+				exists = yes
+				has_start_date > 1949.12.31
+				NOT = { has_country_flag = p19_afr_zam_initialized }
+			}
+			set_country_flag = p19_afr_zam_initialized
+			set_country_flag = p19_africa_13_member
+			drop_cosmetic_tag = yes
+			if = { limit = { owns_state = 545 } set_capital = { state = 545 } }
+			set_politics = { ruling_party = social_democrat elections_allowed = no }
+			set_popularities = {
+				social_democrat = 62
+				democratic = 14
+				conservative = 12
+				socialist = 12
+			}
+			set_party_name = { ideology = social_democrat long_name = p19_ZAM_party_long name = p19_ZAM_party_short }
+			if = {
+				limit = { has_character = p19_ZAM_Kaunda_1950 }
+				promote_character = { character = p19_ZAM_Kaunda_1950 ideology = p11_social_democracy }
+			}
+			else = {
+				create_country_leader = {
+					name = p19_ZAM_Kaunda_1950_name
+					picture = "gfx/leaders/LIB/P_Edwin_Barclay.png"
+					ideology = p11_social_democracy
+					expire = "1975.1.1.1"
+				}
+			}
+			every_character = { clr_character_flag = is_incumbent_deputy }
+			if = {
+				limit = { has_character = p19_ZAM_Kapwepwe_1950 }
+				if = { limit = { NOT = { has_idea = p19_ZAM_Kapwepwe_1950_Deputy } } add_ideas = p19_ZAM_Kapwepwe_1950_Deputy }
+				p19_ZAM_Kapwepwe_1950 = {
+					set_character_flag = is_incumbent_deputy
+					set_variable = { character_token = token:p19_ZAM_Kapwepwe_1950 }
+				}
+				set_variable = { incumbent_deputy_var = p19_ZAM_Kapwepwe_1950 }
+			}
+			load_focus_tree = { tree = p19_afr_zambezi_copper_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			p19_afr_bootstrap_defense = yes
+			log = "P19_AFRICA_INIT tag=ZAM tree=p19_afr_zambezi_copper_tree leader=p19_ZAM_Kaunda_1950 deputy=p19_ZAM_Kapwepwe_1950 date=[GetDateText]"
+		}
+	}
+}
+
+p19_afr_init_mlw = {
+	MLW = {
+		if = {
+			limit = {
+				exists = yes
+				has_start_date > 1949.12.31
+				NOT = { has_country_flag = p19_afr_mlw_initialized }
+			}
+			set_country_flag = p19_afr_mlw_initialized
+			set_country_flag = p19_africa_13_member
+			drop_cosmetic_tag = yes
+			if = { limit = { owns_state = 796 } set_capital = { state = 796 } }
+			set_politics = { ruling_party = authoritarian elections_allowed = no }
+			set_popularities = {
+				authoritarian = 62
+				democratic = 14
+				conservative = 12
+				socialist = 12
+			}
+			set_party_name = { ideology = authoritarian long_name = p19_MLW_party_long name = p19_MLW_party_short }
+			if = {
+				limit = { has_character = p19_MLW_Banda_1950 }
+				promote_character = { character = p19_MLW_Banda_1950 ideology = paternal_autocracy }
+			}
+			else = {
+				create_country_leader = {
+					name = p19_MLW_Banda_1950_name
+					picture = "gfx/leaders/Generic/P_Africa_7.png"
+					ideology = paternal_autocracy
+					expire = "1975.1.1.1"
+				}
+			}
+			every_character = { clr_character_flag = is_incumbent_deputy }
+			if = {
+				limit = { has_character = p19_MLW_Chipembere_1950 }
+				if = { limit = { NOT = { has_idea = p19_MLW_Chipembere_1950_Deputy } } add_ideas = p19_MLW_Chipembere_1950_Deputy }
+				p19_MLW_Chipembere_1950 = {
+					set_character_flag = is_incumbent_deputy
+					set_variable = { character_token = token:p19_MLW_Chipembere_1950 }
+				}
+				set_variable = { incumbent_deputy_var = p19_MLW_Chipembere_1950 }
+			}
+			load_focus_tree = { tree = p19_afr_zambezi_copper_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			p19_afr_bootstrap_defense = yes
+			log = "P19_AFRICA_INIT tag=MLW tree=p19_afr_zambezi_copper_tree leader=p19_MLW_Banda_1950 deputy=p19_MLW_Chipembere_1950 date=[GetDateText]"
+		}
+	}
+}
+
+p19_afr_setup_all_collapsed = {
+	if = {
+		limit = { has_start_date > 1949.12.31 }
+		set_global_flag = p19_africa_13_initialized
+		set_temp_variable = { p19_afr_init_cnt = 0 }
+		if = { limit = { country_exists = COG } p19_afr_init_cog = yes add_to_temp_variable = { p19_afr_init_cnt = 1 } }
+		if = { limit = { country_exists = GAB } p19_afr_init_gab = yes add_to_temp_variable = { p19_afr_init_cnt = 1 } }
+		if = { limit = { country_exists = CAR } p19_afr_init_car = yes add_to_temp_variable = { p19_afr_init_cnt = 1 } }
+		if = { limit = { country_exists = CMR } p19_afr_init_cmr = yes add_to_temp_variable = { p19_afr_init_cnt = 1 } }
+		if = { limit = { country_exists = KEN } p19_afr_init_ken = yes add_to_temp_variable = { p19_afr_init_cnt = 1 } }
+		if = { limit = { country_exists = TZN } p19_afr_init_tzn = yes add_to_temp_variable = { p19_afr_init_cnt = 1 } }
+		if = { limit = { country_exists = UGA } p19_afr_init_uga = yes add_to_temp_variable = { p19_afr_init_cnt = 1 } }
+		if = { limit = { country_exists = RWA } p19_afr_init_rwa = yes add_to_temp_variable = { p19_afr_init_cnt = 1 } }
+		if = { limit = { country_exists = BRD } p19_afr_init_brd = yes add_to_temp_variable = { p19_afr_init_cnt = 1 } }
+		if = { limit = { country_exists = ANG } p19_afr_init_ang = yes add_to_temp_variable = { p19_afr_init_cnt = 1 } }
+		if = { limit = { country_exists = NAM } p19_afr_init_nam = yes add_to_temp_variable = { p19_afr_init_cnt = 1 } }
+		if = { limit = { country_exists = ZAM } p19_afr_init_zam = yes add_to_temp_variable = { p19_afr_init_cnt = 1 } }
+		if = { limit = { country_exists = MLW } p19_afr_init_mlw = yes add_to_temp_variable = { p19_afr_init_cnt = 1 } }
+		if = {
+			limit = { check_variable = { p19_afr_init_cnt > 0 } }
+			p17_fire_p17_se_afr_dawn = yes
+			log = "P19_AFRICA_13_ALL_INITIALIZED count=[?p19_afr_init_cnt] date=[GetDateText]"
+		}
+		else = {
+			log = "P19_AFRICA_13_ALL_INITIALIZED count=0 reason=no_existing_tags date=[GetDateText]"
+		}
+	}
+}

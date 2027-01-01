@@ -1,0 +1,638 @@
+# Phase 18 Lane 1 + Phase 19 RC2 Lane 1 Identity Overhaul:
+# 5-Way GCW Asymmetric Mobilization Helpers & 4-Heir Contiguous Zero-Enclave 2nd GCW Engine
+# Reuses pixel-verified 79-state 8-region map (ZERO new TAGs, strictly has_start_date > 1949.12.31).
+
+p18_gcw5_ensure_templates = {
+	if = {
+		limit = { NOT = { has_template = "Reichs-Infanteriedivision" } }
+		division_template = {
+			name = "Reichs-Infanteriedivision"
+			regiments = {
+				infantry = { x = 0 y = 0 }
+				infantry = { x = 0 y = 1 }
+				infantry = { x = 0 y = 2 }
+				infantry = { x = 1 y = 0 }
+				infantry = { x = 1 y = 1 }
+				infantry = { x = 1 y = 2 }
+				artillery_battalion = { x = 2 y = 0 }
+			}
+			support = {
+				engineer = { x = 0 y = 0 }
+				recon = { x = 0 y = 1 }
+			}
+		}
+	}
+	if = {
+		limit = { NOT = { has_template = "Reichs-Panzerdivision" } }
+		division_template = {
+			name = "Reichs-Panzerdivision"
+			regiments = {
+				medium_armor = { x = 0 y = 0 }
+				medium_armor = { x = 0 y = 1 }
+				medium_armor = { x = 0 y = 2 }
+				motorized = { x = 1 y = 0 }
+				motorized = { x = 1 y = 1 }
+				motorized = { x = 1 y = 2 }
+			}
+			support = {
+				recon = { x = 0 y = 0 }
+				engineer = { x = 0 y = 1 }
+			}
+		}
+	}
+}
+
+p18_gcw5_spawn_gbo_volkssturm = {
+	p18_gcw5_ensure_templates = yes
+	capital_scope = {
+		create_unit = {
+			division = "name = \"Munchener Partei-Volkssturm\" division_template = \"Reichs-Infanteriedivision\" start_experience_factor = 0.25 start_equipment_factor = 0.88"
+			owner = ROOT
+			count = 2
+		}
+	}
+}
+
+p18_gcw5_spawn_ggr_shock = {
+	p18_gcw5_ensure_templates = yes
+	capital_scope = {
+		create_unit = {
+			division = "name = \"Luftwaffen-Sturmdivision\" division_template = \"Reichs-Infanteriedivision\" start_experience_factor = 0.45 start_equipment_factor = 0.96"
+			owner = ROOT
+			count = 1
+		}
+		create_unit = {
+			division = "name = \"Schweres Panzerkorps Goring\" division_template = \"Reichs-Panzerdivision\" start_experience_factor = 0.48 start_equipment_factor = 0.96"
+			owner = ROOT
+			count = 1
+		}
+	}
+}
+
+p18_gcw5_spawn_gsp_volunteers = {
+	p18_gcw5_ensure_templates = yes
+	capital_scope = {
+		create_unit = {
+			division = "name = \"Rheinland-Studentenbrigade\" division_template = \"Reichs-Infanteriedivision\" start_experience_factor = 0.40 start_equipment_factor = 0.95"
+			owner = ROOT
+			count = 2
+		}
+	}
+}
+
+p18_gcw5_spawn_gss_zealots = {
+	p18_gcw5_ensure_templates = yes
+	capital_scope = {
+		create_unit = {
+			division = "name = \"SS-Sturmgruppe Nacht\" division_template = \"Reichs-Panzerdivision\" start_experience_factor = 0.52 start_equipment_factor = 0.98"
+			owner = ROOT
+			count = 2
+		}
+	}
+}
+
+p18_gcw5_spawn_germ_absorbs = {
+	p18_gcw5_ensure_templates = yes
+	capital_scope = {
+		create_unit = {
+			division = "name = \"Heeres-Ordnungsdivision Germania\" division_template = \"Reichs-Infanteriedivision\" start_experience_factor = 0.48 start_equipment_factor = 0.96"
+			owner = ROOT
+			count = 2
+		}
+	}
+}
+
+# Helper: clear stale deputies cleanly before assigning exact 2nd GCW Deputy_Leader
+p19_rc2_clear_splinter_deputy = {
+	every_character = {
+		limit = { has_character_flag = is_incumbent_deputy }
+		clr_character_flag = is_incumbent_deputy
+	}
+	clear_variable = incumbent_deputy_var
+	if = { limit = { has_idea = p19_SIL_Ollenhauer_Deputy } remove_ideas = p19_SIL_Ollenhauer_Deputy }
+	if = { limit = { has_idea = p17_SIL_Tippelskirch_Deputy } remove_ideas = p17_SIL_Tippelskirch_Deputy }
+	if = { limit = { has_idea = p19_GBO_Globke_Deputy } remove_ideas = p19_GBO_Globke_Deputy }
+	if = { limit = { has_idea = p19_GBO_Heinrici_Deputy } remove_ideas = p19_GBO_Heinrici_Deputy }
+	if = { limit = { has_idea = p16c_GBO_Jodl_Deputy } remove_ideas = p16c_GBO_Jodl_Deputy }
+	if = { limit = { has_idea = p19_GGR_Busch_Deputy } remove_ideas = p19_GGR_Busch_Deputy }
+	if = { limit = { has_idea = p16c_GGR_Raeder_Deputy } remove_ideas = p16c_GGR_Raeder_Deputy }
+	if = { limit = { has_idea = p19_GSP_Erhard_Deputy } remove_ideas = p19_GSP_Erhard_Deputy }
+	if = { limit = { has_idea = p16c_GSP_Kiesinger_Deputy } remove_ideas = p16c_GSP_Kiesinger_Deputy }
+}
+
+# Helper: equip and prepare a 2nd GCW splinter tag cleanly
+p18_2gcw_prep_combatant = {
+	p18_gcw5_ensure_templates = yes
+	set_country_flag = p18_2gcw_belligerent
+	p19_clear_all_debuffs = yes
+	add_ideas = p18_2gcw_combatant_frenzy
+	add_manpower = 320000
+	add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 18000 producer = GER }
+	add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 750 producer = GER }
+	add_equipment_to_stockpile = { type = Support_equipment_1 amount = 650 producer = GER }
+	add_equipment_to_stockpile = { type = Medium_Tank_equipment_1945 amount = 320 producer = GER }
+	every_other_country = {
+		if = { limit = { PREV = { has_truce_with = THIS } } PREV = { set_truce = { target = PREV days = 0 } } }
+		if = { limit = { PREV = { has_non_aggression_pact_with = THIS } } PREV = { diplomatic_relation = { country = PREV relation = non_aggression_pact active = no } } }
+	}
+}
+
+p18_2gcw_clear_ger_diplo = {
+	GER = {
+		if = { limit = { is_in_faction = yes } dismantle_faction = yes }
+		every_other_country = {
+			limit = {
+				OR = { tag = GBO tag = GGR tag = GSP tag = GSS tag = SIL tag = BAD tag = AUS }
+			}
+			if = { limit = { GER = { has_truce_with = PREV } } GER = { set_truce = { target = PREV days = 0 } } }
+			if = { limit = { GER = { has_non_aggression_pact_with = PREV } } GER = { diplomatic_relation = { country = PREV relation = non_aggression_pact active = no } } }
+		}
+		set_country_flag = p18_2gcw_belligerent
+		add_ideas = p18_2gcw_combatant_frenzy
+		p18_gcw5_ensure_templates = yes
+	}
+}
+
+# =====================================================================
+# 1. BORMANN 2ND GCW: "Second Night of the Long Knives Gone Wild"
+#    GER (Bormann Orthodoxy: 46 contiguous states) vs GGR (Militarist Hardliners: 13) vs GSP (Reformists: 18)
+# =====================================================================
+p18_2gcw_start_bormann = {
+	GER = {
+		if = {
+			limit = {
+				has_start_date > 1949.12.31
+				has_global_flag = p11g_settled
+				NOT = { has_global_flag = p18_2gcw_active }
+				NOT = { has_global_flag = p18_2gcw_settled }
+				NOT = { has_global_flag = p16b_ger_anarchy_collapsed }
+			}
+			set_global_flag = p18_2gcw_active
+			set_variable = { global.p18_2gcw_type = 1 }
+			p18_2gcw_clear_ger_diplo = yes
+			if = { limit = { has_idea = p16b_bor_kartenhaus_equilibrium } remove_ideas = p16b_bor_kartenhaus_equilibrium }
+
+			every_owned_state = {
+				limit = { OR = { state = 58 state = 59 state = 61 state = 62 state = 63 state = 56 state = 1182 state = 1183 state = 1505 state = 1523 state = 1579 state = 804 state = 1044 } }
+				transfer_state_to = GGR
+				add_core_of = GGR
+			}
+			every_owned_state = {
+				limit = { OR = { state = 51 state = 57 state = 809 state = 42 state = 55 state = 808 state = 1160 state = 8 state = 802 state = 806 state = 1498 state = 28 state = 1169 state = 807 state = 961 state = 50 state = 962 state = 1586 } }
+				transfer_state_to = GSP
+				add_core_of = GSP
+			}
+
+			GGR = {
+				drop_cosmetic_tag = yes
+				set_cosmetic_tag = p18_2GCW_GGR_HARDLINERS
+				set_capital = { state = 1183 }
+				p19_rc2_clear_splinter_deputy = yes
+				set_politics = { ruling_party = despotism_group elections_allowed = no }
+				set_popularities = {
+					despotism_group = 68
+					national_socialism_group = 18
+					authoritarian = 10
+					democratic = 4
+				}
+				set_party_name = { ideology = despotism_group long_name = p18_2gcw_ggr_party_long name = p18_2gcw_ggr_party_short }
+				if = { limit = { has_character = p16c_GGR_Donitz_1950 } promote_character = { character = p16c_GGR_Donitz_1950 ideology = p11_military_despotism } }
+				if = {
+					limit = { has_character = p19_GGR_Busch_1950 }
+					add_ideas = p19_GGR_Busch_Deputy
+					p19_GGR_Busch_1950 = {
+						set_character_flag = is_incumbent_deputy
+						set_variable = { character_token = token:p19_GGR_Busch_1950 }
+					}
+					set_variable = { incumbent_deputy_var = p19_GGR_Busch_1950 }
+				}
+				p18_2gcw_prep_combatant = yes
+				1183 = {
+					create_unit = { division = "name = \"Nord-Wehrkreis Division\" division_template = \"Reichs-Infanteriedivision\" start_experience_factor = 0.42 start_equipment_factor = 0.94" owner = GGR count = 8 }
+					create_unit = { division = "name = \"Nord-Panzerdivision\" division_template = \"Reichs-Panzerdivision\" start_experience_factor = 0.46 start_equipment_factor = 0.94" owner = GGR count = 3 }
+				}
+			}
+			GSP = {
+				drop_cosmetic_tag = yes
+				set_cosmetic_tag = p18_2GCW_GSP_REFORMISTS
+				set_capital = { state = 51 }
+				p19_rc2_clear_splinter_deputy = yes
+				set_politics = { ruling_party = authoritarian elections_allowed = no }
+				set_popularities = {
+					authoritarian = 66
+					democratic = 18
+					conservative = 10
+					national_socialism_group = 6
+				}
+				set_party_name = { ideology = authoritarian long_name = p18_2gcw_gsp_party_long name = p18_2gcw_gsp_party_short }
+				if = { limit = { has_character = p16c_GSP_Gehlen_1950 } promote_character = { character = p16c_GSP_Gehlen_1950 ideology = authoritarian_conservatism } }
+				if = {
+					limit = { has_character = p19_GSP_Erhard_1950 }
+					add_ideas = p19_GSP_Erhard_Deputy
+					p19_GSP_Erhard_1950 = {
+						set_character_flag = is_incumbent_deputy
+						set_variable = { character_token = token:p19_GSP_Erhard_1950 }
+					}
+					set_variable = { incumbent_deputy_var = p19_GSP_Erhard_1950 }
+				}
+				p18_2gcw_prep_combatant = yes
+				51 = {
+					create_unit = { division = "name = \"Rhein-Reformdivision\" division_template = \"Reichs-Infanteriedivision\" start_experience_factor = 0.40 start_equipment_factor = 0.94" owner = GSP count = 9 }
+					create_unit = { division = "name = \"Ruhr-Panzerbrigade\" division_template = \"Reichs-Panzerdivision\" start_experience_factor = 0.44 start_equipment_factor = 0.94" owner = GSP count = 2 }
+				}
+			}
+
+			declare_war_on = { target = GGR type = annex_everything }
+			declare_war_on = { target = GSP type = annex_everything }
+			GGR = { declare_war_on = { target = GSP type = annex_everything } }
+
+			p17_fire_p17_se_ger_2nd_gcw = yes
+			country_event = { id = p18_2gcw.1 days = 1 }
+			log = "P18_2ND_GCW_STARTED type=1 heir=bormann factions=GER,GGR,GSP GGR_leader=[GGR.GetLeader] GGR_deputy=[?GGR.incumbent_deputy_var.GetName] GSP_leader=[GSP.GetLeader] GSP_deputy=[?GSP.incumbent_deputy_var.GetName] date=[GetDateText]"
+		}
+	}
+}
+
+# =====================================================================
+# 2. GORING 2ND GCW: "Plunder Collapse & Schorner Coup"
+#    GER (Goring Luftwaffe Loyalists: 18) vs GGR (Schorner Army Junta: 41) vs GSP (Anti-War Reformists: 18)
+# =====================================================================
+p18_2gcw_start_goring = {
+	GER = {
+		if = {
+			limit = {
+				has_start_date > 1949.12.31
+				has_global_flag = p11g_settled
+				NOT = { has_global_flag = p18_2gcw_active }
+				NOT = { has_global_flag = p18_2gcw_settled }
+				NOT = { has_global_flag = p16b_ger_anarchy_collapsed }
+			}
+			set_global_flag = p18_2gcw_active
+			set_variable = { global.p18_2gcw_type = 2 }
+			p18_2gcw_clear_ger_diplo = yes
+
+			every_owned_state = {
+				limit = { OR = { state = 5 state = 85 state = 798 state = 768 state = 188 state = 97 state = 98 state = 810 state = 66 state = 67 state = 72 state = 74 state = 1120 state = 1175 state = 766 state = 86 state = 87 state = 1436 state = 52 state = 53 state = 54 state = 60 state = 65 state = 69 state = 1225 state = 1406 state = 1471 state = 4 state = 152 state = 153 state = 774 state = 973 state = 974 state = 977 state = 1197 state = 1201 state = 1416 state = 1651 state = 1732 state = 102 state = 765 } }
+				transfer_state_to = GGR
+				add_core_of = GGR
+			}
+			every_owned_state = {
+				limit = { OR = { state = 51 state = 57 state = 809 state = 42 state = 55 state = 808 state = 1160 state = 8 state = 802 state = 806 state = 1498 state = 28 state = 1169 state = 807 state = 961 state = 50 state = 962 state = 1586 } }
+				transfer_state_to = GSP
+				add_core_of = GSP
+			}
+
+			GGR = {
+				drop_cosmetic_tag = yes
+				set_cosmetic_tag = p18_2GCW_GGR_SCHORNER
+				set_capital = { state = 52 }
+				p19_rc2_clear_splinter_deputy = yes
+				set_politics = { ruling_party = despotism_group elections_allowed = no }
+				set_popularities = {
+					despotism_group = 70
+					national_socialism_group = 18
+					authoritarian = 8
+					democratic = 4
+				}
+				set_party_name = { ideology = despotism_group long_name = p18_2gcw_schorner_party_long name = p18_2gcw_schorner_party_short }
+				if = { limit = { has_character = p19_GGR_Schorner_1950 } promote_character = { character = p19_GGR_Schorner_1950 ideology = p11_military_despotism } }
+				if = {
+					limit = { has_character = p19_GGR_Busch_1950 }
+					add_ideas = p19_GGR_Busch_Deputy
+					p19_GGR_Busch_1950 = {
+						set_character_flag = is_incumbent_deputy
+						set_variable = { character_token = token:p19_GGR_Busch_1950 }
+					}
+					set_variable = { incumbent_deputy_var = p19_GGR_Busch_1950 }
+				}
+				p18_2gcw_prep_combatant = yes
+				52 = {
+					create_unit = { division = "name = \"Schorner-Heeresdivision\" division_template = \"Reichs-Infanteriedivision\" start_experience_factor = 0.45 start_equipment_factor = 0.95" owner = GGR count = 10 }
+					create_unit = { division = "name = \"Schorner-Panzerkorps\" division_template = \"Reichs-Panzerdivision\" start_experience_factor = 0.50 start_equipment_factor = 0.95" owner = GGR count = 4 }
+				}
+			}
+			GSP = {
+				drop_cosmetic_tag = yes
+				set_cosmetic_tag = p18_2GCW_GSP_ANTIWAR
+				set_capital = { state = 51 }
+				p19_rc2_clear_splinter_deputy = yes
+				set_politics = { ruling_party = authoritarian elections_allowed = no }
+				set_popularities = {
+					authoritarian = 64
+					democratic = 20
+					conservative = 10
+					national_socialism_group = 6
+				}
+				set_party_name = { ideology = authoritarian long_name = p18_2gcw_gsp_party_long name = p18_2gcw_gsp_party_short }
+				if = { limit = { has_character = p16c_GSP_Gehlen_1950 } promote_character = { character = p16c_GSP_Gehlen_1950 ideology = authoritarian_conservatism } }
+				if = {
+					limit = { has_character = p19_GSP_Erhard_1950 }
+					add_ideas = p19_GSP_Erhard_Deputy
+					p19_GSP_Erhard_1950 = {
+						set_character_flag = is_incumbent_deputy
+						set_variable = { character_token = token:p19_GSP_Erhard_1950 }
+					}
+					set_variable = { incumbent_deputy_var = p19_GSP_Erhard_1950 }
+				}
+				p18_2gcw_prep_combatant = yes
+				51 = {
+					create_unit = { division = "name = \"Friedensfront-Division\" division_template = \"Reichs-Infanteriedivision\" start_experience_factor = 0.38 start_equipment_factor = 0.92" owner = GSP count = 8 }
+					create_unit = { division = "name = \"West-Panzerbrigade\" division_template = \"Reichs-Panzerdivision\" start_experience_factor = 0.42 start_equipment_factor = 0.92" owner = GSP count = 2 }
+				}
+			}
+
+			declare_war_on = { target = GGR type = annex_everything }
+			declare_war_on = { target = GSP type = annex_everything }
+			GGR = { declare_war_on = { target = GSP type = annex_everything } }
+
+			p17_fire_p17_se_ger_2nd_gcw = yes
+			country_event = { id = p18_2gcw.2 days = 1 }
+			log = "P18_2ND_GCW_STARTED type=2 heir=goring factions=GER,GGR,GSP GGR_leader=[GGR.GetLeader] GGR_deputy=[?GGR.incumbent_deputy_var.GetName] GSP_leader=[GSP.GetLeader] GSP_deputy=[?GSP.incumbent_deputy_var.GetName] date=[GetDateText]"
+		}
+	}
+}
+
+# =====================================================================
+# 3. SPEER 2ND GCW: "Central European Slave Revolt & Oberlander Reaction"
+#    GER (Speer/Go4: 29) vs GBO (Oberlander Reactionaries: 30) vs SIL (Eastern Slave Liberation Front: 18)
+# =====================================================================
+p18_2gcw_start_speer = {
+	GER = {
+		if = {
+			limit = {
+				has_start_date > 1949.12.31
+				has_global_flag = p11g_settled
+				NOT = { has_global_flag = p18_2gcw_active }
+				NOT = { has_global_flag = p18_2gcw_settled }
+				NOT = { has_global_flag = p16b_ger_anarchy_collapsed }
+			}
+			set_global_flag = p18_2gcw_active
+			set_variable = { global.p18_2gcw_type = 3 }
+			p18_2gcw_clear_ger_diplo = yes
+
+			every_owned_state = {
+				limit = { OR = { state = 52 state = 53 state = 54 state = 60 state = 65 state = 69 state = 1225 state = 1406 state = 1471 state = 4 state = 152 state = 153 state = 774 state = 973 state = 974 state = 977 state = 1197 state = 1201 state = 1416 state = 1651 state = 1732 state = 102 state = 765 state = 28 state = 1169 state = 807 state = 961 state = 50 state = 962 state = 1586 } }
+				transfer_state_to = GBO
+				add_core_of = GBO
+			}
+			every_owned_state = {
+				limit = { OR = { state = 5 state = 85 state = 798 state = 768 state = 188 state = 97 state = 98 state = 810 state = 66 state = 67 state = 72 state = 74 state = 1120 state = 1175 state = 766 state = 86 state = 87 state = 1436 } }
+				transfer_state_to = SIL
+				add_core_of = SIL
+			}
+
+			GBO = {
+				drop_cosmetic_tag = yes
+				set_cosmetic_tag = p18_2GCW_GBO_OBERLANDER
+				set_capital = { state = 52 }
+				p19_rc2_clear_splinter_deputy = yes
+				if = { limit = { has_character = p11_GBO_Bormann_1950 } retire_character = p11_GBO_Bormann_1950 }
+				if = { limit = { has_character = p11_GBO_Martin_Bormann } retire_character = p11_GBO_Martin_Bormann }
+				set_politics = { ruling_party = national_socialism_group elections_allowed = no }
+				set_popularities = {
+					national_socialism_group = 70
+					despotism_group = 16
+					authoritarian = 10
+					democratic = 4
+				}
+				set_party_name = { ideology = national_socialism_group long_name = p18_2gcw_oberlander_party_long name = p18_2gcw_oberlander_party_short }
+				if = { limit = { has_character = p19_GBO_Oberlander_1950 } promote_character = { character = p19_GBO_Oberlander_1950 ideology = p11_national_socialism } }
+				if = {
+					limit = { has_character = p19_GBO_Globke_1950 }
+					add_ideas = p19_GBO_Globke_Deputy
+					p19_GBO_Globke_1950 = {
+						set_character_flag = is_incumbent_deputy
+						set_variable = { character_token = token:p19_GBO_Globke_1950 }
+					}
+					set_variable = { incumbent_deputy_var = p19_GBO_Globke_1950 }
+				}
+				p18_2gcw_prep_combatant = yes
+				52 = {
+					create_unit = { division = "name = \"Reaktions-Kampfgruppe\" division_template = \"Reichs-Infanteriedivision\" start_experience_factor = 0.44 start_equipment_factor = 0.94" owner = GBO count = 9 }
+					create_unit = { division = "name = \"Sued-Panzerbrigade\" division_template = \"Reichs-Panzerdivision\" start_experience_factor = 0.48 start_equipment_factor = 0.94" owner = GBO count = 3 }
+				}
+			}
+			SIL = {
+				drop_cosmetic_tag = yes
+				set_cosmetic_tag = p18_2GCW_SIL_SLAVE_FRONT
+				set_capital = { state = 66 }
+				p19_rc2_clear_splinter_deputy = yes
+				set_politics = { ruling_party = social_democrat elections_allowed = no }
+				set_popularities = {
+					social_democrat = 68
+					democratic = 18
+					socialist = 10
+					authoritarian = 4
+				}
+				set_party_name = { ideology = social_democrat long_name = p18_2gcw_slave_party_long name = p18_2gcw_slave_party_short }
+				if = { limit = { has_character = p19_SIL_Brandt_1950 } promote_character = { character = p19_SIL_Brandt_1950 ideology = p11_social_democracy } }
+				if = {
+					limit = { has_character = p19_SIL_Ollenhauer_1950 }
+					add_ideas = p19_SIL_Ollenhauer_Deputy
+					p19_SIL_Ollenhauer_1950 = {
+						set_character_flag = is_incumbent_deputy
+						set_variable = { character_token = token:p19_SIL_Ollenhauer_1950 }
+					}
+					set_variable = { incumbent_deputy_var = p19_SIL_Ollenhauer_1950 }
+				}
+				p18_2gcw_prep_combatant = yes
+				add_ideas = p18_2gcw_slave_liberation_front
+				66 = {
+					create_unit = { division = "name = \"Freiheits-Brigade Ost\" division_template = \"Reichs-Infanteriedivision\" start_experience_factor = 0.36 start_equipment_factor = 0.88" owner = SIL count = 10 }
+				}
+				5 = {
+					create_unit = { division = "name = \"Ostpreussen-Aufstandsdivision\" division_template = \"Reichs-Infanteriedivision\" start_experience_factor = 0.36 start_equipment_factor = 0.88" owner = SIL count = 4 }
+				}
+			}
+
+			declare_war_on = { target = GBO type = annex_everything }
+			declare_war_on = { target = SIL type = annex_everything }
+			GBO = { declare_war_on = { target = SIL type = annex_everything } }
+
+			p17_fire_p17_se_spe_slave_revolt = yes
+			country_event = { id = p18_2gcw.3 days = 1 }
+			log = "P18_2ND_GCW_STARTED type=3 heir=speer factions=GER,GBO,SIL GBO_leader=[GBO.GetLeader] GBO_deputy=[?GBO.incumbent_deputy_var.GetName] SIL_leader=[SIL.GetLeader] SIL_deputy=[?SIL.incumbent_deputy_var.GetName] date=[GetDateText]"
+		}
+	}
+}
+
+# =====================================================================
+# 4. SPEIDEL 2ND GCW: "Caretaker Junta Rift"
+#    GER (Constitutional Wehrmacht: 47) vs GBO (Hardline Marshal Restorationists: 30)
+# =====================================================================
+p18_2gcw_start_speidel = {
+	GER = {
+		if = {
+			limit = {
+				has_start_date > 1949.12.31
+				has_global_flag = p11g_settled
+				NOT = { has_global_flag = p18_2gcw_active }
+				NOT = { has_global_flag = p18_2gcw_settled }
+				NOT = { has_global_flag = p16b_ger_anarchy_collapsed }
+			}
+			set_global_flag = p18_2gcw_active
+			set_variable = { global.p18_2gcw_type = 4 }
+			p18_2gcw_clear_ger_diplo = yes
+
+			every_owned_state = {
+				limit = { OR = { state = 52 state = 53 state = 54 state = 60 state = 65 state = 69 state = 1225 state = 1406 state = 1471 state = 4 state = 152 state = 153 state = 774 state = 973 state = 974 state = 977 state = 1197 state = 1201 state = 1416 state = 1651 state = 1732 state = 102 state = 765 state = 28 state = 1169 state = 807 state = 961 state = 50 state = 962 state = 1586 } }
+				transfer_state_to = GBO
+				add_core_of = GBO
+			}
+
+			GBO = {
+				drop_cosmetic_tag = yes
+				set_cosmetic_tag = p18_2GCW_GBO_MARSHALS
+				set_capital = { state = 52 }
+				p19_rc2_clear_splinter_deputy = yes
+				if = { limit = { has_character = p11_GBO_Bormann_1950 } retire_character = p11_GBO_Bormann_1950 }
+				if = { limit = { has_character = p11_GBO_Martin_Bormann } retire_character = p11_GBO_Martin_Bormann }
+				set_politics = { ruling_party = despotism_group elections_allowed = no }
+				set_popularities = {
+					despotism_group = 68
+					national_socialism_group = 18
+					authoritarian = 10
+					democratic = 4
+				}
+				set_party_name = { ideology = despotism_group long_name = p18_2gcw_marshals_party_long name = p18_2gcw_marshals_party_short }
+				if = { limit = { has_character = p16c_GBO_Schorner_1950 } promote_character = { character = p16c_GBO_Schorner_1950 ideology = p11_military_despotism } }
+				if = {
+					limit = { has_character = p19_GBO_Heinrici_1950 }
+					add_ideas = p19_GBO_Heinrici_Deputy
+					p19_GBO_Heinrici_1950 = {
+						set_character_flag = is_incumbent_deputy
+						set_variable = { character_token = token:p19_GBO_Heinrici_1950 }
+					}
+					set_variable = { incumbent_deputy_var = p19_GBO_Heinrici_1950 }
+				}
+				p18_2gcw_prep_combatant = yes
+				52 = {
+					create_unit = { division = "name = \"Restaurations-Korps\" division_template = \"Reichs-Infanteriedivision\" start_experience_factor = 0.45 start_equipment_factor = 0.96" owner = GBO count = 11 }
+					create_unit = { division = "name = \"Alpen-Panzerkorps\" division_template = \"Reichs-Panzerdivision\" start_experience_factor = 0.50 start_equipment_factor = 0.96" owner = GBO count = 4 }
+				}
+			}
+
+			declare_war_on = { target = GBO type = annex_everything }
+
+			p17_fire_p17_se_ger_2nd_gcw = yes
+			country_event = { id = p18_2gcw.4 days = 1 }
+			log = "P18_2ND_GCW_STARTED type=4 heir=speidel factions=GER,GBO GBO_leader=[GBO.GetLeader] GBO_deputy=[?GBO.incumbent_deputy_var.GetName] date=[GetDateText]"
+		}
+	}
+}
+
+# =====================================================================
+# 5. ATOMIC 2ND GCW SETTLEMENT (RECLAIMS GER + LOADS POST-2ND-GCW TREE!)
+# =====================================================================
+p18_2gcw_check_victory = {
+	if = {
+		limit = {
+			has_global_flag = p18_2gcw_active
+			NOT = { has_global_flag = p18_2gcw_settled }
+		}
+		# Case A: GER crushed all 2nd-GCW rebels!
+		if = {
+			limit = {
+				country_exists = GER
+				NOT = {
+					any_other_country = {
+						has_country_flag = p18_2gcw_belligerent
+						exists = yes
+						NOT = { tag = GER }
+					}
+				}
+			}
+			set_global_flag = p18_2gcw_settled
+			clr_global_flag = p18_2gcw_active
+			GER = {
+				clr_country_flag = p18_2gcw_belligerent
+				if = { limit = { has_idea = p18_2gcw_combatant_frenzy } remove_ideas = p18_2gcw_combatant_frenzy }
+				add_timed_idea = { idea = p18_2gcw_postwar_scars days = 365 }
+				p19_clear_all_debuffs = yes
+				if = {
+					limit = { check_variable = { global.p18_2gcw_type = 1 } }
+					load_focus_tree = { tree = p16b_ger_bor_oil_crisis_tree keep_completed = yes }
+				}
+				else_if = {
+					limit = { check_variable = { global.p18_2gcw_type = 2 } }
+					load_focus_tree = { tree = p15_ger_gor_econ_brake_tree keep_completed = yes }
+				}
+				else_if = {
+					limit = { check_variable = { global.p18_2gcw_type = 3 } }
+					load_focus_tree = { tree = p16b_ger_spe_go4_tree keep_completed = yes }
+				}
+				else_if = {
+					limit = { check_variable = { global.p18_2gcw_type = 4 } }
+					load_focus_tree = { tree = p15_ger_speidel_reform_tree keep_completed = yes }
+				}
+				mark_focus_tree_layout_dirty = yes
+				country_event = { id = p18_2gcw.10 days = 1 }
+				log = "P18_2ND_GCW_SETTLED type=[?global.p18_2gcw_type] victor=GER date=[GetDateText]"
+			}
+		}
+		# Case B: A rebel splinter unified Germany (GER eliminated, exactly 1 belligerent remains -> reclaim GER!)
+		else_if = {
+			limit = {
+				NOT = { country_exists = GER }
+				any_country = {
+					has_country_flag = p18_2gcw_belligerent
+					exists = yes
+					NOT = {
+						any_other_country = {
+							has_country_flag = p18_2gcw_belligerent
+							exists = yes
+						}
+					}
+				}
+			}
+			set_global_flag = p18_2gcw_settled
+			clr_global_flag = p18_2gcw_active
+			random_country = {
+				limit = { has_country_flag = p18_2gcw_belligerent exists = yes }
+				save_event_target_as = p18_2gcw_rebel_victor
+				if = { limit = { tag = GGR } set_variable = { global.p18_2gcw_victor_id = 2 } }
+				else_if = { limit = { tag = GSP } set_variable = { global.p18_2gcw_victor_id = 3 } }
+				else_if = { limit = { tag = GBO } set_variable = { global.p18_2gcw_victor_id = 1 } }
+				else_if = { limit = { tag = SIL } set_variable = { global.p18_2gcw_victor_id = 6 } }
+				every_owned_state = {
+					transfer_state_to = GER
+					add_core_of = GER
+				}
+				if = {
+					limit = { is_ai = no }
+					GER = { change_tag_from = PREV }
+				}
+			}
+			GER = {
+				drop_cosmetic_tag = yes
+				set_capital = { state = 1057 }
+				clr_country_flag = p18_2gcw_belligerent
+				if = { limit = { has_idea = p18_2gcw_combatant_frenzy } remove_ideas = p18_2gcw_combatant_frenzy }
+				add_timed_idea = { idea = p18_2gcw_postwar_scars days = 365 }
+				p19_clear_all_debuffs = yes
+				if = {
+					limit = { check_variable = { global.p18_2gcw_victor_id = 2 } }
+					load_focus_tree = { tree = p15_ger_gor_schorner_coup_tree keep_completed = no }
+				}
+				else_if = {
+					limit = { check_variable = { global.p18_2gcw_victor_id = 3 } }
+					load_focus_tree = { tree = p16b_ger_spe_go4_tree keep_completed = no }
+				}
+				else_if = {
+					limit = { check_variable = { global.p18_2gcw_victor_id = 1 } check_variable = { global.p18_2gcw_type = 3 } }
+					load_focus_tree = { tree = p16b_ger_spe_oberlander_coup_tree keep_completed = no }
+				}
+				else_if = {
+					limit = { check_variable = { global.p18_2gcw_victor_id = 1 } check_variable = { global.p18_2gcw_type = 4 } }
+					load_focus_tree = { tree = p15_ger_speidel_junta_tree keep_completed = no }
+				}
+				else = {
+					load_focus_tree = { tree = p16b_ger_spe_go4_tree keep_completed = no }
+				}
+				mark_focus_tree_layout_dirty = yes
+				country_event = { id = p18_2gcw.11 days = 1 }
+				log = "P18_2ND_GCW_SETTLED type=[?global.p18_2gcw_type] victor_id=[?global.p18_2gcw_victor_id] reclaimed=GER date=[GetDateText]"
+			}
+		}
+	}
+}

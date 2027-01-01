@@ -368,6 +368,7 @@ DHGE_v600_dispatch_1980_ending_effect = {
 on_actions = {
 	on_startup = {
 		effect = {
+			if = { limit = { NOT = { AND = { has_start_date > 1949.12.31 has_start_date < 1950.1.2 OR = { has_game_rule = { rule = DHGE_M50_MODE option = M50_MANUAL } has_game_rule = { rule = DHGE_M50_MODE option = M50_AUTO } } } } } 
 			if = {
 				limit = { NOT = { has_global_flag = DHGE_v600_startup_init_done } }
 				set_global_flag = DHGE_v600_startup_init_done
@@ -377,9 +378,11 @@ on_actions = {
 				}
 			}
 		}
+		}
 	}
 	on_monthly = {
 		effect = {
+			if = { limit = { NOT = { AND = { has_global_flag = DHGE_s50_world OR = { has_game_rule = { rule = DHGE_M50_MODE option = M50_MANUAL } has_game_rule = { rule = DHGE_M50_MODE option = M50_AUTO } } } } } 
 			if = {
 				limit = { NOT = { has_global_flag = DHGE_v600_month_lock } }
 				set_global_flag = { flag = DHGE_v600_month_lock value = 1 days = 25 }
@@ -387,6 +390,7 @@ on_actions = {
 				DHGE_v600_reactive_director_pulse_effect = yes
 				DHGE_v600_dispatch_1980_ending_effect = yes
 			}
+		}
 		}
 	}
 }

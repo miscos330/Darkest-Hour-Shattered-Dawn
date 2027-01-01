@@ -1,0 +1,130 @@
+# Phase 19 RC3 + RC4 + RC5 Lane 2: O(1) Monthly Triggers & Always-On 12/12 Western Telemetry (1950-ONLY)
+# Strictly zero on_daily! Zero >=/<=! Enforces MBF Seine Buffer Accord through 1953.3.1!
+on_actions = {
+	on_monthly_OBG = {
+		effect = {
+			if = {
+				limit = {
+					has_start_date > 1949.12.31
+					exists = yes
+				}
+				# Always-on 12/12 Quarterly Western Telemetry (Feb/May/Aug/Nov regardless of FRA existence!)
+				add_to_variable = { p19_west_stat_month = 1 }
+				if = {
+					limit = {
+						OR = {
+							check_variable = { p19_west_stat_month = 1 }
+							check_variable = { p19_west_stat_month = 4 }
+							check_variable = { p19_west_stat_month = 7 }
+							check_variable = { p19_west_stat_month = 10 }
+						}
+					}
+					if = { limit = { country_exists = MBF } set_variable = { p19_ws_mbf_ex = 1 } }
+					else = { set_variable = { p19_ws_mbf_ex = 0 } }
+					if = { limit = { country_exists = FRA } set_variable = { p19_ws_fra_ex = 1 } }
+					else = { set_variable = { p19_ws_fra_ex = 0 } }
+					if = { limit = { has_global_flag = p19_obg_west_stage3_done } set_variable = { p19_ws_stage = 3 } }
+					else_if = { limit = { has_global_flag = p19_obg_west_stage2_done } set_variable = { p19_ws_stage = 2 } }
+					else_if = { limit = { has_global_flag = p19_obg_west_stage1_active } set_variable = { p19_ws_stage = 1 } }
+					else = { set_variable = { p19_ws_stage = 0 } }
+					log = "P19_WEST_STAT obg_divs=[?OBG.num_divisions] obg_states=[?OBG.num_owned_states] mbf_exists=[?p19_ws_mbf_ex] mbf_divs=[?MBF.num_divisions] mbf_states=[?MBF.num_owned_states] fra_exists=[?p19_ws_fra_ex] fra_divs=[?FRA.num_divisions] fra_states=[?FRA.num_owned_states] west_stage=[?p19_ws_stage] date=[GetDateText]"
+				}
+				if = {
+					limit = { check_variable = { p19_west_stat_month > 11 } }
+					set_variable = { p19_west_stat_month = 0 }
+				}
+
+				# Lift MBF buffer accord flag cleanly once post-GCW 1953.3.1 arrives
+				if = {
+					limit = {
+						has_global_flag = p19_obg_mbf_accord_active
+						has_global_flag = p11g_settled
+						date > 1953.3.1
+					}
+					clr_global_flag = p19_obg_mbf_accord_active
+				}
+
+				# Enforce MBF buffer accord truce for AI OBG strictly through 1953.3.1
+				if = {
+					limit = {
+						is_ai = yes
+						date < 1953.3.1
+						has_global_flag = p19_obg_mbf_accord_active
+						country_exists = MBF
+						has_war_with = MBF
+						NOT = { has_global_flag = p19_obg_mbf_limited_clash }
+					}
+					white_peace = MBF
+					set_truce = { target = MBF days = 540 }
+					log = "P19_OBG_WEST_EXPANSION stage=2 outcome=mbf_accord_truce_enforced date=[GetDateText]"
+				}
+
+				# Stage 1: 30-45 days after GCW breaks out (p11g_active), OBG weighs western strike into Vichy France
+				if = {
+					limit = {
+						has_global_flag = p11g_active
+						NOT = { has_global_flag = p19_obg_west_stage1_scheduled }
+						NOT = { has_global_flag = p19_obg_west_stage3_done }
+						country_exists = FRA
+						NOT = { has_war_with = FRA }
+					}
+					set_global_flag = p19_obg_west_stage1_scheduled
+					country_event = { id = p19_obg_west.1 days = 35 }
+				}
+
+				# Stage 3: Scripted compact border partition peace vs FRA once momentum or 120-day timer hits
+				if = {
+					limit = {
+						has_global_flag = p19_obg_west_stage1_active
+						NOT = { has_global_flag = p19_obg_west_stage3_done }
+						country_exists = FRA
+						has_war_with = FRA
+						OR = {
+							FRA = { surrender_progress > 0.28 }
+							FRA = {
+								any_owned_state = {
+									count > 1
+									is_controlled_by = OBG
+								}
+							}
+							NOT = { has_country_flag = p19_obg_west_war_timer }
+						}
+					}
+					p19_obg_west_fra_partition = yes
+				}
+
+				# Stage 2 Option C safeguard: prevent any border clash from turning into unconditional MBF full annexation
+				if = {
+					limit = {
+						has_global_flag = p19_obg_mbf_limited_clash
+						country_exists = MBF
+						has_war_with = MBF
+						OR = {
+							MBF = { surrender_progress > 0.14 }
+							NOT = { has_country_flag = p19_obg_mbf_clash_timer }
+						}
+					}
+					clr_global_flag = p19_obg_mbf_limited_clash
+					white_peace = MBF
+					set_truce = { target = MBF days = 540 }
+					log = "P19_OBG_WEST_EXPANSION stage=2 outcome=mbf_clash_armistice date=[GetDateText]"
+				}
+
+				# Post-GCW: New Berlin's diplomatic & strategic reckoning on Burgundy's western landgrab
+				if = {
+					limit = {
+						has_global_flag = p11g_settled
+						OR = {
+							has_global_flag = p19_obg_west_stage3_done
+							has_global_flag = p19_obg_west_stage1_active
+						}
+						NOT = { has_global_flag = p19_obg_west_berlin_reckoned }
+						country_exists = GER
+					}
+					set_global_flag = p19_obg_west_berlin_reckoned
+					GER = { country_event = { id = p19_obg_west.8 days = 5 } }
+				}
+			}
+		}
+	}
+}

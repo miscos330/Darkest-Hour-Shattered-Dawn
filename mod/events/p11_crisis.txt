@@ -1,0 +1,745 @@
+add_namespace = p11_crisis
+
+# T+20: GGP Full Second Warsaw Uprising (POL rises across 5 Polish states with 11 divisions!)
+country_event = {
+	id = p11_crisis.1
+	title = p11_crisis.1.t
+	desc = p11_crisis.1.desc
+	picture = GFX_report_event_generic_polish_machinegunners
+	is_triggered_only = yes
+
+	option = {
+		name = p11_crisis.1.a
+		add_ideas = p11_crisis_turmoil
+		# Phase 15A: Isolate RK crisis from recovering GER
+		if = {
+			limit = {
+				GER = { has_country_flag = p14b_ger_in_recovery }
+				OR = { is_subject_of = GER is_in_faction_with = GER }
+			}
+			if = { limit = { is_in_faction_with = GER } leave_faction = yes }
+			if = { limit = { is_subject_of = GER } GER = { end_puppet = PREV } }
+		}
+		add_stability = -0.22
+		if = {
+			limit = { owns_state = 10 NOT = { country_exists = POL } }
+			every_state = {
+				limit = { is_owned_by = GGP OR = { state = 10 state = 92 state = 90 state = 1489 state = 1428 } }
+				transfer_state_to = POL
+				add_core_of = POL
+			}
+			POL = {
+				set_capital = { state = 10 }
+				load_focus_tree = { tree = p16_pol_resistance_tree keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+				# [P16D_CRISIS_CHAR_POL_START]
+				if = {
+					limit = { has_start_date > 1949.12.31 }
+					set_politics = { ruling_party = democratic last_election = "1949.11.1" election_frequency = 48 elections_allowed = yes }
+					if = { limit = { has_character = POL_Jozef_Pilsudski } retire_character = POL_Jozef_Pilsudski }
+					if = { limit = { has_character = p16d_POL_Anders_1950 } promote_character = { character = p16d_POL_Anders_1950 ideology = social_liberalism } }
+					set_party_name = { ideology = democratic long_name = p16d_POL_party_long name = p16d_POL_party_short }
+					every_character = { clr_character_flag = is_incumbent_deputy }
+					add_ideas = p16d_POL_Kwiatkowski_1950_Deputy
+					p16d_POL_Kwiatkowski_1950 = {
+						set_character_flag = is_incumbent_deputy
+						set_variable = { character_token = token:p16d_POL_Kwiatkowski_1950 }
+					}
+					set_variable = { incumbent_deputy_var = p16d_POL_Kwiatkowski_1950 }
+				}
+				# [P16D_CRISIS_CHAR_POL_END]
+				if = { limit = { has_start_date < 1949.12.31 } set_politics = { ruling_party = democratic elections_allowed = yes } }
+				add_manpower = 120000
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 14000 producer = POL }
+				add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 450 producer = POL }
+				division_template = {
+					name = "Armia Krajowa"
+					regiments = {
+						infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 }
+						infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 }
+						artillery_battalion = { x = 2 y = 0 }
+					}
+					support = { recon = { x = 0 y = 0 } engineer = { x = 0 y = 1 } }
+				}
+				10 = {
+					create_unit = {
+						division = "name = \"Warsaw Liberation Division\" division_template = \"Armia Krajowa\" start_equipment_factor = 0.92 start_experience_factor = 0.35"
+						owner = POL
+						count = 7
+					}
+				}
+				if = {
+					limit = { owns_state = 92 }
+					92 = {
+						create_unit = {
+							division = "name = \"Lublin Home Army Division\" division_template = \"Armia Krajowa\" start_equipment_factor = 0.90 start_experience_factor = 0.32"
+							owner = POL
+							count = 4
+						}
+					}
+				}
+				declare_war_on = { target = GGP type = annex_everything }
+			}
+			POL = { log = "P11_SPAWN tag=POL divs=[?num_divisions] states=[?num_owned_states] date=[GetDateText]" }
+			log = "P11_CRISIS_POL date=[GetDateText]"
+		}
+	}
+}
+
+# T+30: ROS 4-Way Ostland Civil War (ROS Riga vs OJR Jeckeln SS vs OSL Belarus-Vilnius Partisans vs OML Minsk Junta!)
+country_event = {
+	id = p11_crisis.2
+	title = p11_crisis.2.t
+	desc = p11_crisis.2.desc
+	picture = GFX_report_event_latvian_soldiers
+	is_triggered_only = yes
+
+	option = {
+		name = p11_crisis.2.a
+		add_ideas = p11_crisis_turmoil
+		# Phase 15A: Isolate RK crisis from recovering GER
+		if = {
+			limit = {
+				GER = { has_country_flag = p14b_ger_in_recovery }
+				OR = { is_subject_of = GER is_in_faction_with = GER }
+			}
+			if = { limit = { is_in_faction_with = GER } leave_faction = yes }
+			if = { limit = { is_subject_of = GER } GER = { end_puppet = PREV } }
+		}
+		add_stability = -0.25
+		if = {
+			limit = { NOT = { has_global_flag = p12_ros_cw_started } }
+			set_global_flag = p12_ros_cw_started
+			every_state = {
+				limit = { is_owned_by = ROS OR = { state = 11 state = 189 state = 805 state = 965 state = 1171 } }
+				transfer_state_to = OJR
+				add_core_of = OJR
+			}
+			every_state = {
+				limit = { is_owned_by = ROS OR = { state = 206 state = 94 state = 95 state = 885 state = 194 } }
+				transfer_state_to = OSL
+				add_core_of = OSL
+			}
+			every_state = {
+				limit = { is_owned_by = ROS OR = { state = 207 state = 1176 state = 241 state = 204 state = 96 } }
+				transfer_state_to = OML
+				add_core_of = OML
+			}
+			OJR = {
+				if = { limit = { owns_state = 11 } set_capital = { state = 11 } }
+				load_focus_tree = { tree = p18_oml_ss_tree keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+				# [P16D_CRISIS_CHAR_OJR_START]
+				if = {
+					limit = { has_start_date > 1949.12.31 }
+					set_politics = { ruling_party = esoteric_nazism elections_allowed = no }
+					if = { limit = { has_character = p12_OJR_leader } retire_character = p12_OJR_leader }
+					if = { limit = { has_character = p18_OML_Jeckeln_1950 } promote_character = { character = p18_OML_Jeckeln_1950 ideology = p11_ss_order_state } }
+					p18_rkss_install_oml = yes
+					p18_rkss_load_oml_tree = yes
+				}
+				# [P16D_CRISIS_CHAR_OJR_END]
+				add_manpower = 85000
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 10000 producer = GER }
+				division_template = {
+					name = "SS-Ostland-Kampfgruppe"
+					regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } artillery_battalion = { x = 2 y = 0 } }
+				}
+				if = { limit = { owns_state = 11 } 11 = { create_unit = { division = "name = \"SS-Einsatzdivision\" division_template = \"SS-Ostland-Kampfgruppe\" start_equipment_factor = 0.94 start_experience_factor = 0.40" owner = OJR count = 8 } } }
+			}
+			OSL = {
+				if = { limit = { owns_state = 206 } set_capital = { state = 206 } }
+				load_focus_tree = { tree = p16_ostland_rebels_tree keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+				# [P16D_CRISIS_CHAR_OSL_START]
+				if = {
+					limit = { has_start_date > 1949.12.31 }
+					set_politics = { ruling_party = democratic last_election = "1949.11.1" election_frequency = 48 elections_allowed = yes }
+					if = { limit = { has_character = p12_OSL_leader } promote_character = { character = p12_OSL_leader ideology = social_liberalism } }
+					set_party_name = { ideology = democratic long_name = p16d_OSL_party_long name = p16d_OSL_party_short }
+					every_character = { clr_character_flag = is_incumbent_deputy }
+					add_ideas = p16d_OSL_Cernius_1950_Deputy
+					p16d_OSL_Cernius_1950 = {
+						set_character_flag = is_incumbent_deputy
+						set_variable = { character_token = token:p16d_OSL_Cernius_1950 }
+					}
+					set_variable = { incumbent_deputy_var = p16d_OSL_Cernius_1950 }
+				}
+				# [P16D_CRISIS_CHAR_OSL_END]
+				add_manpower = 95000
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 11000 producer = OSL }
+				division_template = {
+					name = "Partisan Liberation Division"
+					regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } }
+				}
+				if = { limit = { owns_state = 206 } 206 = { create_unit = { division = "name = \"Minsk Partisan Division\" division_template = \"Partisan Liberation Division\" start_equipment_factor = 0.88 start_experience_factor = 0.35" owner = OSL count = 9 } } }
+			}
+			OML = {
+				if = { limit = { owns_state = 207 } set_capital = { state = 207 } }
+				load_focus_tree = { tree = p19_oml_junta_tree keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+				# [P16D_CRISIS_CHAR_OML_START]
+				if = {
+					limit = { has_start_date > 1949.12.31 }
+					drop_cosmetic_tag = yes
+					set_politics = { ruling_party = despotism_group elections_allowed = no }
+					set_popularities = {
+						despotism_group = 70
+						authoritarian = 16
+						democratic = 8
+						fascist = 6
+					}
+					if = { limit = { has_character = p12_OML_leader } promote_character = { character = p12_OML_leader ideology = p11_military_despotism } }
+					set_party_name = { ideology = despotism_group long_name = p16d_OML_party_long name = p16d_OML_party_short }
+					every_character = { clr_character_flag = is_incumbent_deputy }
+					add_ideas = p16d_OML_Heinrici_1950_Deputy
+					p16d_OML_Heinrici_1950 = {
+						set_character_flag = is_incumbent_deputy
+						set_variable = { character_token = token:p16d_OML_Heinrici_1950 }
+					}
+					set_variable = { incumbent_deputy_var = p16d_OML_Heinrici_1950 }
+					p19_load_oml_junta_tree = yes
+				}
+				# [P16D_CRISIS_CHAR_OML_END]
+				add_manpower = 80000
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 10000 producer = GER }
+				division_template = {
+					name = "Ostland Garrison Division"
+					regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } artillery_battalion = { x = 2 y = 0 } }
+				}
+				if = { limit = { owns_state = 207 } 207 = { create_unit = { division = "name = \"Vitebsk Garrison Division\" division_template = \"Ostland Garrison Division\" start_equipment_factor = 0.90 start_experience_factor = 0.35" owner = OML count = 8 } } }
+			}
+			if = { limit = { country_exists = OJR } OJR = { declare_war_on = { target = ROS type = annex_everything } if = { limit = { country_exists = OSL } declare_war_on = { target = OSL type = annex_everything } } if = { limit = { country_exists = OML } declare_war_on = { target = OML type = annex_everything } } } }
+			if = { limit = { country_exists = OSL } OSL = { declare_war_on = { target = ROS type = annex_everything } if = { limit = { country_exists = OML } declare_war_on = { target = OML type = annex_everything } } } }
+			if = { limit = { country_exists = OML } OML = { declare_war_on = { target = ROS type = annex_everything } } }
+			OJR = { log = "P11_SPAWN tag=OJR divs=[?num_divisions] states=[?num_owned_states] date=[GetDateText]" }
+			OSL = { log = "P11_SPAWN tag=OSL divs=[?num_divisions] states=[?num_owned_states] date=[GetDateText]" }
+			OML = { log = "P11_SPAWN tag=OML divs=[?num_divisions] states=[?num_owned_states] date=[GetDateText]" }
+			log = "P11_CRISIS_ROS date=[GetDateText]"
+		}
+	}
+}
+
+# T+40: RUK 3-Way Ukrainian Civil War (RUK Kiev vs UKR 8-State Nationalist Army vs UDN Donbas Red Commune!)
+country_event = {
+	id = p11_crisis.3
+	title = p11_crisis.3.t
+	desc = p11_crisis.3.desc
+	picture = GFX_report_event_peasant_revolt
+	is_triggered_only = yes
+
+	option = {
+		name = p11_crisis.3.a
+		add_ideas = p11_crisis_turmoil
+		# Phase 15A: Isolate RK crisis from recovering GER
+		if = {
+			limit = {
+				GER = { has_country_flag = p14b_ger_in_recovery }
+				OR = { is_subject_of = GER is_in_faction_with = GER }
+			}
+			if = { limit = { is_in_faction_with = GER } leave_faction = yes }
+			if = { limit = { is_subject_of = GER } GER = { end_puppet = PREV } }
+		}
+		add_stability = -0.25
+		if = {
+			limit = { owns_state = 198 NOT = { country_exists = UKR } }
+			every_state = {
+				limit = { is_owned_by = RUK OR = { state = 93 state = 198 state = 199 state = 1499 state = 1143 state = 1331 state = 197 state = 200 } }
+				transfer_state_to = UKR
+				add_core_of = UKR
+			}
+			every_state = {
+				limit = { is_owned_by = RUK OR = { state = 227 state = 228 state = 221 state = 226 } }
+				transfer_state_to = UDN
+				add_core_of = UDN
+			}
+			UKR = {
+				set_capital = { state = 198 }
+				load_focus_tree = { tree = p16_ukr_resistance_tree keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+				# [P16D_CRISIS_CHAR_UKR_START]
+				if = {
+					limit = { has_start_date > 1949.12.31 }
+					set_politics = { ruling_party = authoritarian elections_allowed = no }
+					if = { limit = { has_character = p16d_UKR_Bandera_1950 } promote_character = { character = p16d_UKR_Bandera_1950 ideology = authoritarian_conservatism } }
+					set_party_name = { ideology = authoritarian long_name = p16d_UKR_party_long name = p16d_UKR_party_short }
+					every_character = { clr_character_flag = is_incumbent_deputy }
+					add_ideas = p16d_UKR_Shandruk_1950_Deputy
+					p16d_UKR_Shandruk_1950 = {
+						set_character_flag = is_incumbent_deputy
+						set_variable = { character_token = token:p16d_UKR_Shandruk_1950 }
+					}
+					set_variable = { incumbent_deputy_var = p16d_UKR_Shandruk_1950 }
+				}
+				# [P16D_CRISIS_CHAR_UKR_END]
+				add_manpower = 150000
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 16000 producer = UKR }
+				add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 450 producer = UKR }
+				division_template = {
+					name = "Ukrainian Insurgent Division"
+					regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } artillery_battalion = { x = 2 y = 0 } }
+					support = { recon = { x = 0 y = 0 } }
+				}
+				198 = { create_unit = { division = "name = \"Ukrainian Liberation Division\" division_template = \"Ukrainian Insurgent Division\" start_equipment_factor = 0.90 start_experience_factor = 0.32" owner = UKR count = 8 } }
+				if = { limit = { owns_state = 197 } 197 = { create_unit = { division = "name = \"Steppe Insurgent Division\" division_template = \"Ukrainian Insurgent Division\" start_equipment_factor = 0.88 start_experience_factor = 0.30" owner = UKR count = 4 } } }
+				declare_war_on = { target = RUK type = annex_everything }
+			}
+			UDN = {
+				if = { limit = { owns_state = 227 } set_capital = { state = 227 } }
+				load_focus_tree = { tree = p16_ukr_resistance_tree keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+				# [P16D_CRISIS_CHAR_UDN_START]
+				if = {
+					limit = { has_start_date > 1949.12.31 }
+					set_politics = { ruling_party = socialist elections_allowed = no }
+					if = { limit = { has_character = p12_UDN_leader } promote_character = { character = p12_UDN_leader ideology = syndicalism } }
+					set_party_name = { ideology = socialist long_name = p16d_UDN_party_long name = p16d_UDN_party_short }
+					every_character = { clr_character_flag = is_incumbent_deputy }
+					add_ideas = p16d_UDN_Katukov_1950_Deputy
+					p16d_UDN_Katukov_1950 = {
+						set_character_flag = is_incumbent_deputy
+						set_variable = { character_token = token:p16d_UDN_Katukov_1950 }
+					}
+					set_variable = { incumbent_deputy_var = p16d_UDN_Katukov_1950 }
+				}
+				# [P16D_CRISIS_CHAR_UDN_END]
+				add_manpower = 110000
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 12000 producer = UDN }
+				division_template = {
+					name = "Donbas Red Guard"
+					regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } artillery_battalion = { x = 2 y = 0 } }
+				}
+				if = { limit = { owns_state = 227 } 227 = { create_unit = { division = "name = \"Donetsk Miners Division\" division_template = \"Donbas Red Guard\" start_equipment_factor = 0.90 start_experience_factor = 0.34" owner = UDN count = 9 } } }
+				declare_war_on = { target = RUK type = annex_everything }
+				if = { limit = { country_exists = UKR } declare_war_on = { target = UKR type = annex_everything } }
+			}
+			UKR = { log = "P11_SPAWN tag=UKR divs=[?num_divisions] states=[?num_owned_states] date=[GetDateText]" }
+			UDN = { log = "P11_SPAWN tag=UDN divs=[?num_divisions] states=[?num_owned_states] date=[GetDateText]" }
+			set_country_flag = p16b_ruk_rebellion_started
+			log = "P11_CRISIS_RUK date=[GetDateText]"
+		}
+	}
+}
+
+# T+50: RMO 5-Way Moskowien Collapse (RMO Moscow vs MPR Petrograd vs MVP Lokot-Voronezh vs MVL Tambov vs MTR Stalingrad!)
+country_event = {
+	id = p11_crisis.4
+	title = p11_crisis.4.t
+	desc = p11_crisis.4.desc
+	picture = GFX_report_GER_Volkssturm
+	is_triggered_only = yes
+
+	option = {
+		name = p11_crisis.4.a
+		add_ideas = p11_crisis_turmoil
+		# Phase 15A: Isolate RK crisis from recovering GER
+		if = {
+			limit = {
+				GER = { has_country_flag = p14b_ger_in_recovery }
+				OR = { is_subject_of = GER is_in_faction_with = GER }
+			}
+			if = { limit = { is_in_faction_with = GER } leave_faction = yes }
+			if = { limit = { is_subject_of = GER } GER = { end_puppet = PREV } }
+		}
+		add_stability = -0.30
+		if = {
+			limit = { NOT = { has_global_flag = p12_rmo_collapse_started } }
+			set_global_flag = p12_rmo_collapse_started
+			every_state = {
+				limit = { is_owned_by = RMO OR = { state = 195 state = 208 state = 209 state = 263 state = 244 state = 264 state = 1461 } }
+				transfer_state_to = MPR
+				add_core_of = MPR
+			}
+			every_state = {
+				limit = { is_owned_by = RMO OR = { state = 224 state = 1460 state = 222 state = 220 state = 240 state = 260 } }
+				transfer_state_to = MVP
+				add_core_of = MVP
+			}
+			every_state = {
+				limit = { is_owned_by = RMO OR = { state = 257 state = 258 state = 245 state = 238 } }
+				transfer_state_to = MVL
+				add_core_of = MVL
+			}
+			every_state = {
+				limit = { is_owned_by = RMO OR = { state = 217 state = 218 } }
+				transfer_state_to = MTR
+				add_core_of = MTR
+			}
+			MPR = {
+				if = { limit = { owns_state = 195 } set_capital = { state = 195 } }
+				load_focus_tree = { tree = p16_mpr_war_tree keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+				# [P16D_CRISIS_CHAR_MPR_START]
+				if = {
+					limit = { has_start_date > 1949.12.31 }
+					set_politics = { ruling_party = communist elections_allowed = no }
+					if = { limit = { has_character = p12_MPR_leader } promote_character = { character = p12_MPR_leader ideology = marxism_leninism } }
+					set_party_name = { ideology = communist long_name = p16d_MPR_party_long name = p16d_MPR_party_short }
+					every_character = { clr_character_flag = is_incumbent_deputy }
+					add_ideas = p16d_MPR_Meretskov_1950_Deputy
+					p16d_MPR_Meretskov_1950 = {
+						set_character_flag = is_incumbent_deputy
+						set_variable = { character_token = token:p16d_MPR_Meretskov_1950 }
+					}
+					set_variable = { incumbent_deputy_var = p16d_MPR_Meretskov_1950 }
+				}
+				# [P16D_CRISIS_CHAR_MPR_END]
+				country_event = { id = p16_mpr.1 days = 2 }
+				add_manpower = 120000
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 13000 producer = MPR }
+				division_template = {
+					name = "Petrograd Red Partisans"
+					regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } artillery_battalion = { x = 2 y = 0 } }
+				}
+				if = { limit = { owns_state = 195 } 195 = { create_unit = { division = "name = \"Neva Red Guard\" division_template = \"Petrograd Red Partisans\" start_equipment_factor = 0.90 start_experience_factor = 0.35" owner = MPR count = 10 } } }
+			}
+			MVP = {
+				if = { limit = { owns_state = 260 } set_capital = { state = 260 } }
+				load_focus_tree = { tree = p16_moskowien_rebels_tree keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+				# [P16D_CRISIS_CHAR_MVP_START]
+				if = {
+					limit = { has_start_date > 1949.12.31 }
+					set_politics = { ruling_party = fascist elections_allowed = no }
+					if = { limit = { has_character = p12_MVP_leader } promote_character = { character = p12_MVP_leader ideology = fascism } }
+					set_party_name = { ideology = fascist long_name = p16d_MVP_party_long name = p16d_MVP_party_short }
+					every_character = { clr_character_flag = is_incumbent_deputy }
+					add_ideas = p16d_MVP_Smyslovsky_1950_Deputy
+					p16d_MVP_Smyslovsky_1950 = {
+						set_character_flag = is_incumbent_deputy
+						set_variable = { character_token = token:p16d_MVP_Smyslovsky_1950 }
+					}
+					set_variable = { incumbent_deputy_var = p16d_MVP_Smyslovsky_1950 }
+				}
+				# [P16D_CRISIS_CHAR_MVP_END]
+				add_manpower = 100000
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 11000 producer = GER }
+				division_template = {
+					name = "RONA Brigade"
+					regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } artillery_battalion = { x = 2 y = 0 } }
+				}
+				if = { limit = { owns_state = 260 } 260 = { create_unit = { division = "name = \"Lokot Storm Division\" division_template = \"RONA Brigade\" start_equipment_factor = 0.90 start_experience_factor = 0.34" owner = MVP count = 9 } } }
+			}
+			MVL = {
+				if = { limit = { owns_state = 257 } set_capital = { state = 257 } }
+				load_focus_tree = { tree = p16_moskowien_rebels_tree keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+				# [P16D_CRISIS_CHAR_MVL_START]
+				if = {
+					limit = { has_start_date > 1949.12.31 }
+					set_politics = { ruling_party = social_democrat elections_allowed = no }
+					if = { limit = { has_character = p12_MVL_leader } promote_character = { character = p12_MVL_leader ideology = p11_social_democracy } }
+					set_party_name = { ideology = social_democrat long_name = p16d_MVL_party_long name = p16d_MVL_party_short }
+					every_character = { clr_character_flag = is_incumbent_deputy }
+					add_ideas = p16d_MVL_Popov_1950_Deputy
+					p16d_MVL_Popov_1950 = {
+						set_character_flag = is_incumbent_deputy
+						set_variable = { character_token = token:p16d_MVL_Popov_1950 }
+					}
+					set_variable = { incumbent_deputy_var = p16d_MVL_Popov_1950 }
+				}
+				# [P16D_CRISIS_CHAR_MVL_END]
+				add_manpower = 85000
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 9000 producer = MVL }
+				division_template = {
+					name = "Tambov Green Guard"
+					regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } }
+				}
+				if = { limit = { owns_state = 257 } 257 = { create_unit = { division = "name = \"Tambov Peasant Division\" division_template = \"Tambov Green Guard\" start_equipment_factor = 0.88 start_experience_factor = 0.30" owner = MVL count = 7 } } }
+			}
+			MTR = {
+				if = { limit = { owns_state = 217 } set_capital = { state = 217 } }
+				load_focus_tree = { tree = p18_mtr_ss_tree keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+				# [P16D_CRISIS_CHAR_MTR_START]
+				if = {
+					limit = { has_start_date > 1949.12.31 }
+					set_politics = { ruling_party = esoteric_nazism elections_allowed = no }
+					if = { limit = { has_character = p18_MTR_Skorzeny_1950 } promote_character = { character = p18_MTR_Skorzeny_1950 ideology = p11_ss_order_state } }
+					p18_rkss_install_mtr = yes
+					p18_rkss_load_mtr_tree = yes
+				}
+				# [P16D_CRISIS_CHAR_MTR_END]
+				add_manpower = 75000
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 9500 producer = GER }
+				division_template = {
+					name = "Volga Garrison Corps"
+					regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } artillery_battalion = { x = 2 y = 0 } }
+				}
+				if = { limit = { owns_state = 217 } 217 = { create_unit = { division = "name = \"Stalingrad Wach-Division\" division_template = \"Volga Garrison Corps\" start_equipment_factor = 0.92 start_experience_factor = 0.38" owner = MTR count = 7 } } }
+			}
+			if = { limit = { country_exists = MPR } MPR = { declare_war_on = { target = RMO type = annex_everything } if = { limit = { country_exists = MVP } declare_war_on = { target = MVP type = annex_everything } } } }
+			if = { limit = { country_exists = MVP } MVP = { declare_war_on = { target = RMO type = annex_everything } if = { limit = { country_exists = MVL } declare_war_on = { target = MVL type = annex_everything } } } }
+			if = { limit = { country_exists = MVL } MVL = { declare_war_on = { target = RMO type = annex_everything } if = { limit = { country_exists = MTR } declare_war_on = { target = MTR type = annex_everything } } } }
+			if = { limit = { country_exists = MTR } MTR = { declare_war_on = { target = RMO type = annex_everything } } }
+			MPR = { log = "P11_SPAWN tag=MPR divs=[?num_divisions] states=[?num_owned_states] date=[GetDateText]" }
+			MVP = { log = "P11_SPAWN tag=MVP divs=[?num_divisions] states=[?num_owned_states] date=[GetDateText]" }
+			MVL = { log = "P11_SPAWN tag=MVL divs=[?num_divisions] states=[?num_owned_states] date=[GetDateText]" }
+			MTR = { log = "P11_SPAWN tag=MTR divs=[?num_divisions] states=[?num_owned_states] date=[GetDateText]" }
+			log = "P11_CRISIS_RMO date=[GetDateText]"
+		}
+	}
+}
+
+# T+60: RBR Full British Civil War (FBR HMMLR rises across 12 states in Scotland/Wales/North with 14 divisions!)
+country_event = {
+	id = p11_crisis.5
+	title = p11_crisis.5.t
+	desc = p11_crisis.5.desc
+	picture = GFX_report_event_generic_strike
+	is_triggered_only = yes
+	trigger = {
+		NOT = { has_country_flag = p11_rbr_turmoil_active }
+	}
+
+	option = {
+		name = p11_crisis.5.a
+		# Phase 15A: Isolate RBR crisis from recovering GER
+		if = {
+			limit = {
+				GER = { has_country_flag = p14b_ger_in_recovery }
+				OR = { is_subject_of = GER is_in_faction_with = GER }
+			}
+			if = { limit = { is_in_faction_with = GER } leave_faction = yes }
+			if = { limit = { is_subject_of = GER } GER = { end_puppet = PREV } }
+		}
+		add_ideas = p11_rbr_civil_turmoil
+		add_stability = -0.25
+		set_country_flag = p11_rbr_turmoil_active
+		if = {
+			limit = { NOT = { country_exists = FBR } }
+			every_state = {
+				limit = { is_owned_by = RBR OR = { state = 120 state = 121 state = 122 state = 130 state = 131 state = 132 state = 133 state = 136 state = 338 state = 859 state = 942 state = 1712 } }
+				transfer_state_to = FBR
+				add_core_of = FBR
+			}
+			FBR = {
+				if = { limit = { owns_state = 121 } set_capital = { state = 121 } }
+				load_focus_tree = { tree = p16_fbr_hmmlr_tree keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+				# [P16D_CRISIS_CHAR_FBR_START]
+				if = {
+					limit = { has_start_date > 1949.12.31 }
+					set_politics = { ruling_party = democratic last_election = "1949.11.1" election_frequency = 48 elections_allowed = yes }
+					if = { limit = { has_character = p12_FBR_leader } promote_character = { character = p12_FBR_leader ideology = social_liberalism } }
+					set_party_name = { ideology = democratic long_name = p16d_FBR_party_long name = p16d_FBR_party_short }
+					every_character = { clr_character_flag = is_incumbent_deputy }
+					add_ideas = p16d_FBR_Bevan_1950_Deputy
+					p16d_FBR_Bevan_1950 = {
+						set_character_flag = is_incumbent_deputy
+						set_variable = { character_token = token:p16d_FBR_Bevan_1950 }
+					}
+					set_variable = { incumbent_deputy_var = p16d_FBR_Bevan_1950 }
+				}
+				# [P16D_CRISIS_CHAR_FBR_END]
+				# [P20_RBR_NORTH_START]
+				if = {
+					limit = { RBR = { has_country_flag = p20_rbr_north_amnesty } }
+					add_manpower = 160000
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 13000 producer = USA }
+					log = "P20_RBR_NORTH choice=amnesty date=[GetDateText]"
+				}
+				else_if = {
+					limit = { RBR = { has_country_flag = p20_rbr_north_raids } }
+					add_manpower = 185000
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 18000 producer = USA }
+					log = "P20_RBR_NORTH choice=raids date=[GetDateText]"
+				}
+				else = {
+					add_manpower = 160000
+					add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 18000 producer = USA }
+				}
+				# [P20_RBR_NORTH_END]
+				add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 550 producer = USA }
+				division_template = {
+					name = "HMMLR Liberation Division"
+					regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } infantry = { x = 1 y = 2 } artillery_battalion = { x = 2 y = 0 } }
+					support = { recon = { x = 0 y = 0 } engineer = { x = 0 y = 1 } }
+				}
+				if = { limit = { owns_state = 121 } 121 = { create_unit = { division = "name = \"Scottish Liberation Division\" division_template = \"HMMLR Liberation Division\" start_equipment_factor = 0.92 start_experience_factor = 0.35" owner = FBR count = 6 } } }
+				if = { limit = { owns_state = 130 } 130 = { create_unit = { division = "name = \"Northern Resistance Division\" division_template = \"HMMLR Liberation Division\" start_equipment_factor = 0.92 start_experience_factor = 0.35" owner = FBR count = 5 } } }
+				if = { limit = { owns_state = 122 } 122 = { create_unit = { division = "name = \"Welsh Free Brigade\" division_template = \"HMMLR Liberation Division\" start_equipment_factor = 0.90 start_experience_factor = 0.32" owner = FBR count = 3 } } }
+				declare_war_on = { target = RBR type = annex_everything }
+			}
+			FBR = { log = "P11_SPAWN tag=FBR divs=[?num_divisions] states=[?num_owned_states] date=[GetDateText]" }
+		}
+		if = { limit = { country_exists = ENG } ENG = { country_event = { id = p11_crisis.51 days = 3 } } }
+		if = { limit = { country_exists = USA } USA = { country_event = { id = p11_crisis.51 days = 4 } } }
+		log = "P11_CRISIS_RBR date=[GetDateText]"
+	}
+}
+
+country_event = {
+	id = p11_crisis.51
+	title = p11_crisis.51.t
+	desc = p11_crisis.51.desc
+	picture = GFX_report_ENG_Militia_Training
+	is_triggered_only = yes
+
+	option = {
+		name = p11_crisis.51.a
+		add_political_power = -25
+		if = {
+			limit = { country_exists = FBR }
+			FBR = {
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 8000 producer = ROOT }
+				add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 300 producer = ROOT }
+			}
+		}
+		RBR = { add_stability = -0.06 }
+		ai_chance = { base = 85 }
+	}
+	option = {
+		name = p11_crisis.51.b
+		ai_chance = { base = 15 }
+	}
+}
+
+# T+70: RNR Full Norwegian Liberation War (NOR rises across 8 states with 9 divisions!) + OBG Shadow Supply to GSS
+country_event = {
+	id = p11_crisis.6
+	title = p11_crisis.6.t
+	desc = p11_crisis.6.desc
+	picture = GFX_report_GER_Occupation_of_Norway
+	is_triggered_only = yes
+
+	option = {
+		name = p11_crisis.6.a
+		add_ideas = p11_crisis_turmoil
+		# Phase 15A: Isolate RK crisis from recovering GER
+		if = {
+			limit = {
+				GER = { has_country_flag = p14b_ger_in_recovery }
+				OR = { is_subject_of = GER is_in_faction_with = GER }
+			}
+			if = { limit = { is_in_faction_with = GER } leave_faction = yes }
+			if = { limit = { is_subject_of = GER } GER = { end_puppet = PREV } }
+		}
+		add_stability = -0.22
+		if = {
+			limit = { owns_state = 144 NOT = { country_exists = NOR } }
+			every_state = {
+				limit = { is_owned_by = RNR OR = { state = 144 state = 143 state = 1280 state = 1124 state = 1125 state = 1174 state = 142 state = 1524 } }
+				transfer_state_to = NOR
+				add_core_of = NOR
+			}
+			NOR = {
+				set_capital = { state = 143 }
+				load_focus_tree = { tree = p16_nordic_caucasus_rebels_tree keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+				# [P16D_CRISIS_CHAR_NOR_START]
+				if = {
+					limit = { has_start_date > 1949.12.31 }
+					set_politics = { ruling_party = democratic last_election = "1949.11.1" election_frequency = 48 elections_allowed = yes }
+					if = { limit = { has_character = p16d_NOR_Ruge_1950 } promote_character = { character = p16d_NOR_Ruge_1950 ideology = social_liberalism } }
+					set_party_name = { ideology = democratic long_name = p16d_NOR_party_long name = p16d_NOR_party_short }
+					every_character = { clr_character_flag = is_incumbent_deputy }
+					add_ideas = p16d_NOR_Nygaardsvold_1950_Deputy
+					p16d_NOR_Nygaardsvold_1950 = {
+						set_character_flag = is_incumbent_deputy
+						set_variable = { character_token = token:p16d_NOR_Nygaardsvold_1950 }
+					}
+					set_variable = { incumbent_deputy_var = p16d_NOR_Nygaardsvold_1950 }
+				}
+				# [P16D_CRISIS_CHAR_NOR_END]
+				add_manpower = 90000
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 11000 producer = USA }
+				division_template = {
+					name = "Milorg Liberation Division"
+					regiments = { infantry = { x = 0 y = 0 } infantry = { x = 0 y = 1 } infantry = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } artillery_battalion = { x = 2 y = 0 } }
+				}
+				if = { limit = { owns_state = 143 } 143 = { create_unit = { division = "name = \"Trondheim Liberation Division\" division_template = \"Milorg Liberation Division\" start_equipment_factor = 0.90 start_experience_factor = 0.34" owner = NOR count = 6 } } }
+				if = { limit = { owns_state = 142 } 142 = { create_unit = { division = "name = \"Bergen Free Brigade\" division_template = \"Milorg Liberation Division\" start_equipment_factor = 0.90 start_experience_factor = 0.32" owner = NOR count = 3 } } }
+				declare_war_on = { target = RNR type = annex_everything }
+			}
+		}
+		if = {
+			limit = { country_exists = OBG country_exists = GSS has_global_flag = p11g_active }
+			GSS = {
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 6500 producer = OBG }
+				add_manpower = 45000
+			}
+		}
+		NOR = { log = "P11_SPAWN tag=NOR divs=[?num_divisions] states=[?num_owned_states] date=[GetDateText]" }
+		# [P16D_CRISIS_CHAR_DEN_START]
+		if = {
+			limit = { has_start_date > 1949.12.31 country_exists = DEN }
+			DEN = {
+				if = { limit = { has_character = DHGE_DEN_Erik_Scavenius } promote_character = { character = DHGE_DEN_Erik_Scavenius ideology = authoritarian_conservatism } }
+				set_party_name = { ideology = authoritarian long_name = p16d_DEN_party_long name = p16d_DEN_party_short }
+				every_character = { clr_character_flag = is_incumbent_deputy }
+				add_ideas = p16d_DEN_Christiansen_1950_Deputy
+				p16d_DEN_Christiansen_1950 = {
+					set_character_flag = is_incumbent_deputy
+					set_variable = { character_token = token:p16d_DEN_Christiansen_1950 }
+				}
+				set_variable = { incumbent_deputy_var = p16d_DEN_Christiansen_1950 }
+			}
+		}
+		# [P16D_CRISIS_CHAR_DEN_END]
+		log = "P11_CRISIS_WEST_NORTH date=[GetDateText]"
+	}
+}
+
+# T+80: RKA Caucasus Mountain & Oilfield Rebellion (KGR rises across 9 states with 11 divisions!)
+country_event = {
+	id = p11_crisis.7
+	title = p11_crisis.7.t
+	desc = p11_crisis.7.desc
+	picture = GFX_report_SOV_Major_New_Jobs_at_Oilfields
+	is_triggered_only = yes
+
+	option = {
+		name = p11_crisis.7.a
+		add_ideas = p11_crisis_turmoil
+		# Phase 15A: Isolate RK crisis from recovering GER
+		if = {
+			limit = {
+				GER = { has_country_flag = p14b_ger_in_recovery }
+				OR = { is_subject_of = GER is_in_faction_with = GER }
+			}
+			if = { limit = { is_in_faction_with = GER } leave_faction = yes }
+			if = { limit = { is_subject_of = GER } GER = { end_puppet = PREV } }
+		}
+		add_stability = -0.25
+		if = {
+			limit = { NOT = { country_exists = KGR } }
+			every_state = {
+				limit = { is_owned_by = RKA OR = { state = 231 state = 230 state = 232 state = 233 state = 1351 state = 1354 state = 1251 state = 1649 state = 892 } }
+				transfer_state_to = KGR
+				add_core_of = KGR
+			}
+			KGR = {
+				if = { limit = { owns_state = 231 } set_capital = { state = 231 } }
+				load_focus_tree = { tree = p16_nordic_caucasus_rebels_tree keep_completed = no }
+				mark_focus_tree_layout_dirty = yes
+				# [P16D_CRISIS_CHAR_KGR_START]
+				if = {
+					limit = { has_start_date > 1949.12.31 }
+					set_politics = { ruling_party = authoritarian elections_allowed = no }
+					if = { limit = { has_character = p12_KGR_leader } promote_character = { character = p12_KGR_leader ideology = authoritarian_conservatism } }
+					set_party_name = { ideology = authoritarian long_name = p16d_KGR_party_long name = p16d_KGR_party_short }
+					every_character = { clr_character_flag = is_incumbent_deputy }
+					add_ideas = p16d_KGR_Pliyev_1950_Deputy
+					p16d_KGR_Pliyev_1950 = {
+						set_character_flag = is_incumbent_deputy
+						set_variable = { character_token = token:p16d_KGR_Pliyev_1950 }
+					}
+					set_variable = { incumbent_deputy_var = p16d_KGR_Pliyev_1950 }
+				}
+				# [P16D_CRISIS_CHAR_KGR_END]
+				add_manpower = 125000
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 13000 producer = KGR }
+				division_template = {
+					name = "Caucasian Mountain Legion"
+					regiments = { mountaineers = { x = 0 y = 0 } mountaineers = { x = 0 y = 1 } mountaineers = { x = 0 y = 2 } infantry = { x = 1 y = 0 } infantry = { x = 1 y = 1 } artillery_battalion = { x = 2 y = 0 } }
+				}
+				if = { limit = { owns_state = 231 } 231 = { create_unit = { division = "name = \"Tbilisi Mountain Legion\" division_template = \"Caucasian Mountain Legion\" start_equipment_factor = 0.90 start_experience_factor = 0.35" owner = KGR count = 7 } } }
+				if = { limit = { owns_state = 232 } 232 = { create_unit = { division = "name = \"Chechen Highland Brigade\" division_template = \"Caucasian Mountain Legion\" start_equipment_factor = 0.90 start_experience_factor = 0.35" owner = KGR count = 4 } } }
+				declare_war_on = { target = RKA type = annex_everything }
+			}
+			KGR = { log = "P11_SPAWN tag=KGR divs=[?num_divisions] states=[?num_owned_states] date=[GetDateText]" }
+		}
+		log = "P11_CRISIS_RKA date=[GetDateText]"
+	}
+}

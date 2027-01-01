@@ -1,0 +1,92 @@
+on_actions = {
+	on_capitulation_immediate = {
+		effect = {
+			# German Civil War: immediate annexation of fallen contender (by rival contender OR intervening Berlin GER!)
+			if = {
+				limit = {
+					has_global_flag = p11g_active
+					ROOT = { p11g_contender = yes }
+					FROM = {
+						OR = {
+							p11g_contender = yes
+							tag = GER
+						}
+						NOT = { tag = ROOT }
+					}
+				}
+				ROOT = {
+					set_country_flag = p11g_defeated
+					every_enemy_country = {
+						limit = { OR = { p11g_contender = yes tag = GER } }
+						white_peace = PREV
+					}
+				}
+				FROM = {
+					annex_country = { target = ROOT transfer_troops = no }
+				}
+				log = "P11G_CONTENDER_FELL loser=[ROOT.GetTag] taker=[FROM.GetTag] date=[GetDateText]"
+				p11g_check_victory = yes
+			}
+			# Heydrich (or any contender after Walkure) defeats Berlin Garrison GER -> handover to victor
+			if = {
+				limit = {
+					has_global_flag = p11g_active
+					ROOT = { tag = GER }
+					FROM = { p11g_contender = yes }
+				}
+				FROM = { p11g_reclaim_ger_step1 = yes }
+			}
+			# South African War capitulation check
+			if = {
+				limit = {
+					has_global_flag = p11_saw_active
+					OR = {
+						ROOT = { tag = SAF }
+						ROOT = { p11_saw_afrika_schild = yes }
+					}
+				}
+				p11_saw_check_outcome = yes
+			}
+		}
+	}
+
+	on_monthly_GER = {
+		effect = {
+			if = {
+				limit = { has_global_flag = p11g_active }
+				add_to_variable = { global.p11g_gcw_months = 1 }
+				p15_germania_monthly_tick = yes
+				p11g_check_victory = yes
+			}
+		}
+	}
+	on_monthly_GBO = {
+		effect = {
+			if = { limit = { has_global_flag = p11g_active } p11g_check_victory = yes }
+		}
+	}
+	on_monthly_GGR = {
+		effect = {
+			if = { limit = { has_global_flag = p11g_active } p11g_check_victory = yes }
+		}
+	}
+	on_monthly_GSP = {
+		effect = {
+			if = { limit = { has_global_flag = p11g_active } p11g_check_victory = yes }
+		}
+	}
+	on_monthly_GSS = {
+		effect = {
+			if = { limit = { has_global_flag = p11g_active } p11g_check_victory = yes }
+		}
+	}
+	on_monthly_SAF = {
+		effect = {
+			if = {
+				limit = { has_global_flag = p11_saw_active }
+				add_to_variable = { global.p11_saw_months = 1 }
+				p11_saw_check_outcome = yes
+			}
+		}
+	}
+}

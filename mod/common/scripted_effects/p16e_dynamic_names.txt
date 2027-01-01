@@ -1,0 +1,793 @@
+# Phase 16E Lane 3: Global 97-Tag Dynamic Renaming & Historical Legitimacy Engine (O(1), ZERO on_daily!)
+
+# 1. Called once at 1950 startup inside zzzz_p8_start.txt for authentic China legitimacy names
+p16e_init_1950_legitimate_names = {
+	if = {
+		limit = { has_start_date > 1949.12.31 NOT = { has_global_flag = p16e_legit_names_inited } }
+		set_global_flag = p16e_legit_names_inited
+		CHI = { if = { limit = { exists = yes } set_cosmetic_tag = p16e_CHI_ROC_NATIONAL log = "P16E_DYNAMIC_RENAME tag=CHI ctag=p16e_CHI_ROC_NATIONAL stage=startup_1950 date=[GetDateText]" } }
+		PRC = { if = { limit = { exists = yes } set_cosmetic_tag = p16e_PRC_SHAANGANNING log = "P16E_DYNAMIC_RENAME tag=PRC ctag=p16e_PRC_SHAANGANNING stage=startup_1950 date=[GetDateText]" } }
+		WJW = { if = { limit = { exists = yes } set_cosmetic_tag = p16e_WJW_NANJING log = "P16E_DYNAMIC_RENAME tag=WJW ctag=p16e_WJW_NANJING stage=startup_1950 date=[GetDateText]" } }
+		XIJ = { if = { limit = { exists = yes } set_cosmetic_tag = p16e_XIJ_PROVINCE log = "P16E_DYNAMIC_RENAME tag=XIJ ctag=p16e_XIJ_PROVINCE stage=startup_1950 date=[GetDateText]" } }
+		XSM = { if = { limit = { exists = yes } set_cosmetic_tag = p16e_XSM_MA_AUTHORITY log = "P16E_DYNAMIC_RENAME tag=XSM ctag=p16e_XSM_MA_AUTHORITY stage=startup_1950 date=[GetDateText]" } }
+		YUN = { if = { limit = { exists = yes } set_cosmetic_tag = p16e_YUN_NPA log = "P16E_DYNAMIC_RENAME tag=YUN ctag=p16e_YUN_NPA stage=startup_1950 date=[GetDateText]" } }
+		GND = { if = { limit = { exists = yes } set_cosmetic_tag = p16e_GND_STATE log = "P16E_DYNAMIC_RENAME tag=GND ctag=p16e_GND_STATE stage=startup_1950 date=[GetDateText]" } }
+		MAN = { if = { limit = { exists = yes } set_cosmetic_tag = p16e_MAN_EMPIRE log = "P16E_DYNAMIC_RENAME tag=MAN ctag=p16e_MAN_EMPIRE stage=startup_1950 date=[GetDateText]" } }
+		MEN = { if = { limit = { exists = yes } set_cosmetic_tag = p16e_MEN_AUTONOMY log = "P16E_DYNAMIC_RENAME tag=MEN ctag=p16e_MEN_AUTONOMY stage=startup_1950 date=[GetDateText]" } }
+	}
+}
+
+# 2. O(1) Single-Country Dynamic Rename Evaluator (invoked on_annex, state control change, p15_scripted_peace & p8u_advance)
+p16e_dynamic_rename_check = {
+	if = {
+		limit = { has_start_date > 1949.12.31 exists = yes }
+		# --- China Legitimacy & Reunification ---
+		if = {
+			limit = { tag = CHI OR = { owns_state = 613 owns_state = 608 check_variable = { num_owned_states > 35 } } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_chi_unified } }
+					set_country_flag = p16e_ren_chi_unified
+					set_cosmetic_tag = p16e_CHI_ROC_UNIFIED
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_CHI_ROC_UNIFIED stage=china_unified date=[GetDateText]"
+				}
+		}
+		else_if = {
+			limit = { tag = PRC }
+			if = {
+				limit = { OR = { owns_state = 608 owns_state = 613 check_variable = { num_owned_states > 35 } } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_prc_unified } }
+					set_country_flag = p16e_ren_prc_unified
+					set_cosmetic_tag = p16e_PRC_UNIFIED
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_PRC_UNIFIED stage=prc_unified date=[GetDateText]"
+				}
+			}
+			else_if = {
+				limit = { OR = { AND = { owns_state = 283 owns_state = 744 } check_variable = { num_owned_states > 10 } } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_prc_nw } }
+					set_country_flag = p16e_ren_prc_nw
+					set_cosmetic_tag = p16e_PRC_NW_PEOPLE
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_PRC_NW_PEOPLE stage=prc_northwest date=[GetDateText]"
+				}
+			}
+		}
+		else_if = {
+			limit = { tag = WJW is_subject = no OR = { has_global_flag = p16c_gaw_ended has_country_flag = p16c_wjw_gaw_tree_loaded } NOT = { has_war_with = JAP } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_wjw_free } }
+					set_country_flag = p16e_ren_wjw_free
+					set_cosmetic_tag = p16e_WJW_CHINA_FREE
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_WJW_CHINA_FREE stage=wjw_liberated date=[GetDateText]"
+				}
+		}
+		# --- European RKs Post-Suppression Reorganization (Speer / Hardline / Speidel) ---
+		else_if = {
+			limit = { tag = RMO has_global_flag = p11g_ended NOT = { country_exists = MPR } NOT = { country_exists = MVP } NOT = { country_exists = MVL } NOT = { country_exists = MTR } }
+			if = {
+				limit = { check_variable = { global.p11g_winner_id = 3 } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_rmo_speer } }
+					set_country_flag = p16e_ren_rmo_speer
+					set_cosmetic_tag = p16e_RMO_REICHSLAND
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_RMO_REICHSLAND stage=rk_speer_reorg date=[GetDateText]"
+				}
+			}
+			else_if = {
+				limit = { check_variable = { global.p11g_winner_id = 5 } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_rmo_speidel } }
+					set_country_flag = p16e_ren_rmo_speidel
+					set_cosmetic_tag = p16e_RMO_TREATY
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_RMO_TREATY stage=rk_speidel_treaty date=[GetDateText]"
+				}
+			}
+			else = {
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_rmo_hard } }
+					set_country_flag = p16e_ren_rmo_hard
+					set_cosmetic_tag = p16e_RMO_REICHSPROVINZ
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_RMO_REICHSPROVINZ stage=rk_reichsprovinz date=[GetDateText]"
+				}
+			}
+		}
+		else_if = {
+			limit = { tag = RUK has_global_flag = p11g_ended NOT = { country_exists = UKR } NOT = { country_exists = UDN } }
+			if = {
+				limit = { check_variable = { global.p11g_winner_id = 3 } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_ruk_speer } }
+					set_country_flag = p16e_ren_ruk_speer
+					set_cosmetic_tag = p16e_RUK_KOOP
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_RUK_KOOP stage=rk_speer_reorg date=[GetDateText]"
+				}
+			}
+			else_if = {
+				limit = { check_variable = { global.p11g_winner_id = 5 } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_ruk_speidel } }
+					set_country_flag = p16e_ren_ruk_speidel
+					set_cosmetic_tag = p16e_RUK_TREATY
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_RUK_TREATY stage=rk_speidel_treaty date=[GetDateText]"
+				}
+			}
+			else = {
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_ruk_hard } }
+					set_country_flag = p16e_ren_ruk_hard
+					set_cosmetic_tag = p16e_RUK_REICHSPROVINZ
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_RUK_REICHSPROVINZ stage=rk_reichsprovinz date=[GetDateText]"
+				}
+			}
+		}
+		else_if = {
+			limit = { tag = ROS has_global_flag = p11g_ended NOT = { country_exists = OJR } NOT = { country_exists = OSL } NOT = { country_exists = OML } }
+			if = {
+				limit = { check_variable = { global.p11g_winner_id = 3 } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_ros_speer } }
+					set_country_flag = p16e_ren_ros_speer
+					set_cosmetic_tag = p16e_ROS_KOOP
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_ROS_KOOP stage=rk_speer_reorg date=[GetDateText]"
+				}
+			}
+			else_if = {
+				limit = { check_variable = { global.p11g_winner_id = 5 } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_ros_speidel } }
+					set_country_flag = p16e_ren_ros_speidel
+					set_cosmetic_tag = p16e_ROS_TREATY
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_ROS_TREATY stage=rk_speidel_treaty date=[GetDateText]"
+				}
+			}
+			else = {
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_ros_hard } }
+					set_country_flag = p16e_ren_ros_hard
+					set_cosmetic_tag = p16e_ROS_REICHSPROVINZ
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_ROS_REICHSPROVINZ stage=rk_reichsprovinz date=[GetDateText]"
+				}
+			}
+		}
+		else_if = {
+			limit = { tag = RKA has_global_flag = p11g_ended NOT = { country_exists = KGR } }
+			if = {
+				limit = { check_variable = { global.p11g_winner_id = 3 } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_rka_speer } }
+					set_country_flag = p16e_ren_rka_speer
+					set_cosmetic_tag = p16e_RKA_KOOP
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_RKA_KOOP stage=rk_speer_reorg date=[GetDateText]"
+				}
+			}
+			else_if = {
+				limit = { check_variable = { global.p11g_winner_id = 5 } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_rka_speidel } }
+					set_country_flag = p16e_ren_rka_speidel
+					set_cosmetic_tag = p16e_RKA_TREATY
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_RKA_TREATY stage=rk_speidel_treaty date=[GetDateText]"
+				}
+			}
+			else = {
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_rka_hard } }
+					set_country_flag = p16e_ren_rka_hard
+					set_cosmetic_tag = p16e_RKA_REICHSPROVINZ
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_RKA_REICHSPROVINZ stage=rk_reichsprovinz date=[GetDateText]"
+				}
+			}
+		}
+		else_if = {
+			limit = { tag = GGP has_global_flag = p11g_ended NOT = { country_exists = POL } }
+			if = {
+				limit = { check_variable = { global.p11g_winner_id = 3 } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_ggp_speer } }
+					set_country_flag = p16e_ren_ggp_speer
+					set_cosmetic_tag = p16e_GGP_PROT
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_GGP_PROT stage=rk_speer_reorg date=[GetDateText]"
+				}
+			}
+			else_if = {
+				limit = { check_variable = { global.p11g_winner_id = 5 } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_ggp_speidel } }
+					set_country_flag = p16e_ren_ggp_speidel
+					set_cosmetic_tag = p16e_GGP_TREATY
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_GGP_TREATY stage=rk_speidel_treaty date=[GetDateText]"
+				}
+			}
+			else = {
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_ggp_hard } }
+					set_country_flag = p16e_ren_ggp_hard
+					set_cosmetic_tag = p16e_GGP_REICHSPROVINZ
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_GGP_REICHSPROVINZ stage=rk_reichsprovinz date=[GetDateText]"
+				}
+			}
+		}
+		# --- 12 European & African Resistance Victors Dynamic Renames ---
+		else_if = {
+			limit = { tag = MVP OR = { owns_state = 219 NOT = { country_exists = RMO } } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_mvp_vic } }
+					set_country_flag = p16e_ren_mvp_vic
+					set_cosmetic_tag = p16e_MVP_MOSCOW_AUTONOMY
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_MVP_MOSCOW_AUTONOMY stage=resistance_victory date=[GetDateText]"
+				}
+		}
+		else_if = {
+			limit = { tag = MPR OR = { owns_state = 219 NOT = { country_exists = RMO } } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_mpr_vic } }
+					set_country_flag = p16e_ren_mpr_vic
+					set_cosmetic_tag = p16e_MPR_MOSCOW_SOVIET
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_MPR_MOSCOW_SOVIET stage=resistance_victory date=[GetDateText]"
+				}
+		}
+		else_if = {
+			limit = { tag = MVL OR = { owns_state = 219 NOT = { country_exists = RMO } } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_mvl_vic } }
+					set_country_flag = p16e_ren_mvl_vic
+					set_cosmetic_tag = p16e_MVL_MOSCOW_DEM
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_MVL_MOSCOW_DEM stage=resistance_victory date=[GetDateText]"
+				}
+		}
+		else_if = {
+			limit = { tag = MTR OR = { owns_state = 219 check_variable = { num_owned_states > 3 } } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_mtr_vic } }
+					set_country_flag = p16e_ren_mtr_vic
+					set_cosmetic_tag = p16e_MTR_VOLGA_STATE
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_MTR_VOLGA_STATE stage=resistance_victory date=[GetDateText]"
+				}
+		}
+		else_if = {
+			limit = { tag = OML OR = { AND = { owns_state = 206 owns_state = 12 } NOT = { country_exists = ROS } } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_oml_vic } }
+					set_country_flag = p16e_ren_oml_vic
+					set_cosmetic_tag = p16e_OML_OST_MILGOV
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_OML_OST_MILGOV stage=resistance_victory date=[GetDateText]"
+				}
+		}
+		else_if = {
+			limit = { tag = OSL OR = { owns_state = 12 owns_state = 206 NOT = { country_exists = ROS } } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_osl_vic } }
+					set_country_flag = p16e_ren_osl_vic
+					set_cosmetic_tag = p16e_OSL_BALTIC_BELARUS
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_OSL_BALTIC_BELARUS stage=resistance_victory date=[GetDateText]"
+				}
+		}
+		else_if = {
+			limit = { tag = POL OR = { owns_state = 10 NOT = { country_exists = GGP } } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_pol_vic } }
+					set_country_flag = p16e_ren_pol_vic
+					set_cosmetic_tag = p16e_POL_SECOND_REPUBLIC
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_POL_SECOND_REPUBLIC stage=resistance_victory date=[GetDateText]"
+				}
+		}
+		else_if = {
+			limit = { tag = UKR OR = { owns_state = 202 NOT = { country_exists = RUK } } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_ukr_vic } }
+					set_country_flag = p16e_ren_ukr_vic
+					set_cosmetic_tag = p16e_UKR_PEOPLES_REP
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_UKR_PEOPLES_REP stage=resistance_victory date=[GetDateText]"
+				}
+		}
+		else_if = {
+			limit = { tag = FBR OR = { owns_state = 126 NOT = { country_exists = RBR } } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_fbr_vic } }
+					set_country_flag = p16e_ren_fbr_vic
+					set_cosmetic_tag = p16e_FBR_COMMONWEALTH
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_FBR_COMMONWEALTH stage=resistance_victory date=[GetDateText]"
+				}
+		}
+		else_if = {
+			limit = { tag = KGR NOT = { country_exists = RKA } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_kgr_vic } }
+					set_country_flag = p16e_ren_kgr_vic
+					set_cosmetic_tag = p16e_KGR_CAUCASUS_FED
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_KGR_CAUCASUS_FED stage=resistance_victory date=[GetDateText]"
+				}
+		}
+		else_if = {
+			limit = { tag = UDN OR = { owns_state = 202 NOT = { country_exists = RUK } } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_udn_vic } }
+					set_country_flag = p16e_ren_udn_vic
+					set_cosmetic_tag = p16e_UDN_DONBAS_SOV
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_UDN_DONBAS_SOV stage=resistance_victory date=[GetDateText]"
+				}
+		}
+		else_if = {
+			limit = { tag = BOR OR = { owns_state = 275 NOT = { country_exists = SAF } } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_bor_vic } }
+					set_country_flag = p16e_ren_bor_vic
+					set_cosmetic_tag = p16e_BOR_VOLKSTAAT
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_BOR_VOLKSTAAT stage=resistance_victory date=[GetDateText]"
+				}
+		}
+		# --- India Subcontinent Postwar Unification Renames ---
+		else_if = {
+			limit = { tag = RAJ OR = { owns_state = 431 NOT = { country_exists = BAN } } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_raj_unified } }
+					set_country_flag = p16e_ren_raj_unified
+					set_cosmetic_tag = p16e_RAJ_UNIFIED_INDIA
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_RAJ_UNIFIED_INDIA stage=india_unified date=[GetDateText]"
+				}
+		}
+		else_if = {
+			limit = { tag = BAN OR = { owns_state = 439 NOT = { country_exists = RAJ } } }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_ban_unified } }
+					set_country_flag = p16e_ren_ban_unified
+					set_cosmetic_tag = p16e_BAN_UNIFIED_AZAD
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_BAN_UNIFIED_AZAD stage=azad_unified date=[GetDateText]"
+				}
+		}
+		else_if = {
+			limit = { tag = PAK owns_state = 441 }
+				if = {
+					limit = { NOT = { has_country_flag = p16e_ren_pak_kashmir } }
+					set_country_flag = p16e_ren_pak_kashmir
+					set_cosmetic_tag = p16e_PAK_GREATER
+					log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_PAK_GREATER stage=pak_kashmir date=[GetDateText]"
+				}
+		}
+		# --- Russia 48 Warlords 3-Stage Dynamic Renaming (17 Named Unifiers + 31 Warlord Fallback) ---
+		else_if = {
+			limit = { p8_russian = yes is_subject = no }
+			if = {
+				limit = { OR = { has_country_flag = p8_united owns_state = 219 check_variable = { num_owned_states > 44 } } }
+				if = { limit = { tag = SOV }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_sov_all } }
+						set_country_flag = p16e_ren_sov_all
+						set_cosmetic_tag = p16e_SOV_USSR
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_SOV_USSR stage=rus_all date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = OMK }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_omk_all } }
+						set_country_flag = p16e_ren_omk_all
+						set_cosmetic_tag = p16e_OMK_ALL_RUSSIA
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_OMK_ALL_RUSSIA stage=rus_all date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = VYK }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_vyk_all } }
+						set_country_flag = p16e_ren_vyk_all
+						set_cosmetic_tag = p16e_VYK_EMPIRE
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_VYK_EMPIRE stage=rus_all date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = VGC }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_vgc_all } }
+						set_country_flag = p16e_ren_vgc_all
+						set_cosmetic_tag = p16e_VGC_FED
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_VGC_FED stage=rus_all date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = KOM }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_kom_all } }
+						set_country_flag = p16e_ren_kom_all
+						set_cosmetic_tag = p16e_KOM_ALL_RUSSIA
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_KOM_ALL_RUSSIA stage=rus_all date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = TMK }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_tmk_all } }
+						set_country_flag = p16e_ren_tmk_all
+						set_cosmetic_tag = p16e_TMK_ALL_RUSSIA
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_TMK_ALL_RUSSIA stage=rus_all date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = NVS }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_nvs_all } }
+						set_country_flag = p16e_ren_nvs_all
+						set_cosmetic_tag = p16e_NVS_ALL_RUSSIA
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_NVS_ALL_RUSSIA stage=rus_all date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = TYU }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_tyu_all } }
+						set_country_flag = p16e_ren_tyu_all
+						set_cosmetic_tag = p16e_TYU_USSR
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_TYU_USSR stage=rus_all date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = SVD }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_svd_all } }
+						set_country_flag = p16e_ren_svd_all
+						set_cosmetic_tag = p16e_SVD_ALL_RUSSIA
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_SVD_ALL_RUSSIA stage=rus_all date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = CSB }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_csb_all } }
+						set_country_flag = p16e_ren_csb_all
+						set_cosmetic_tag = p16e_CSB_ALL_RUSSIA
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_CSB_ALL_RUSSIA stage=rus_all date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = IRK }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_irk_all } }
+						set_country_flag = p16e_ren_irk_all
+						set_cosmetic_tag = p16e_IRK_USSR
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_IRK_USSR stage=rus_all date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = BRY }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_bry_all } }
+						set_country_flag = p16e_ren_bry_all
+						set_cosmetic_tag = p16e_BRY_USSR
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_BRY_USSR stage=rus_all date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = MGD }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_mgd_all } }
+						set_country_flag = p16e_ren_mgd_all
+						set_cosmetic_tag = p16e_MGD_ALL_RUSSIA
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_MGD_ALL_RUSSIA stage=rus_all date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = AMR }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_amr_all } }
+						set_country_flag = p16e_ren_amr_all
+						set_cosmetic_tag = p16e_AMR_ALL_RUSSIA
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_AMR_ALL_RUSSIA stage=rus_all date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = ECH }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_ech_all } }
+						set_country_flag = p16e_ren_ech_all
+						set_cosmetic_tag = p16e_ECH_EMPIRE
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_ECH_EMPIRE stage=rus_all date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = SKG }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_skg_all } }
+						set_country_flag = p16e_ren_skg_all
+						set_cosmetic_tag = p16e_SKG_ALL_RUSSIA
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_SKG_ALL_RUSSIA stage=rus_all date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = WVG }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_wvg_all } }
+						set_country_flag = p16e_ren_wvg_all
+						set_cosmetic_tag = p16e_WVG_ALL_RUSSIA
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_WVG_ALL_RUSSIA stage=rus_all date=[GetDateText]"
+					}
+				}
+				else = {
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_rus_gen_all } }
+						set_country_flag = p16e_ren_rus_gen_all
+						set_cosmetic_tag = p16e_RUS_GEN_ALL
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_RUS_GEN_ALL stage=rus_all_gen date=[GetDateText]"
+					}
+				}
+			}
+			else_if = {
+				limit = { OR = { has_country_flag = p8_super check_variable = { num_owned_states > 21 } } }
+				if = { limit = { tag = SOV }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_sov_sup } }
+						set_country_flag = p16e_ren_sov_sup
+						set_cosmetic_tag = p16e_SOV_SUP
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_SOV_SUP stage=rus_super date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = OMK }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_omk_sup } }
+						set_country_flag = p16e_ren_omk_sup
+						set_cosmetic_tag = p16e_OMK_SUP
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_OMK_SUP stage=rus_super date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = VYK }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_vyk_sup } }
+						set_country_flag = p16e_ren_vyk_sup
+						set_cosmetic_tag = p16e_VYK_SUP
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_VYK_SUP stage=rus_super date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = VGC }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_vgc_sup } }
+						set_country_flag = p16e_ren_vgc_sup
+						set_cosmetic_tag = p16e_VGC_SUP
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_VGC_SUP stage=rus_super date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = KOM }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_kom_sup } }
+						set_country_flag = p16e_ren_kom_sup
+						set_cosmetic_tag = p16e_KOM_SUP
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_KOM_SUP stage=rus_super date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = TMK }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_tmk_sup } }
+						set_country_flag = p16e_ren_tmk_sup
+						set_cosmetic_tag = p16e_TMK_SUP
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_TMK_SUP stage=rus_super date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = NVS }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_nvs_sup } }
+						set_country_flag = p16e_ren_nvs_sup
+						set_cosmetic_tag = p16e_NVS_SUP
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_NVS_SUP stage=rus_super date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = TYU }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_tyu_sup } }
+						set_country_flag = p16e_ren_tyu_sup
+						set_cosmetic_tag = p16e_TYU_SUP
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_TYU_SUP stage=rus_super date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = SVD }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_svd_sup } }
+						set_country_flag = p16e_ren_svd_sup
+						set_cosmetic_tag = p16e_SVD_SUP
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_SVD_SUP stage=rus_super date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = CSB }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_csb_sup } }
+						set_country_flag = p16e_ren_csb_sup
+						set_cosmetic_tag = p16e_CSB_SUP
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_CSB_SUP stage=rus_super date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = IRK }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_irk_sup } }
+						set_country_flag = p16e_ren_irk_sup
+						set_cosmetic_tag = p16e_IRK_SUP
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_IRK_SUP stage=rus_super date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = BRY }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_bry_sup } }
+						set_country_flag = p16e_ren_bry_sup
+						set_cosmetic_tag = p16e_BRY_SUP
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_BRY_SUP stage=rus_super date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = MGD }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_mgd_sup } }
+						set_country_flag = p16e_ren_mgd_sup
+						set_cosmetic_tag = p16e_MGD_SUP
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_MGD_SUP stage=rus_super date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = AMR }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_amr_sup } }
+						set_country_flag = p16e_ren_amr_sup
+						set_cosmetic_tag = p16e_AMR_SUP
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_AMR_SUP stage=rus_super date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = ECH }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_ech_sup } }
+						set_country_flag = p16e_ren_ech_sup
+						set_cosmetic_tag = p16e_ECH_SUP
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_ECH_SUP stage=rus_super date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = SKG }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_skg_sup } }
+						set_country_flag = p16e_ren_skg_sup
+						set_cosmetic_tag = p16e_SKG_SUP
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_SKG_SUP stage=rus_super date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = WVG }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_wvg_sup } }
+						set_country_flag = p16e_ren_wvg_sup
+						set_cosmetic_tag = p16e_WVG_SUP
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_WVG_SUP stage=rus_super date=[GetDateText]"
+					}
+				}
+				else = {
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_rus_gen_sup } }
+						set_country_flag = p16e_ren_rus_gen_sup
+						set_cosmetic_tag = p16e_RUS_GEN_SUP
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_RUS_GEN_SUP stage=rus_super_gen date=[GetDateText]"
+					}
+				}
+			}
+			else_if = {
+				limit = { OR = { has_country_flag = p8_regional check_variable = { num_owned_states > 7 } } }
+				if = { limit = { tag = SOV }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_sov_reg } }
+						set_country_flag = p16e_ren_sov_reg
+						set_cosmetic_tag = p16e_SOV_REG
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_SOV_REG stage=rus_regional date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = OMK }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_omk_reg } }
+						set_country_flag = p16e_ren_omk_reg
+						set_cosmetic_tag = p16e_OMK_REG
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_OMK_REG stage=rus_regional date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = VYK }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_vyk_reg } }
+						set_country_flag = p16e_ren_vyk_reg
+						set_cosmetic_tag = p16e_VYK_REG
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_VYK_REG stage=rus_regional date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = VGC }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_vgc_reg } }
+						set_country_flag = p16e_ren_vgc_reg
+						set_cosmetic_tag = p16e_VGC_REG
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_VGC_REG stage=rus_regional date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = KOM }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_kom_reg } }
+						set_country_flag = p16e_ren_kom_reg
+						set_cosmetic_tag = p16e_KOM_REG
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_KOM_REG stage=rus_regional date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = TMK }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_tmk_reg } }
+						set_country_flag = p16e_ren_tmk_reg
+						set_cosmetic_tag = p16e_TMK_REG
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_TMK_REG stage=rus_regional date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = NVS }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_nvs_reg } }
+						set_country_flag = p16e_ren_nvs_reg
+						set_cosmetic_tag = p16e_NVS_REG
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_NVS_REG stage=rus_regional date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = TYU }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_tyu_reg } }
+						set_country_flag = p16e_ren_tyu_reg
+						set_cosmetic_tag = p16e_TYU_REG
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_TYU_REG stage=rus_regional date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = SVD }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_svd_reg } }
+						set_country_flag = p16e_ren_svd_reg
+						set_cosmetic_tag = p16e_SVD_REG
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_SVD_REG stage=rus_regional date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = CSB }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_csb_reg } }
+						set_country_flag = p16e_ren_csb_reg
+						set_cosmetic_tag = p16e_CSB_REG
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_CSB_REG stage=rus_regional date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = IRK }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_irk_reg } }
+						set_country_flag = p16e_ren_irk_reg
+						set_cosmetic_tag = p16e_IRK_REG
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_IRK_REG stage=rus_regional date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = BRY }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_bry_reg } }
+						set_country_flag = p16e_ren_bry_reg
+						set_cosmetic_tag = p16e_BRY_REG
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_BRY_REG stage=rus_regional date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = MGD }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_mgd_reg } }
+						set_country_flag = p16e_ren_mgd_reg
+						set_cosmetic_tag = p16e_MGD_REG
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_MGD_REG stage=rus_regional date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = AMR }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_amr_reg } }
+						set_country_flag = p16e_ren_amr_reg
+						set_cosmetic_tag = p16e_AMR_REG
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_AMR_REG stage=rus_regional date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = ECH }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_ech_reg } }
+						set_country_flag = p16e_ren_ech_reg
+						set_cosmetic_tag = p16e_ECH_REG
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_ECH_REG stage=rus_regional date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = SKG }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_skg_reg } }
+						set_country_flag = p16e_ren_skg_reg
+						set_cosmetic_tag = p16e_SKG_REG
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_SKG_REG stage=rus_regional date=[GetDateText]"
+					}
+				}
+				else_if = { limit = { tag = WVG }
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_wvg_reg } }
+						set_country_flag = p16e_ren_wvg_reg
+						set_cosmetic_tag = p16e_WVG_REG
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_WVG_REG stage=rus_regional date=[GetDateText]"
+					}
+				}
+				else = {
+					if = {
+						limit = { NOT = { has_country_flag = p16e_ren_rus_gen_reg } }
+						set_country_flag = p16e_ren_rus_gen_reg
+						set_cosmetic_tag = p16e_RUS_GEN_REG
+						log = "P16E_DYNAMIC_RENAME tag=[THIS.GetTag] ctag=p16e_RUS_GEN_REG stage=rus_regional_gen date=[GetDateText]"
+					}
+				}
+			}
+		}
+	}
+}

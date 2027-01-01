@@ -2,9 +2,9 @@
 
 > A standalone total conversion for Hearts of Iron IV 1.20.*, from 1933 all the way to 1980. Act I is the Second World War. The war ends; the world doesn't — Act II is the Cold War after Yalta, and Act III carries it to the endings of 1980. You can also start straight from the 1938 "September Conspiracy" scenario, the 1946 "Yalta Cold War" scenario or the alternate-history 1950 "Shattered Order" scenario. One subscription, English and Simplified Chinese built in, playable without NSB/BBA.
 
-[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [v6.7.0 Release Notes](./docs/release/GITHUB_RELEASE_v6.7.0.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
+[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [v7.1.0 Release Notes](./docs/release/GITHUB_RELEASE_v7.1.0.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
 
-Current version: **v6.7.0**
+Current version: **v7.1.0**
 
 ---
 
@@ -13,8 +13,8 @@ Current version: **v6.7.0**
 | | |
 | :--- | :--- |
 | Start dates | **4**: 1933, the 28 September 1938 "September Conspiracy", the 1 January 1946 "Yalta Cold War", and the 1 January 1950 "Shattered Order" |
-| Countries | **436**, every one with a focus tree |
-| Technologies | **804**, running all the way to 1978 |
+| Countries | **479** |
+| Technologies | **808**, running all the way to 1978 |
 | Super events | **144**, with sound, viewable again in the gallery |
 | Strategic paths | **46** countries with a path you pick in the game rules, plus **24** "butterfly effect" world presets |
 | Blueprints and designers | **114** historical equipment blueprints; tank and plane designers up to 1967, plus fourth-generation equipment from 1976–1978 |
@@ -27,7 +27,7 @@ Current version: **v6.7.0**
 - **Act II, 1945–1968**: let it grow out of your war, or start on day 2 in one of four postwar worlds — Yalta 1946, tripolar, transatlantic bipolar or a multipolar alternate history. Or pick the 1946 "Yalta Cold War" on the scenario screen, with 16 selectable countries. The German zones, the Chinese Civil War, the Korean 38th parallel and decolonisation all have fallbacks; the five permanent members propose, vote and veto in the Security Council; Berlin, Korea, Suez, Cuba and other Cold War crises; nuclear deterrence and World War III rules are yours to choose.
 - **Act III, 1969–1980**: 36 events, from the Zhenbao Island clash, ping-pong diplomacy, the two oil shocks and the fall of Saigon to the Iranian Revolution, the Soviet–Afghan war and SALT II; in 1980 the game is scored by world line, with 20 endings.
 - **The 1938 start "The September Conspiracy"**: if you play Germany, you choose between two lines on the first day. In the plot the Munich conference never meets and a few generals in Berlin prepare to arrest Hitler; it has 31 focuses of its own and a story of up to 150 days that ends in a military government or the republic, and the republic then has to hold an election. On the historical line the Munich conference meets and Hitler stays in power. Computer-controlled Germany always takes the historical line and follows the historical timetable into 1939 and 1940. The war between China and Japan and the Spanish Civil War are already being fought, and Japan, China and both sides in Spain use their own focus trees.
-- **The alternate 1950 start "Shattered Order"**: five years after an Axis victory, the Greater Germanic Reich, Imperial Japan and the US-led Trans-Oceanic Free Alliance face off in a three-way nuclear Cold War; 16 selectable countries, 5 dedicated focus trees, and a game rule that can split North America three ways.
+- **The alternate 1950 start "Shattered Order"**: five years after an Axis victory, the Greater Germanic Reich spans Europe and faces a succession crisis, Russia has broken up into many regional powers, and Japan and the United States are the other two poles. The scenario screen lists 17 countries: Germany, the United States, Japan and 14 Russian powers. At its heart are the German civil war, the unification of Russia, the Second West Russian War, and the collapse of the commissariats and of German Africa.
 
 ## The war in China
 
@@ -54,13 +54,14 @@ In Custom Game Settings, pick a **Master Campaign Preset** first — Historical 
 - For the full Second World War: play Germany, the Soviet Union or the United States with the Historical Chronicle preset.
 - For the war in China: play the Republic of China.
 - For the Cold War only: pick the 1946 "Yalta Cold War" start on the scenario screen.
-- For an alternate Cold War after an Axis victory: pick the 1950 "Shattered Order" start.
+- For an alternate Cold War after an Axis victory: pick Germany or one of the Russian powers in the 1950 "Shattered Order" start.
 - To overthrow Hitler: play Germany in the 1938 "September Conspiracy" start and choose "Go after lunch" on the first day.
 - To follow history from the Munich conference: take the same start and choose "Take the hat and go now".
 
 ## Notes
 
-- **Old saves: saves from v6.4.0 or earlier are not supported, and loading one shows a notice. The historical line of 1938 only applies to newly started games, so a new game is recommended.**
+- **Please start a new game: 1950 saves from older versions do not work with v7.1.0. Saves from v6.4.0 or earlier are not supported, and loading one shows a notice.**
+- In the 1950 start, Japan and some Russian states run out of new focuses for a while.
 - The game is still slow from 1939 onwards. This version does not solve that, and we are continuing to work on it. The late game also slows down as the number of divisions grows; the "Late-Game Performance Mode" game rule helps. Some windows cannot be used in observer mode.
 - If you jump to the Cold War from a 1933 game with the "Start Directly: Historical Cold War of 1946" rule, the top bar keeps showing the 1933 date because of an engine limit. For a real 1946 calendar, pick the 1946 "Yalta Cold War" start instead.
 - This is a complete standalone total conversion; do not load it with other large map or total-conversion mods or the old base mod.
@@ -70,6 +71,19 @@ In Custom Game Settings, pick a **Master Campaign Preset** first — Historical 
 ## Version history
 
 Full details for every version are in [CHANGELOG.md](./CHANGELOG.md).
+
+### v7.1.0
+
+Keeps expanding the 1950 start, "Shattered Order", and fixes several problems that showed up later in a campaign.
+
+- **Germany and Western Europe**: after an heir wins the civil war, a second one can break out; the collapse of the Reich unfolds in four phases; Burgundy may expand west and the SS can seize Reichskommissariats; Britain's opening focuses are reworked.
+- **Russia and Africa**: the 14 main contenders keep their own focus tree after unifying the country; the 13 countries that follow the African collapse have focus trees, leaders and troops.
+- **Art**: 1950 focus icons and a set of flags are now our own artwork, with new event pictures, 9 loading screens and 8 more super events.
+- **Fixes**: the Second West Russian War resolves properly, defeated countries that survive a peace can pick focuses again, and a set of WW2 events and decisions no longer appears in 1950.
+
+### v6.9.0
+
+Rebuilds the world of the 1950 start, released on the Workshop only: a German succession crisis, a divided Russia, a new East Asia and India, and postwar content for the commissariats and the resistance in Europe.
 
 ### v6.7.0
 

@@ -1,0 +1,177 @@
+# Phase 15C Upgraded Dynamic Fiscal Capacity, Budget Tier & Lane 3 Goring Plunder Hook
+# O(1) monthly recalc + adaptive Russian unifier scaling + 180-day post-annexation grace
+p11_econ_recalc = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			exists = yes
+			has_capitulated = no
+			check_variable = { num_owned_states > 0 }
+		}
+
+		# 1. Compute composite economic base FIRST: civ*1.6 + mil*2.2 + dock*1.0 + owned_states*1.2 + base_floor 8
+		set_variable = { p11_econ_gdp = 8 }
+		set_temp_variable = { p11_civ_pts = num_of_civilian_factories }
+		multiply_temp_variable = { p11_civ_pts = 1.6 }
+		add_to_variable = { p11_econ_gdp = p11_civ_pts }
+
+		set_temp_variable = { p11_mil_pts = num_of_military_factories }
+		multiply_temp_variable = { p11_mil_pts = 2.2 }
+		add_to_variable = { p11_econ_gdp = p11_mil_pts }
+
+		set_temp_variable = { p11_dock_pts = num_of_naval_factories }
+		add_to_variable = { p11_econ_gdp = p11_dock_pts }
+
+		set_temp_variable = { p11_st_pts = num_owned_states }
+		multiply_temp_variable = { p11_st_pts = 1.2 }
+		add_to_variable = { p11_econ_gdp = p11_st_pts }
+		round_variable = p11_econ_gdp
+
+		# Ensure p15_econ_init runs AFTER p11_econ_gdp is populated so initial debt scales cleanly (~28% GDP)
+		if = {
+			limit = { NOT = { has_country_flag = p15_econ_initialized } }
+			p15_econ_init = yes
+		}
+
+		# 2. Affordable standing division budget cap (~48% of GDP index)
+		set_variable = { p11_army_budget_cap = p11_econ_gdp }
+		multiply_variable = { p11_army_budget_cap = 0.48 }
+
+		# 2a. Apply 5-tier Military Budget Slider multiplier
+		if = {
+			limit = { check_variable = { p15_mil_budget_tier = 1 } }
+			multiply_variable = { p11_army_budget_cap = 0.72 }
+		}
+		else_if = {
+			limit = { check_variable = { p15_mil_budget_tier = 2 } }
+			multiply_variable = { p11_army_budget_cap = 0.86 }
+		}
+		else_if = {
+			limit = { check_variable = { p15_mil_budget_tier = 4 } }
+			multiply_variable = { p11_army_budget_cap = 1.15 }
+		}
+		else_if = {
+			limit = { check_variable = { p15_mil_budget_tier = 5 } }
+			multiply_variable = { p11_army_budget_cap = 1.30 }
+		}
+
+		if = {
+			limit = { has_war = yes }
+			set_variable = { p11_in_war = 1 }
+			multiply_variable = { p11_army_budget_cap = 1.25 }
+		}
+		else = {
+			set_variable = { p11_in_war = 0 }
+		}
+
+		if = {
+			limit = { has_idea = p11_econ_defense_bonds_idea }
+			multiply_variable = { p11_army_budget_cap = 1.15 }
+		}
+		if = {
+			limit = { has_idea = p11_econ_civilian_dividend_idea }
+			multiply_variable = { p11_army_budget_cap = 0.85 }
+		}
+
+		# 2b. CROSS-LANE CONTRACT (Lane 3): Goring Plunder Reserve & Overheat linkage on GER
+		if = {
+			limit = {
+				tag = GER
+				check_variable = { global.p11g_winner_id = 2 }
+			}
+			if = {
+				limit = { check_variable = { gor_plunder_reserve > 29.9 } }
+				multiply_variable = { p11_army_budget_cap = 1.25 }
+			}
+			if = {
+				limit = { check_variable = { gor_econ_overheat > 69.9 } }
+				multiply_variable = { p11_army_budget_cap = 0.65 }
+			}
+		}
+
+		# Adaptive Russian unifier scaling by ACTUAL owned states (min floor 6 so 1950 SOV/warlords don't start bankrupt!)
+		if = {
+			limit = { p8_russian = yes check_variable = { num_owned_states < 6 } }
+			clamp_variable = { var = p11_army_budget_cap min = 6 max = 12 }
+		}
+		else_if = {
+			limit = { p8_russian = yes check_variable = { num_owned_states < 15 } }
+			clamp_variable = { var = p11_army_budget_cap min = 10 max = 24 }
+		}
+		else_if = {
+			limit = { p8_russian = yes check_variable = { num_owned_states < 35 } }
+			clamp_variable = { var = p11_army_budget_cap min = 22 max = 46 }
+		}
+		else_if = {
+			limit = { p8_russian = yes }
+			clamp_variable = { var = p11_army_budget_cap min = 38 max = 80 }
+		}
+		else_if = {
+			limit = { is_major = yes }
+			clamp_variable = { var = p11_army_budget_cap min = 40 max = 165 }
+		}
+		else = {
+			clamp_variable = { var = p11_army_budget_cap min = 6 max = 56 }
+		}
+		round_variable = p11_army_budget_cap
+
+		# 3. Thresholds: 85% approach damp (mild), 100% hard AI freeze, 118% heavy/emergency
+		set_variable = { p11_cap_mild = p11_army_budget_cap }
+		multiply_variable = { p11_cap_mild = 0.85 }
+		round_variable = p11_cap_mild
+
+		set_variable = { p11_cap_emergency = p11_army_budget_cap }
+		multiply_variable = { p11_cap_emergency = 1.18 }
+		round_variable = p11_cap_emergency
+
+		set_variable = { p11_cap_heavy = p11_army_budget_cap }
+		multiply_variable = { p11_cap_heavy = 1.18 }
+		if = {
+			limit = { has_country_flag = p14b_annex_reorg_grace }
+			multiply_variable = { p11_cap_heavy = 1.25 }
+		}
+		round_variable = p11_cap_heavy
+
+		if = {
+			limit = {
+				check_variable = { num_divisions > p11_cap_heavy }
+				NOT = { surrender_progress > 0.25 }
+			}
+			set_country_flag = p11_econ_overload
+			set_variable = { p11_econ_state = -1 }
+			clr_country_flag = p11_econ_tight
+			clr_country_flag = p11_econ_can_expand
+			if = { limit = { has_idea = p11_econ_strain_mild } remove_ideas = p11_econ_strain_mild }
+			if = { limit = { NOT = { has_idea = p11_econ_strain_heavy } } add_ideas = p11_econ_strain_heavy }
+		}
+		else_if = {
+			limit = { check_variable = { num_divisions > p11_cap_mild } }
+			clr_country_flag = p11_econ_overload
+			set_country_flag = p11_econ_tight
+			set_variable = { p11_econ_state = 0 }
+			clr_country_flag = p11_econ_can_expand
+			if = { limit = { has_idea = p11_econ_strain_heavy } remove_ideas = p11_econ_strain_heavy }
+			if = { limit = { NOT = { has_idea = p11_econ_strain_mild } } add_ideas = p11_econ_strain_mild }
+		}
+		else = {
+			clr_country_flag = p11_econ_overload
+			clr_country_flag = p11_econ_tight
+			set_country_flag = p11_econ_can_expand
+			set_variable = { p11_econ_state = 1 }
+			if = { limit = { has_idea = p11_econ_strain_heavy } remove_ideas = p11_econ_strain_heavy }
+			if = { limit = { has_idea = p11_econ_strain_mild } remove_ideas = p11_econ_strain_mild }
+		}
+
+		# Clear obsolete opening industrial shortage once a Russian warlord expands into a regional power
+		if = {
+			limit = {
+				has_idea = DHGE_SW50_SOV_shortage
+				check_variable = { num_owned_states > 9 }
+			}
+			remove_ideas = DHGE_SW50_SOV_shortage
+		}
+
+		# 4. Refresh O(1) p15_econ dynamic modifier, debt, inflation & war exhaustion
+		p15_econ_monthly_update = yes
+	}
+}

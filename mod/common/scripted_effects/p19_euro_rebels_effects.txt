@@ -1,0 +1,199 @@
+# Phase 19 (v7.1) Lane 1 — European Rebels Stage-2 Tree Loaders, Cross-Phase Synergy & Super Event Hooks
+
+p19_check_east_liberation_se = {
+	if = {
+		limit = { has_start_date > 1949.12.31 }
+		if = {
+			limit = { tag = POL NOT = { has_global_flag = p19_east_lib_POL } }
+			set_global_flag = p19_east_lib_POL
+			add_to_variable = { global.p19_east_lib_count = 1 }
+		}
+		if = {
+			limit = { tag = UKR NOT = { has_global_flag = p19_east_lib_UKR } }
+			set_global_flag = p19_east_lib_UKR
+			add_to_variable = { global.p19_east_lib_count = 1 }
+		}
+		if = {
+			limit = { tag = UDN NOT = { has_global_flag = p19_east_lib_UDN } }
+			set_global_flag = p19_east_lib_UDN
+			add_to_variable = { global.p19_east_lib_count = 1 }
+		}
+		if = {
+			limit = { tag = KGR NOT = { has_global_flag = p19_east_lib_KGR } }
+			set_global_flag = p19_east_lib_KGR
+			add_to_variable = { global.p19_east_lib_count = 1 }
+		}
+		if = {
+			limit = {
+				NOT = { has_global_flag = p19_se_east_fired }
+				check_variable = { global.p19_east_lib_count > 1 }
+			}
+			set_global_flag = p19_se_east_fired
+			p17_fire_p17_se_east_liberation = yes
+			log = "P19_EAST_LIBERATION_SE fired date=[GetDateText]"
+		}
+	}
+}
+
+p19_load_pol_postwar_tree = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			tag = POL
+			NOT = { has_country_flag = p19_pol_postwar_loaded }
+		}
+		set_country_flag = p19_pol_postwar_loaded
+		load_focus_tree = { tree = p19_pol_postwar_tree keep_completed = no }
+		p19_check_east_liberation_se = yes
+		log = "P19_STAGE2_TREE_LOADED tag=POL tree=p19_pol_postwar_tree date=[GetDateText]"
+	}
+}
+
+p19_load_fbr_postwar_tree = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			tag = FBR
+			NOT = { has_country_flag = p19_fbr_postwar_loaded }
+		}
+		set_country_flag = p19_fbr_postwar_loaded
+		load_focus_tree = { tree = p19_fbr_postwar_tree keep_completed = no }
+		if = {
+			limit = { NOT = { has_global_flag = p19_se_fbr_fired } }
+			set_global_flag = p19_se_fbr_fired
+			p17_fire_p17_se_fbr_liberation = yes
+		}
+		log = "P19_STAGE2_TREE_LOADED tag=FBR tree=p19_fbr_postwar_tree date=[GetDateText]"
+	}
+}
+
+p19_load_ukr_postwar_tree = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			tag = UKR
+			NOT = { has_country_flag = p19_ukr_postwar_loaded }
+		}
+		set_country_flag = p19_ukr_postwar_loaded
+		load_focus_tree = { tree = p19_ukr_postwar_tree keep_completed = no }
+		p19_check_east_liberation_se = yes
+		log = "P19_STAGE2_TREE_LOADED tag=UKR tree=p19_ukr_postwar_tree date=[GetDateText]"
+	}
+}
+
+p19_load_udn_postwar_tree = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			tag = UDN
+			NOT = { has_country_flag = p19_udn_postwar_loaded }
+		}
+		set_country_flag = p19_udn_postwar_loaded
+		load_focus_tree = { tree = p19_udn_postwar_tree keep_completed = no }
+		p19_check_east_liberation_se = yes
+		log = "P19_STAGE2_TREE_LOADED tag=UDN tree=p19_udn_postwar_tree date=[GetDateText]"
+	}
+}
+
+p19_load_nor_postwar_tree = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			tag = NOR
+			NOT = { has_country_flag = p19_nor_postwar_loaded }
+		}
+		set_country_flag = p19_nor_postwar_loaded
+		load_focus_tree = { tree = p19_nor_postwar_tree keep_completed = no }
+		log = "P19_STAGE2_TREE_LOADED tag=NOR tree=p19_nor_postwar_tree date=[GetDateText]"
+	}
+}
+
+p19_load_kgr_postwar_tree = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			tag = KGR
+			NOT = { has_country_flag = p19_kgr_postwar_loaded }
+		}
+		set_country_flag = p19_kgr_postwar_loaded
+		load_focus_tree = { tree = p19_kgr_postwar_tree keep_completed = no }
+		p19_check_east_liberation_se = yes
+		log = "P19_STAGE2_TREE_LOADED tag=KGR tree=p19_kgr_postwar_tree date=[GetDateText]"
+	}
+}
+
+p19_nor_dismantle_heavy_water = {
+	if = {
+		limit = { has_start_date > 1949.12.31 }
+		if = {
+			limit = { has_global_flag = p18_rnr_heavy_water_seized }
+			add_political_power = 40
+			add_stability = 0.03
+		}
+		clr_global_flag = p18_rnr_heavy_water_seized
+		set_global_flag = p19_nor_heavy_water_dismantled
+		if = {
+			limit = { has_idea = p18_rnr_heavy_water_complex }
+			remove_ideas = p18_rnr_heavy_water_complex
+		}
+		if = {
+			limit = { country_exists = RNR RNR = { has_idea = p18_rnr_heavy_water_complex } }
+			RNR = { remove_ideas = p18_rnr_heavy_water_complex }
+		}
+		if = {
+			limit = { country_exists = USA }
+			USA = { add_opinion_modifier = { target = NOR modifier = medium_increase } }
+		}
+		if = {
+			limit = { country_exists = FBR }
+			FBR = { add_opinion_modifier = { target = NOR modifier = medium_increase } }
+		}
+		log = "P19_NOR_HEAVY_WATER status=dismantled flag_cleared=p18_rnr_heavy_water_seized date=[GetDateText]"
+	}
+}
+
+p19_fbr_crown_reunion = {
+	if = {
+		limit = { has_start_date > 1949.12.31 tag = FBR }
+		set_global_flag = p19_fbr_crown_reunited
+		if = {
+			limit = { country_exists = ENG }
+			ENG = { add_opinion_modifier = { target = FBR modifier = large_increase } }
+			add_opinion_modifier = { target = ENG modifier = large_increase }
+		}
+		if = {
+			limit = { country_exists = CAN }
+			CAN = { add_opinion_modifier = { target = FBR modifier = large_increase } }
+			add_opinion_modifier = { target = CAN modifier = large_increase }
+		}
+		if = {
+			limit = { NOT = { has_global_flag = p19_se_fbr_fired } }
+			set_global_flag = p19_se_fbr_fired
+			p17_fire_p17_se_fbr_liberation = yes
+		}
+		log = "P19_FBR_CROWN_REUNION status=reunited date=[GetDateText]"
+	}
+}
+
+p19_pol_intermarium_init = {
+	if = {
+		limit = { has_start_date > 1949.12.31 tag = POL }
+		set_global_flag = p19_intermarium_proclaimed
+		if = {
+			limit = { country_exists = UKR }
+			UKR = { add_opinion_modifier = { target = POL modifier = medium_increase } }
+			add_opinion_modifier = { target = UKR modifier = medium_increase }
+		}
+		if = {
+			limit = { country_exists = UDN }
+			UDN = { add_opinion_modifier = { target = POL modifier = large_increase } }
+			add_opinion_modifier = { target = UDN modifier = large_increase }
+		}
+		if = {
+			limit = { country_exists = KGR }
+			KGR = { add_opinion_modifier = { target = POL modifier = medium_increase } }
+			add_opinion_modifier = { target = KGR modifier = medium_increase }
+		}
+		log = "P19_POL_INTERMARIUM status=proclaimed date=[GetDateText]"
+	}
+}

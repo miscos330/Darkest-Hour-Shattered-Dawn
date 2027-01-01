@@ -4304,7 +4304,21 @@ def check_mod(
     }
 
 
-DH_IDEOLOGY_GROUPS = frozenset({"fascist", "authoritarian", "democratic", "socialist", "communist"})
+DH_IDEOLOGY_GROUPS = frozenset(
+    {
+        "fascist",
+        "authoritarian",
+        "democratic",
+        "socialist",
+        "communist",
+        # Added to common/ideologies/00_ideologies.txt by v7.1.0
+        "social_democrat",
+        "conservative",
+        "despotism_group",
+        "national_socialism_group",
+        "esoteric_nazism",
+    }
+)
 VANILLA_BAD_IDEOLOGY_GROUPS = frozenset({"communism", "fascism", "neutrality"})
 IDEOLOGY_SCOPE_TOKENS = frozenset({"ROOT", "FROM", "PREV", "THIS"})
 
@@ -5214,11 +5228,29 @@ _LEGACY_SHADOW_FOCUS_TREE_IDS = frozenset(
 # focuses, so only these are let through; everywhere else the old finding stands and the pair stays an error.
 _ALLOW_BRANCH_BELOW_ROOT_TREE = "DHGE_GER_sep38"
 _ALLOW_BRANCH_BELOW_ROOT_FILES = frozenset({"DHGE_mil_focus.txt", "DHGE_wei_focus.txt"})
+# Slovakia gets this tree by load_focus_tree in the 1950 start. Seen in game with v7.1.0 rc7: both branches are hidden there.
+_ALLOW_BRANCH_BELOW_ROOT_1950 = frozenset(
+    {
+        ("DHGE_axis_collab_focus.txt", "DHGE_axis_collab_tree", "DHGE_COL_vic_national_revolution"),
+        ("DHGE_axis_collab_focus.txt", "DHGE_axis_collab_tree", "DHGE_COL_rsi_verona_manifesto"),
+    }
+)
+
+
+def _always_open_before_1950(branch: Node) -> bool:
+    """allow_branch = { OR = { NOT = { has_start_date > 1949.12.31 } ... } }: nothing changes in the older starts."""
+    only = children_of(branch)
+    return len(only) == 1 and only[0].key == "OR" and any(
+        [(c.key, c.op, c.value) for c in children_of(n)] == [("has_start_date", ">", "1949.12.31")]
+        for n in get_nodes(children_of(only[0]), "NOT")
+    )
 
 
 def _allow_branch_below_root_measured(file_name: str, tree_id: str | None, focus: Node) -> bool:
     if tree_id == _ALLOW_BRANCH_BELOW_ROOT_TREE:
         return True
+    if (file_name, tree_id, first_scalar(children_of(focus), "id")) in _ALLOW_BRANCH_BELOW_ROOT_1950:
+        return all(_always_open_before_1950(branch) for branch in get_nodes(children_of(focus), "allow_branch"))
     if file_name not in _ALLOW_BRANCH_BELOW_ROOT_FILES or tree_id is None:
         return False
     return all(

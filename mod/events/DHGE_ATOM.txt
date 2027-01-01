@@ -1,0 +1,169 @@
+add_namespace = DHGE_s50_atom
+add_namespace = DHGE_s50_shared
+country_event = {
+    id = DHGE_s50_atom.1
+    is_triggered_only = yes
+    hidden = yes
+    trigger = {
+        tag = USA
+        DHGE_s50_atom_live = yes
+        NOT = { has_global_flag = DHGE_s50_atom_armed }
+    }
+    immediate = {
+        set_global_flag = DHGE_s50_atom_armed
+        set_variable_to_random = { var = global.DHGE_s50_reach min = 480 max = 541 integer = yes }
+        set_variable_to_random = { var = global.DHGE_s50_build min = 490 max = 561 integer = yes }
+        every_country = {
+            limit = { has_tech = Nuclear_Bomb_Tech }
+            DHGE_s50_atom_lock = yes
+        }
+        country_event = { id = DHGE_s50_atom.2 days = 419 }
+        country_event = { id = DHGE_s50_atom.7 days = 479 }
+        GER = { country_event = { id = DHGE_s50_atom.3 days = 399 } }
+        log = "S50_ATOM init date=[GetDateText]"
+    }
+}
+
+country_event = {
+    id = DHGE_s50_atom.2
+    is_triggered_only = yes
+    hidden = yes
+    trigger = {
+        tag = USA
+        DHGE_s50_atom_live = yes
+        has_global_flag = DHGE_s50_atom_armed
+        NOT = { has_global_flag = DHGE_s50_reach_rung }
+        
+    }
+    immediate = {
+        set_temp_variable = { DHGE_s50_atom_days = global.num_days }
+        subtract_from_temp_variable = { DHGE_s50_atom_days = global.DHGE_s50_atom_start }
+        if = {
+            limit = {
+                check_variable = { DHGE_s50_atom_days > 419 }
+                NOT = { check_variable = { DHGE_s50_atom_days < global.DHGE_s50_reach } }
+            }
+            country_event = { id = DHGE_s50_shared.1010 }
+        }
+        else = { country_event = { id = DHGE_s50_atom.2 days = 1 } }
+    }
+}
+
+country_event = {
+    id = DHGE_s50_atom.3
+    is_triggered_only = yes
+    hidden = yes
+    trigger = {
+        tag = GER
+        DHGE_s50_atom_live = yes
+        has_global_flag = DHGE_s50_atom_armed
+        NOT = { has_global_flag = DHGE_s50_build_rung }
+        NOT = { has_country_flag = DHGE_m50_reactor_stopped }
+    }
+    immediate = {
+        set_temp_variable = { DHGE_s50_atom_days = global.num_days }
+        subtract_from_temp_variable = { DHGE_s50_atom_days = global.DHGE_s50_atom_start }
+        if = {
+            limit = {
+                check_variable = { DHGE_s50_atom_days > 399 }
+                NOT = { check_variable = { DHGE_s50_atom_days < global.DHGE_s50_build } }
+            }
+            country_event = { id = DHGE_s50_shared.1011 }
+        }
+        else = { country_event = { id = DHGE_s50_atom.3 days = 1 } }
+    }
+}
+
+country_event = {
+    id = DHGE_s50_shared.1010
+    is_triggered_only = yes
+    hidden = yes
+    trigger = {
+        tag = USA
+        DHGE_s50_atom_live = yes
+        has_global_flag = DHGE_s50_atom_armed
+        NOT = { has_global_flag = DHGE_s50_reach_rung }
+    }
+    immediate = {
+        set_global_flag = DHGE_s50_reach_rung
+        log = "S50_ATOM reach date=[GetDateText]"
+    }
+}
+country_event = {
+    id = DHGE_s50_shared.1011
+    is_triggered_only = yes
+    hidden = yes
+    trigger = {
+        tag = GER
+        DHGE_s50_atom_live = yes
+        has_global_flag = DHGE_s50_atom_armed
+        NOT = { has_country_flag = DHGE_m50_reactor_stopped }
+        NOT = { has_global_flag = DHGE_s50_build_rung }
+        NOT = { has_country_flag = DHGE_s50_atom_failed }
+    }
+    immediate = {
+        random_list = {
+            80 = {
+                set_global_flag = DHGE_s50_build_rung
+                country_event = { id = DHGE_s50_atom.4 days = 90 }
+                log = "S50_ATOM build date=[GetDateText]"
+            }
+            20 = {
+                set_country_flag = DHGE_s50_atom_failed
+                log = "S50_ATOM failed date=[GetDateText]"
+            }
+        }
+    }
+}
+country_event = {
+    id = DHGE_s50_atom.4
+    is_triggered_only = yes
+    hidden = yes
+    trigger = {
+        tag = GER
+        DHGE_s50_atom_live = yes
+        has_global_flag = DHGE_s50_build_rung
+        NOT = { has_country_flag = DHGE_s50_atom_first }
+        NOT = { has_country_flag = DHGE_m50_reactor_stopped }
+    }
+    immediate = {
+        set_country_flag = DHGE_s50_atom_first
+        set_technology = { popup = no Nuclear_Bomb_Tech = 1 }
+        DHGE_s50_atom_lock = yes
+        if = { limit = { num_of_nukes < 1 } add_nuclear_bombs = 1 }
+        country_event = { id = DHGE_s50_atom.5 days = 120 }
+        log = "S50_ATOM first date=[GetDateText]"
+    }
+}
+country_event = {
+    id = DHGE_s50_atom.5
+    is_triggered_only = yes
+    hidden = yes
+    trigger = { tag = GER DHGE_s50_atom_live = yes DHGE_s50_atom_clock = yes }
+    immediate = {
+        if = { limit = { num_of_nukes < 3 } add_nuclear_bombs = 1 }
+        country_event = { id = DHGE_s50_atom.5 days = 120 }
+    }
+}
+country_event = {
+    id = DHGE_s50_atom.6
+    is_triggered_only = yes
+    hidden = yes
+    trigger = { tag = USA DHGE_s50_atom_live = yes num_of_nukes < 12 }
+    immediate = { add_nuclear_bombs = 1 }
+}
+
+country_event = {
+    id = DHGE_s50_atom.7
+    is_triggered_only = yes
+    hidden = yes
+    trigger = { tag = USA DHGE_s50_atom_live = yes }
+    immediate = {
+        set_temp_variable = { DHGE_s50_day480_ger = GER.num_of_nukes }
+        set_temp_variable = { DHGE_s50_day480_jap = JAP.num_of_nukes }
+        set_temp_variable = { DHGE_s50_day480_sov = SOV.num_of_nukes }
+        set_temp_variable = { DHGE_s50_day480_ita = ITA.num_of_nukes }
+        set_temp_variable = { DHGE_s50_day480_usa = num_of_nukes }
+        log = "S50_ATOM day480 GER=[?DHGE_s50_day480_ger] JAP=[?DHGE_s50_day480_jap] USA=[?DHGE_s50_day480_usa] SOV=[?DHGE_s50_day480_sov] ITA=[?DHGE_s50_day480_ita] date=[GetDateText]"
+    }
+}

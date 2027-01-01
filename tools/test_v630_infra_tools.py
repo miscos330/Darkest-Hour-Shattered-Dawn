@@ -261,18 +261,25 @@ class TestPublicCountryCount(unittest.TestCase):
         import generate_global_puppets
 
         errors: list[str] = []
-        n = ci_public_lint.public_country_count(errors)
+        n = ci_public_lint.release_country_count(errors)
+        public = ci_public_lint.public_country_count(errors)
         self.assertEqual(errors, [])
         pup = json.loads((TOOLS / "puppet_registry.json").read_text(encoding="utf-8"))
         self.assertEqual(n, len(pup["tags"]))
         self.assertEqual(n, pup["stats"]["real_static_tags"])
-        # The public figure is tag_registry's active statics minus the event-only China guerrilla HQs.
+        # The countries with release decisions are tag_registry's active statics minus the event-only China guerrilla HQs.
         statics = json.loads((TOOLS / "tag_registry.json").read_text(encoding="utf-8"))["static_tags"]
         active = {t for t, v in statics.items() if v.get("status") == "active"}
         event_only = set(generate_global_puppets.EVENT_ONLY_TAGS)
         self.assertTrue(event_only <= active)
         self.assertEqual(n, len(active - event_only))
         self.assertEqual(set(pup["tags"]), active - event_only)
+        # The public figure adds the named TAGs of the 1950 start.
+        new = [t for tags in ci_public_lint.start_1950_tags().values() for t in tags]
+        self.assertEqual(len(new), 43)
+        self.assertEqual(len(set(new)), 43)
+        self.assertFalse(set(new) & set(statics))
+        self.assertEqual(public, n + 43)
 
     def test_dashboard_hint_describes_the_path_guides(self) -> None:
         # Path Guides (26 tabs) tells how to enter the paths of the great powers and of regional groups; it
@@ -367,11 +374,15 @@ class TestPublicCountryCount(unittest.TestCase):
             fp = tmp / ci_public_lint.MOD_CREDITS_REL
             with mock.patch.object(ci_public_lint, "ROOT", tmp):
                 # What the next build writes passes as well.
-                fp.write_text(build_standalone_release.render_credits_text(VERSION, stats), encoding="utf-8")
+                good = build_standalone_release.render_credits_text(VERSION)
+                fp.write_text(good, encoding="utf-8")
                 ci_public_lint.check_credits_figures(errors)
                 self.assertEqual(errors, [])
-                bad = dict(stats, custom_tags=489, loc_cn=stats["loc_cn"] + 1)
-                fp.write_text(build_standalone_release.render_credits_text("0.0.1", bad), encoding="utf-8")
+                # The credits of a build name the release; the text itself has no counted figures.
+                fp.write_text(good.replace("new country tags", "`130` static expansion TAGs", 1), encoding="utf-8")
+                ci_public_lint.check_credits_figures(errors)
+                self.assertEqual(len(errors), 1, errors)
+                fp.write_text(build_standalone_release.render_credits_text("0.0.1"), encoding="utf-8")
                 ci_public_lint.check_credits_figures(errors)
         self.assertEqual(len(errors), 3, errors)
 
@@ -382,10 +393,10 @@ class TestPublicCountryCount(unittest.TestCase):
             fp = Path(td) / "puppet_registry.json"
             fp.write_text(json.dumps({"stats": {"real_static_tags": 3}, "tags": {"AAA": {}, "BBB": {}}}), encoding="utf-8")
             errs: list[str] = []
-            self.assertEqual(ci_public_lint.public_country_count(errs, fp), 2)
+            self.assertEqual(ci_public_lint.release_country_count(errs, fp), 2)
             self.assertTrue(any("real_static_tags=3" in e for e in errs), errs)
             errs = []
-            self.assertIsNone(ci_public_lint.public_country_count(errs, Path(td) / "absent.json"))
+            self.assertIsNone(ci_public_lint.release_country_count(errs, Path(td) / "absent.json"))
             self.assertTrue(errs)
 
 

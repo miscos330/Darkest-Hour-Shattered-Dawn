@@ -7,12 +7,13 @@ Runs without requiring local Steam Workshop installations:
 4. Verifies zero forbidden brand/meta/third-party words across public docs & .github/.
 5. [no-native-binary-guard] Verifies zero .dll/.exe/.ps1/.bat/.cmd/.sh inside mod/ or release_standalone/.
 6. [doc-metric-drift-guard] Verifies README, README_EN, Wiki Home & Steam Workshop BBCode stay synced to the current
-   release (tools/dhge_version.py) and the public country count (real static TAGs in tools/puppet_registry.json).
+   release (tools/dhge_version.py) and the public country count (static TAGs in mod/common/country_tags, checked against
+   tools/puppet_registry.json and the TAGs of the 1950 start in tools/tag_registry.json).
 7. [fill-placeholder] Verifies no public doc (the set in 4. plus docs/HISTORICAL_PHOTO_CREDITS.txt) still carries
    the "FILL in ..." credits note that tools/bump_version.py writes when --credits-note is not given.
 8. [workshop-text] Verifies every Workshop text fits WORKSHOP_TEXT_MAX_BYTES as uploaded (CRLF) and has no backtick.
-9. [credits-figures] Verifies CREDITS_AND_ATTRIBUTION.md names the current release, splits the TAGs like
-   tools/tag_registry.json and gives the same number of keys for both languages.
+9. [credits-figures] Verifies CREDITS_AND_ATTRIBUTION.md names the current release and is the text that
+   tools/build_standalone_release.py writes. That text has no counted figures.
 """
 
 from __future__ import annotations
@@ -42,6 +43,20 @@ FORBIDDEN_PUBLIC_RE = re.compile(
     r"|Kaiserredux|\bKaiserreich\b|\bKX\b|\bKR\b|\bTNO\b",
     re.I,
 )
+# Game texts in which a word of FORBIDDEN_PUBLIC_RE has its ordinary meaning: key -> the exact words allowed there.
+LOC_WORD_EXCEPTIONS = {
+    "DHGE_b50.24.d0": "Its author's chair",  # the writer of a speech
+    "p8somk.4.a": "Follow the pass to its author.",
+    "p8w_urm_f16_desc": "Its author has retired.",
+    "p12_FBR_leader": "Claude Auchinleck",  # the British general
+    "p19_fbr_f01_desc": "Claude Auchinleck",
+    "p19_ereb.6.d": "Claude Auchinleck",
+    "p13_rus16.13.t": "Doomsday Codex",  # an old manuscript
+    "p13_rus16.13.desc": "apocalyptic codex",
+    "p8w_vyk_f1_desc": "耕作者",  # tillers
+    "p14_mbf_f12_desc": "合作者",  # collaborators
+    "p19_mvp_03_desc": "协作者",
+}
 LOC_AT_RE = re.compile(r"@(?![A-Z0-9]{3}\b)")
 BARE_POUND_RE = re.compile(r"£[0-9]")
 FORBIDDEN_NATIVE_EXTS = frozenset({".dll", ".exe", ".ps1", ".bat", ".cmd", ".sh"})
@@ -89,6 +104,7 @@ def check_localisation(errors: list[str]) -> tuple[int, int]:
     promoted = _load_promoted_base_files()
     en_keys: set[str] = set()
     cn_keys: set[str] = set()
+    used_exceptions: set[str] = set()
     for lang, expected_hdr, bucket in [
         ("english", "l_english:", en_keys),
         ("simp_chinese", "l_simp_chinese:", cn_keys),
@@ -122,9 +138,15 @@ def check_localisation(errors: list[str]) -> tuple[int, int]:
                 if not is_promoted_base:
                     if LOC_AT_RE.search(val):
                         errors.append(f"[loc-at] {rel}:{lno} ({k}): stray '@' parsed as flag icon")
+                    allowed = LOC_WORD_EXCEPTIONS.get(k)
+                    if allowed is not None and allowed in val:
+                        used_exceptions.add(k)
+                        val = val.replace(allowed, " ", 1)
                     bm = FORBIDDEN_PUBLIC_RE.search(val)
                     if bm:
                         errors.append(f"[loc-word] {rel}:{lno} ({k}): forbidden word '{bm.group(0)}'")
+    for k in sorted(set(LOC_WORD_EXCEPTIONS) - used_exceptions):
+        errors.append(f"[loc-word] exception for {k} no longer matches a text; remove it")
     only_en = sorted(en_keys - cn_keys)
     only_cn = sorted(cn_keys - en_keys)
     if only_en:
@@ -217,13 +239,41 @@ def check_no_native_binaries(errors: list[str]) -> int:
     return checked
 
 
-def public_country_count(errors: list[str], registry: Path = PUPPET_REGISTRY) -> int | None:
-    """Country count quoted by the public docs ("436 countries").
+def start_1950_tags() -> dict[str, list[str]]:
+    """File in common/country_tags -> the TAGs it declares for the 1950 start. Release decisions do not cover them."""
+    return json.loads(TAG_REGISTRY.read_text(encoding="utf-8"))["start_1950_tags"]
 
-    It is the number of real static TAGs that tools/generate_global_puppets.py writes into
-    puppet_registry.json: every TAG in common/country_tags minus the D01-D50 dynamic slots and
-    the event-only China guerrilla HQs (EVENT_ONLY_TAGS = DJZ/LPA/LSW). tag_registry.json counts
-    those three as active statics, which is why its active_static_total is 3 higher.
+
+def public_country_count(errors: list[str]) -> int | None:
+    """Country count quoted by the public docs ("479 countries").
+
+    It is every TAG in mod/common/country_tags minus the D01-D50 dynamic slots and the event-only China
+    guerrilla HQs. Each one must either have release decisions or be a named TAG of the 1950 start.
+    """
+    from generate_global_puppets import EVENT_ONLY_TAGS
+
+    declared: dict[str, set[str]] = {}
+    for fp in sorted((MOD / "common" / "country_tags").glob("*.txt")):
+        declared[fp.name] = set(re.findall(r"^\s*([A-Z0-9]{3})\s*=", fp.read_text(encoding="utf-8-sig"), re.M))
+    new = start_1950_tags()
+    for name, tags in new.items():
+        if declared.get(name, set()) != set(tags):
+            errors.append(f"[doc-metric-drift-guard] {name}: TAGs differ from start_1950_tags in {TAG_REGISTRY.name}")
+    countries = {t for tags in declared.values() for t in tags if not re.fullmatch(r"D\d{2}", t)} - set(EVENT_ONLY_TAGS)
+    if release_country_count(errors) is None:
+        return None
+    covered = set(json.loads(PUPPET_REGISTRY.read_text(encoding="utf-8"))["tags"])
+    diff = countries ^ (covered | {t for tags in new.values() for t in tags})
+    if diff:
+        errors.append(f"[doc-metric-drift-guard] TAGs without release decisions, or only in a registry: {sorted(diff)}")
+    return len(countries)
+
+
+def release_country_count(errors: list[str], registry: Path = PUPPET_REGISTRY) -> int | None:
+    """Number of countries covered by the release decisions of tools/generate_global_puppets.py (puppet_registry.json).
+
+    These are the countries that the 1933, 1938 and 1946 starts use. tag_registry.json also counts the event-only
+    China guerrilla HQs (EVENT_ONLY_TAGS = DJZ/LPA/LSW) as active statics, so its active_static_total is 3 higher.
     """
     if not registry.is_file():
         errors.append(f"[doc-metric-drift-guard] missing {registry.name}; cannot derive the public country count")
@@ -281,7 +331,9 @@ def check_workshop_texts(errors: list[str]) -> int:
 
 
 def check_credits_figures(errors: list[str]) -> None:
-    """[credits-figures] The figures of CREDITS_AND_ATTRIBUTION.md that can be checked without counting mod/ again."""
+    """[credits-figures] CREDITS_AND_ATTRIBUTION.md names the release and is what the next build would write."""
+    from build_standalone_release import render_credits_text
+
     fp = ROOT / MOD_CREDITS_REL
     if not fp.is_file():
         errors.append(f"[credits-figures] missing {MOD_CREDITS_REL}")
@@ -289,19 +341,10 @@ def check_credits_figures(errors: list[str]) -> None:
     txt = fp.read_text(encoding="utf-8")
     if not txt.split("\n", 1)[0].rstrip().endswith(f"({version_tag(VERSION)})"):
         errors.append(f"[credits-figures] {MOD_CREDITS_REL}: the title does not name {version_tag(VERSION)} (run tools/build_standalone_release.py --preserve-base)")
-    summary = json.loads(TAG_REGISTRY.read_text(encoding="utf-8"))["summary"]
-    base = summary["dh_base_static"]
-    for label, want in (
-        ("static expansion TAGs", summary["active_static_total"] - base),
-        ("static TAGs of the base", base),
-        ("dynamic slots", summary["dynamic_slots_total"]),
-    ):
-        found = re.findall(rf"`([\d,]+)` {label}", txt)
-        if found != [f"{want:,}"]:
-            errors.append(f"[credits-figures] {MOD_CREDITS_REL}: {label} should be {want:,}, found {found}")
-    m = re.search(r"`([\d,]+)` / `([\d,]+)` aligned EN/CN localization keys", txt)
-    if m is None or m.group(1) != m.group(2):
-        errors.append(f"[credits-figures] {MOD_CREDITS_REL}: EN and CN key counts are missing or differ")
+    got, want = txt.splitlines(), (render_credits_text(VERSION).strip() + "\n").splitlines()
+    if got != want:
+        no = next((i for i, (a, b) in enumerate(zip(got, want), 1) if a != b), min(len(got), len(want)) + 1)
+        errors.append(f"[credits-figures] {MOD_CREDITS_REL}:{no}: differs from render_credits_text in tools/build_standalone_release.py")
 
 
 def main() -> int:

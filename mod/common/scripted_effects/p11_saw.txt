@@ -1,0 +1,203 @@
+# Phase 11 Wave 0: South African War (Afrika-Schild RZA/ROF/RSW + BOR vs SAF + USA proxy support)
+
+p11_saw_start = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = p11_saw_active }
+			NOT = { has_global_flag = p11_saw_ended }
+			country_exists = SAF
+		}
+		set_global_flag = p11_saw_active
+		set_variable = { global.p11_saw_months = 0 }
+
+		# 1. Spawn Boer Republic (BOR) in Transvaal (275) & Orange River (889); move SAF capital to Cape Town (681)
+		every_state = {
+			limit = {
+				is_owned_by = SAF
+				OR = { state = 275 state = 889 }
+			}
+			transfer_state_to = BOR
+			add_core_of = BOR
+		}
+		SAF = {
+			if = {
+				limit = { owns_state = 681 }
+				set_capital = { state = 681 }
+			}
+			add_ideas = p11_saw_mobilization
+			division_template = {
+				name = "South African Defense Division"
+				regiments = {
+					infantry = { x = 0 y = 0 }
+					infantry = { x = 0 y = 1 }
+					infantry = { x = 0 y = 2 }
+					infantry = { x = 1 y = 0 }
+					infantry = { x = 1 y = 1 }
+					infantry = { x = 1 y = 2 }
+					artillery_battalion = { x = 2 y = 0 }
+				}
+				support = {
+					recon = { x = 0 y = 0 }
+					engineer = { x = 0 y = 1 }
+				}
+			}
+			681 = {
+				create_unit = {
+					division = "name = \"Cape Defense Division\" division_template = \"South African Defense Division\" start_equipment_factor = 0.95 start_experience_factor = 0.30"
+					owner = SAF
+					count = 5
+				}
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 9000 producer = USA }
+			add_equipment_to_stockpile = { type = Artillery_equipment_1935 amount = 350 producer = USA }
+		}
+
+		BOR = {
+			set_capital = { state = 275 }
+			set_politics = { ruling_party = fascist elections_allowed = no }
+			if = { limit = { has_character = p11_BOR_Johannes_van_Rensburg } promote_character = p11_BOR_Johannes_van_Rensburg }
+			add_ideas = p11_saw_mobilization
+			load_focus_tree = { tree = p11_bor_tree keep_completed = no }
+			mark_focus_tree_layout_dirty = yes
+			division_template = {
+				name = "Boer Commando Division"
+				regiments = {
+					infantry = { x = 0 y = 0 }
+					infantry = { x = 0 y = 1 }
+					infantry = { x = 0 y = 2 }
+					infantry = { x = 1 y = 0 }
+					infantry = { x = 1 y = 1 }
+				}
+				support = {
+					recon = { x = 0 y = 0 }
+				}
+			}
+			275 = {
+				create_unit = {
+					division = "name = \"Transvaal Commando\" division_template = \"Boer Commando Division\" start_equipment_factor = 0.92 start_experience_factor = 0.35"
+					owner = BOR
+					count = 6
+				}
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1939 amount = 6000 producer = GER }
+		}
+
+		# 2. Form Afrika-Schild led by ROF (Huttig) and join RZA, RSW, BOR
+		if = {
+			limit = { country_exists = ROF }
+			ROF = {
+				if = { limit = { is_in_faction = yes } leave_faction = yes }
+				create_faction_from_template = { template = faction_template_act2_continental_pact name = p11_faction_afrika_schild }
+				add_ideas = p11_saw_mobilization
+				if = { limit = { country_exists = RZA } RZA = { if = { limit = { is_in_faction = yes } leave_faction = yes } add_ideas = p11_saw_mobilization } add_to_faction = RZA }
+				if = { limit = { country_exists = RSW } RSW = { if = { limit = { is_in_faction = yes } leave_faction = yes } add_ideas = p11_saw_mobilization } add_to_faction = RSW }
+				if = { limit = { country_exists = BOR } add_to_faction = BOR }
+			}
+		}
+
+		# 3. Declare South African War
+		BOR = { declare_war_on = { target = SAF type = annex_everything } }
+		if = { limit = { country_exists = RSW } RSW = { declare_war_on = { target = SAF type = annex_everything } } }
+		if = { limit = { country_exists = ROF } ROF = { declare_war_on = { target = SAF type = annex_everything } } }
+		if = { limit = { country_exists = RZA } RZA = { declare_war_on = { target = SAF type = annex_everything } } }
+
+		# 4. Trigger USA proxy intervention event & unlock USA SAW decisions
+		if = {
+			limit = { country_exists = USA }
+			USA = {
+				set_country_flag = p11_usa_saw_proxy_open
+				country_event = { id = p11_saw.2 days = 2 }
+			}
+		}
+		SAF = { log = "P11_SPAWN tag=SAF divs=[?num_divisions] cap=[This.Capital.GetName] date=[GetDateText]" }
+		BOR = { log = "P11_SPAWN tag=BOR divs=[?num_divisions] date=[GetDateText]" }
+		log = "P11_SAW_STARTED date=[GetDateText]"
+	}
+}
+
+# 5-tier South African War outcome check (called on capitulation & monthly)
+p11_saw_check_outcome = {
+	if = {
+		limit = {
+			has_global_flag = p11_saw_active
+			NOT = { has_global_flag = p11_saw_ended }
+		}
+		# Tier 1: Total Afrika-Schild Victory (SAF capitulated or lost Cape Town 681)
+		if = {
+			limit = {
+				OR = {
+					NOT = { country_exists = SAF }
+					SAF = { has_capitulated = yes }
+				}
+			}
+			set_global_flag = p11_saw_ended
+			clr_global_flag = p11_saw_active
+			set_variable = { global.p11_saw_outcome = 1 }
+			every_country = {
+				limit = { p11_saw_afrika_schild = yes has_war_with = SAF }
+				white_peace = SAF
+			}
+			every_state = {
+				limit = { is_owned_by = SAF OR = { state = 719 state = 542 state = 1051 state = 1798 state = 1799 } }
+				transfer_state_to = BOR
+				add_core_of = BOR
+			}
+			if = {
+				limit = { country_exists = SAF country_exists = ROF }
+				ROF = { set_autonomy = { target = SAF autonomy_state = DHGE_AUTONOMY_Client_State end_wars = yes } }
+			}
+			if = { limit = { country_exists = USA } USA = { country_event = { id = p11_saw.10 } } }
+			log = "P11_SAW_END tier=1_schild_total date=[GetDateText]"
+		}
+		# Tier 5: Total SAF/OFN Victory (BOR gone and RSW capitulated/gone)
+		else_if = {
+			limit = {
+				OR = { NOT = { country_exists = BOR } BOR = { has_capitulated = yes } }
+				OR = { NOT = { country_exists = RSW } RSW = { has_capitulated = yes } }
+			}
+			set_global_flag = p11_saw_ended
+			clr_global_flag = p11_saw_active
+			set_variable = { global.p11_saw_outcome = 5 }
+			every_country = {
+				limit = { p11_saw_afrika_schild = yes has_war_with = SAF }
+				white_peace = SAF
+			}
+			if = { limit = { country_exists = BOR } SAF = { annex_country = { target = BOR transfer_troops = no } } }
+			if = { limit = { country_exists = RSW } SAF = { annex_country = { target = RSW transfer_troops = no } } }
+			SAF = { set_capital = { state = 275 } }
+			if = { limit = { country_exists = USA } USA = { country_event = { id = p11_saw.14 } } }
+			log = "P11_SAW_END tier=5_ofn_total date=[GetDateText]"
+		}
+		# Tiers 2-4: Ceasefire table after 18 months (540 days) of grinding war
+		else_if = {
+			limit = { check_variable = { global.p11_saw_months > 17 } }
+			set_global_flag = p11_saw_ended
+			clr_global_flag = p11_saw_active
+			every_country = {
+				limit = { p11_saw_afrika_schild = yes has_war_with = SAF }
+				white_peace = SAF
+			}
+			if = {
+				limit = { BOR = { exists = yes controls_state = 275 controls_state = 889 } SAF = { NOT = { controls_state = 542 } } }
+				# Tier 2: Pro-Schild Ceasefire
+				set_variable = { global.p11_saw_outcome = 2 }
+				if = { limit = { country_exists = USA } USA = { country_event = { id = p11_saw.11 } } }
+				log = "P11_SAW_END tier=2_schild_ceasefire date=[GetDateText]"
+			}
+			else_if = {
+				limit = { SAF = { controls_state = 275 } }
+				# Tier 4: Pro-OFN Ceasefire
+				set_variable = { global.p11_saw_outcome = 4 }
+				if = { limit = { country_exists = BOR } SAF = { annex_country = { target = BOR transfer_troops = no } } }
+				if = { limit = { country_exists = USA } USA = { country_event = { id = p11_saw.13 } } }
+				log = "P11_SAW_END tier=4_ofn_ceasefire date=[GetDateText]"
+			}
+			else = {
+				# Tier 3: Stalemate Ceasefire
+				set_variable = { global.p11_saw_outcome = 3 }
+				if = { limit = { country_exists = USA } USA = { country_event = { id = p11_saw.12 } } }
+				log = "P11_SAW_END tier=3_stalemate date=[GetDateText]"
+			}
+		}
+	}
+}

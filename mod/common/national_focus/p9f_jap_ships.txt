@@ -1,0 +1,268 @@
+focus_tree = {
+	id = p9f_jap_ships_tree
+	country = { factor = 0 }
+	default = no
+	reset_on_civilwar = no
+	continuous_focus_position = { x = 50 y = 1150 }
+
+	focus = {
+		id = p9f_jap_ships_blackboard
+		available_if_capitulated = yes
+		icon = GFX_DHGE_GT_N_GENERIC_Fleet_in_Being
+		x = 6
+		y = 0
+		cost = 14
+		ai_will_do = { factor = 100 }
+		completion_reward = {
+			add_political_power = 50
+		}
+	}
+
+	focus = {
+		id = p9f_jap_ships_army_hulls
+		available_if_capitulated = yes
+		icon = GFX_JAP_Imperial_Army
+		x = 1
+		y = 1
+		cost = 28
+		prerequisite = { focus = p9f_jap_ships_blackboard }
+		mutually_exclusive = { focus = p9f_jap_ships_navy_hulls }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_to_variable = { var = DHGE_s50_jap_ships value = 8 tooltip = p9f_tt_jap_ships }
+			hidden_effect = { clamp_variable = { var = DHGE_s50_jap_ships min = 0 max = 200 } }
+			army_experience = -10
+			add_timed_idea = { idea = p9f_jap_army_hulls days = 300 }
+		}
+	}
+
+	focus = {
+		id = p9f_jap_ships_navy_hulls
+		available_if_capitulated = yes
+		icon = GFX_JAP_Imperial_Navy
+		x = 5
+		y = 1
+		cost = 28
+		prerequisite = { focus = p9f_jap_ships_blackboard }
+		mutually_exclusive = { focus = p9f_jap_ships_army_hulls }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_to_variable = { var = DHGE_s50_jap_ships value = 6 tooltip = p9f_tt_jap_ships }
+			hidden_effect = { clamp_variable = { var = DHGE_s50_jap_ships min = 0 max = 200 } }
+			navy_experience = -10
+			add_equipment_to_stockpile = { type = convoy_1 amount = 30 producer = JAP }
+			add_timed_idea = { idea = p9f_jap_navy_hulls days = 300 }
+		}
+	}
+
+	focus = {
+		id = p9f_jap_ships_tanker_hulls
+		available_if_capitulated = yes
+		icon = GFX_DHGE_WT_E_JAP_JAP_The_Nippon_Lifeline
+		x = 3
+		y = 2
+		cost = 35
+		prerequisite = { focus = p9f_jap_ships_army_hulls focus = p9f_jap_ships_navy_hulls }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_to_variable = { var = DHGE_s50_jap_ships value = 3 tooltip = p9f_tt_jap_ships }
+			hidden_effect = { clamp_variable = { var = DHGE_s50_jap_ships min = 0 max = 200 } }
+			random_owned_controlled_state = { limit = { is_coastal = yes free_building_slots = { building = dockyard size > 0 include_locked = yes } } add_extra_state_shared_building_slots = 1 add_building_construction = { type = dockyard level = 1 instant_build = yes } }
+			add_fuel = 500
+		}
+	}
+
+	focus = {
+		id = p9f_jap_ships_rice_office
+		available_if_capitulated = yes
+		icon = GFX_DHGE_WT_E_JAP_JAP_The_Yen_Bloc
+		x = 9
+		y = 1
+		cost = 28
+		prerequisite = { focus = p9f_jap_ships_blackboard }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_to_variable = { var = DHGE_s50_jap_ships value = -2 tooltip = p9f_tt_jap_ships }
+			hidden_effect = { clamp_variable = { var = DHGE_s50_jap_ships min = 0 max = 200 } }
+			add_stability = 0.03
+			add_timed_idea = { idea = p9f_jap_rice days = 365 }
+			if = { limit = { country_exists = VIN } VIN = { add_opinion_modifier = { target = ROOT modifier = small_decrease } } }
+		}
+	}
+
+	focus = {
+		id = p9f_jap_ships_twelve_years
+		available_if_capitulated = yes
+		icon = GFX_JAP_Support_Yasuda_Bank
+		x = 9
+		y = 2
+		cost = 28
+		prerequisite = { focus = p9f_jap_ships_rice_office }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_political_power = 75
+			army_experience = -5
+			if = { limit = { country_exists = WJW } WJW = { add_opinion_modifier = { target = ROOT modifier = small_increase } } }
+		}
+	}
+
+	focus = {
+		id = p9f_jap_ships_fire_shelters
+		available_if_capitulated = yes
+		icon = GFX_ENG_Home_Defence
+		x = 7
+		y = 3
+		cost = 28
+		prerequisite = { focus = p9f_jap_ships_twelve_years }
+		mutually_exclusive = { focus = p9f_jap_ships_night_fighters }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_stability = 0.02
+			add_timed_idea = { idea = p9f_jap_shelters days = 365 }
+		}
+	}
+
+	focus = {
+		id = p9f_jap_ships_night_fighters
+		available_if_capitulated = yes
+		icon = GFX_JAP_Nakajimas_Army_Type_Fighters
+		x = 11
+		y = 3
+		cost = 28
+		prerequisite = { focus = p9f_jap_ships_twelve_years }
+		mutually_exclusive = { focus = p9f_jap_ships_fire_shelters }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			air_experience = 20
+			add_tech_bonus = { name = p9f_jap_night_fighters bonus = 0.5 uses = 1 category = radar_tech }
+			add_fuel = -300
+			add_war_support = 0.02
+		}
+	}
+
+	focus = {
+		id = p9f_jap_ships_soya_rule
+		available_if_capitulated = yes
+		icon = GFX_DHGE_GT_D_GER_Two_Allies_in_the_Far_East
+		x = 6
+		y = 4
+		cost = 28
+		prerequisite = { focus = p9f_jap_ships_tanker_hulls }
+		prerequisite = { focus = p9f_jap_ships_fire_shelters focus = p9f_jap_ships_night_fighters }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			custom_effect_tooltip = p9f_tt_will_SOV_up2
+			hidden_effect = { if = { limit = { country_exists = SOV } SOV = { set_temp_variable = { DHGE_s50_v = 2 } DHGE_s50_change_will = yes } } }
+			custom_effect_tooltip = p9f_tt_will_USA_up1
+			hidden_effect = { if = { limit = { country_exists = USA } USA = { set_temp_variable = { DHGE_s50_v = 1 } DHGE_s50_change_will = yes } } }
+			navy_experience = 5
+			add_political_power = 30
+		}
+	}
+
+	focus = {
+		id = p9f_jap_ships_stockholm_tea
+		available_if_capitulated = yes
+		icon = GFX_JAP_Shidehara_Diplomacy
+		x = 2
+		y = 5
+		cost = 35
+		prerequisite = { focus = p9f_jap_ships_soya_rule }
+		mutually_exclusive = { focus = p9f_jap_ships_list_for_berlin focus = p9f_jap_ships_shorter_line }
+		available = { date > 1950.6.29 }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			custom_effect_tooltip = p9f_tt_will_JAP_up2
+			hidden_effect = { if = { limit = { country_exists = JAP } JAP = { set_temp_variable = { DHGE_s50_v = 2 } DHGE_s50_change_will = yes } } }
+			custom_effect_tooltip = p9f_tt_will_USA_up2
+			hidden_effect = { if = { limit = { country_exists = USA } USA = { set_temp_variable = { DHGE_s50_v = 2 } DHGE_s50_change_will = yes } } }
+			custom_effect_tooltip = p9f_tt_will_GER_down1
+			hidden_effect = { if = { limit = { country_exists = GER } GER = { set_temp_variable = { DHGE_s50_v = -1 } DHGE_s50_change_will = yes } } }
+			set_global_flag = DHGE_t50_washington_talks
+			custom_effect_tooltip = p9f_tt_talks
+			if = { limit = { country_exists = GER } GER = { add_opinion_modifier = { target = ROOT modifier = small_decrease } } }
+		}
+	}
+
+	focus = {
+		id = p9f_jap_ships_shorter_line
+		available_if_capitulated = yes
+		icon = GFX_DHGE_WT_E_JAP_JAP_Strike_Southern_Resource_Area
+		x = 6
+		y = 5
+		cost = 35
+		prerequisite = { focus = p9f_jap_ships_soya_rule }
+		mutually_exclusive = { focus = p9f_jap_ships_list_for_berlin focus = p9f_jap_ships_stockholm_tea }
+		available = { date > 1950.6.29 }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_to_variable = { var = DHGE_s50_jap_ships value = 8 tooltip = p9f_tt_jap_ships }
+			hidden_effect = { clamp_variable = { var = DHGE_s50_jap_ships min = 0 max = 200 } }
+			add_manpower = 50000
+			custom_effect_tooltip = p9f_tt_will_JAP_up1
+			hidden_effect = { if = { limit = { country_exists = JAP } JAP = { set_temp_variable = { DHGE_s50_v = 1 } DHGE_s50_change_will = yes } } }
+			custom_effect_tooltip = p9f_tt_will_USA_up1
+			hidden_effect = { if = { limit = { country_exists = USA } USA = { set_temp_variable = { DHGE_s50_v = 1 } DHGE_s50_change_will = yes } } }
+			army_experience = 5
+			add_timed_idea = { idea = p9f_jap_line days = 365 }
+		}
+	}
+
+	focus = {
+		id = p9f_jap_ships_list_for_berlin
+		available_if_capitulated = yes
+		icon = GFX_DHGE_GT_D_GER_Tripartite_Pact
+		x = 10
+		y = 5
+		cost = 35
+		prerequisite = { focus = p9f_jap_ships_soya_rule }
+		mutually_exclusive = { focus = p9f_jap_ships_shorter_line focus = p9f_jap_ships_stockholm_tea }
+		available = { date > 1950.6.29 }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			custom_effect_tooltip = p9f_tt_will_GER_up2
+			hidden_effect = { if = { limit = { country_exists = GER } GER = { set_temp_variable = { DHGE_s50_v = 2 } DHGE_s50_change_will = yes } } }
+			custom_effect_tooltip = p9f_tt_will_JAP_up1
+			hidden_effect = { if = { limit = { country_exists = JAP } JAP = { set_temp_variable = { DHGE_s50_v = 1 } DHGE_s50_change_will = yes } } }
+			custom_effect_tooltip = p9f_tt_will_USA_down1
+			hidden_effect = { if = { limit = { country_exists = USA } USA = { set_temp_variable = { DHGE_s50_v = -1 } DHGE_s50_change_will = yes } } }
+			add_to_variable = { var = DHGE_s50_jap_ships value = -4 tooltip = p9f_tt_jap_ships }
+			hidden_effect = { clamp_variable = { var = DHGE_s50_jap_ships min = 0 max = 200 } }
+			add_tech_bonus = { name = p9f_jap_list_for_berlin bonus = 0.5 uses = 1 category = electronics }
+			add_tech_bonus = { name = p9f_jap_list_machine_tools bonus = 0.5 uses = 1 category = industry }
+			if = { limit = { country_exists = GER } GER = { add_opinion_modifier = { target = ROOT modifier = medium_increase } } }
+		}
+	}
+
+	focus = {
+		id = p9f_jap_ships_survivors_pension
+		available_if_capitulated = yes
+		icon = GFX_JAP_Cardinal_Principles_of_National_Polity
+		x = 6
+		y = 6
+		cost = 35
+		prerequisite = { focus = p9f_jap_ships_stockholm_tea focus = p9f_jap_ships_shorter_line focus = p9f_jap_ships_list_for_berlin }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			add_stability = 0.03
+			add_timed_idea = { idea = p9f_jap_pension days = 365 }
+		}
+	}
+
+	focus = {
+		id = p9f_jap_ships_next_sailing
+		available_if_capitulated = yes
+		icon = GFX_DHGE_WT_N_JAP_JAP_The_Divine_Waves_Shall_Protect_Us
+		x = 6
+		y = 7
+		cost = 35
+		prerequisite = { focus = p9f_jap_ships_survivors_pension }
+		available = { date > 1951.3.15 }
+		ai_will_do = { factor = 25 }
+		completion_reward = {
+			if = { limit = { has_global_flag = DHGE_s50_outcome_lapsed } add_war_support = 0.05 navy_experience = 25 add_equipment_to_stockpile = { type = convoy_1 amount = 40 producer = JAP } }
+			else = { add_stability = 0.05 add_political_power = 100 }
+		}
+	}
+
+}

@@ -1,0 +1,201 @@
+add_namespace = p9u
+
+# Refusal comes first: an unanswered offer must never cost a player his country.
+country_event = {
+	id = p9u.1
+	title = p9u.1.t
+	desc = p9u.1.d
+	picture = GFX_report_event_generic_sign_treaty2
+	is_triggered_only = yes
+	timeout_days = 10
+	trigger = {
+		p8u_active = yes
+		has_country_flag = p9u_asked
+		FROM = { p8u_active = yes has_country_flag = p9u_asking }
+	}
+	option = {
+		name = p9u.1.a
+		custom_effect_tooltip = p20n_ev_compact
+		ai_chance = { base = 0 modifier = { always = yes add = ROOT.p9u_no } }
+		custom_effect_tooltip = p9u_tt_refuse
+		hidden_effect = { p9u_refuse = yes }
+	}
+	option = {
+		name = p9u.1.b
+		trigger = { NOT = { has_country_flag = p9u_met_@FROM } }
+		ai_chance = { base = 0 modifier = { always = yes add = ROOT.p9u_terms } }
+		custom_effect_tooltip = p9u_tt_terms
+		hidden_effect = {
+			log = "P8U_TERMS [ROOT.GetTag] sets terms for [FROM.GetTag] date=[GetDateText]"
+			FROM = { country_event = { id = p9u.2 } }
+		}
+	}
+	option = {
+		name = p9u.1.c
+		ai_chance = { base = 0 modifier = { always = yes add = ROOT.p9u_yes } }
+		custom_effect_tooltip = p9u_tt_lose_state
+		hidden_effect = { FROM = { country_event = { id = p9u.3 } } }
+	}
+}
+
+country_event = {
+	id = p9u.2
+	title = p9u.2.t
+	desc = p9u.2.d
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+	timeout_days = 10
+	trigger = { p8u_active = yes FROM = { p8u_active = yes } }
+	option = {
+		name = p9u.2.a
+		ai_chance = { factor = 15 }
+		custom_effect_tooltip = p9u_tt_walk_away
+		hidden_effect = {
+			p9u_close_offer = yes
+			p9u_talks_pause_long = yes
+			log = "P8U_TERMS [ROOT.GetTag] declines terms of [FROM.GetTag] date=[GetDateText]"
+		}
+	}
+	option = {
+		name = p9u.2.b
+		trigger = { check_variable = { p8_reserve > 1 } }
+		ai_chance = {
+			factor = 50
+			modifier = { factor = 0.2 check_variable = { p8_reserve < 5 } }
+		}
+		hidden_effect = { subtract_from_variable = { var = p8_reserve value = 2 tooltip = p9_tt_reserve_sub } }
+		custom_effect_tooltip = p9u_tt_met
+		hidden_effect = {
+			p8eco_clamp = yes
+			p9u_close_offer = yes
+			p9u_talks_pause_short = yes
+			FROM = {
+				add_to_variable = { p8_reserve = 2 }
+				p8eco_clamp = yes
+				set_country_flag = { flag = p9u_met_@ROOT value = 1 days = 240 }
+			}
+			log = "P8U_TERMS [ROOT.GetTag] pays stores to [FROM.GetTag] date=[GetDateText]"
+		}
+	}
+	option = {
+		name = p9u.2.c
+		trigger = { check_variable = { p8u_breaches < 2 } }
+		ai_chance = {
+			factor = 40
+			modifier = { factor = 0.3 check_variable = { p8u_pledges > 2 } }
+		}
+		hidden_effect = { add_to_variable = { var = p8u_pledges value = 1 tooltip = p9u_tt_pledges } }
+		custom_effect_tooltip = p9u_tt_met
+		hidden_effect = {
+			p9u_close_offer = yes
+			p9u_talks_pause_short = yes
+			FROM = { set_country_flag = { flag = p9u_met_@ROOT value = 1 days = 240 } }
+			log = "P8U_TERMS [ROOT.GetTag] signs guarantee for [FROM.GetTag] date=[GetDateText]"
+		}
+	}
+}
+
+country_event = {
+	id = p9u.3
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { p8u_active = yes }
+	immediate = {
+		if = {
+			limit = {
+				p9u_still_open = yes
+				check_variable = { p8_reserve > 1 }
+				check_variable = { p8_mandate > 0 }
+			}
+			p8u_join = yes
+			if = {
+				limit = { is_ai = no }
+				country_event = { id = p9u.6 hours = 2 }
+			}
+		}
+		else = {
+			p9u_close_offer = yes
+			log = "P8U_VOID offer [ROOT.GetTag] to [FROM.GetTag] date=[GetDateText]"
+			FROM = { country_event = { id = p9u.7 } }
+			country_event = { id = p9u.7 }
+		}
+	}
+}
+
+country_event = {
+	id = p9u.4
+	hidden = yes
+	is_triggered_only = yes
+	trigger = { p8u_active = yes has_country_flag = p9u_opened_war }
+	immediate = {
+		if = {
+			limit = { any_enemy_country = { p8u_active = yes has_country_flag = p9u_in_war } }
+			if = {
+				limit = { any_enemy_country = { NOT = { has_country_flag = p9u_in_war } } }
+				log = "P8U_FRONT [ROOT.GetTag] war open, outside enemies present date=[GetDateText]"
+			}
+			else = { log = "P8U_FRONT [ROOT.GetTag] war open, one enemy date=[GetDateText]" }
+		}
+		else = {
+			p8u_clear_pair = yes
+			p9u_campaign_over = yes
+			add_to_variable = { p8_reserve = 1 }
+			p8eco_clamp = yes
+			log = "P8U_FRONT [ROOT.GetTag] war did not start date=[GetDateText]"
+		}
+	}
+}
+
+country_event = {
+	id = p9u.5
+	title = p9u.5.t
+	desc = p9u.5.d
+	picture = GFX_report_event_soviet_soldiers
+	is_triggered_only = yes
+	timeout_days = 10
+	option = {
+		name = p9u.5.a
+		add_stability = -0.03
+		custom_effect_tooltip = p9u_tt_stalemate
+	}
+}
+
+country_event = {
+	id = p9u.6
+	title = p9u.6.t
+	desc = p9u.6.d
+	picture = GFX_report_event_generic_handshake
+	is_triggered_only = yes
+	timeout_days = 10
+	option = { name = p9u.6.a custom_effect_tooltip = p9u_tt_signed }
+}
+
+country_event = {
+	id = p9u.7
+	title = p9u.7.t
+	desc = p9u.7.d
+	picture = GFX_report_event_generic_read_write
+	is_triggered_only = yes
+	timeout_days = 10
+	option = { name = p9u.7.a custom_effect_tooltip = p9u_tt_void }
+}
+
+country_event = {
+	id = p9u.8
+	title = p9u.8.t
+	desc = p9u.8.d
+	picture = GFX_report_event_generic_truck
+	is_triggered_only = yes
+	timeout_days = 10
+	option = { name = p9u.8.a custom_effect_tooltip = p9u_tt_mail_got }
+}
+
+country_event = {
+	id = p9u.9
+	title = p9u.9.t
+	desc = p9u.9.d
+	picture = GFX_report_event_soviet_soldiers
+	is_triggered_only = yes
+	timeout_days = 10
+	option = { name = p9u.9.a custom_effect_tooltip = p9u_tt_cable_no }
+}

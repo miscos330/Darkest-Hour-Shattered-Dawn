@@ -191,7 +191,7 @@ def sha256_file(path: Path) -> str:
 
 
 def collect_live_mod_stats(mod_dir: Path) -> dict[str, int]:
-    """Compute live overlay statistics directly from mod/ so CREDITS_AND_ATTRIBUTION.md never goes stale."""
+    """Count the focus trees, events, decisions, TAGs, icons and text keys of mod/ for the tests."""
     stats = {
         "focus_trees": 0,
         "focuses": 0,
@@ -276,7 +276,7 @@ def collect_live_mod_stats(mod_dir: Path) -> dict[str, int]:
     return stats
 
 
-def render_credits_text(version: str, stats: dict[str, int]) -> str:
+def render_credits_text(version: str) -> str:
     return f"""# Credits, Sources & Attribution — Darkest Hour: Shattered Dawn (v{version})
 
 This standalone single-subscription distribution of **Darkest Hour: Shattered Dawn** (`至暗时刻：破碎黎明`)
@@ -290,11 +290,20 @@ is built upon the 1933 grand-strategy foundation created by the following commun
    - Provides foundational Simplified Chinese localization and Chinese font support for the 1933 base framework.
    - Special thanks to the Darkest Hour CN translation team for making the 1933 scenario accessible to Chinese-speaking players.
 
-3. **Darkest Hour: Shattered Dawn Expansion Layer (`DHGE_*`, v{version})**
-   - Brings `{stats['focus_trees']:,}` national and regional focus trees (`{stats['focuses']:,}` custom focuses), `{stats['custom_tags']:,}` static expansion TAGs (including 1933 lobby-selectable Lanzhou/Gansu `GSU` and Northwest Army `NWB`) next to the `{stats['base_tags']:,}` static TAGs of the base and `{stats['dynamic_tags']:,}` dynamic slots, `{stats['events']:,}` narrative & chained events, `{stats['decisions']:,}` decisions, `{stats['bops']:,}` Balance of Power systems, `{stats['dynamic_modifiers']:,}` Dynamic Modifiers (including the event-driven Global DMZ Breach, Concession & Restoration Engine with 0 `on_daily` hooks), `{stats['scripted_guis']:,}` interactive Scripted GUIs, `{stats['idea_icons']:,}` painterly WW2 national spirit icons, `{stats['loc_en']:,}` / `{stats['loc_cn']:,}` aligned EN/CN localization keys, a 5-way player automation suite, bespoke 1930s Art Deco frontend/scenario UI, and full HOI4 `{SUPPORTED_VERSION}` compatibility. The figures are counted from the files of this layer when the package is built, including the base files that the layer replaces.
+3. **Darkest Hour: Shattered Dawn Expansion Layer (v{version})**
+   - Adds national and regional focus trees, new country tags, narrative and chained events, decisions, Balance of Power systems, dynamic modifiers, interactive windows, national spirit icons, English and Simplified Chinese text, a player automation suite and the 1938, 1946 and 1950 starts, for HOI4 `{SUPPORTED_VERSION}`.
 
-4. **Design & Thematic Inspiration (Original Re-Implementation Only)**
-   - **The New Order: Last Days of Europe**: Cold War thematic inspiration for postwar proxy theaters, superpower scoring, and alternate-history postwar scenarios (**design and thematic inspiration only — zero files, scripts, localization, or art assets copied**).
+4. **Design & Thematic Inspiration**
+   - **The New Order: Last Days of Europe** and its submod **TNO: Second West Russian War Continued** inspired the postwar setting of the expansion layer: the Cold War between the great blocs, proxy theaters, superpower scoring and the struggle for a reunified Russia.
+   - Version 6.9.0 of this mod shipped 1950 focus icons that were modified from pictures in these two mods, and some flags that were nearly identical to theirs. They were replaced with our own artwork in version 7.1.0. A flag may still look alike where both mods show the same historical flag.
+   - Some names of organisations, factions and states are the same as in these two mods and are still in use, for example HMMLR and OFN.
+   - Neither team made, reviewed or endorsed this mod. If you find anything of yours that we missed, tell us on the Workshop page or on GitHub and we will remove it.
+
+   **设计与题材上的启发**
+   - **The New Order: Last Days of Europe** 和它的子模组 **TNO: Second West Russian War Continued** 启发了扩展层的战后设定：各大阵营的冷战、代理战场、超级大国计分，以及俄罗斯重新统一的争夺。
+   - 本模组 6.9.0 版的 1950 国策图标里，有一批是用这两个模组的图片修改而成的，还有一些旗帜和它们的几乎一样。这些图从 7.1.0 起已经换成我们自己的作品。两边画的是同一面历史旗帜时，看上去仍可能相像。
+   - 部分组织、阵营和势力的名称与这两个模组相同，目前仍在使用，例如 HMMLR 和自由国家组织（OFN）。
+   - 这两个团队没有参与制作、审阅或认可本模组。如果发现还有属于你的内容，请在工坊页面或 GitHub 告诉我们，我们会移除。
 
 5. **Artwork**
    - The focus medallions and interface panels of the expansion layer were made for this mod. Most medallions follow the subjects of the Darkest Hour focus icons they replace.
@@ -302,6 +311,7 @@ is built upon the 1933 grand-strategy foundation created by the following commun
    - `gfx/fonts/DHGE_latin_ext_*` are drawn from Liberation Sans (SIL Open Font License 1.1; the licence is in the same folder).
    - The 1933 base pictures come from Darkest Hour. Some event pictures, decision banners and super-event posters are crops or sepia prints of Darkest Hour or Hearts of Iron IV pictures.
    - Sources of historical photographs, and the pictures whose original source is not known, are listed in `docs/HISTORICAL_PHOTO_CREDITS.txt` in the project's GitHub repository.
+   - Samuel Hoare portrait (`gfx/leaders/RBR/P_Samuel_Hoare.dds`, `gfx/interface/ideas/deputies/idea_p20_RBR_Hoare_1950.png`): cropped and toned from a public-domain photograph in the Library of Congress Bain News Service collection (`ggbain.36841`, Wikimedia Commons: `Sir_Samuel_Hoare_GGBain.jpg`).
 """
 
 
@@ -604,9 +614,8 @@ def build_standalone(
     if upstream_patched:
         print(f"[STANDALONE PATCH] Applied {upstream_patched} upstream DH bugfix(es) cleanly.")
 
-    # Dynamically compute live mod stats and write descriptor.mod, CREDITS_AND_ATTRIBUTION.md, and .mod stub
-    live_stats = collect_live_mod_stats(mod_dir)
-    credits_text = render_credits_text(version, live_stats)
+    # Write descriptor.mod, CREDITS_AND_ATTRIBUTION.md, and .mod stub
+    credits_text = render_credits_text(version)
     desc_text = render_standalone_descriptor(replace_paths, version=version, local_path=None)
     (out_mod / "descriptor.mod").write_text(desc_text, encoding="utf-8", newline="\n")
     (out_mod / "CREDITS_AND_ATTRIBUTION.md").write_text(credits_text.strip() + "\n", encoding="utf-8", newline="\n")
@@ -751,7 +760,9 @@ def verify_standalone(
 
     # Verify zero third-party mod strings in standalone descriptor or CREDITS_AND_ATTRIBUTION.md
     for chk_fp in (desc_fp, out_mod / "CREDITS_AND_ATTRIBUTION.md"):
-        if chk_fp.is_file() and re.search(r"(kaiserredux|\bkaiserreich\b|\bkx\b|\bkr\b|\btno\b)", chk_fp.read_text(encoding="utf-8"), re.I):
+        # The credits name one submod by its full title; any other mention is still an error.
+        chk_txt = chk_fp.read_text(encoding="utf-8").replace("**TNO: Second West Russian War Continued**", "") if chk_fp.is_file() else ""
+        if re.search(r"(kaiserredux|\bkaiserreich\b|\bkx\b|\bkr\b|\btno\b)", chk_txt, re.I):
             errors.append(f"Third-party mod reference leaked into {chk_fp.name}")
 
     if (out_mod / "common/bookmarks/DHGE_1933_expanded.txt").exists():

@@ -1,0 +1,109 @@
+# The power that answers for the claimed land: an independent RMO, its German overlord, or a German centre owning it outright.
+p9war_lead = {
+	exists = yes
+	has_capitulated = no
+	OR = {
+		AND = { tag = RMO is_subject = no p8war_holder_RMO = yes }
+		AND = { tag = GER OR = { p8war_holder_GER = yes AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GER } } } }
+		AND = { tag = GSS OR = { p8war_holder_GSS = yes AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GSS } } } }
+		AND = { tag = GGR OR = { p8war_holder_GGR = yes AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GGR } } } }
+		AND = { tag = GSP OR = { p8war_holder_GSP = yes AND = { p8war_holder_RMO = yes RMO = { is_subject_of = GSP } } } }
+	}
+}
+# Everyone that lead can bring to the eastern front.
+p9war_side = {
+	exists = yes
+	OR = {
+		p9war_lead = yes
+		AND = { tag = RMO p8war_holder_RMO = yes OR = { is_subject_of = GER is_subject_of = GSS is_subject_of = GGR is_subject_of = GSP } }
+		AND = { RMO = { p9war_lead = yes } OR = { is_subject_of = RMO is_in_faction_with = RMO } }
+		AND = { GER = { p9war_lead = yes } OR = { is_subject_of = GER is_in_faction_with = GER } }
+		AND = { GSS = { p9war_lead = yes } OR = { is_subject_of = GSS is_in_faction_with = GSS } }
+		AND = { GGR = { p9war_lead = yes } OR = { is_subject_of = GGR is_in_faction_with = GGR } }
+		AND = { GSP = { p9war_lead = yes } OR = { is_subject_of = GSP is_in_faction_with = GSP } }
+	}
+}
+# Used by the armistice only, so it covers every German centre and whoever followed it. Italy came in through a
+# centre that was annexed later, which left no German link to test.
+p9war_german = {
+	OR = {
+		tag = RMO tag = GER tag = GSS tag = GGR tag = GSP
+		is_subject_of = RMO is_subject_of = GER is_subject_of = GSS is_subject_of = GGR is_subject_of = GSP
+		is_in_faction_with = RMO is_in_faction_with = GER is_in_faction_with = GSS is_in_faction_with = GGR is_in_faction_with = GSP
+		tag = ITA is_subject_of = ITA
+	}
+}
+p9war_thin_east = {
+	OR = {
+		tag = RMO
+		NOT = { country_exists = RMO }
+		RMO = { num_divisions < 9 }
+	}
+	num_divisions_in_states = {
+		count < 9
+		states = { 219 249 250 251 252 253 254 255 256 399 400 573 580 1491 }
+	}
+}
+# Scope is the lead. Without one of these a German government keeps its land.
+p9war_reason = {
+	OR = {
+		has_global_flag = p8_german_war
+		has_global_flag = p8reich_east_gap
+		p9war_thin_east = yes
+	}
+}
+# Scope is a state.
+p9war_held = {
+	OWNER = { p9war_side = yes }
+	CONTROLLER = { p9war_side = yes }
+}
+p9war_can_cede = {
+	OR = {
+		249 = { p9war_held = yes }
+		251 = { p9war_held = yes }
+	}
+}
+p9war_claim_met = {
+	OR = {
+		AND = { owns_state = 219 controls_state = 219 }
+		AND = {
+			NOT = { has_country_flag = p8war_moscow }
+			owns_state = 249 controls_state = 249
+			owns_state = 251 controls_state = 251
+		}
+	}
+}
+p9war_talk_chance = {
+	p8war_ready_talk = yes
+	p9war_can_cede = yes
+	check_variable = { p8war_refusals < 3 }
+	any_country = { p9war_lead = yes p9war_reason = yes }
+}
+p9war_tired = {
+	p8war_open = yes
+	NOT = { has_country_flag = p8war_paused }
+	OR = {
+		check_variable = { p8war_wait > 23 }
+		AND = { check_variable = { p8war_wait > 11 } check_variable = { p8war_rounds > 1 } }
+		AND = { check_variable = { p8war_wait > 11 } has_war_support < 0.2 }
+		AND = { check_variable = { p8war_wait > 11 } check_variable = { p8war_refusals > 2 } }
+	}
+}
+# Backstop for the AI, so its post-war focuses are never locked for good.
+p9war_exhausted = {
+	p8war_open = yes
+	NOT = { has_country_flag = p8war_paused }
+	OR = { check_variable = { p8war_wait > 47 } check_variable = { p8war_council > 83 } }
+}
+# The army keeps advancing while the voted aim is open and the odds are not hopeless.
+p9war_press = {
+	NOT = { has_country_flag = p8war_settling }
+	check_variable = { p8war_ratio > 45 }
+	surrender_progress < 0.25
+	OR = {
+		AND = { has_country_flag = p8war_europe NOT = { controls_state = 1057 } }
+		AND = { has_country_flag = p8war_moscow OR = { NOT = { controls_state = 219 } check_variable = { p8war_round > 1 } } }
+		AND = { has_country_flag = p8war_limited NOT = { AND = { controls_state = 249 controls_state = 251 } } }
+		AND = { NOT = { has_country_flag = p8war_moscow } NOT = { has_country_flag = p8war_limited } }
+	}
+}

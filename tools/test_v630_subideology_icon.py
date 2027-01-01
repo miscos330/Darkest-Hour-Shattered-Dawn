@@ -38,6 +38,8 @@ LOC = {
 }
 BADGE_SIZE = (66, 68)
 DEFINED_TEXTS = ("DHGE_GetSubideologyIcon", "DHGE_GetSubideologyName", "DHGE_GetSubideologyDesc")
+# Groups added in v7.1.0. Their <group>_noun texts are adjectives ("Conservative Democratic"), so the badge name uses the plain key.
+PLAIN_NAME_GROUPS = ("conservative", "despotism_group", "esoteric_nazism", "national_socialism_group", "social_democrat")
 
 
 def _strip_comments(text: str) -> str:
@@ -174,6 +176,11 @@ def size_of(body: str) -> tuple[int, int]:
     return int(m.group(1)), int(m.group(2))
 
 
+def scale_of(body: str) -> float:
+    m = re.search(r"\bscale\s*=\s*([\d.]+)", body)
+    return float(m.group(1)) if m else 1.0
+
+
 def overlaps(a: tuple[int, int, int, int], b: tuple[int, int, int, int]) -> bool:
     ax, ay, aw, ah = a
     bx, by, bw, bh = b
@@ -188,13 +195,13 @@ class SubideologyIconLoc(unittest.TestCase):
         cls.sloc = SLOC.read_text(encoding="utf-8")
 
     def test_ideology_list_parsed(self) -> None:
-        self.assertEqual(len(self.ideos), 88, "00_ideologies.txt changed: update the v6.3.0 badge scripted loc")
-        self.assertEqual(self.groups, ["authoritarian", "communist", "democratic", "fascist", "socialist"])
+        self.assertEqual(len(self.ideos), 105, "00_ideologies.txt changed: update the v6.3.0 badge scripted loc")
+        self.assertEqual(self.groups, sorted(("authoritarian", "communist", "democratic", "fascist", "socialist") + PLAIN_NAME_GROUPS))
 
     def test_every_leader_ideology_has_one_entry_per_defined_text(self) -> None:
         expect = {
             "DHGE_GetSubideologyIcon": (lambda s: f"GFX_ideology_{s}", lambda g: f"GFX_ideology_{g}_group"),
-            "DHGE_GetSubideologyName": (lambda s: s, lambda g: f"{g}_noun"),
+            "DHGE_GetSubideologyName": (lambda s: s, lambda g: g if g in PLAIN_NAME_GROUPS else f"{g}_noun"),
             "DHGE_GetSubideologyDesc": (lambda s: f"{s}_desc", lambda g: "DHGE_v630_SUBIDEOLOGY_GROUP_DESC"),
         }
         for name, (sub_key, group_key) in expect.items():
@@ -210,9 +217,10 @@ class SubideologyIconLoc(unittest.TestCase):
                 self.assertEqual(sorted(v for v, _ in gov), self.groups, f"{name}: group fallback coverage")
                 for v, k in gov:
                     self.assertEqual(k, group_key(v), f"{name}: {v}")
-                # Group fallbacks must come after every leader entry, or they would shadow them.
-                first_gov = next(i for i, e in enumerate(entries) if e[0] == "has_government")
-                self.assertTrue(all(e[0] == "has_government" for e in entries[first_gov:]), name)
+                # A group fallback must come after every leader entry of its own group, or it would shadow them.
+                # Another group's fallback cannot: the country leader belongs to the ruling ideology group.
+                at = {v: i for i, (_, v, _) in enumerate(entries)}
+                self.assertEqual([v for v, g in self.ideos.items() if at[v] > at[g]], [], f"{name}: shadowed by the group fallback")
 
     def test_defined_text_names_unique_in_mod(self) -> None:
         seen: dict[str, list[str]] = {}
@@ -228,7 +236,7 @@ class SubideologyIconLoc(unittest.TestCase):
         sprites = sprite_table(roots)
         have_base = DEFAULT_DH_DIR.is_dir() or STANDALONE_BASE.is_dir()
         names = [k for _, _, k in defined_text_entries(self.sloc, "DHGE_GetSubideologyIcon")]
-        self.assertEqual(len(names), 88 + 5)
+        self.assertEqual(len(names), 105 + 10)
         missing, bad_size, no_texture = [], [], []
         for n in names + ["GFX_ideology_unknown"]:
             if n not in sprites:
@@ -319,27 +327,37 @@ class SubideologyIconGui(unittest.TestCase):
         pol = _strip_comments(POLITICS_GUI.read_text(encoding="utf-8-sig", errors="replace"))
         fx, fy = pos_of(element(pol, "pol_faction_icon"))
         bgx, bgy = pos_of(element(pol, "pol_view_bg"))
-        self.assertEqual((x, y), (fx, fy))
+        # v7.1.0 draws the emblem and the badge at 0.78; the badge (x=2 in its window) keeps the emblem's column.
+        emblem_scale = scale_of(element(pol, "pol_faction_icon"))
+        self.assertEqual((x, y), (fx - 2, fy - 2))
+        self.assertEqual(emblem_scale, 0.78)
+        self.assertGreaterEqual(x + w, fx + BADGE_SIZE[0] * emblem_scale, "emblem shows right of the repaint")
+        # The last 1.04 px of the emblem (its faint lower edge) stay below the repaint.
+        self.assertLessEqual(fy + BADGE_SIZE[1] * emblem_scale - (y + h), 1.05, "emblem shows below the repaint")
         cell = element(win, "subideology_cell_bg")
         self.assertRegex(cell, r'spriteType\s*=\s*"GFX_pol_view_bg"')
-        self.assertEqual(pos_of(cell), (bgx - fx, bgy - fy))
+        self.assertEqual(pos_of(cell), (bgx - x, bgy - y))
         icon = element(win, "subideology_icon")
         self.assertIn("pdx_tooltip", icon)
         self.assertNotIn("alwaystransparent", icon, "tooltip needs a hit-testable icon")
         ix, iy = pos_of(icon)
-        self.assertTrue(0 <= ix and ix + BADGE_SIZE[0] <= w and 0 <= iy and iy + BADGE_SIZE[1] <= h)
+        self.assertEqual((scale_of(icon), x + ix), (emblem_scale, fx), "badge must sit on the emblem")
+        self.assertTrue(0 <= ix and ix + BADGE_SIZE[0] * emblem_scale <= w and 0 <= iy and iy + BADGE_SIZE[1] * emblem_scale <= h)
         badge = (x, y, w, h)
         px, py = pos_of(element(pol, "political_pie_chart"))
         ox, oy = pos_of(element(element(pol, "political_pie_chart"), "pol_view_bg"))
         rx, ry = pos_of(element(pol, "ruling_party_info"))
         tx, ty = pos_of(element(element(pol, "ruling_party_info"), "ideology"))
         lx, ly = pos_of(element(pol, "leader"))
+        chart = element(pol, "chart_explanation")
+        cx, cy = pos_of(chart)
+        gx, gy = pos_of(chart[chart.index('"parties_grid"'):])
         neighbours = {
             "leader portrait": (lx, ly, 156, 210),
             "party pie chart": (px + ox, py + oy, 75, 75),
             "ideology and election text": (rx + tx, ry + ty, 120, 45),
             # the party list sits right of the pie chart (where v6.3.0 first put the badge)
-            "party list": (px + ox + 75, py, 120, 100),
+            "party list": (cx + gx, cy + gy, *size_of(chart)),
         }
         for label, rect in neighbours.items():
             self.assertFalse(overlaps(badge, rect), f"badge {badge} overlaps {label} {rect}")

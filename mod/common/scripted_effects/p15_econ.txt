@@ -1,0 +1,367 @@
+# Phase 15C: Calibrated O(1) 1950 Cold War Economic Engine
+# Proportional GDP-scaled debt dynamics (zero Q1 instant bankruptcy for small warlords),
+# automatic peacetime AI debt restructuring, safe annex trim floor >= max(4, 0.75*cap),
+# and low-division AI emergency rebuild guard (prevents 1-division collapse on regional unifiers).
+
+p15_econ_init = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			exists = yes
+			check_variable = { num_owned_states > 0 }
+			NOT = { has_country_flag = p15_econ_initialized }
+		}
+		set_country_flag = p15_econ_initialized
+		set_variable = { p15_mil_budget_tier = 3 }
+		# Scale initial nominal debt to 28% of max(20, p11_econ_gdp) so small warlords start at ~28% debt_ratio
+		set_temp_variable = { p15_init_gdp = p11_econ_gdp }
+		if = {
+			limit = { check_variable = { p15_init_gdp < 20 } }
+			set_temp_variable = { p15_init_gdp = 20 }
+		}
+		set_variable = { p15_debt = p15_init_gdp }
+		multiply_variable = { p15_debt = 0.28 }
+		round_variable = p15_debt
+		set_variable = { p15_debt_ratio = 28 }
+		set_variable = { p15_inflation = 2 }
+		set_variable = { p15_war_exhaustion = 0 }
+		set_variable = { p15_overcap_pct = 0 }
+		set_variable = { p15_dyn_cg = 0 }
+		set_variable = { p15_dyn_mil_out = 0 }
+		set_variable = { p15_dyn_build = 0 }
+		set_variable = { p15_dyn_pp = 0 }
+		set_variable = { p15_dyn_train = 0 }
+		set_variable = { p15_dyn_org = 0 }
+		set_variable = { p15_dyn_supply = 0 }
+		set_variable = { p15_dyn_stab_w = 0 }
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = p15_econ_dynamic_mod } } }
+			add_dynamic_modifier = { modifier = p15_econ_dynamic_mod }
+		}
+	}
+}
+
+p15_econ_monthly_update = {
+	if = {
+		limit = {
+			has_start_date > 1949.12.31
+			exists = yes
+			has_capitulated = no
+			check_variable = { num_owned_states > 0 }
+		}
+		if = {
+			limit = { NOT = { has_country_flag = p15_econ_initialized } }
+			p15_econ_init = yes
+		}
+		if = {
+			limit = { NOT = { has_dynamic_modifier = { modifier = p15_econ_dynamic_mod } } }
+			add_dynamic_modifier = { modifier = p15_econ_dynamic_mod }
+		}
+		clamp_variable = { var = p15_mil_budget_tier min = 1 max = 5 }
+
+		# 1. Compute overcap ratio in percent (num_divisions * 100 / p11_army_budget_cap)
+		set_variable = { p15_overcap_pct = num_divisions }
+		multiply_variable = { p15_overcap_pct = 100 }
+		if = {
+			limit = { check_variable = { p11_army_budget_cap > 0 } }
+			divide_variable = { p15_overcap_pct = p11_army_budget_cap }
+		}
+		round_variable = p15_overcap_pct
+
+		# 2. GDP-proportional monthly fiscal balance (percentage points of GDP per month -> smooth for all sizes)
+		set_temp_variable = { p15_gdp_denom = p11_econ_gdp }
+		if = {
+			limit = { check_variable = { p15_gdp_denom < 20 } }
+			set_temp_variable = { p15_gdp_denom = 20 }
+		}
+		set_temp_variable = { p15_debt_pct_delta = 0 }
+		if = {
+			limit = { check_variable = { p15_mil_budget_tier = 1 } }
+			add_to_temp_variable = { p15_debt_pct_delta = -2.2 }
+		}
+		else_if = {
+			limit = { check_variable = { p15_mil_budget_tier = 2 } }
+			add_to_temp_variable = { p15_debt_pct_delta = -1.2 }
+		}
+		else_if = {
+			limit = { check_variable = { p15_mil_budget_tier = 3 } has_war = no }
+			add_to_temp_variable = { p15_debt_pct_delta = -0.3 }
+		}
+		else_if = {
+			limit = { check_variable = { p15_mil_budget_tier = 4 } }
+			add_to_temp_variable = { p15_debt_pct_delta = 0.9 }
+		}
+		else_if = {
+			limit = { check_variable = { p15_mil_budget_tier = 5 } }
+			add_to_temp_variable = { p15_debt_pct_delta = 2.2 }
+		}
+
+		if = {
+			limit = { check_variable = { p15_overcap_pct > 140 } }
+			add_to_temp_variable = { p15_debt_pct_delta = 2.0 }
+		}
+		else_if = {
+			limit = { check_variable = { p15_overcap_pct > 115 } }
+			add_to_temp_variable = { p15_debt_pct_delta = 0.9 }
+		}
+		else_if = {
+			limit = { check_variable = { p15_overcap_pct < 85 } has_war = no }
+			add_to_temp_variable = { p15_debt_pct_delta = -0.8 }
+		}
+
+		if = {
+			limit = { has_war = yes }
+			add_to_temp_variable = { p15_debt_pct_delta = 0.8 }
+			add_to_variable = { p15_war_exhaustion = 0.8 }
+			if = {
+				limit = { check_variable = { p15_overcap_pct > 125 } }
+				add_to_variable = { p15_war_exhaustion = 0.6 }
+			}
+		}
+		else = {
+			add_to_variable = { p15_war_exhaustion = -2.5 }
+			# Automatic peacetime fiscal consolidation when debt is elevated
+			if = {
+				limit = { check_variable = { p15_debt_ratio > 60 } }
+				add_to_temp_variable = { p15_debt_pct_delta = -1.5 }
+			}
+		}
+		clamp_variable = { var = p15_war_exhaustion min = 0 max = 100 }
+
+		# Convert % of GDP delta into nominal debt delta (scales cleanly from 1-state warlord to superpower)
+		set_temp_variable = { p15_debt_delta = p15_gdp_denom }
+		multiply_temp_variable = { p15_debt_delta = p15_debt_pct_delta }
+		divide_temp_variable = { p15_debt_delta = 100 }
+		add_to_variable = { p15_debt = p15_debt_delta }
+		clamp_variable = { var = p15_debt min = 0 max = 2000 }
+
+		# Debt-to-GDP ratio (%), anchored against p15_gdp_denom (min floor 20)
+		set_variable = { p15_debt_ratio = p15_debt }
+		multiply_variable = { p15_debt_ratio = 100 }
+		divide_variable = { p15_debt_ratio = p15_gdp_denom }
+		clamp_variable = { var = p15_debt_ratio min = 0 max = 200 }
+		round_variable = p15_debt_ratio
+
+		# Automatic AI debt-restructuring & fiscal recovery relief (never traps AI permanently at debt=200)
+		if = {
+			limit = {
+				is_ai = yes
+				has_war = no
+				check_variable = { p15_debt_ratio > 105 }
+				NOT = { has_country_flag = p15_ai_debt_relief_cd }
+			}
+			set_country_flag = { flag = p15_ai_debt_relief_cd value = 1 days = 180 }
+			multiply_variable = { p15_debt = 0.78 }
+			round_variable = p15_debt
+			add_to_variable = { p15_inflation = -2.0 }
+			set_variable = { p15_debt_ratio = p15_debt }
+			multiply_variable = { p15_debt_ratio = 100 }
+			divide_variable = { p15_debt_ratio = p15_gdp_denom }
+			clamp_variable = { var = p15_debt_ratio min = 0 max = 200 }
+			round_variable = p15_debt_ratio
+		}
+
+		# Inflation drift
+		if = {
+			limit = { OR = { check_variable = { p15_debt_ratio > 110 } check_variable = { p15_mil_budget_tier = 5 } } }
+			add_to_variable = { p15_inflation = 0.5 }
+		}
+		else_if = {
+			limit = { check_variable = { p15_debt_ratio < 60 } check_variable = { p15_mil_budget_tier < 4 } }
+			add_to_variable = { p15_inflation = -0.5 }
+		}
+		clamp_variable = { var = p15_inflation min = 0 max = 40 }
+
+		# 3. Reset & compute dynamic modifier values (budget slider + 4-tier overcap + debt/exhaustion)
+		set_variable = { p15_dyn_cg = 0 }
+		set_variable = { p15_dyn_mil_out = 0 }
+		set_variable = { p15_dyn_build = 0 }
+		set_variable = { p15_dyn_pp = 0 }
+		set_variable = { p15_dyn_train = 0 }
+		set_variable = { p15_dyn_org = 0 }
+		set_variable = { p15_dyn_supply = 0 }
+		set_variable = { p15_dyn_stab_w = 0 }
+
+		# 3a. Budget tier tradeoffs
+		if = {
+			limit = { check_variable = { p15_mil_budget_tier = 1 } }
+			add_to_variable = { p15_dyn_cg = -0.05 }
+			add_to_variable = { p15_dyn_build = 0.10 }
+			add_to_variable = { p15_dyn_mil_out = -0.08 }
+			add_to_variable = { p15_dyn_train = 0.15 }
+		}
+		else_if = {
+			limit = { check_variable = { p15_mil_budget_tier = 2 } }
+			add_to_variable = { p15_dyn_cg = -0.02 }
+			add_to_variable = { p15_dyn_build = 0.05 }
+			add_to_variable = { p15_dyn_mil_out = -0.03 }
+		}
+		else_if = {
+			limit = { check_variable = { p15_mil_budget_tier = 4 } }
+			add_to_variable = { p15_dyn_cg = 0.04 }
+			add_to_variable = { p15_dyn_mil_out = 0.06 }
+			add_to_variable = { p15_dyn_build = -0.04 }
+		}
+		else_if = {
+			limit = { check_variable = { p15_mil_budget_tier = 5 } }
+			add_to_variable = { p15_dyn_cg = 0.08 }
+			add_to_variable = { p15_dyn_mil_out = 0.12 }
+			add_to_variable = { p15_dyn_build = -0.09 }
+			add_to_variable = { p15_dyn_stab_w = -0.002 }
+		}
+
+		# 3b. 4-Tier Overcap Upkeep Penalties (calibrated so warlords never lose all military output)
+		if = {
+			limit = {
+				check_variable = { p15_overcap_pct > 135 }
+				NOT = { has_country_flag = p14b_annex_reorg_grace }
+				NOT = { surrender_progress > 0.25 }
+			}
+			# Tier 3: Severe Overstretch
+			add_to_variable = { p15_dyn_cg = 0.16 }
+			add_to_variable = { p15_dyn_mil_out = -0.14 }
+			add_to_variable = { p15_dyn_build = -0.15 }
+			add_to_variable = { p15_dyn_pp = -0.15 }
+			add_to_variable = { p15_dyn_train = 0.55 }
+			add_to_variable = { p15_dyn_org = -0.12 }
+			add_to_variable = { p15_dyn_supply = 0.18 }
+			add_to_variable = { p15_dyn_stab_w = -0.003 }
+		}
+		else_if = {
+			limit = {
+				check_variable = { p15_overcap_pct > 110 }
+				NOT = { surrender_progress > 0.25 }
+			}
+			# Tier 2: Heavy Fiscal Strain
+			add_to_variable = { p15_dyn_cg = 0.08 }
+			add_to_variable = { p15_dyn_mil_out = -0.07 }
+			add_to_variable = { p15_dyn_build = -0.08 }
+			add_to_variable = { p15_dyn_pp = -0.08 }
+			add_to_variable = { p15_dyn_train = 0.25 }
+			add_to_variable = { p15_dyn_org = -0.05 }
+			add_to_variable = { p15_dyn_supply = 0.10 }
+		}
+		else_if = {
+			limit = { check_variable = { p15_overcap_pct > 95 } }
+			# Tier 1: Tight Upkeep
+			add_to_variable = { p15_dyn_cg = 0.03 }
+			add_to_variable = { p15_dyn_pp = -0.03 }
+			add_to_variable = { p15_dyn_train = 0.08 }
+		}
+
+		# 3c. Debt-to-GDP & War Exhaustion Drag
+		if = {
+			limit = { check_variable = { p15_debt_ratio > 130 } }
+			add_to_variable = { p15_dyn_cg = 0.06 }
+			add_to_variable = { p15_dyn_build = -0.08 }
+			add_to_variable = { p15_dyn_pp = -0.08 }
+		}
+		else_if = {
+			limit = { check_variable = { p15_debt_ratio > 95 } }
+			add_to_variable = { p15_dyn_cg = 0.03 }
+			add_to_variable = { p15_dyn_build = -0.04 }
+		}
+		if = {
+			limit = { check_variable = { p15_war_exhaustion > 60 } }
+			add_to_variable = { p15_dyn_org = -0.05 }
+			add_to_variable = { p15_dyn_stab_w = -0.002 }
+		}
+
+		# 3d. AI self-balancing of military budget tier (O(1))
+		if = {
+			limit = { is_ai = yes }
+			if = {
+				limit = { has_war = yes check_variable = { p15_debt_ratio > 155 } check_variable = { p15_mil_budget_tier > 3 } }
+				set_variable = { p15_mil_budget_tier = 3 }
+			}
+			else_if = {
+				limit = { has_war = yes check_variable = { p15_debt_ratio < 95 } check_variable = { p15_mil_budget_tier < 4 } }
+				set_variable = { p15_mil_budget_tier = 4 }
+			}
+			else_if = {
+				limit = { has_war = no check_variable = { p15_debt_ratio > 80 } check_variable = { p15_mil_budget_tier > 2 } }
+				set_variable = { p15_mil_budget_tier = 2 }
+			}
+			else_if = {
+				limit = { has_war = no check_variable = { p15_debt_ratio < 50 } check_variable = { p15_mil_budget_tier < 3 } }
+				set_variable = { p15_mil_budget_tier = 3 }
+			}
+		}
+
+		# 3e. Low-division AI emergency rebuild guard (prevents 1-division paralysis on expanding unifiers like SOV)
+		if = {
+			limit = {
+				is_ai = yes
+				num_divisions < 4
+				check_variable = { p11_army_budget_cap > 7 }
+				NOT = { has_country_flag = p15_ai_rebuild_cd }
+			}
+			set_country_flag = { flag = p15_ai_rebuild_cd value = 1 days = 180 }
+			if = {
+				limit = { has_manpower < 15000 }
+				add_manpower = 25000
+			}
+			if = {
+				limit = { has_equipment = { infantry_equipment < 800 } }
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 1200 producer = ROOT }
+			}
+		}
+	}
+}
+
+# Gentle AI overcap trim on post-annexation division inheritance (O(1), NEVER strips AI below max(4, 0.75 * cap))
+p15_econ_ai_annex_trim = {
+	if = {
+		limit = {
+			is_ai = yes
+			has_start_date > 1949.12.31
+			exists = yes
+			has_war = no
+			check_variable = { p11_army_budget_cap > 0 }
+		}
+		# Mandatory safety floor: p15_trim_floor = max(4, round(0.75 * p11_army_budget_cap))
+		set_temp_variable = { p15_trim_floor = p11_army_budget_cap }
+		multiply_temp_variable = { p15_trim_floor = 0.75 }
+		round_temp_variable = p15_trim_floor
+		if = {
+			limit = { check_variable = { p15_trim_floor < 4 } }
+			set_temp_variable = { p15_trim_floor = 4 }
+		}
+
+		set_temp_variable = { p15_trim_limit = p11_army_budget_cap }
+		multiply_temp_variable = { p15_trim_limit = 1.45 }
+		round_temp_variable = p15_trim_limit
+		if = {
+			limit = {
+				check_variable = {
+					var = p15_trim_limit
+					value = p15_trim_floor
+					compare = less_than_or_equals
+				}
+			}
+			set_temp_variable = { p15_trim_limit = p15_trim_floor }
+			add_to_temp_variable = { p15_trim_limit = 2 }
+		}
+
+		if = {
+			limit = {
+				check_variable = {
+					var = num_divisions
+					value = p15_trim_floor
+					compare = greater_than
+				}
+				check_variable = {
+					var = num_divisions
+					value = p15_trim_limit
+					compare = greater_than
+				}
+			}
+			if = {
+				limit = { check_variable = { p15_mil_budget_tier > 2 } }
+				set_variable = { p15_mil_budget_tier = 2 }
+			}
+			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 1000 producer = ROOT }
+			add_manpower = 8000
+		}
+	}
+}

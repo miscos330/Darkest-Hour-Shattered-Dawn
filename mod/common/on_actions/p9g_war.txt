@@ -1,0 +1,126 @@
+on_actions = {
+	# ROOT = capitulated country, FROM = winner. Annexing here pre-empts the peace conference.
+	on_capitulation = {
+		effect = {
+			if = {
+				limit = { p8_enabled = yes has_global_flag = p8_german_war NOT = { has_global_flag = p11g_active } NOT = { has_global_flag = p11g_settled } ROOT = { has_country_flag = p8g_side is_subject = no } }
+				if = {
+					limit = { FROM = { p9g_alive = yes NOT = { tag = ROOT } } }
+					FROM = { save_event_target_as = p9g_taker }
+					ROOT = { p9g_fall = yes }
+				}
+				else_if = {
+					limit = { FROM = { is_subject = yes OVERLORD = { p9g_alive = yes NOT = { tag = ROOT } } } }
+					FROM = { overlord = { save_event_target_as = p9g_taker } }
+					ROOT = { p9g_fall = yes }
+				}
+				else = {
+					p9g_call_check = yes
+				}
+			}
+		}
+	}
+	on_uncapitulation = {
+		effect = {
+			if = {
+				limit = { has_global_flag = p8_german_war NOT = { has_global_flag = p11g_active } NOT = { has_global_flag = p11g_settled } ROOT = { has_country_flag = p9g_beaten } }
+				ROOT = { clr_country_flag = p9g_beaten }
+			}
+		}
+	}
+	on_peace = {
+		effect = {
+			if = {
+				limit = { has_global_flag = p8_german_war NOT = { has_global_flag = p11g_active } NOT = { has_global_flag = p11g_settled } ROOT = { has_country_flag = p8g_side } }
+				p9g_call_check = yes
+			}
+		}
+	}
+	on_annex = {
+		effect = {
+			if = {
+				limit = { has_global_flag = p8_german_war NOT = { has_global_flag = p11g_active } NOT = { has_global_flag = p11g_settled } OR = { ROOT = { has_country_flag = p8g_side } FROM = { has_country_flag = p8g_side } } }
+				p9g_call_check = yes
+			}
+		}
+	}
+	on_puppet = {
+		effect = {
+			if = {
+				limit = { has_global_flag = p8_german_war NOT = { has_global_flag = p11g_active } NOT = { has_global_flag = p11g_settled } OR = { ROOT = { has_country_flag = p8g_side } FROM = { has_country_flag = p8g_side } } }
+				p9g_call_check = yes
+			}
+		}
+	}
+	on_peaceconference_ended = {
+		effect = {
+			if = {
+				limit = { has_global_flag = p8_german_war NOT = { has_global_flag = p11g_active } NOT = { has_global_flag = p11g_settled } OR = { ROOT = { has_country_flag = p8g_side } FROM = { has_country_flag = p8g_side } } }
+				p9g_call_check = yes
+			}
+		}
+	}
+	# Leaving a war while the engine is still adding members to it has crashed the game, so only queue here.
+	on_war_relation_added = {
+		effect = {
+			if = {
+				limit = { has_global_flag = p8_german_war NOT = { has_global_flag = p11g_active } NOT = { has_global_flag = p11g_settled } }
+				if = {
+					limit = { ROOT = { p9g_in_quarrel = yes } FROM = { p9g_brought_in = yes } }
+					FROM = { set_country_flag = p9g_dragged }
+					log = "P9G_DRAGGED tag=[FROM.GetTag] against=[ROOT.GetTag] date=[GetDateText]"
+				}
+				if = {
+					limit = { FROM = { p9g_in_quarrel = yes } ROOT = { p9g_brought_in = yes } }
+					ROOT = { set_country_flag = p9g_dragged }
+					log = "P9G_DRAGGED tag=[ROOT.GetTag] against=[FROM.GetTag] date=[GetDateText]"
+				}
+				if = {
+					limit = { ROOT = { has_idea = p9g_neutral } FROM = { p9g_in_quarrel = yes } }
+					ROOT = { country_event = { id = p9g.3 hours = 2 } }
+				}
+				if = {
+					limit = { FROM = { has_idea = p9g_neutral } ROOT = { p9g_in_quarrel = yes } }
+					FROM = { country_event = { id = p9g.3 hours = 2 } }
+				}
+			}
+		}
+	}
+	# A player can still be asked in through a pact signed before the war; the partner is shown out two hours later.
+	on_join_faction = {
+		effect = {
+			if = {
+				limit = { has_global_flag = p8_german_war NOT = { has_global_flag = p11g_active } NOT = { has_global_flag = p11g_settled } FROM = { has_country_flag = p8g_side } ROOT = { NOT = { p9g_german = yes } } }
+				ROOT = { FROM = { p9g_refuse_partner = yes } }
+			}
+			if = {
+				limit = { has_global_flag = p8_german_war NOT = { has_global_flag = p11g_active } NOT = { has_global_flag = p11g_settled } ROOT = { has_country_flag = p8g_side } FROM = { NOT = { p9g_german = yes } } }
+				FROM = { ROOT = { p9g_refuse_partner = yes } }
+			}
+		}
+	}
+	on_offer_join_faction = {
+		effect = {
+			if = {
+				limit = { has_global_flag = p8_german_war NOT = { has_global_flag = p11g_active } NOT = { has_global_flag = p11g_settled } ROOT = { has_country_flag = p8g_side } FROM = { NOT = { p9g_german = yes } } }
+				FROM = { ROOT = { p9g_refuse_partner = yes } }
+			}
+			if = {
+				limit = { has_global_flag = p8_german_war NOT = { has_global_flag = p11g_active } NOT = { has_global_flag = p11g_settled } FROM = { has_country_flag = p8g_side } ROOT = { NOT = { p9g_german = yes } } }
+				ROOT = { FROM = { p9g_refuse_partner = yes } }
+			}
+		}
+	}
+	on_create_faction = {
+		effect = {
+			if = {
+				limit = { has_global_flag = p8_german_war NOT = { has_global_flag = p11g_active } NOT = { has_global_flag = p11g_settled } ROOT = { has_country_flag = p8g_side } FROM = { NOT = { p9g_german = yes } } }
+				FROM = { ROOT = { p9g_refuse_partner = yes } }
+			}
+			if = {
+				limit = { has_global_flag = p8_german_war NOT = { has_global_flag = p11g_active } NOT = { has_global_flag = p11g_settled } FROM = { has_country_flag = p8g_side } ROOT = { NOT = { p9g_german = yes } } }
+				ROOT = { FROM = { p9g_refuse_partner = yes } }
+			}
+		}
+	}
+}

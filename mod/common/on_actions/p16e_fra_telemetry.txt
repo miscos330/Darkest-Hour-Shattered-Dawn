@@ -1,0 +1,72 @@
+# Phase 16E + Phase 17 RC3 Lane 1 — O(1) Quarterly Vichy FRA & Western Front Gradient Telemetry (zero on_daily)
+on_actions = {
+	on_monthly_FRA = {
+		effect = {
+			if = {
+				limit = { has_start_date > 1949.12.31 }
+				add_to_variable = { p16e_fra_tel_q = 1 }
+				if = {
+					limit = {
+						OR = {
+							NOT = { has_country_flag = p16e_fra_tel_init }
+							check_variable = { p16e_fra_tel_q > 2 }
+						}
+					}
+					set_country_flag = p16e_fra_tel_init
+					set_variable = { p16e_fra_tel_q = 0 }
+					set_temp_variable = { p16e_fra_arm_stage = 0 }
+					if = {
+						limit = { has_idea = p16d_fra_compiegne_armistice_1 }
+						set_temp_variable = { p16e_fra_arm_stage = 1 }
+					}
+					else_if = {
+						limit = { has_idea = p16d_fra_compiegne_armistice_2 }
+						set_temp_variable = { p16e_fra_arm_stage = 2 }
+					}
+					else_if = {
+						limit = { has_idea = p16d_fra_compiegne_armistice_3 }
+						set_temp_variable = { p16e_fra_arm_stage = 3 }
+					}
+					set_temp_variable = { p16e_fra_armor_tpl = 0 }
+					if = {
+						limit = {
+							OR = {
+								has_template = "Division Blindée 1942"
+								has_template = "Division Blindée 1944"
+								has_template = "Division Cuirassée 1938"
+								has_template = "Division Cuirassée de Réserve"
+								has_template = "Division Légère Mécanique"
+							}
+						}
+						set_temp_variable = { p16e_fra_armor_tpl = 1 }
+					}
+					set_temp_variable = { p16e_fra_mech_tpl = 0 }
+					if = {
+						limit = {
+							OR = {
+								has_template = "Division Mécanisée 1944"
+								has_template = "Division Mécanisée"
+							}
+						}
+						set_temp_variable = { p16e_fra_mech_tpl = 1 }
+					}
+					set_temp_variable = { p16e_mbf_exists = 0 }
+					set_temp_variable = { p16e_mbf_states = 0 }
+					set_temp_variable = { p16e_mbf_divs = 0 }
+					if = {
+						limit = { country_exists = MBF }
+						set_temp_variable = { p16e_mbf_exists = 1 }
+						set_temp_variable = { p16e_mbf_states = MBF.num_owned_states }
+						set_temp_variable = { p16e_mbf_divs = MBF.num_divisions }
+					}
+					set_temp_variable = { p16e_obg_divs = 0 }
+					if = {
+						limit = { country_exists = OBG }
+						set_temp_variable = { p16e_obg_divs = OBG.num_divisions }
+					}
+					log = "P16E_FRA_STAT divs=[?num_divisions] armistice_stage=[?p16e_fra_arm_stage|0] armor_tpl=[?p16e_fra_armor_tpl|0] mech_tpl=[?p16e_fra_mech_tpl|0] mbf_exists=[?p16e_mbf_exists|0] mbf_states=[?p16e_mbf_states|0] mbf_divs=[?p16e_mbf_divs|0] obg_divs=[?p16e_obg_divs|0] date=[GetDateText]"
+				}
+			}
+		}
+	}
+}

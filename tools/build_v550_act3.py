@@ -475,6 +475,7 @@ DHGE_v550_coin2_cat = {
 	priority = 68
 	allowed = { always = yes }
 	visible = {
+		has_start_date < 1949.12.31
 		NOT = { has_country_flag = DH_Country_Optimised }
 		OR = {
 			is_ai = no
@@ -490,6 +491,7 @@ DHGE_v550_second_strike_cat = {
 	priority = 72
 	allowed = { always = yes }
 	visible = {
+		has_start_date < 1949.12.31
 		NOT = { has_country_flag = DH_Country_Optimised }
 		OR = {
 			is_ai = no
@@ -519,6 +521,7 @@ DHGE_v550_decol2_cat = {
 		}
 	}
 	visible = {
+		has_start_date < 1949.12.31
 		NOT = { has_country_flag = DH_Country_Optimised }
 		NOT = { has_game_rule = { rule = DHGE_rule_decol_mode option = OFF } }
 		DHGE_cw_year_1955 = yes

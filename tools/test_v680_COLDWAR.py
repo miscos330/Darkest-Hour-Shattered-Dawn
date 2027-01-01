@@ -129,6 +129,15 @@ def read(rel: str) -> str:
     return (raw[3:] if raw.startswith(b"\xef\xbb\xbf") else raw).decode("utf-8")
 
 
+# The two conditions that keep this content out of the 1950 start. The tests below compare what is left without them.
+GATE_1950 = ("NOT = { AND = { has_global_flag = DHGE_s50_world OR = { has_game_rule = { rule = DHGE_M50_MODE option = M50_MANUAL } "
+             "has_game_rule = { rule = DHGE_M50_MODE option = M50_AUTO } } } }")
+
+
+def without_1950_gate(text: str) -> str:
+    return text.replace(GATE_1950, "").replace("has_start_date < 1949.12.31", "")
+
+
 def fp(text: str) -> str:
     text = re.sub(r"#[^\n]*", "", text)
     return hashlib.sha256(" ".join(text.split()).encode()).hexdigest()[:16]
@@ -650,7 +659,7 @@ class LiveColdWarTab(unittest.TestCase):
         eff = top_blocks(self.eff)
         trg = top_blocks(self.trg)
         for f, keys in by_file.items():
-            text = read(f"common/decisions/{f}").replace("\r\n", "\n")
+            text = without_1950_gate(read(f"common/decisions/{f}").replace("\r\n", "\n"))
             self.assertEqual(ai_only_problems(text, keys), [], f)
             decs = decisions(text)
             for key in keys:
@@ -709,7 +718,7 @@ class LiveColdWarTab(unittest.TestCase):
         trg = top_blocks(self.trg)
         for cat, (gate, rel) in CW_CATEGORY_GATES.items():
             text = read(f"common/decisions/{rel}").replace("\r\n", "\n")
-            vis = body(text, kids(top_blocks(text)[cat])["visible"])
+            vis = without_1950_gate(body(text, kids(top_blocks(text)[cat])["visible"]))
             vis = re.sub(r"^\s*is_ai = yes[ \t]*\n", "", vis, count=1, flags=re.M)
             with self.subTest(category=cat):
                 self.assertEqual(fp(body(self.trg, trg[f"DHGE_v680_cw_cat_{gate}_trigger"])), fp(vis))
@@ -718,7 +727,7 @@ class LiveColdWarTab(unittest.TestCase):
         for p in DEC.glob("*.txt"):
             for key in DELETED:
                 self.assertNotRegex(read(f"common/decisions/{p.name}"), rf"(?m)^\s*{key}\s*=", p.name)
-        cats = top_blocks(read("common/decisions/categories/DHGE_v290_cw_categories.txt"))
+        cats = top_blocks(without_1950_gate(read("common/decisions/categories/DHGE_v290_cw_categories.txt")))
         for key in AI_ONLY_CATEGORIES:
             vis = children_of(kids(cats[key])["visible"])
             with self.subTest(category=key):

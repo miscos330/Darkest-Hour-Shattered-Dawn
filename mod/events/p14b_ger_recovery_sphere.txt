@@ -1,0 +1,362 @@
+# Phase 14B Module B: Post-GCW Recovery Stage Events & Interactive Diplomatic Ultimatum/Negotiation Chain
+add_namespace = p14b_rec
+add_namespace = p14b_sph
+
+# Stage 1 Complete: Rubble Cleared -> Trauma 3 to 2
+country_event = {
+	id = p14b_rec.1
+	title = p14b_rec.1.t
+	desc = p14b_rec.1.desc
+	picture = GFX_report_GER_Rotterdam_1930s
+	is_triggered_only = yes
+
+	option = {
+		name = p14b_rec.1.a
+		swap_ideas = {
+			remove_idea = p14b_ger_trauma_3
+			add_idea = p14b_ger_trauma_2
+		}
+		set_variable = { p14b_ger_trauma_stage = 2 }
+		add_stability = 0.04
+		random_owned_controlled_state = {
+			limit = { is_core_of = GER free_building_slots = { building = industrial_complex size > 0 include_locked = yes } }
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = { type = industrial_complex level = 1 instant_build = yes }
+		}
+		log = "P14B_GER_TRAUMA stage=2 choice=civilian date=[GetDateText]"
+		ai_chance = { base = 60 }
+	}
+
+	option = {
+		name = p14b_rec.1.b
+		swap_ideas = {
+			remove_idea = p14b_ger_trauma_3
+			add_idea = p14b_ger_trauma_2
+		}
+		set_variable = { p14b_ger_trauma_stage = 2 }
+		add_war_support = 0.03
+		add_stability = -0.02
+		random_owned_controlled_state = {
+			limit = { is_core_of = GER free_building_slots = { building = arms_factory size > 0 include_locked = yes } }
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+		}
+		log = "P14B_GER_TRAUMA stage=2 choice=military date=[GetDateText]"
+		ai_chance = {
+			base = 40
+			modifier = { factor = 2 OR = { check_variable = { global.p11g_winner_id = 2 } check_variable = { global.p11g_winner_id = 4 } } }
+		}
+	}
+}
+
+# Stage 2 Complete: Reichsmark Stabilized -> Trauma 2 to 1
+country_event = {
+	id = p14b_rec.2
+	title = p14b_rec.2.t
+	desc = p14b_rec.2.desc
+	picture = GFX_report_event_generic_stock_traders
+	is_triggered_only = yes
+
+	option = {
+		name = p14b_rec.2.a
+		swap_ideas = {
+			remove_idea = p14b_ger_trauma_2
+			add_idea = p14b_ger_trauma_1
+		}
+		set_variable = { p14b_ger_trauma_stage = 1 }
+		add_political_power = 45
+		add_stability = 0.03
+		log = "P14B_GER_TRAUMA stage=1 choice=austerity date=[GetDateText]"
+		ai_chance = { base = 55 }
+	}
+
+	option = {
+		name = p14b_rec.2.b
+		swap_ideas = {
+			remove_idea = p14b_ger_trauma_2
+			add_idea = p14b_ger_trauma_1
+		}
+		set_variable = { p14b_ger_trauma_stage = 1 }
+		add_stability = -0.02
+		random_owned_controlled_state = {
+			limit = { is_core_of = GER free_building_slots = { building = infrastructure size > 0 } }
+			add_building_construction = { type = infrastructure level = 1 instant_build = yes }
+		}
+		add_equipment_to_stockpile = { type = APC_equipment_1950 amount = 180 producer = GER }
+		log = "P14B_GER_TRAUMA stage=1 choice=bonds date=[GetDateText]"
+		ai_chance = { base = 45 }
+	}
+}
+
+# Stage 3 Complete: Full Post-GCW Recovery -> Clears trauma_1, sets p14b_ger_recovered, grants doctrine & reorganized corps
+country_event = {
+	id = p14b_rec.3
+	title = p14b_rec.3.t
+	desc = p14b_rec.3.desc
+	picture = GFX_report_GER_Panzers_in_London
+	is_triggered_only = yes
+
+	option = {
+		name = p14b_rec.3.a
+		if = { limit = { has_idea = p14b_ger_trauma_1 } remove_ideas = p14b_ger_trauma_1 }
+		if = { limit = { has_idea = p14b_ger_trauma_2 } remove_ideas = p14b_ger_trauma_2 }
+		if = { limit = { has_idea = p14b_ger_trauma_3 } remove_ideas = p14b_ger_trauma_3 }
+		clr_country_flag = p14b_ger_in_recovery
+		set_country_flag = p14b_ger_recovered
+		set_variable = { p14b_ger_trauma_stage = 0 }
+		if = { limit = { check_variable = { global.p11g_winner_id = 1 } } add_ideas = p14b_rec_bor_party_machine }
+		else_if = { limit = { check_variable = { global.p11g_winner_id = 2 } } add_ideas = p14b_rec_gor_militarist_surge }
+		else_if = { limit = { check_variable = { global.p11g_winner_id = 3 } } add_ideas = p14b_rec_spe_erhard_miracle }
+		else_if = { limit = { check_variable = { global.p11g_winner_id = 4 } } add_ideas = p14b_rec_hey_ss_iron_grip }
+		division_template = {
+			name = "Panzergrenadier-Division 1952"
+			regiments = {
+				medium_armor = { x = 0 y = 0 }
+				medium_armor = { x = 0 y = 1 }
+				medium_armor = { x = 0 y = 2 }
+				mechanized = { x = 1 y = 0 }
+				mechanized = { x = 1 y = 1 }
+				mechanized = { x = 1 y = 2 }
+				motorized = { x = 2 y = 0 }
+			}
+			support = {
+				recon = { x = 0 y = 0 }
+				engineer = { x = 0 y = 1 }
+				anti_air_battery = { x = 0 y = 2 }
+			}
+		}
+		1057 = {
+			if = {
+				limit = { is_controlled_by = GER }
+				create_unit = {
+					division = "name = \"1. Panzergrenadier-Division Germania\" division_template = \"Panzergrenadier-Division 1952\" start_experience_factor = 0.45 start_equipment_factor = 0.95"
+					owner = GER
+					count = 2
+				}
+			}
+		}
+		add_stability = 0.05
+		add_war_support = 0.05
+		log = "P14B_GER_RECOVERED winner=[?global.p11g_winner_id] divs=[?num_divisions] date=[GetDateText]"
+	}
+}
+
+# =========================================================================
+# 3D INTERACTIVE SPHERE DIPLOMACY EVENTS (Target <-> GER)
+# =========================================================================
+
+# Sent to Central / West / Nordic detached states by GER sphere decisions
+country_event = {
+	id = p14b_sph.1
+	title = p14b_sph.1.t
+	desc = p14b_sph.1.desc
+	picture = GFX_report_GER_Finnish_Diplomats
+	is_triggered_only = yes
+
+	# Option A: Accept Berlin's terms under new 12-tier autonomy framework
+	option = {
+		name = p14b_sph.1.a
+		add_stability = -0.04
+		# Phase 15A: Never pull GER into active RK wars
+		if = {
+			limit = { has_war = no }
+			if = {
+				limit = { check_variable = { global.p11g_winner_id = 3 } }
+				GER = {
+					set_autonomy = { target = PREV autonomy_state = p14_aut_ger_treaty_ally end_wars = no }
+					if = { limit = { is_in_faction = yes } add_to_faction = PREV }
+				}
+			}
+			else_if = {
+				limit = { check_variable = { global.p11g_winner_id = 2 } }
+				GER = {
+					set_autonomy = { target = PREV autonomy_state = p14_aut_ger_mil_admin end_wars = no }
+					if = { limit = { is_in_faction = yes } add_to_faction = PREV }
+				}
+			}
+			else = {
+				GER = {
+					set_autonomy = { target = PREV autonomy_state = p14_aut_ger_rk end_wars = no }
+					if = { limit = { is_in_faction = yes } add_to_faction = PREV }
+				}
+			}
+		}
+		else = {
+			GER = { create_wargoal = { target = PREV type = puppet_wargoal_focus } }
+		}
+		GER = { country_event = { id = p14b_sph.2 days = 1 } }
+		log = "P14B_SPH_REPLY target=[This.GetTag] choice=submit date=[GetDateText]"
+		ai_chance = {
+			base = 55
+			modifier = { factor = 1.6 OR = { has_government = national_socialism_group has_government = fascist has_government = esoteric_nazism } }
+			modifier = { factor = 1.4 check_variable = { global.p11g_winner_id = 3 } }
+			modifier = { factor = 0.25 OR = { has_government = democratic has_government = social_democrat has_government = socialist has_government = communist } }
+		}
+	}
+
+	# Option B: Bargain for autonomous collaborator / treaty-ally status
+	option = {
+		name = p14b_sph.1.b
+		add_political_power = 20
+		GER = { country_event = { id = p14b_sph.3 days = 2 } }
+		log = "P14B_SPH_REPLY target=[This.GetTag] choice=bargain date=[GetDateText]"
+		ai_chance = {
+			base = 30
+			modifier = { factor = 1.5 OR = { has_government = authoritarian has_government = despotism_group has_government = conservative } }
+			modifier = { factor = 1.3 tag = FRA }
+			modifier = { factor = 1.3 tag = DEN }
+		}
+	}
+
+	# Option C: Defy Berlin and preserve full independence
+	option = {
+		name = p14b_sph.1.c
+		add_war_support = 0.08
+		add_stability = 0.04
+		GER = { country_event = { id = p14b_sph.4 days = 2 } }
+		log = "P14B_SPH_REPLY target=[This.GetTag] choice=refuse date=[GetDateText]"
+		ai_chance = {
+			base = 15
+			modifier = { factor = 4.0 OR = { has_government = democratic has_government = social_democrat has_government = socialist has_government = communist } }
+			modifier = { factor = 2.0 OR = { tag = NOR tag = POL tag = UKR } }
+			modifier = { factor = 0.5 check_variable = { global.p11g_winner_id = 3 } }
+		}
+	}
+}
+
+# GER notified: Target accepted integration
+country_event = {
+	id = p14b_sph.2
+	title = p14b_sph.2.t
+	desc = p14b_sph.2.desc
+	picture = GFX_report_GENERIC_Negotiations_3
+	is_triggered_only = yes
+
+	option = {
+		name = p14b_sph.2.a
+		add_political_power = 10
+	}
+}
+
+# GER notified: Target demands higher autonomy concession (Collaborator / Treaty Ally)
+country_event = {
+	id = p14b_sph.3
+	title = p14b_sph.3.t
+	desc = p14b_sph.3.desc
+	picture = GFX_report_GENERIC_Negotiations_5
+	is_triggered_only = yes
+
+	# Grant autonomy concession to secure peaceful reintegration
+	option = {
+		name = p14b_sph.3.a
+		add_political_power = -15
+		if = {
+			limit = { FROM = { has_war = no } }
+			if = {
+				limit = { check_variable = { global.p11g_winner_id = 3 } }
+				set_autonomy = { target = FROM autonomy_state = p14_aut_ger_treaty_ally end_wars = no }
+			}
+			else = {
+				set_autonomy = { target = FROM autonomy_state = p14_aut_ger_collab end_wars = no }
+			}
+			if = { limit = { is_in_faction = yes } add_to_faction = FROM }
+		}
+		else = {
+			create_wargoal = { target = FROM type = puppet_wargoal_focus }
+		}
+		FROM = { add_stability = 0.05 }
+		ai_chance = {
+			base = 65
+			modifier = { factor = 2.5 check_variable = { global.p11g_winner_id = 3 } }
+			modifier = { factor = 0.3 check_variable = { global.p11g_winner_id = 2 } }
+			modifier = { factor = 0.2 check_variable = { global.p11g_winner_id = 4 } }
+		}
+	}
+
+	# Reject demands and enforce compliance by arms
+	option = {
+		name = p14b_sph.3.b
+		add_war_support = 0.03
+		create_wargoal = { target = FROM type = puppet_wargoal_focus }
+		ai_chance = {
+			base = 35
+			modifier = { factor = 2.5 OR = { check_variable = { global.p11g_winner_id = 2 } check_variable = { global.p11g_winner_id = 4 } } }
+		}
+	}
+}
+
+# GER notified: Target refused Berlin's ultimatum
+country_event = {
+	id = p14b_sph.4
+	title = p14b_sph.4.t
+	desc = p14b_sph.4.desc
+	picture = GFX_report_event_military_planning
+	is_triggered_only = yes
+
+	option = {
+		name = p14b_sph.4.a
+		create_wargoal = { target = FROM type = puppet_wargoal_focus }
+		add_war_support = 0.02
+	}
+}
+
+# Sent to Eastern Reichskommissariats (GGP, ROS, RUK, RMO, RKA) for post-recovery reclamation
+country_event = {
+	id = p14b_sph.5
+	title = p14b_sph.5.t
+	desc = p14b_sph.5.desc
+	picture = GFX_report_GER_The_Pivot_to_Ukraine
+	is_triggered_only = yes
+
+	# Submit and restore Eastern administrative bond
+	option = {
+		name = p14b_sph.5.a
+		if = { limit = { has_idea = p11_crisis_turmoil } remove_ideas = p11_crisis_turmoil }
+		if = {
+			limit = { has_war = no }
+			if = {
+				limit = { check_variable = { global.p11g_winner_id = 3 } }
+				GER = {
+					set_autonomy = { target = PREV autonomy_state = p14_aut_ger_collab end_wars = no }
+					if = { limit = { is_in_faction = yes } add_to_faction = PREV }
+				}
+			}
+			else = {
+				GER = {
+					set_autonomy = { target = PREV autonomy_state = p14_aut_ger_rk end_wars = no }
+					if = { limit = { is_in_faction = yes } add_to_faction = PREV }
+				}
+			}
+		}
+		else = {
+			GER = { create_wargoal = { target = PREV type = puppet_wargoal_focus } }
+		}
+		GER = { country_event = { id = p14b_sph.2 days = 1 } }
+		log = "P14B_SPH_EAST_REPLY target=[This.GetTag] choice=submit date=[GetDateText]"
+		ai_chance = {
+			base = 65
+			modifier = { factor = 1.5 OR = { has_government = national_socialism_group has_government = fascist has_government = despotism_group } }
+			modifier = { factor = 0.3 OR = { has_government = democratic has_government = socialist has_government = communist } }
+		}
+	}
+
+	# Demand autonomous collaborator charter
+	option = {
+		name = p14b_sph.5.b
+		GER = { country_event = { id = p14b_sph.3 days = 2 } }
+		log = "P14B_SPH_EAST_REPLY target=[This.GetTag] choice=bargain date=[GetDateText]"
+		ai_chance = { base = 25 }
+	}
+
+	# Break away definitively
+	option = {
+		name = p14b_sph.5.c
+		add_war_support = 0.10
+		GER = { country_event = { id = p14b_sph.4 days = 2 } }
+		log = "P14B_SPH_EAST_REPLY target=[This.GetTag] choice=refuse date=[GetDateText]"
+		ai_chance = {
+			base = 10
+			modifier = { factor = 4.0 OR = { has_government = democratic has_government = socialist has_government = communist } }
+		}
+	}
+}

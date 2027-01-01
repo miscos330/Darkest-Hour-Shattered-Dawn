@@ -1,0 +1,471 @@
+# Phase 19 RC3 + RC4 Lane 2: Burgundy 3-Stage Westward Expansion & Postwar Narrative Events (1950-ONLY)
+add_namespace = p19_obg_west
+
+# Event 1 (OBG): Stage 1 — Seizing the Western Void during German Civil War
+country_event = {
+	id = p19_obg_west.1
+	title = p19_obg_west.1.t
+	desc = p19_obg_west.1.d
+	picture = GFX_report_GER_Directive_from_the_Berghof
+	is_triggered_only = yes
+	trigger = {
+		has_start_date > 1949.12.31
+		original_tag = OBG
+		country_exists = FRA
+	}
+	option = {
+		name = p19_obg_west.1.a
+		ai_chance = { base = 85 }
+		p19_obg_west_launch_stage1 = yes
+	}
+	option = {
+		name = p19_obg_west.1.b
+		ai_chance = { base = 15 }
+		set_global_flag = p19_obg_west_held_back
+		add_political_power = 45
+		add_stability = 0.04
+	}
+}
+
+# Event 2 (OBG): Stage 2 — Muzzles Along the Seine: Probing MBF Paris Garrison
+country_event = {
+	id = p19_obg_west.2
+	title = p19_obg_west.2.t
+	desc = p19_obg_west.2.d
+	picture = GFX_report_GER_Abwehr
+	is_triggered_only = yes
+	trigger = {
+		has_start_date > 1949.12.31
+		original_tag = OBG
+		country_exists = MBF
+		NOT = { has_global_flag = p19_obg_west_stage2_done }
+	}
+	option = {
+		name = p19_obg_west.2.a
+		ai_chance = { base = 80 }
+		set_global_flag = p19_obg_west_stage2_done
+		add_political_power = -20
+		MBF = { country_event = { id = p19_obg_west.3 days = 2 } }
+	}
+	option = {
+		name = p19_obg_west.2.b
+		ai_chance = { base = 20 }
+		set_global_flag = p19_obg_west_stage2_done
+		set_global_flag = p19_obg_mbf_accord_active
+		MBF = {
+			p19_obg_west_mbf_reinforce = yes
+			add_ideas = p19_mbf_seine_buffer_accord
+		}
+		diplomatic_relation = { country = MBF relation = non_aggression_pact active = yes }
+		set_truce = { target = MBF days = 730 }
+		log = "P19_OBG_WEST_EXPANSION stage=2 outcome=mbf_buffer_accord date=[GetDateText]"
+	}
+}
+
+# Event 3 (MBF): Stage 2 — Dijon's Demand at the Seine (MBF Reinforced + 3 Choices, ZERO Insta-Annex!)
+country_event = {
+	id = p19_obg_west.3
+	title = p19_obg_west.3.t
+	desc = p19_obg_west.3.d
+	picture = GFX_report_event_german_parade_paris
+	is_triggered_only = yes
+	trigger = {
+		has_start_date > 1949.12.31
+		original_tag = MBF
+	}
+	immediate = {
+		p19_obg_west_mbf_reinforce = yes
+	}
+	option = {
+		name = p19_obg_west.3.a
+		ai_chance = { base = 65 }
+		set_global_flag = p19_obg_mbf_accord_active
+		add_ideas = p19_mbf_seine_buffer_accord
+		add_stability = 0.04
+		diplomatic_relation = { country = OBG relation = non_aggression_pact active = yes }
+		set_truce = { target = OBG days = 730 }
+		OBG = { country_event = { id = p19_obg_west.6 days = 1 } }
+		log = "P19_OBG_WEST_EXPANSION stage=2 outcome=mbf_buffer_accord date=[GetDateText]"
+	}
+	option = {
+		name = p19_obg_west.3.b
+		ai_chance = { base = 25 }
+		add_ideas = p19_mbf_iron_seine_defense
+		add_war_support = 0.08
+		OBG = { country_event = { id = p19_obg_west.7 days = 1 } }
+		log = "P19_OBG_WEST_EXPANSION stage=2 outcome=mbf_iron_standoff date=[GetDateText]"
+	}
+	option = {
+		name = p19_obg_west.3.c
+		ai_chance = { base = 10 }
+		add_ideas = p19_mbf_iron_seine_defense
+		add_war_support = 0.10
+		set_global_flag = p19_obg_mbf_limited_clash
+		OBG = {
+			set_country_flag = { flag = p19_obg_mbf_clash_timer value = 1 days = 60 }
+			country_event = { id = p19_obg_west.7 days = 1 }
+		}
+		if = {
+			limit = { NOT = { has_war_with = OBG } }
+			declare_war_on = { target = OBG type = topple_government }
+		}
+		log = "P19_OBG_WEST_EXPANSION stage=2 outcome=mbf_border_clash date=[GetDateText]"
+	}
+}
+
+# Event 4 (FRA): Vichy Alarm — Burgundian Armor Crosses the Demarcation Line
+country_event = {
+	id = p19_obg_west.4
+	title = p19_obg_west.4.t
+	desc = p19_obg_west.4.d
+	picture = GFX_report_GER_Barbarossa
+	is_triggered_only = yes
+	trigger = {
+		has_start_date > 1949.12.31
+		original_tag = FRA
+	}
+	option = {
+		name = p19_obg_west.4.a
+		ai_chance = { base = 100 }
+		add_war_support = 0.10
+		add_manpower = 45000
+		add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = 4500 producer = FRA }
+	}
+}
+
+# Event 5 (OBG): Stage 3 — Maquis & Red Poppy Sabotage Surge Across New French Zone
+country_event = {
+	id = p19_obg_west.5
+	title = p19_obg_west.5.t
+	desc = p19_obg_west.5.d
+	picture = GFX_report_GER_A_Prision_of_Flesh
+	is_triggered_only = yes
+	trigger = {
+		has_start_date > 1949.12.31
+		original_tag = OBG
+	}
+	option = {
+		name = p19_obg_west.5.a
+		ai_chance = { base = 65 }
+		add_political_power = -35
+		add_manpower = -6000
+		add_to_variable = { p18_obg_red_poppy_heat = -6 }
+		clamp_variable = { var = p18_obg_red_poppy_heat min = 0 max = 100 }
+	}
+	option = {
+		name = p19_obg_west.5.b
+		ai_chance = { base = 35 }
+		add_stability = -0.04
+		add_to_variable = { p18_obg_red_poppy_heat = 6 }
+		clamp_variable = { var = p18_obg_red_poppy_heat min = 0 max = 100 }
+	}
+}
+
+# Event 6 (OBG): MBF Accepts Buffer Demarcation Along the Seine
+country_event = {
+	id = p19_obg_west.6
+	title = p19_obg_west.6.t
+	desc = p19_obg_west.6.d
+	picture = GFX_report_event_generic_sign_treaty1
+	is_triggered_only = yes
+	trigger = {
+		has_start_date > 1949.12.31
+		original_tag = OBG
+	}
+	option = {
+		name = p19_obg_west.6.a
+		ai_chance = { base = 100 }
+		add_political_power = 35
+		add_stability = 0.03
+	}
+}
+
+# Event 7 (OBG): MBF Refuses Concessions — Cold Standoff Across Paris Approaches
+country_event = {
+	id = p19_obg_west.7
+	title = p19_obg_west.7.t
+	desc = p19_obg_west.7.d
+	picture = GFX_report_GER_Brandenburgers
+	is_triggered_only = yes
+	trigger = {
+		has_start_date > 1949.12.31
+		original_tag = OBG
+	}
+	option = {
+		name = p19_obg_west.7.a
+		ai_chance = { base = 100 }
+		add_war_support = 0.04
+		army_experience = 15
+	}
+}
+
+# Event 8 (GER): Post-GCW New Berlin's Reckoning on Burgundy's Western Landgrab
+country_event = {
+	id = p19_obg_west.8
+	title = p19_obg_west.8.t
+	desc = p19_obg_west.8.d
+	picture = GFX_report_GER_Axis_Diplomats
+	is_triggered_only = yes
+	trigger = {
+		has_start_date > 1949.12.31
+		original_tag = GER
+	}
+	option = {
+		name = p19_obg_west.8.a
+		ai_chance = { base = 55 }
+		add_political_power = 40
+		add_war_support = 0.05
+		OBG = {
+			add_timed_idea = { idea = p19_obg_berlin_trade_freeze days = 240 }
+			add_opinion_modifier = { target = GER modifier = large_decrease }
+			country_event = { id = p19_obg_west.9 days = 2 }
+		}
+	}
+	option = {
+		name = p19_obg_west.8.b
+		ai_chance = { base = 30 }
+		add_political_power = -25
+		OBG = {
+			add_to_variable = { p18_obg_red_poppy_heat = 15 }
+			add_to_variable = { obg_france_resistance = 15 }
+			clamp_variable = { var = p18_obg_red_poppy_heat min = 0 max = 100 }
+			clamp_variable = { var = obg_france_resistance min = 0 max = 100 }
+			country_event = { id = p19_obg_west.9 days = 2 }
+		}
+	}
+	option = {
+		name = p19_obg_west.8.c
+		ai_chance = { base = 15 }
+		add_stability = 0.04
+		add_political_power = 20
+		OBG = { country_event = { id = p19_obg_west.9 days = 2 } }
+	}
+}
+
+# Event 9 (OBG): Germania's Cold Dispatch Over the French Border Zone
+country_event = {
+	id = p19_obg_west.9
+	title = p19_obg_west.9.t
+	desc = p19_obg_west.9.d
+	picture = GFX_report_GER_Berghof_Stairs
+	is_triggered_only = yes
+	trigger = {
+		has_start_date > 1949.12.31
+		original_tag = OBG
+	}
+	option = {
+		name = p19_obg_west.9.a
+		ai_chance = { base = 100 }
+		add_political_power = 25
+		add_war_support = 0.04
+	}
+}
+
+# Event 10 (FRA): A Humiliated Rump — Vichy After the Dijon Partition
+country_event = {
+	id = p19_obg_west.10
+	title = p19_obg_west.10.t
+	desc = p19_obg_west.10.d
+	picture = GFX_report_GER_Downfall
+	is_triggered_only = yes
+	trigger = {
+		has_start_date > 1949.12.31
+		original_tag = FRA
+	}
+	option = {
+		name = p19_obg_west.10.a
+		ai_chance = { base = 100 }
+		add_stability = -0.05
+		add_political_power = 35
+	}
+}
+
+# =====================================================================
+# RC4 POSTWAR OBG EXPANSION EVENTS (p19_obg_west.11..18)
+# =====================================================================
+
+# Event 11 (OBG): The Iron Curtain Over Occupied Western Europe
+country_event = {
+	id = p19_obg_west.11
+	title = p19_obg_west.11.t
+	desc = p19_obg_west.11.d
+	picture = GFX_report_GER_Bergof
+	is_triggered_only = yes
+	trigger = { has_start_date > 1949.12.31 original_tag = OBG }
+	option = {
+		name = p19_obg_west.11.a
+		ai_chance = { base = 60 }
+		add_political_power = 45
+		add_stability = -0.02
+	}
+	option = {
+		name = p19_obg_west.11.b
+		ai_chance = { base = 40 }
+		add_war_support = 0.05
+		army_experience = 20
+	}
+}
+
+# Event 12 (OBG): Pacification of the Loire & Rhone Valleys
+country_event = {
+	id = p19_obg_west.12
+	title = p19_obg_west.12.t
+	desc = p19_obg_west.12.d
+	picture = GFX_report_GER_Conscription
+	is_triggered_only = yes
+	trigger = { has_start_date > 1949.12.31 original_tag = OBG }
+	option = {
+		name = p19_obg_west.12.a
+		ai_chance = { base = 65 }
+		add_to_variable = { obg_france_resistance = -12 }
+		add_to_variable = { p18_obg_red_poppy_heat = -10 }
+		clamp_variable = { var = obg_france_resistance min = 0 max = 100 }
+		clamp_variable = { var = p18_obg_red_poppy_heat min = 0 max = 100 }
+		add_manpower = -12000
+	}
+	option = {
+		name = p19_obg_west.12.b
+		ai_chance = { base = 35 }
+		random_owned_controlled_state = {
+			add_extra_state_shared_building_slots = 1
+			add_building_construction = { type = arms_factory level = 1 instant_build = yes }
+		}
+		add_to_variable = { obg_france_resistance = 8 }
+		clamp_variable = { var = obg_france_resistance min = 0 max = 100 }
+	}
+}
+
+# Event 13 (OBG): Shadow Cells Inside MBF Paris Headquarters
+country_event = {
+	id = p19_obg_west.13
+	title = p19_obg_west.13.t
+	desc = p19_obg_west.13.d
+	picture = GFX_report_GER_Abwehr
+	is_triggered_only = yes
+	trigger = { has_start_date > 1949.12.31 original_tag = OBG }
+	option = {
+		name = p19_obg_west.13.a
+		ai_chance = { base = 65 }
+		add_political_power = 40
+		if = { limit = { country_exists = MBF } MBF = { add_stability = -0.06 } }
+	}
+	option = {
+		name = p19_obg_west.13.b
+		ai_chance = { base = 35 }
+		add_equipment_to_stockpile = { type = Support_equipment_1 amount = 180 producer = OBG }
+		army_experience = 15
+	}
+}
+
+# Event 14 (OBG): Concrete & Wire Around the Seine Approaches
+country_event = {
+	id = p19_obg_west.14
+	title = p19_obg_west.14.t
+	desc = p19_obg_west.14.d
+	picture = GFX_report_event_bunker_01
+	is_triggered_only = yes
+	trigger = { has_start_date > 1949.12.31 original_tag = OBG }
+	option = {
+		name = p19_obg_west.14.a
+		ai_chance = { base = 100 }
+		add_stability = 0.04
+		add_war_support = 0.04
+	}
+}
+
+# Event 15 (OBG): Lowlands Consolidation & The Antwerp Corridor
+country_event = {
+	id = p19_obg_west.15
+	title = p19_obg_west.15.t
+	desc = p19_obg_west.15.d
+	picture = GFX_report_event_merchant_ship_01
+	is_triggered_only = yes
+	trigger = { has_start_date > 1949.12.31 original_tag = OBG }
+	option = {
+		name = p19_obg_west.15.a
+		ai_chance = { base = 60 }
+		random_owned_controlled_state = {
+			add_extra_state_shared_building_slots = 2
+			add_building_construction = { type = industrial_complex level = 2 instant_build = yes }
+		}
+		navy_experience = 20
+	}
+	option = {
+		name = p19_obg_west.15.b
+		ai_chance = { base = 40 }
+		add_equipment_to_stockpile = { type = Artillery_equipment_1942 amount = 220 producer = OBG }
+		add_war_support = 0.05
+	}
+}
+
+# Event 16 (OBG): Crushing the Red Poppy vs Internal Burnout Crisis
+country_event = {
+	id = p19_obg_west.16
+	title = p19_obg_west.16.t
+	desc = p19_obg_west.16.d
+	picture = GFX_report_GER_A_Prision_of_Flesh
+	is_triggered_only = yes
+	trigger = { has_start_date > 1949.12.31 original_tag = OBG }
+	option = {
+		name = p19_obg_west.16.a
+		ai_chance = { base = 60 }
+		add_to_variable = { p18_obg_red_poppy_heat = -20 }
+		add_to_variable = { obg_france_resistance = -18 }
+		clamp_variable = { var = p18_obg_red_poppy_heat min = 0 max = 100 }
+		clamp_variable = { var = obg_france_resistance min = 0 max = 100 }
+		add_stability = -0.05
+		add_manpower = -18000
+	}
+	option = {
+		name = p19_obg_west.16.b
+		ai_chance = { base = 40 }
+		add_stability = 0.04
+		add_political_power = -40
+		add_to_variable = { p18_obg_red_poppy_heat = -8 }
+		clamp_variable = { var = p18_obg_red_poppy_heat min = 0 max = 100 }
+	}
+}
+
+# Event 17 (OBG): Nuclear Brinkmanship Along the Rhine Against New Berlin
+country_event = {
+	id = p19_obg_west.17
+	title = p19_obg_west.17.t
+	desc = p19_obg_west.17.d
+	picture = GFX_report_GER_Airfield_Construction
+	is_triggered_only = yes
+	trigger = { has_start_date > 1949.12.31 original_tag = OBG }
+	option = {
+		name = p19_obg_west.17.a
+		ai_chance = { base = 65 }
+		add_ideas = p19_obg_cold_war_brinkmanship
+		if = {
+			limit = { country_exists = GER }
+			GER = {
+				add_to_variable = { obg_nuke_control = 8 }
+				clamp_variable = { var = obg_nuke_control min = 0 max = 100 }
+			}
+		}
+	}
+	option = {
+		name = p19_obg_west.17.b
+		ai_chance = { base = 35 }
+		add_political_power = 55
+		add_tech_bonus = { name = p19_obg_nuke_deter bonus = 0.75 uses = 1 category = nuclear }
+	}
+}
+
+# Event 18 (OBG): Eternal Vigil of the Western Shadow State
+country_event = {
+	id = p19_obg_west.18
+	title = p19_obg_west.18.t
+	desc = p19_obg_west.18.d
+	picture = GFX_report_GER_Das_Ende
+	is_triggered_only = yes
+	trigger = { has_start_date > 1949.12.31 original_tag = OBG }
+	option = {
+		name = p19_obg_west.18.a
+		ai_chance = { base = 100 }
+		add_political_power = 85
+		add_war_support = 0.06
+	}
+}

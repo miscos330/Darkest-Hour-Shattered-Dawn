@@ -1,0 +1,75 @@
+# Phase 18 Lane 1: O(1) 2nd German Civil War Pace Guard & Victory Settlement (ZERO on_daily!)
+on_actions = {
+	on_capitulation_immediate = {
+		effect = {
+			if = {
+				limit = {
+					has_start_date > 1949.12.31
+					has_global_flag = p18_2gcw_active
+					NOT = { has_global_flag = p18_2gcw_settled }
+					OR = {
+						ROOT = { has_country_flag = p18_2gcw_belligerent }
+						FROM = { has_country_flag = p18_2gcw_belligerent }
+					}
+				}
+				p18_2gcw_check_victory = yes
+			}
+		}
+	}
+	on_monthly_GER = {
+		effect = {
+			if = {
+				limit = {
+					has_start_date > 1949.12.31
+					has_global_flag = p18_2gcw_active
+					NOT = { has_global_flag = p18_2gcw_settled }
+				}
+				p18_2gcw_check_victory = yes
+			}
+			# AI autonomous 2nd GCW outbreak pace guard (strictly > 1953.6.1 & settled GCW & not salvaged!)
+			else_if = {
+				limit = {
+					has_start_date > 1949.12.31
+					has_global_flag = p11g_settled
+					date > 1953.6.1
+					is_ai = yes
+					NOT = { has_global_flag = p18_2gcw_active }
+					NOT = { has_global_flag = p18_2gcw_settled }
+					NOT = { has_global_flag = p16b_ger_anarchy_collapsed }
+					NOT = { has_country_flag = p18_2gcw_crisis_salvaged }
+					has_war = no
+				}
+				if = {
+					limit = {
+						check_variable = { global.p11g_winner_id = 1 }
+						has_country_flag = p16b_bor_collapsed
+					}
+					p18_2gcw_start_bormann = yes
+				}
+				else_if = {
+					limit = {
+						check_variable = { global.p11g_winner_id = 2 }
+						check_variable = { gor_econ_overheat > 82 }
+					}
+					p18_2gcw_start_goring = yes
+				}
+				else_if = {
+					limit = {
+						check_variable = { global.p11g_winner_id = 3 }
+						has_idea = p16b_spe_slave_revolt_crisis
+						has_stability < 0.38
+					}
+					p18_2gcw_start_speer = yes
+				}
+				else_if = {
+					limit = {
+						check_variable = { global.p11g_winner_id = 5 }
+						check_variable = { speidel_junta_grip > 65 }
+						has_stability < 0.40
+					}
+					p18_2gcw_start_speidel = yes
+				}
+			}
+		}
+	}
+}

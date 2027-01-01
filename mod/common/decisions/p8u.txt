@@ -1,0 +1,276 @@
+p8u_war_offense_cat = {
+	p8u_offensive = {
+		icon = GFX_decision_generic_military
+		allowed = { always = yes }
+		targets = { SOV KOM VYK VGC URM WCH WVO WGK TAT BSH WOR WVK WVG RHR RNV RCS RVC RUG RMG ROR RDR OMK TYU SVD SYL SKG RTB RKH NVS TMK KRS CSB TAN CNR RKM RYN RMW IRK BRY ECH AMR MGD FES YAK EKM RPF RTM RYD }
+		target_root_trigger = { p8u_active = yes }
+		target_trigger = { p9u_rival = yes }
+		visible = { p8u_active = yes NOT = { has_country_flag = p8_united } }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = p15_rus_tt_smuta_open
+				has_global_flag = p15_rus_smuta_unlocked
+			}
+			p8u_battle = yes
+		}
+		cost = 15
+		days_re_enable = 35
+		ai_will_do = {
+			factor = 70
+			modifier = { factor = 0 NOT = { has_country_flag = p9u_mood_war } }
+			modifier = { factor = 0 NOT = { strength_ratio = { tag = FROM ratio > 1.15 } } }
+			modifier = { factor = 0 check_variable = { p8_reserve < 3 } }
+			modifier = { factor = 1.2 strength_ratio = { tag = FROM ratio > 1.6 } }
+			modifier = { factor = 1.4 FROM = { has_country_flag = p9u_shut_@ROOT } }
+		}
+		complete_effect = {
+			custom_effect_tooltip = p9u_tt_war
+			if = {
+				limit = { strength_ratio = { tag = FROM ratio < 1.15 } }
+				custom_effect_tooltip = p9u_tt_war_even
+			}
+			hidden_effect = {
+				if = {
+					limit = { p8u_active = yes p8u_battle = yes }
+					p8u_attack = yes
+				}
+			}
+		}
+	}
+}
+
+p8u_congress = {
+	p8u_summit = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { always = yes }
+		targets = { SOV KOM VYK VGC URM WCH WVO WGK TAT BSH WOR WVK WVG RHR RNV RCS RVC RUG RMG ROR RDR OMK TYU SVD SYL SKG RTB RKH NVS TMK KRS CSB TAN CNR RKM RYN RMW IRK BRY ECH AMR MGD FES YAK EKM RPF RTM RYD }
+		target_root_trigger = { p8u_active = yes }
+		target_trigger = { p9u_rival = yes }
+		visible = { p8u_active = yes NOT = { has_country_flag = p8_united } }
+		available = {
+			p8u_bargain = yes
+		}
+		cost = 25
+		days_re_enable = 15
+		ai_will_do = {
+			factor = 32
+			modifier = { factor = 0 NOT = { has_country_flag = p9u_mood_talk } }
+			modifier = { factor = 0 strength_ratio = { tag = FROM ratio < 0.7 } }
+			modifier = { factor = 1.2 strength_ratio = { tag = FROM ratio > 1.25 } }
+			modifier = { factor = 1.2 strength_ratio = { tag = FROM ratio > 1.75 } }
+			modifier = { factor = 1.2 FROM = { check_variable = { p8_reserve < 2 } } }
+			modifier = { factor = 1.6 FROM = { has_country_flag = p9u_met_@ROOT } }
+		}
+		complete_effect = {
+			custom_effect_tooltip = p9u_tt_ask
+			p9u_weigh = yes
+			custom_effect_tooltip = p9u_tt_ask_result
+			hidden_effect = {
+				if = {
+					limit = { p8u_active = yes p8u_bargain = yes }
+					p8u_offer = yes
+				}
+			}
+		}
+	}
+
+	p9u_mail = {
+		icon = GFX_decision_generic_naval
+		allowed = { always = yes }
+		targets = { SOV KOM VYK VGC URM WCH WVO WGK TAT BSH WOR WVK WVG RHR RNV RCS RVC RUG RMG ROR RDR OMK TYU SVD SYL SKG RTB RKH NVS TMK KRS CSB TAN CNR RKM RYN RMW IRK BRY ECH AMR MGD FES YAK EKM RPF RTM RYD }
+		target_root_trigger = { p8u_active = yes }
+		target_trigger = {
+			p9u_rival = yes
+			p8u_remote = yes
+			FROM = { NOT = { has_country_flag = p9u_line_@ROOT } }
+		}
+		visible = { p8u_active = yes NOT = { has_country_flag = p8_united } }
+		available = {
+			custom_trigger_tooltip = {
+				tooltip = p9u_tt_calm
+				p8u_independent = yes
+				FROM = { p8u_independent = yes }
+			}
+			custom_trigger_tooltip = { tooltip = p9u_tt_need_one check_variable = { p8_reserve > 0 } }
+		}
+		cost = 15
+		days_re_enable = 60
+		ai_will_do = {
+			factor = 45
+			modifier = { factor = 0 check_variable = { p8_reserve < 5 } }
+			modifier = { factor = 0 has_country_flag = p9u_gather }
+			modifier = { factor = 0.3 has_country_flag = p9u_hawk }
+		}
+		complete_effect = {
+			subtract_from_variable = { var = p8_reserve value = 1 tooltip = p9_tt_reserve_sub }
+			custom_effect_tooltip = p9u_tt_mail
+			hidden_effect = {
+				p8eco_clamp = yes
+				FROM = {
+					set_country_flag = { flag = p9u_line_@ROOT value = 1 days = 365 }
+					add_to_variable = { p8_reserve = 1 }
+					p8eco_clamp = yes
+					if = {
+						limit = { is_ai = no }
+						country_event = { id = p9u.8 }
+					}
+				}
+				log = "P8U_MAIL [ROOT.GetTag] to [FROM.GetTag] date=[GetDateText]"
+			}
+		}
+	}
+
+
+	p8u_cable = {
+		icon = GFX_decision_generic_military
+		allowed = { always = yes }
+		targets = { SOV KOM VYK VGC URM WCH WVO WGK TAT BSH WOR WVK WVG RHR RNV RCS RVC RUG RMG ROR RDR OMK TYU SVD SYL SKG RTB RKH NVS TMK KRS CSB TAN CNR RKM RYN RMW IRK BRY ECH AMR MGD FES YAK EKM RPF RTM RYD }
+		target_root_trigger = { p8u_active = yes }
+		target_trigger = { p9u_rival = yes p8u_remote = yes }
+		visible = { p8u_active = yes NOT = { has_country_flag = p8_united } }
+		available = {
+			p8u_pressure = yes
+			custom_trigger_tooltip = {
+				tooltip = p9u_tt_cable_wait
+				NOT = { has_country_flag = p8u_sent }
+				FROM = { NOT = { has_country_flag = p8u_received } }
+			}
+		}
+		cost = 35
+		days_re_enable = 60
+		ai_will_do = {
+			factor = 65
+			modifier = { factor = 0 NOT = { has_country_flag = p9u_mood_war } }
+		}
+		complete_effect = {
+			custom_effect_tooltip = p9u_tt_cable
+			hidden_effect = {
+				if = {
+					limit = { p8u_active = yes p8u_pressure = yes NOT = { has_country_flag = p8u_sent } FROM = { NOT = { has_country_flag = p8u_received } } }
+					set_country_flag = { flag = p8u_sent value = 1 days = 35 }
+					log = "P8U_CABLE [ROOT.GetTag] to [FROM.GetTag] date=[GetDateText]"
+					FROM = {
+						set_country_flag = { flag = p8u_received value = 1 days = 35 }
+						country_event = { id = p8u.15 }
+					}
+				}
+			}
+		}
+	}
+
+	p8u_local = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { always = yes }
+		visible = { p8u_active = yes NOT = { has_country_flag = p8_united } }
+		available = {
+			custom_trigger_tooltip = { tooltip = p9u_tt_local OR = { check_variable = { p8_mandate < 5 } check_variable = { p8_reserve < 3 } } }
+		}
+		cost = 25
+		days_re_enable = 90
+		ai_will_do = { factor = 23 }
+		complete_effect = {
+			add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate }
+			add_to_variable = { var = p8_reserve value = 1 tooltip = p9_tt_reserve }
+			hidden_effect = { p8eco_clamp = yes }
+		}
+	}
+
+	p8u_honour = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { always = yes }
+		visible = { p8u_active = yes  }
+		available = {
+			custom_trigger_tooltip = { tooltip = p9u_tt_has_pledge check_variable = { p8u_pledges > 0 } }
+			custom_trigger_tooltip = { tooltip = p9u_tt_need_one check_variable = { p8_reserve > 0 } }
+		}
+		cost = 5
+		days_re_enable = 18
+		ai_will_do = { factor = 32 }
+		complete_effect = {
+			add_to_variable = { var = p8u_pledges value = -1 tooltip = p9u_tt_pledges }
+			add_to_variable = { var = p8u_guarantees value = 1 tooltip = p9u_tt_kept }
+			subtract_from_variable = { var = p8_reserve value = 1 tooltip = p9_tt_reserve_sub }
+			add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate }
+			add_stability = 0.02
+			hidden_effect = { p8eco_clamp = yes }
+		}
+	}
+
+	p8u_breach = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { always = yes }
+		visible = { p8u_active = yes  }
+		available = {
+			custom_trigger_tooltip = { tooltip = p9u_tt_has_pledge check_variable = { p8u_pledges > 0 } }
+		}
+		cost = 0
+		days_re_enable = 40
+		ai_will_do = {
+			factor = 6
+			modifier = { factor = 0 check_variable = { p8_reserve > 1 } }
+			modifier = { factor = 0.3 has_country_flag = p9u_dove }
+			modifier = { factor = 2 has_country_flag = p9u_hawk }
+		}
+		complete_effect = {
+			add_to_variable = { var = p8u_pledges value = -1 tooltip = p9u_tt_pledges }
+			add_to_variable = { var = p8u_breaches value = 1 tooltip = p9u_tt_broken }
+			add_to_variable = { var = p8_reserve value = 2 tooltip = p9_tt_reserve }
+			add_stability = -0.04
+			hidden_effect = { p8eco_clamp = yes }
+		}
+	}
+
+	p8u_muster = {
+		icon = GFX_decision_generic_army_support
+		allowed = { always = yes }
+		visible = { p8u_active = yes  }
+		available = {
+			custom_trigger_tooltip = { tooltip = p9u_tt_has_army check_variable = { p8u_armies > 0 } }
+		}
+		cost = 12
+		days_re_enable = 30
+		ai_will_do = { factor = 18 }
+		complete_effect = {
+			add_to_variable = { var = p8u_armies value = -1 tooltip = p9u_tt_armies }
+			army_experience = 5
+		}
+	}
+
+	p8u_release = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { always = yes }
+		visible = { p8u_active = yes  }
+		available = {
+			custom_trigger_tooltip = { tooltip = p9u_tt_has_pow check_variable = { p8u_pow > 0 } }
+			custom_trigger_tooltip = { tooltip = p9u_tt_need_one check_variable = { p8_reserve > 0 } }
+		}
+		cost = 10
+		days_re_enable = 45
+		ai_will_do = { factor = 12 }
+		complete_effect = {
+			add_to_variable = { var = p8u_pow value = -1 tooltip = p9u_tt_pow }
+			subtract_from_variable = { var = p8_reserve value = 1 tooltip = p9_tt_reserve_sub }
+			add_stability = 0.03
+			hidden_effect = { p8eco_clamp = yes }
+		}
+	}
+
+	p8u_contract = {
+		icon = GFX_decision_generic_political_discourse
+		allowed = { always = yes }
+		visible = { p8u_active = yes  }
+		available = {
+			custom_trigger_tooltip = { tooltip = p9u_tt_has_contract check_variable = { p8u_contracts > 0 } }
+			custom_trigger_tooltip = { tooltip = p9u_tt_need_one check_variable = { p8_reserve > 0 } }
+		}
+		cost = 10
+		days_re_enable = 30
+		ai_will_do = { factor = 13 }
+		complete_effect = {
+			add_to_variable = { var = p8u_contracts value = -1 tooltip = p9u_tt_contracts }
+			subtract_from_variable = { var = p8_reserve value = 1 tooltip = p9_tt_reserve_sub }
+			add_to_variable = { var = p8_mandate value = 1 tooltip = p9_tt_mandate }
+			hidden_effect = { p8eco_clamp = yes }
+		}
+	}
+}

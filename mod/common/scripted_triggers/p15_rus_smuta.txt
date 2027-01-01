@@ -1,0 +1,44 @@
+# Phase 15C Lane 2: Russia 48-Warlord Stage & Regional Containment Triggers
+
+# Evaluated in candidate target country scope (THIS = candidate target, ROOT = wargoal issuer).
+# Stage 0 (before GCW T+15d): NEVER eligible
+# Stage 1 (Smuta): STRICTLY intra-regional only (West / WSib / CSib / East)
+# Stage 2 (Superregional): Adjacent unified regions (West+WSib -> Ural; CSib+East -> Baikal) OR 1954.1.1 fallback
+# Stage 3 (All-Russia): Ural+Baikal unified OR 1956.1.1 fallback
+p15_rus_same_stage_target = {
+	has_global_flag = p15_rus_smuta_unlocked
+	p8_russian = yes
+	exists = yes
+	NOT = { tag = ROOT }
+	ROOT = { p8_russian = yes }
+	OR = {
+		# Intra-regional Smuta (always allowed once Smuta unlocked)
+		AND = { has_country_flag = p8u_west ROOT = { has_country_flag = p8u_west } }
+		AND = { has_country_flag = p8u_wsib ROOT = { has_country_flag = p8u_wsib } }
+		AND = { has_country_flag = p8u_csib ROOT = { has_country_flag = p8u_csib } }
+		AND = { has_country_flag = p8u_east ROOT = { has_country_flag = p8u_east } }
+		# Stage 2: Ural Superregional (requires BOTH West & WSib unified, or 1954.1.1 safety valve)
+		AND = {
+			has_country_flag = p8u_ural
+			ROOT = { has_country_flag = p8u_ural }
+			OR = {
+				AND = { has_global_flag = p15_rus_wrus_unified has_global_flag = p15_rus_wsib_unified }
+				date > 1954.1.1
+			}
+		}
+		# Stage 2: Baikal Superregional (requires BOTH CSib & East unified, or 1954.1.1 safety valve)
+		AND = {
+			has_country_flag = p8u_baikal
+			ROOT = { has_country_flag = p8u_baikal }
+			OR = {
+				AND = { has_global_flag = p15_rus_csib_unified has_global_flag = p15_rus_feast_unified }
+				date > 1954.1.1
+			}
+		}
+		# Stage 3: Final Pan-Russian Showdown
+		OR = {
+			AND = { has_global_flag = p8u_ural_done has_global_flag = p8u_baikal_done }
+			date > 1956.1.1
+		}
+	}
+}

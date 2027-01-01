@@ -1,6 +1,6 @@
-# 第二幕冷战与快速开局（v6.7.0）
+# 第二幕冷战与快速开局（v7.1.0）
 
-## 一、三种进入冷战的方式
+## 一、四种进入冷战的方式
 
 - **1946「雅尔塔冷战」剧本（推荐只玩冷战时使用）**：剧本选择界面里与 1933 年开局并列的独立开局，从 1946 年 1 月 1 日开始，日历从真正的 1946 年起算。
   - **可选 16 国**：美国、苏联、英国、法国、中华民国、中共、日本、美占德国区、德意志民主共和国、波兰、意大利、英属印度、大韩民国、朝鲜、越南、埃及。
@@ -9,6 +9,13 @@
   - **科学家与核研究设施（v6.4.0）**：部分科学家按历史改到当时所在的国家，例如费米和冯·诺依曼在美国；美国和苏联开局就有核研究设施。
   - **冷战学说（v6.7.0）**：冷战时期的子学说到了年份，或者研究出对应科技，才会出现。1946 年和 1950 年开局有一部分原来第一天就能选，现在要等。
   - **只有冷战内容**：第一幕的事件、战争、任务和危机不会冒出来（例如英国对伊拉克开战、1933 年的殖民地设定、西园寺等已故人物的事件），苏联也不再背着 1933 年的经济惩罚。
+- **1950「停战世界 · 破碎黎明」剧本**：从 1950 年 1 月 1 日开始的架空开局（v6.9.0 重做，v7.1.0 扩充）。轴心国赢得二战五年后，大日耳曼国横跨欧陆，俄国分裂成许多地方势力。
+  - **剧本卡上的 17 国**：德国、美国、日本和 14 家俄国势力。也可以在地图上选别的国家。
+  - **德国**：希特勒死后发生继承内战。继承人打赢以后，还可能爆发第二次内战；守在日耳曼尼亚的中立部队参战时，会换上新的国策树。帝国崩解分四个阶段展开。
+  - **勃艮第和总督辖区**：德国内战期间，勃艮第会分三步向西扩张，也可能按兵不动。党卫军可能在总督辖区夺权，克里米亚有自己的专员辖区。
+  - **俄国**：14 家主要势力争夺统一，统一全国后保留自己的国策树，之后可以打第二次西俄战争。
+  - **非洲**：大非洲崩解后的 13 个国家有国策树、领导人和部队。
+  - **已知问题**：日本和一部分俄国势力在开局几个月到一年多以后，会有一段时间没有新国策。旧版本的 1950 存档不能接着玩。
 - **自然演进（默认）**：从 1933 年开始，打完二战后自然进入第二幕。战后世界由你的战争结果决定。
 - **快速开局**：在 1933 年开局的开局规则「战后冷战的开始方式」里选一个「直接开始」选项，开局第 2 天就进入战后格局，顶栏日期仍显示 1933 年：
   - **1946 年历史冷战**：历史上的美苏两极冷战。
@@ -52,6 +59,15 @@
 - **超级事件**：新增 24 张，从 1969 年珍宝岛冲突一直到 1980 年的全纪元收官。
 - **1980 年大结局**：按世界线结算，共 20 种，覆盖雅尔塔、轴心冷战、红色欧洲、断翼之鹰（美国分裂）、三极和多极几条线。
 - **后期流畅度**：1968 年以后，各大国在和平时期的常备军规模有上限。
+
+## English: the 1950 start in v7.1.0
+
+- **The setting**: "Shattered Order" begins on 1 January 1950, five years after an Axis victory. The Greater Germanic Reich spans Europe and Russia has broken up into many regional powers. The scenario screen lists 17 countries: Germany, the United States, Japan and 14 Russian powers; others can be picked on the map.
+- **Germany**: a civil war over the succession follows Hitler's death. After an heir wins, a second civil war can break out, and the neutral garrison in Germania gets a new focus tree if it joins. The Reich collapses in four phases.
+- **Burgundy and the commissariats**: Burgundy expands west in three steps during the German civil war, or stays at home. The SS can seize Reichskommissariats, and Crimea has a commissariat of its own.
+- **Russia**: 14 main contenders fight to unify the country, keep their own focus tree afterwards and can go on to the Second West Russian War.
+- **Africa**: the 13 countries that follow the collapse of German Africa have focus trees, leaders and troops.
+- **Known issues**: Japan and some Russian states run out of new focuses for a while, from a few months to over a year in. 1950 saves from older versions do not work.
 
 ## English: what changed in v6.7.0
 
