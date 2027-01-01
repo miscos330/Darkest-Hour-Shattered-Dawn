@@ -1,15 +1,36 @@
 p14_man_far_east_cat = {
 	p14_man_dec_amur_arms_profit = {
 		icon = generic_industry
-		available = { has_political_power > 35 }
+		available = {
+			has_political_power > 35
+			OR = {
+				has_equipment = { Small_Arms_equipment_1942 > 1499 }
+				has_equipment = { Small_Arms_equipment_1945 > 1499 }
+			}
+		}
 		cost = 35
 		days_re_enable = 180
 		complete_effect = {
-			add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = -1500 producer = ROOT }
-			add_political_power = 65
+			custom_effect_tooltip = p14_amur_rifles_tt
+			# has_equipment also counts newer models, so the payment reads the two stocks itself
+			hidden_effect = {
+				set_temp_variable = { p14_amur_rifles_old = num_equipment@Small_Arms_equipment_1942 }
+				clamp_temp_variable = { var = p14_amur_rifles_old min = 0 max = 1500 }
+				set_temp_variable = { p14_amur_rifles_new = 1500 }
+				subtract_from_temp_variable = { p14_amur_rifles_new = p14_amur_rifles_old }
+				multiply_temp_variable = { p14_amur_rifles_old = -1 }
+				multiply_temp_variable = { p14_amur_rifles_new = -1 }
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1942 amount = p14_amur_rifles_old }
+				add_equipment_to_stockpile = { type = Small_Arms_equipment_1945 amount = p14_amur_rifles_new }
+			}
+			add_political_power = 20
 			add_stability = 0.02
+			custom_effect_tooltip = p14_man_tt_amur_gold
+			add_to_variable = { p15_debt = -5 }
+			clamp_variable = { var = p15_debt min = 0 max = 2000 }
+			hidden_effect = { p11_econ_recalc = yes }
 		}
-		ai_will_do = { factor = 15 }
+		ai_will_do = { factor = 15 modifier = { factor = 0 has_war = yes } }
 	}
 	p14_man_dec_sungari_rail_spur = {
 		icon = generic_construction

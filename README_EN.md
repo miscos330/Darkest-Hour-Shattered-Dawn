@@ -2,9 +2,9 @@
 
 > A standalone total conversion for Hearts of Iron IV 1.20.*, from 1933 all the way to 1980. Act I is the Second World War. The war ends; the world doesn't — Act II is the Cold War after Yalta, and Act III carries it to the endings of 1980. You can also start straight from the 1938 "September Conspiracy" scenario, the 1946 "Yalta Cold War" scenario or the alternate-history 1950 "Shattered Order" scenario. One subscription, English and Simplified Chinese built in, playable without NSB/BBA.
 
-[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [v7.1.0 Release Notes](./docs/release/GITHUB_RELEASE_v7.1.0.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
+[简体中文说明](./README.md) · [Changelog](./CHANGELOG.md) · [Documentation Wiki](./docs/wiki/Home.md) · [v7.1.1 Release Notes](./docs/release/GITHUB_RELEASE_v7.1.1.md) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3849924516)
 
-Current version: **v7.1.0**
+Current version: **v7.1.1**
 
 ---
 
@@ -60,7 +60,7 @@ In Custom Game Settings, pick a **Master Campaign Preset** first — Historical 
 
 ## Notes
 
-- **Please start a new game: 1950 saves from older versions do not work with v7.1.0. Saves from v6.4.0 or earlier are not supported, and loading one shows a notice.**
+- **Please start a new game: 1950 saves from before v7.1.0 do not work. Saves from v6.4.0 or earlier are not supported, and loading one shows a notice.**
 - In the 1950 start, Japan and some Russian states run out of new focuses for a while.
 - The game is still slow from 1939 onwards. This version does not solve that, and we are continuing to work on it. The late game also slows down as the number of divisions grows; the "Late-Game Performance Mode" game rule helps. Some windows cannot be used in observer mode.
 - If you jump to the Cold War from a 1933 game with the "Start Directly: Historical Cold War of 1946" rule, the top bar keeps showing the 1933 date because of an engine limit. For a real 1946 calendar, pick the 1946 "Yalta Cold War" start instead.
@@ -71,6 +71,13 @@ In Custom Game Settings, pick a **Master Campaign Preset** first — Historical 
 ## Version history
 
 Full details for every version are in [CHANGELOG.md](./CHANGELOG.md).
+
+### v7.1.1
+
+A fix release that cleans up 1950 content that had leaked into the older starts.
+
+- **The 1933, 1938 and 1946 starts**: achievements can be earned again in every start, eight major powers in 1933 and five of them in 1938 have their original starting party support back, people and names from 1950 that appeared early have been removed, and Burgundy's Act II focuses trigger their own events again.
+- **The 1950 start**: corrects China's fleet, the deputies of India and Communist China, seats and the governing majority in parliament, and 17 decisions that returned too much political power.
 
 ### v7.1.0
 

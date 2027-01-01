@@ -1,4 +1,4 @@
-# Credits, Sources & Attribution — Darkest Hour: Shattered Dawn (v7.1.0)
+# Credits, Sources & Attribution — Darkest Hour: Shattered Dawn (v7.1.1)
 
 This standalone single-subscription distribution of **Darkest Hour: Shattered Dawn** (`至暗时刻：破碎黎明`)
 is built upon the 1933 grand-strategy foundation created by the following community projects:
@@ -11,7 +11,7 @@ is built upon the 1933 grand-strategy foundation created by the following commun
    - Provides foundational Simplified Chinese localization and Chinese font support for the 1933 base framework.
    - Special thanks to the Darkest Hour CN translation team for making the 1933 scenario accessible to Chinese-speaking players.
 
-3. **Darkest Hour: Shattered Dawn Expansion Layer (v7.1.0)**
+3. **Darkest Hour: Shattered Dawn Expansion Layer (v7.1.1)**
    - Adds national and regional focus trees, new country tags, narrative and chained events, decisions, Balance of Power systems, dynamic modifiers, interactive windows, national spirit icons, English and Simplified Chinese text, a player automation suite and the 1938, 1946 and 1950 starts, for HOI4 `1.20.*`.
 
 4. **Design & Thematic Inspiration**

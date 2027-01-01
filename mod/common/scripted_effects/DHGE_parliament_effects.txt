@@ -157,8 +157,8 @@ DHGE_parl_rebuild_effect = {
 		limit = { check_variable = { DHGE_parl_seat_frame^num < 40 } }
 		if = { limit = { has_government = communist } resize_array = { array = DHGE_parl_seat_frame value = 6 size = 40 } }
 		else_if = { limit = { has_government = socialist } resize_array = { array = DHGE_parl_seat_frame value = 5 size = 40 } }
-		else_if = { limit = { has_government = democratic } resize_array = { array = DHGE_parl_seat_frame value = 4 size = 40 } }
-		else_if = { limit = { has_government = authoritarian } resize_array = { array = DHGE_parl_seat_frame value = 3 size = 40 } }
+		else_if = { limit = { OR = { has_government = democratic has_government = conservative has_government = social_democrat } } resize_array = { array = DHGE_parl_seat_frame value = 4 size = 40 } }
+		else_if = { limit = { OR = { has_government = authoritarian has_government = despotism_group } } resize_array = { array = DHGE_parl_seat_frame value = 3 size = 40 } }
 		else = { resize_array = { array = DHGE_parl_seat_frame value = 2 size = 40 } }
 	}
 
@@ -166,15 +166,17 @@ DHGE_parl_rebuild_effect = {
 	set_variable = { DHGE_parl_gov_seats = 0 }
 	if = { limit = { OR = { has_government = communist has_country_flag = DHGE_coalition_partner_com } } add_to_variable = { DHGE_parl_gov_seats = DHGE_parl_seats_com } }
 	if = { limit = { OR = { has_government = socialist has_country_flag = DHGE_coalition_partner_soc } } add_to_variable = { DHGE_parl_gov_seats = DHGE_parl_seats_soc } }
-	if = { limit = { OR = { has_government = democratic has_country_flag = DHGE_coalition_partner_dem } } add_to_variable = { DHGE_parl_gov_seats = DHGE_parl_seats_dem } }
-	if = { limit = { OR = { has_government = authoritarian has_country_flag = DHGE_coalition_partner_auth } } add_to_variable = { DHGE_parl_gov_seats = DHGE_parl_seats_auth } }
-	if = { limit = { OR = { has_government = fascist has_country_flag = DHGE_coalition_partner_fas } } add_to_variable = { DHGE_parl_gov_seats = DHGE_parl_seats_fas } }
+	if = { limit = { OR = { has_government = democratic has_government = conservative has_government = social_democrat has_country_flag = DHGE_coalition_partner_dem } } add_to_variable = { DHGE_parl_gov_seats = DHGE_parl_seats_dem } }
+	if = { limit = { OR = { has_government = authoritarian has_government = despotism_group has_country_flag = DHGE_coalition_partner_auth } } add_to_variable = { DHGE_parl_gov_seats = DHGE_parl_seats_auth } }
+	if = { limit = { OR = { has_government = fascist has_government = national_socialism_group has_government = esoteric_nazism has_country_flag = DHGE_coalition_partner_fas } } add_to_variable = { DHGE_parl_gov_seats = DHGE_parl_seats_fas } }
 	clamp_variable = { var = DHGE_parl_gov_seats min = 0 max = 40 }
 
 	add_to_variable = { DHGE_parliament_dirty = 1 }
 }
 
-# Derives 40 seats proportionally from current DH party_popularity@* and rebuilds semicircle
+# Derives 40 seats proportionally from current DH party_popularity@* and rebuilds semicircle.
+# The chamber has five blocs; the five ideology groups of the 1950 start sit with the bloc they are closest to.
+# Each bloc is added up before rounding, so the split of a bloc over several groups never costs seats.
 DHGE_parl_sync_from_popularity_effect = {
 	set_variable = { DHGE_parl_seats_com = party_popularity@communist }
 	multiply_variable = { DHGE_parl_seats_com = 40 }
@@ -185,14 +187,19 @@ DHGE_parl_sync_from_popularity_effect = {
 	round_variable = DHGE_parl_seats_soc
 
 	set_variable = { DHGE_parl_seats_dem = party_popularity@democratic }
+	add_to_variable = { DHGE_parl_seats_dem = party_popularity@conservative }
+	add_to_variable = { DHGE_parl_seats_dem = party_popularity@social_democrat }
 	multiply_variable = { DHGE_parl_seats_dem = 40 }
 	round_variable = DHGE_parl_seats_dem
 
 	set_variable = { DHGE_parl_seats_auth = party_popularity@authoritarian }
+	add_to_variable = { DHGE_parl_seats_auth = party_popularity@despotism_group }
 	multiply_variable = { DHGE_parl_seats_auth = 40 }
 	round_variable = DHGE_parl_seats_auth
 
 	set_variable = { DHGE_parl_seats_fas = party_popularity@fascist }
+	add_to_variable = { DHGE_parl_seats_fas = party_popularity@national_socialism_group }
+	add_to_variable = { DHGE_parl_seats_fas = party_popularity@esoteric_nazism }
 	multiply_variable = { DHGE_parl_seats_fas = 40 }
 	round_variable = DHGE_parl_seats_fas
 
@@ -213,17 +220,17 @@ DHGE_refresh_coalition_strip_effect = {
 	clear_array = DHGE_coalition_array
 
 	# Slot 0: Fascist
-	if = { limit = { has_government = fascist } add_to_array = { DHGE_coalition_array = 12 } }
+	if = { limit = { OR = { has_government = fascist has_government = national_socialism_group has_government = esoteric_nazism } } add_to_array = { DHGE_coalition_array = 12 } }
 	else_if = { limit = { has_country_flag = DHGE_coalition_partner_fas } add_to_array = { DHGE_coalition_array = 7 } }
 	else = { add_to_array = { DHGE_coalition_array = 2 } }
 
 	# Slot 1: Authoritarian
-	if = { limit = { has_government = authoritarian } add_to_array = { DHGE_coalition_array = 13 } }
+	if = { limit = { OR = { has_government = authoritarian has_government = despotism_group } } add_to_array = { DHGE_coalition_array = 13 } }
 	else_if = { limit = { has_country_flag = DHGE_coalition_partner_auth } add_to_array = { DHGE_coalition_array = 8 } }
 	else = { add_to_array = { DHGE_coalition_array = 3 } }
 
 	# Slot 2: Democratic
-	if = { limit = { has_government = democratic } add_to_array = { DHGE_coalition_array = 14 } }
+	if = { limit = { OR = { has_government = democratic has_government = conservative has_government = social_democrat } } add_to_array = { DHGE_coalition_array = 14 } }
 	else_if = { limit = { has_country_flag = DHGE_coalition_partner_dem } add_to_array = { DHGE_coalition_array = 9 } }
 	else = { add_to_array = { DHGE_coalition_array = 4 } }
 
